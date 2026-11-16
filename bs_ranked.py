@@ -8,6 +8,9 @@ Usage:
     set BRAWLSTARS_API_BASE=<optional proxy base URL>
     python bs_ranked.py sync
     python bs_ranked.py report [--all-modes] [--min-games N]
+    python bs_ranked.py report --format markdown --out REPORT.md
+
+Battles are keyed by (player tag, battle timestamp), so re-syncing never adds duplicates.
 """
 
 import argparse
@@ -19,6 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from datetime import datetime
 
 # Set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1 when running from changing IPs (e.g. GitHub Actions).
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
@@ -89,13 +93,45 @@ def is_ranked(battle_type):
     return bool(battle_type) and "ranked" in battle_type.lower()
 
 
-def table(title, stats, min_games, key_label):
+RESULTS = ("victory", "defeat", "draw")
+
+
+def load_rows(db, tag, all_modes):
+    rows = db.execute(
+        "SELECT type, mode, map, brawler, result, battle_time FROM battles WHERE player_tag=?", (tag,)
+    ).fetchall()
+    rows = [r for r in rows if r[4] in RESULTS]
+    if not all_modes:
+        rows = [r for r in rows if is_ranked(r[0])]
+    return rows
+
+
+def aggregate(rows):
+    def new():
+        return defaultdict(lambda: dict.fromkeys(RESULTS, 0))
+
+    stats = {"mode": new(), "map": new(), "brawler": new(), "brawler_map": new()}
+    for _type, mode, map_, brawler, result, _t in rows:
+        mode, map_, brawler = mode or "?", map_ or "?", brawler or "?"
+        stats["mode"][mode][result] += 1
+        stats["map"][(map_, mode)][result] += 1
+        stats["brawler"][brawler][result] += 1
+        stats["brawler_map"][(map_, brawler)][result] += 1
+    return stats
+
+
+def ranked_rows(stats, min_games):
+    """Return (key, games, wins, losses, draws, win_rate) sorted by win rate, then games."""
     rows = []
     for k, s in stats.items():
-        games = s["victory"] + s["defeat"] + s["draw"]
+        games = sum(s.values())
         if games >= min_games:
             rows.append((k, games, s["victory"], s["defeat"], s["draw"], s["victory"] / games))
     rows.sort(key=lambda r: (-r[5], -r[1]))
+    return rows
+
+
+def text_table(title, rows, min_games, key_label):
     print(f"\n=== {title} ===")
     if not rows:
         print(f"(no entries with >= {min_games} games)")
@@ -106,37 +142,169 @@ def table(title, stats, min_games, key_label):
         print(f"{k:<{w}}  {g:>5} {wv:>3} {l:>3} {d:>3} {wr:>5.0%}")
 
 
-def report(db, tag, all_modes, min_games):
-    rows = db.execute(
-        "SELECT type, mode, map, brawler, result FROM battles WHERE player_tag=?", (tag,)
-    ).fetchall()
-    rows = [r for r in rows if r[4] in ("victory", "defeat", "draw")]
-    if not all_modes:
-        rows = [r for r in rows if is_ranked(r[0])]
+def text_report(stats, min_games):
+    def labeled(rows, fmt):
+        return [(fmt(r[0]),) + r[1:] for r in rows]
+
+    text_table("Win rate by game mode", ranked_rows(stats["mode"], 1), 1, "Mode")
+    text_table("Win rate by map", labeled(ranked_rows(stats["map"], min_games), lambda k: f"{k[0]} ({k[1]})"),
+               min_games, "Map")
+    text_table("Win rate by brawler", ranked_rows(stats["brawler"], min_games), min_games, "Brawler")
+    text_table("Brawler win rate per map",
+               labeled(ranked_rows(stats["brawler_map"], min_games), lambda k: f"{k[1]} @ {k[0]}"),
+               min_games, "Brawler @ Map")
+
+
+# ---------- Markdown / Mermaid report ----------
+
+def pretty_mode(mode):
+    out = "".join(" " + c if c.isupper() else c for c in mode)
+    return out[:1].upper() + out[1:]
+
+
+def pretty_brawler(name):
+    return name.title()
+
+
+def badge(wr):
+    return "🟢" if wr >= 0.6 else "🟡" if wr >= 0.5 else "🔴"
+
+
+def bar(wr, width=10):
+    filled = round(wr * width)
+    return "█" * filled + "░" * (width - filled)
+
+
+def wld(r):
+    return f"{r[2]}-{r[3]}-{r[4]}"
+
+
+def md_rate(wr):
+    return f"{badge(wr)} **{wr:.0%}** `{bar(wr)}`"
+
+
+def mermaid_str(s):
+    return '"' + s.replace('"', "'") + '"'
+
+
+def mermaid_bar(title, labels, values):
+    return "\n".join([
+        "```mermaid",
+        "xychart-beta",
+        f"    title {mermaid_str(title)}",
+        f"    x-axis [{', '.join(mermaid_str(l) for l in labels)}]",
+        '    y-axis "Win %" 0 --> 100',
+        f"    bar [{', '.join(str(round(v * 100)) for v in values)}]",
+        "```",
+    ])
+
+
+def mermaid_pie(title, items):
+    lines = ["```mermaid", f"pie showData title {title}"]
+    lines += [f"    {mermaid_str(k)} : {v}" for k, v in items]
+    lines.append("```")
+    return "\n".join(lines)
+
+
+def fmt_time(battle_time):
+    t = datetime.strptime(battle_time, "%Y%m%dT%H%M%S.%fZ")
+    return t.strftime("%Y-%m-%d %H:%M UTC")
+
+
+def markdown_report(tag, rows, stats, min_games, scope):
+    out = []
+    w = sum(1 for r in rows if r[4] == "victory")
+    l = sum(1 for r in rows if r[4] == "defeat")
+    d = len(rows) - w - l
+    overall = w / len(rows)
+    latest = max(r[5] for r in rows)
+
+    modes = ranked_rows(stats["mode"], 1)
+    maps = ranked_rows(stats["map"], min_games)
+    brawlers = ranked_rows(stats["brawler"], min_games)
+    pairs = ranked_rows(stats["brawler_map"], min_games)
+
+    out.append(f"# 🏆 Brawl Stars {scope.title()} Report — `{tag}`")
+    out.append("")
+    out.append("| Battles | Record (W-L-D) | Win rate | Latest battle |")
+    out.append("|:-:|:-:|:-:|:-:|")
+    out.append(f"| **{len(rows)}** | {w}-{l}-{d} | {md_rate(overall)} | {fmt_time(latest)} |")
+    out.append("")
+    out.append(f"> 🟢 ≥ 60% &nbsp; 🟡 50–59% &nbsp; 🔴 < 50% &nbsp;·&nbsp; "
+               f"maps/brawlers with fewer than {min_games} games are hidden.")
+
+    highlights = []
+    if modes:
+        highlights.append(f"- **Best mode:** {pretty_mode(modes[0][0])} ({modes[0][5]:.0%}, {modes[0][1]} games)")
+    if maps:
+        m = maps[0]
+        highlights.append(f"- **Best map:** {m[0][0]} ({m[5]:.0%}, {m[1]} games)")
+    if brawlers:
+        b = brawlers[0]
+        highlights.append(f"- **Best brawler:** {pretty_brawler(b[0])} ({b[5]:.0%}, {b[1]} games)")
+    if len(brawlers) > 1 and brawlers[-1][5] < 0.5:
+        b = brawlers[-1]
+        highlights.append(f"- **Struggling with:** {pretty_brawler(b[0])} ({b[5]:.0%}, {b[1]} games)")
+    if highlights:
+        out += ["", "## ✨ Highlights", ""] + highlights
+
+    out += ["", "## 🎮 Game modes", ""]
+    out.append(mermaid_bar("Win rate by mode", [pretty_mode(r[0]) for r in modes], [r[5] for r in modes]))
+    out.append("")
+    out.append(mermaid_pie("Games played by mode", [(pretty_mode(r[0]), r[1]) for r in modes]))
+    out += ["", "| Mode | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+    out += [f"| {pretty_mode(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in modes]
+
+    out += ["", "## 🗺️ Maps", ""]
+    if maps:
+        out += ["| Map | Mode | Games | W-L-D | Win rate |", "|:--|:--|:-:|:-:|:--|"]
+        out += [f"| {r[0][0]} | {pretty_mode(r[0][1])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in maps]
+    else:
+        out.append(f"_No maps with {min_games}+ games yet._")
+
+    out += ["", "## 🦸 Brawlers", ""]
+    if brawlers:
+        out.append(mermaid_bar("Win rate by brawler", [pretty_brawler(r[0]) for r in brawlers],
+                               [r[5] for r in brawlers]))
+        out += ["", "| Brawler | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+        out += [f"| {pretty_brawler(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in brawlers]
+    else:
+        out.append(f"_No brawlers with {min_games}+ games yet._")
+
+    out += ["", "## 🎯 Brawler win rate on each map", ""]
+    if pairs:
+        out += ["| Map | Brawler | Games | W-L-D | Win rate |", "|:--|:--|:-:|:-:|:--|"]
+        pairs.sort(key=lambda r: (r[0][0], -r[5], -r[1]))
+        out += [f"| {r[0][0]} | {pretty_brawler(r[0][1])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in pairs]
+    else:
+        out.append(f"_No brawler/map pairs with {min_games}+ games yet._")
+
+    out.append("")
+    return "\n".join(out)
+
+
+def report(db, tag, all_modes, min_games, fmt, out_path):
+    rows = load_rows(db, tag, all_modes)
     scope = "all 3v3 modes" if all_modes else "ranked"
-    print(f"{len(rows)} {scope} battles for {tag}")
     if not rows:
+        print(f"0 {scope} battles for {tag}")
         types = db.execute(
             "SELECT type, COUNT(*) FROM battles WHERE player_tag=? GROUP BY type", (tag,)
         ).fetchall()
         print("Battle types stored:", types or "none - run `sync` first")
         return
-
-    def new():
-        return defaultdict(lambda: {"victory": 0, "defeat": 0, "draw": 0})
-
-    by_mode, by_map, by_brawler, by_brawler_map = new(), new(), new(), new()
-    for _type, mode, map_, brawler, result in rows:
-        mode, map_, brawler = mode or "?", map_ or "?", brawler or "?"
-        by_mode[mode][result] += 1
-        by_map[f"{map_} ({mode})"][result] += 1
-        by_brawler[brawler][result] += 1
-        by_brawler_map[f"{brawler} @ {map_}"][result] += 1
-
-    table("Win rate by game mode", by_mode, 1, "Mode")
-    table("Win rate by map", by_map, min_games, "Map")
-    table("Win rate by brawler", by_brawler, min_games, "Brawler")
-    table("Brawler win rate per map", by_brawler_map, min_games, "Brawler @ Map")
+    stats = aggregate(rows)
+    if fmt == "text":
+        print(f"{len(rows)} {scope} battles for {tag}")
+        text_report(stats, min_games)
+        return
+    md = markdown_report(tag, rows, stats, min_games, scope)
+    if out_path:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(md)
+        print(f"Wrote {out_path}")
+    else:
+        sys.stdout.buffer.write(md.encode("utf-8"))
 
 
 def main():
@@ -145,6 +313,8 @@ def main():
     ap.add_argument("--tag", default=DEFAULT_TAG)
     ap.add_argument("--all-modes", action="store_true", help="include non-ranked 3v3 battles")
     ap.add_argument("--min-games", type=int, default=1)
+    ap.add_argument("--format", choices=["text", "markdown"], default="text", help="report output format")
+    ap.add_argument("--out", help="write the report to this file (UTF-8) instead of stdout")
     ap.add_argument("--from-file", help="sync from a saved battlelog JSON instead of the API")
     args = ap.parse_args()
 
@@ -161,7 +331,7 @@ def main():
             items = fetch_battlelog(tag, key)
         sync(db, tag, items)
     else:
-        report(db, tag, args.all_modes, args.min_games)
+        report(db, tag, args.all_modes, args.min_games, args.format, args.out)
 
 
 if __name__ == "__main__":

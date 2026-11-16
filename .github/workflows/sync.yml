@@ -32,11 +32,7 @@ jobs:
             exit 0
           fi
           python bs_ranked.py sync
-          {
-            echo '```'
-            python bs_ranked.py report --min-games 2
-            echo '```'
-          } > REPORT.md
+          python bs_ranked.py report --format markdown --min-games 2 --out REPORT.md
 
       - name: Commit changes
         run: |
