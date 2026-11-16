@@ -155,7 +155,7 @@ def text_report(stats, min_games):
                min_games, "Brawler @ Map")
 
 
-# ---------- Markdown / Mermaid report ----------
+# ---------- Markdown report ----------
 
 def pretty_mode(mode):
     out = "".join(" " + c if c.isupper() else c for c in mode)
@@ -181,29 +181,6 @@ def wld(r):
 
 def md_rate(wr):
     return f"{badge(wr)} **{wr:.0%}** `{bar(wr)}`"
-
-
-def mermaid_str(s):
-    return '"' + s.replace('"', "'") + '"'
-
-
-def mermaid_bar(title, labels, values):
-    return "\n".join([
-        "```mermaid",
-        "xychart-beta",
-        f"    title {mermaid_str(title)}",
-        f"    x-axis [{', '.join(mermaid_str(l) for l in labels)}]",
-        '    y-axis "Win %" 0 --> 100',
-        f"    bar [{', '.join(str(round(v * 100)) for v in values)}]",
-        "```",
-    ])
-
-
-def mermaid_pie(title, items):
-    lines = ["```mermaid", f"pie showData title {title}"]
-    lines += [f"    {mermaid_str(k)} : {v}" for k, v in items]
-    lines.append("```")
-    return "\n".join(lines)
 
 
 def fmt_time(battle_time):
@@ -249,10 +226,7 @@ def markdown_report(tag, rows, stats, min_games, scope):
         out += ["", "## ✨ Highlights", ""] + highlights
 
     out += ["", "## 🎮 Game modes", ""]
-    out.append(mermaid_bar("Win rate by mode", [pretty_mode(r[0]) for r in modes], [r[5] for r in modes]))
-    out.append("")
-    out.append(mermaid_pie("Games played by mode", [(pretty_mode(r[0]), r[1]) for r in modes]))
-    out += ["", "| Mode | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+    out += ["| Mode | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
     out += [f"| {pretty_mode(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in modes]
 
     out += ["", "## 🗺️ Maps", ""]
@@ -264,9 +238,7 @@ def markdown_report(tag, rows, stats, min_games, scope):
 
     out += ["", "## 🦸 Brawlers", ""]
     if brawlers:
-        out.append(mermaid_bar("Win rate by brawler", [pretty_brawler(r[0]) for r in brawlers],
-                               [r[5] for r in brawlers]))
-        out += ["", "| Brawler | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+        out += ["| Brawler | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
         out += [f"| {pretty_brawler(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in brawlers]
     else:
         out.append(f"_No brawlers with {min_games}+ games yet._")

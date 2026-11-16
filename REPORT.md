@@ -15,23 +15,6 @@
 
 ## 🎮 Game modes
 
-```mermaid
-xychart-beta
-    title "Win rate by mode"
-    x-axis ["Bounty", "Gem Grab", "Heist", "Brawl Ball", "Knockout"]
-    y-axis "Win %" 0 --> 100
-    bar [67, 60, 57, 33, 33]
-```
-
-```mermaid
-pie showData title Games played by mode
-    "Bounty" : 6
-    "Gem Grab" : 5
-    "Heist" : 7
-    "Brawl Ball" : 3
-    "Knockout" : 3
-```
-
 | Mode | Games | W-L-D | Win rate |
 |:--|:-:|:-:|:--|
 | Bounty | 6 | 4-2-0 | 🟢 **67%** `███████░░░` |
@@ -54,14 +37,6 @@ pie showData title Games played by mode
 | Flowing Springs | Knockout | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
 
 ## 🦸 Brawlers
-
-```mermaid
-xychart-beta
-    title "Win rate by brawler"
-    x-axis ["Fang", "Colt", "Edgar", "Carl", "Tick"]
-    y-axis "Win %" 0 --> 100
-    bar [78, 67, 50, 33, 20]
-```
 
 | Brawler | Games | W-L-D | Win rate |
 |:--|:-:|:-:|:--|
