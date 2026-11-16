@@ -116,7 +116,7 @@ def aggregate(rows):
         stats["mode"][mode][result] += 1
         stats["map"][(map_, mode)][result] += 1
         stats["brawler"][brawler][result] += 1
-        stats["brawler_map"][(map_, brawler)][result] += 1
+        stats["brawler_map"][((map_, mode), brawler)][result] += 1
     return stats
 
 
@@ -151,7 +151,7 @@ def text_report(stats, min_games):
                min_games, "Map")
     text_table("Win rate by brawler", ranked_rows(stats["brawler"], min_games), min_games, "Brawler")
     text_table("Brawler win rate per map",
-               labeled(ranked_rows(stats["brawler_map"], min_games), lambda k: f"{k[1]} @ {k[0]}"),
+               labeled(ranked_rows(stats["brawler_map"], min_games), lambda k: f"{k[1]} @ {k[0][0]}"),
                min_games, "Brawler @ Map")
 
 
@@ -196,11 +196,6 @@ def markdown_report(tag, rows, stats, min_games, scope):
     overall = w / len(rows)
     latest = max(r[5] for r in rows)
 
-    modes = ranked_rows(stats["mode"], 1)
-    maps = ranked_rows(stats["map"], min_games)
-    brawlers = ranked_rows(stats["brawler"], min_games)
-    pairs = ranked_rows(stats["brawler_map"], min_games)
-
     out.append(f"# 🏆 Brawl Stars {scope.title()} Report — `{tag}`")
     out.append("")
     out.append("| Battles | Record (W-L-D) | Win rate | Latest battle |")
@@ -210,46 +205,33 @@ def markdown_report(tag, rows, stats, min_games, scope):
     out.append(f"> 🟢 ≥ 60% &nbsp; 🟡 50–59% &nbsp; 🔴 < 50% &nbsp;·&nbsp; "
                f"maps/brawlers with fewer than {min_games} games are hidden.")
 
-    highlights = []
-    if modes:
-        highlights.append(f"- **Best mode:** {pretty_mode(modes[0][0])} ({modes[0][5]:.0%}, {modes[0][1]} games)")
-    if maps:
-        m = maps[0]
-        highlights.append(f"- **Best map:** {m[0][0]} ({m[5]:.0%}, {m[1]} games)")
-    if brawlers:
-        b = brawlers[0]
-        highlights.append(f"- **Best brawler:** {pretty_brawler(b[0])} ({b[5]:.0%}, {b[1]} games)")
-    if len(brawlers) > 1 and brawlers[-1][5] < 0.5:
-        b = brawlers[-1]
-        highlights.append(f"- **Struggling with:** {pretty_brawler(b[0])} ({b[5]:.0%}, {b[1]} games)")
-    if highlights:
-        out += ["", "## ✨ Highlights", ""] + highlights
+    pairs = ranked_rows(stats["brawler_map"], min_games)
 
-    out += ["", "## 🎮 Game modes", ""]
-    out += ["| Mode | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
-    out += [f"| {pretty_mode(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in modes]
+    def grouped_table(title, header, parents, parent_label, children_of, child_label):
+        lines = ["", f"## {title}", ""]
+        if not parents:
+            return lines + [f"_Nothing with {min_games}+ games yet._"]
+        lines += [f"| {header} | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+        for p in parents:
+            lines.append(f"| **{parent_label(p[0])}** | **{p[1]}** | **{wld(p)}** | {md_rate(p[5])} |")
+            for c in children_of(p[0]):
+                lines.append(f"| &emsp;↳ {child_label(c[0])} | {c[1]} | {wld(c)} | {md_rate(c[5])} |")
+        return lines
 
-    out += ["", "## 🗺️ Maps", ""]
-    if maps:
-        out += ["| Map | Mode | Games | W-L-D | Win rate |", "|:--|:--|:-:|:-:|:--|"]
-        out += [f"| {r[0][0]} | {pretty_mode(r[0][1])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in maps]
-    else:
-        out.append(f"_No maps with {min_games}+ games yet._")
-
-    out += ["", "## 🦸 Brawlers", ""]
-    if brawlers:
-        out += ["| Brawler | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
-        out += [f"| {pretty_brawler(r[0])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in brawlers]
-    else:
-        out.append(f"_No brawlers with {min_games}+ games yet._")
-
-    out += ["", "## 🎯 Brawler win rate on each map", ""]
-    if pairs:
-        out += ["| Map | Brawler | Games | W-L-D | Win rate |", "|:--|:--|:-:|:-:|:--|"]
-        pairs.sort(key=lambda r: (r[0][0], -r[5], -r[1]))
-        out += [f"| {r[0][0]} | {pretty_brawler(r[0][1])} | {r[1]} | {wld(r)} | {md_rate(r[5])} |" for r in pairs]
-    else:
-        out.append(f"_No brawler/map pairs with {min_games}+ games yet._")
+    out += grouped_table(
+        "🗺️ By map", "Map / Brawler",
+        ranked_rows(stats["map"], min_games),
+        lambda k: f"{k[0]} <sub>{pretty_mode(k[1])}</sub>",
+        lambda k: [r for r in pairs if r[0][0] == k],
+        lambda k: pretty_brawler(k[1]),
+    )
+    out += grouped_table(
+        "🦸 By brawler", "Brawler / Map",
+        ranked_rows(stats["brawler"], min_games),
+        pretty_brawler,
+        lambda k: [r for r in pairs if r[0][1] == k],
+        lambda k: f"{k[0][0]} <sub>{pretty_mode(k[0][1])}</sub>",
+    )
 
     out.append("")
     return "\n".join(out)

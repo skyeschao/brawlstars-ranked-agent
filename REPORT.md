@@ -6,56 +6,43 @@
 
 > 🟢 ≥ 60% &nbsp; 🟡 50–59% &nbsp; 🔴 < 50% &nbsp;·&nbsp; maps/brawlers with fewer than 2 games are hidden.
 
-## ✨ Highlights
+## 🗺️ By map
 
-- **Best mode:** Bounty (67%, 6 games)
-- **Best map:** Hideout (100%, 2 games)
-- **Best brawler:** Fang (78%, 9 games)
-- **Struggling with:** Tick (20%, 5 games)
-
-## 🎮 Game modes
-
-| Mode | Games | W-L-D | Win rate |
+| Map / Brawler | Games | W-L-D | Win rate |
 |:--|:-:|:-:|:--|
-| Bounty | 6 | 4-2-0 | 🟢 **67%** `███████░░░` |
-| Gem Grab | 5 | 3-2-0 | 🟢 **60%** `██████░░░░` |
-| Heist | 7 | 4-3-0 | 🟡 **57%** `██████░░░░` |
-| Brawl Ball | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Knockout | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| **Hideout <sub>Bounty</sub>** | **2** | **2-0-0** | 🟢 **100%** `██████████` |
+| &emsp;↳ Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| **Undermine <sub>Gem Grab</sub>** | **2** | **2-0-0** | 🟢 **100%** `██████████` |
+| &emsp;↳ Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| **Kaboom Canyon <sub>Heist</sub>** | **3** | **2-1-0** | 🟢 **67%** `███████░░░` |
+| &emsp;↳ Colt | 3 | 2-1-0 | 🟢 **67%** `███████░░░` |
+| **Layer Cake <sub>Bounty</sub>** | **4** | **2-2-0** | 🟡 **50%** `█████░░░░░` |
+| &emsp;↳ Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| &emsp;↳ Tick | 2 | 0-2-0 | 🔴 **0%** `░░░░░░░░░░` |
+| **Bridge Too Far <sub>Heist</sub>** | **4** | **2-2-0** | 🟡 **50%** `█████░░░░░` |
+| &emsp;↳ Edgar | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
+| **Triple Dribble <sub>Brawl Ball</sub>** | **3** | **1-2-0** | 🔴 **33%** `███░░░░░░░` |
+| &emsp;↳ Fang | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| **Gem Fort <sub>Gem Grab</sub>** | **3** | **1-2-0** | 🔴 **33%** `███░░░░░░░` |
+| &emsp;↳ Carl | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| **Flowing Springs <sub>Knockout</sub>** | **3** | **1-2-0** | 🔴 **33%** `███░░░░░░░` |
+| &emsp;↳ Tick | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
 
-## 🗺️ Maps
+## 🦸 By brawler
 
-| Map | Mode | Games | W-L-D | Win rate |
-|:--|:--|:-:|:-:|:--|
-| Hideout | Bounty | 2 | 2-0-0 | 🟢 **100%** `██████████` |
-| Undermine | Gem Grab | 2 | 2-0-0 | 🟢 **100%** `██████████` |
-| Kaboom Canyon | Heist | 3 | 2-1-0 | 🟢 **67%** `███████░░░` |
-| Layer Cake | Bounty | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
-| Bridge Too Far | Heist | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
-| Triple Dribble | Brawl Ball | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Gem Fort | Gem Grab | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Flowing Springs | Knockout | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-
-## 🦸 Brawlers
-
-| Brawler | Games | W-L-D | Win rate |
+| Brawler / Map | Games | W-L-D | Win rate |
 |:--|:-:|:-:|:--|
-| Fang | 9 | 7-2-0 | 🟢 **78%** `████████░░` |
-| Colt | 3 | 2-1-0 | 🟢 **67%** `███████░░░` |
-| Edgar | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
-| Carl | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Tick | 5 | 1-4-0 | 🔴 **20%** `██░░░░░░░░` |
-
-## 🎯 Brawler win rate on each map
-
-| Map | Brawler | Games | W-L-D | Win rate |
-|:--|:--|:-:|:-:|:--|
-| Bridge Too Far | Edgar | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
-| Flowing Springs | Tick | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Gem Fort | Carl | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Hideout | Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
-| Kaboom Canyon | Colt | 3 | 2-1-0 | 🟢 **67%** `███████░░░` |
-| Layer Cake | Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
-| Layer Cake | Tick | 2 | 0-2-0 | 🔴 **0%** `░░░░░░░░░░` |
-| Triple Dribble | Fang | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
-| Undermine | Fang | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| **Fang** | **9** | **7-2-0** | 🟢 **78%** `████████░░` |
+| &emsp;↳ Layer Cake <sub>Bounty</sub> | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| &emsp;↳ Hideout <sub>Bounty</sub> | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| &emsp;↳ Undermine <sub>Gem Grab</sub> | 2 | 2-0-0 | 🟢 **100%** `██████████` |
+| &emsp;↳ Triple Dribble <sub>Brawl Ball</sub> | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| **Colt** | **3** | **2-1-0** | 🟢 **67%** `███████░░░` |
+| &emsp;↳ Kaboom Canyon <sub>Heist</sub> | 3 | 2-1-0 | 🟢 **67%** `███████░░░` |
+| **Edgar** | **4** | **2-2-0** | 🟡 **50%** `█████░░░░░` |
+| &emsp;↳ Bridge Too Far <sub>Heist</sub> | 4 | 2-2-0 | 🟡 **50%** `█████░░░░░` |
+| **Carl** | **3** | **1-2-0** | 🔴 **33%** `███░░░░░░░` |
+| &emsp;↳ Gem Fort <sub>Gem Grab</sub> | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| **Tick** | **5** | **1-4-0** | 🔴 **20%** `██░░░░░░░░` |
+| &emsp;↳ Flowing Springs <sub>Knockout</sub> | 3 | 1-2-0 | 🔴 **33%** `███░░░░░░░` |
+| &emsp;↳ Layer Cake <sub>Bounty</sub> | 2 | 0-2-0 | 🔴 **0%** `░░░░░░░░░░` |
