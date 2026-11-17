@@ -52,6 +52,7 @@
   .issues { font-size:12px; margin-top:2px; }
   .issue { padding:4px 8px; border-left:3px solid var(--warn); background:var(--panel2); border-radius:4px; margin-bottom:4px; }
   .issue.threat { border-color:var(--bad); }
+  .issue.risk { border-color:var(--muted); font-style:italic; }
 
   .pickbar { display:flex; gap:10px; align-items:center; margin-top:6px; }
   .pickbar .prompt { font-weight:600; white-space:nowrap; }
@@ -269,8 +270,8 @@ function render() {
 }
 
 function reasonClass(r) {
-  if (/^-|risky|counterable|second /.test(r)) return "neg";
-  if (/^\+|fills|counter for|they have no/.test(r)) return "pos";
+  if (/^-|risky|counterable|second |^nerfed/.test(r)) return "neg";
+  if (/^\+|fills|counter for|they have no|^covers|tier in|recommended|^buffed/.test(r)) return "pos";
   return "";
 }
 

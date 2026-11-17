@@ -1,0 +1,319 @@
+{
+ "_about": "Per-map knowledge. type (open/mixed/closed) shifts brawler priors: open favours long range, closed favours assassins/tanks. picks get a small bonus. break_walls is a rule of thumb (closed maps). Edit freely.",
+ "_updated": "2026-11-16 (Season 50 Ranked pool)",
+ "_sources": [
+  "type: smartdraftassistant.com (Oct 16 2026); unknown = null",
+  "picks 'ranked': brawltime.ninja/tier-list/ranked top-3 per map (Ranked-only, 7.2M battles, Nov 16)",
+  "picks 'mix': brawltime.ninja map pages (ladder+ranked mix, ladder-heavy picks like Damian/Starr Nova/Trunk removed) - lower confidence",
+  "most_banned: brawltime.ninja 'most banned in Ranked' per map"
+ ],
+ "Double Swoosh": {
+  "mode": "gemGrab",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "MR. P",
+   "BO",
+   "TARA"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 49%"
+ },
+ "Gem Fort": {
+  "mode": "gemGrab",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "BO",
+   "MR. P",
+   "BOLT"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 50%"
+ },
+ "Hard Rock Mine": {
+  "mode": "gemGrab",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "BO",
+   "MR. P",
+   "BOLT"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 52%"
+ },
+ "Undermine": {
+  "mode": "gemGrab",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "BOLT"
+  ],
+  "picks_source": "mix",
+  "most_banned": "MR. P 52%"
+ },
+ "Bridge Too Far": {
+  "mode": "heist",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "8-BIT",
+   "JESSIE",
+   "EVE"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MANDY 47%"
+ },
+ "Hot Potato": {
+  "mode": "heist",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "NITA",
+   "BIBI",
+   "EDGAR"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "RICO 42%"
+ },
+ "Kaboom Canyon": {
+  "mode": "heist",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "MELODIE",
+   "BIBI",
+   "NORI"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MELODIE 47%"
+ },
+ "Safe Zone": {
+  "mode": "heist",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "JESSIE",
+   "NORI",
+   "MICO"
+  ],
+  "picks_source": "mix",
+  "most_banned": "CHUCK 45%"
+ },
+ "Dry Season": {
+  "mode": "bounty",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "MR. P",
+   "BO",
+   "BOLT"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 62%"
+ },
+ "Hideout": {
+  "mode": "bounty",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "MR. P",
+   "BO",
+   "BOLT"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 59%"
+ },
+ "Layer Cake": {
+  "mode": "bounty",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "MR. P",
+   "BO",
+   "EDGAR"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 63%"
+ },
+ "Shooting Star": {
+  "mode": "bounty",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "BOLT",
+   "NAJIA",
+   "MR. P"
+  ],
+  "picks_source": "mix",
+  "most_banned": "MANDY 60%"
+ },
+ "Center Stage": {
+  "mode": "brawlBall",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "JACKY",
+   "BIBI",
+   "MR. P"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "RICO 63%"
+ },
+ "Pinball Dreams": {
+  "mode": "brawlBall",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "FRANK",
+   "MR. P",
+   "JACKY"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "LOU 45%"
+ },
+ "Sneaky Fields": {
+  "mode": "brawlBall",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "JACKY",
+   "EMZ",
+   "BIBI"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "LOU 41%"
+ },
+ "Triple Dribble": {
+  "mode": "brawlBall",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "LOU",
+   "EMZ"
+  ],
+  "picks_source": "mix",
+  "most_banned": "LOU 42%"
+ },
+ "Dueling Beetles": {
+  "mode": "hotZone",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "BO",
+   "BIBI",
+   "KENJI"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "LOU 63%"
+ },
+ "Open Business": {
+  "mode": "hotZone",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "CHUCK",
+   "BIBI",
+   "BO"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "LOU 64%"
+ },
+ "Parallel Plays": {
+  "mode": "hotZone",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "JUJU",
+   "HANK",
+   "BIBI"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "SHADE 47%"
+ },
+ "Ring of Fire": {
+  "mode": "hotZone",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "BO",
+   "EVE",
+   "ASH"
+  ],
+  "picks_source": "mix",
+  "most_banned": "LOU 66%"
+ },
+ "Belle's Rock": {
+  "mode": "knockout",
+  "type": "mixed",
+  "break_walls": false,
+  "picks": [
+   "MR. P",
+   "GROM",
+   "EDGAR"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 60%"
+ },
+ "Flaring Phoenix": {
+  "mode": "knockout",
+  "type": "closed",
+  "break_walls": true,
+  "picks": [
+   "MR. P",
+   "EDGAR",
+   "PEARL"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MR. P 62%"
+ },
+ "Flowing Springs": {
+  "mode": "knockout",
+  "type": null,
+  "break_walls": false,
+  "picks": [
+   "MR. P",
+   "GROM",
+   "BROCK"
+  ],
+  "picks_source": "ranked",
+  "most_banned": "MANDY 56%"
+ },
+ "Goldarm Gulch": {
+  "mode": "knockout",
+  "type": null,
+  "break_walls": false,
+  "picks": [
+   "PEARL",
+   "EDGAR",
+   "ROSA"
+  ],
+  "picks_source": "mix",
+  "most_banned": "MR. P 59%"
+ },
+ "New Horizons": {
+  "mode": "knockout",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "MR. P",
+   "PEARL",
+   "DOUG"
+  ],
+  "picks_source": "mix",
+  "most_banned": "MR. P 61%"
+ },
+ "Out in the Open": {
+  "mode": "knockout",
+  "type": "open",
+  "break_walls": false,
+  "picks": [
+   "COSMO",
+   "NAJIA",
+   "PEARL"
+  ],
+  "picks_source": "mix",
+  "most_banned": "MR. P 58%"
+ }
+}

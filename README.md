@@ -6,7 +6,7 @@ Tracks your Ranked games, keeps a live high-rank meta database, and gives you a 
 |---|---|---|
 | `bs_ranked.py` + **Sync battle log** workflow | Saves your Ranked battles to `battles.db` and rebuilds [`REPORT.md`](REPORT.md) (win rates by map and by brawler) | GitHub Actions, hourly |
 | `meta_collect.py` + **Collect meta** workflow | Crawls Legendary+ (rank 16+) players' battle logs. Stores picks, bans and results from the last 14 days in `meta.db` on the `meta-data` branch | GitHub Actions, every 6 h |
-| `app.py` + `draft.py` + `roles.json` | Local draft assistant: ban and pick suggestions, team holes, map meta | Your Mac |
+| `app.py` + `draft.py` + [`knowledge/`](knowledge/NOTES.md) | Local draft assistant: pick suggestions from this season's meta, counters, and team holes | Your Mac |
 
 ## Draft assistant on your Mac
 
@@ -33,25 +33,40 @@ Using it during a draft:
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
 5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
+   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could, like "Weak to assassin/dive ? Edgar, Nori still available".
 
 Options: `python3 app.py --min-rank 19` uses Masters+ games only, `--no-pull` stays offline, `--port 9000` changes the port.
 
 ### How picks are scored
 
-The score is roughly the brawler's expected win rate, adjusted for the draft:
-- **Map win rate.** This is smoothed toward its mode and overall win rate, so a 3‑0 on 3 games doesn't look like 100%.
-- **Counters and synergy.** These come from real head-to-head and same-team results in the meta data.
-- **Team needs per mode.**
-  - Brawl Ball: aggro and wall break.
-  - Gem Grab: control and aggro.
-  - Heist: high DPS and aggro.
-  - Bounty and Knockout: long range.
-  - Hot Zone: control and tank.
-- **Answers to enemy threats.** A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
-- **Blind-pick risk.** Throwers and assassins are penalized while the enemy still has picks to counter them, and so is anything the best remaining brawlers counter hard.
-- **Your comfort.** Your own Ranked record on that brawler is factored in.
+Two kinds of input:
+- **Researched knowledge** in [`knowledge/`](knowledge/NOTES.md): season tier lists and win rates (Masters+), counter matchups with reasons, map types and recommended picks, and brawler roles.
+- **Live data**: `meta.db` (high-rank Ranked games, refreshed every 6 h) and your own `battles.db`.
 
-Roles live in `roles.json`. Entries marked `"unsure": true` are best guesses; edit tags freely and press **Reload data**.
+Knowledge is the starting point and live data takes over as games pile up.
+
+The score is roughly the brawler's expected win rate, adjusted for the draft:
+1. **Strength on this map this season.**
+   - Start from the published Masters+ win rate or tier.
+   - Adjust for the mode tier, the map type (open maps favour long range; closed maps favour assassins and tanks), whether it's recommended on this map, and recent nerfs.
+   - Blend in real games from `meta.db`. A 3?0 on 3 games doesn't look like 100%.
+2. **Counters vs their picks and synergy with ours.** Uses the researched counter pairs (the reason is shown, e.g. "+4% vs Bolt (slow/freeze stops the roll)") plus real head-to-head results.
+3. **Team needs per mode.**
+   - Brawl Ball: aggro and wall break.
+   - Gem Grab: control and aggro.
+   - Heist: high DPS and aggro.
+   - Bounty: long range.
+   - Knockout: long range and a thrower counter.
+   - Hot Zone: control and tank.
+4. **Vulnerabilities.**
+   - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
+   - Before they pick a threat, it also **hedges**: if strong divers are still available and we have no anti-dive, anti-dive picks get a bonus ("covers assassin/dive (Edgar, Nori still open)").
+5. **Blind-pick risk.**
+   - Throwers and assassins are penalized while the enemy still has picks to counter them.
+   - So is anything the best remaining brawlers counter hard.
+6. **Your comfort.** Your own Ranked record on that brawler is factored in.
+
+Edit anything in `knowledge/` and press **Reload data**. [`knowledge/NOTES.md`](knowledge/NOTES.md) explains each file and how to refresh it for a new season.
 
 ## Report and data
 

@@ -1,0 +1,96 @@
+{
+  "_about": "This season's high-rank meta, used as the PRIOR for brawler strength. Live meta.db data gradually overrides it as games accumulate. tier: S/A/B/C; wr: published win rate (only where a source gave one). Refresh each season / balance patch.",
+  "_updated": "2026-11-16 (Season 50)",
+  "_sources": [
+    "Brawlzone Ranked Masters-Pro tier list, 7-day sample ~2.05M battles (Nov 16 2026) - win rates + per-mode tiers",
+    "BrawlMetrics Masters tier list, 2.0M picks (Nov 16 2026) - overall tiers",
+    "Official balance changes Nov 3 2026 + Nov 11 maintenance (via Fandom Version_History/2026)"
+  ],
+  "_merge_rule": "overall tier = judgement across Brawlzone + BrawlMetrics (S in one and A+ in the other -> S; S/A mixes -> A). wr = Brawlzone.",
+
+  "overall": {
+    "NORI": {"tier": "S", "wr": 0.548},
+    "CHUCK": {"tier": "S", "wr": 0.545},
+    "BOLT": {"tier": "S", "wr": 0.540},
+    "8-BIT": {"tier": "S", "wr": 0.537},
+    "EDGAR": {"tier": "S", "wr": 0.533},
+    "EMZ": {"tier": "S", "wr": 0.527},
+    "MR. P": {"tier": "S", "wr": 0.525},
+    "MELODIE": {"tier": "S", "wr": 0.514},
+    "ANGELO": {"tier": "S"},
+    "LOU": {"tier": "S"},
+    "RICO": {"tier": "A"},
+    "BROCK": {"tier": "A"},
+    "BO": {"tier": "A"},
+    "BIBI": {"tier": "A"},
+    "HANK": {"tier": "A"},
+    "SURGE": {"tier": "A"},
+    "SPIKE": {"tier": "A"},
+    "EL PRIMO": {"tier": "A"},
+    "TARA": {"tier": "A"},
+    "COLETTE": {"tier": "A"},
+    "PEARL": {"tier": "A"},
+    "WILLOW": {"tier": "A"},
+    "JUJU": {"tier": "A"},
+    "AMBER": {"tier": "A"},
+    "PIPER": {"tier": "A"},
+    "GRAY": {"tier": "A"},
+    "CHESTER": {"tier": "A"},
+    "MORTIS": {"tier": "A"},
+    "VINCE": {"tier": "A"},
+    "SPROUT": {"tier": "A"},
+    "MANDY": {"tier": "A"},
+    "SIRIUS": {"tier": "A"},
+    "COLT": {"tier": "B"},
+    "NAJIA": {"tier": "B"},
+    "STU": {"tier": "B"},
+    "SQUEAK": {"tier": "B"},
+    "BARLEY": {"tier": "B"}
+  },
+
+  "modes": {
+    "brawlBall": {
+      "EDGAR": {"tier": "S", "wr": 0.542}, "EL PRIMO": {"tier": "S", "wr": 0.560}, "EMZ": {"tier": "S"},
+      "ROSA": {"tier": "S"}, "BIBI": {"tier": "S"}, "HANK": {"tier": "S"}, "WILLOW": {"tier": "S"},
+      "LOU": {"tier": "S"}, "MR. P": {"tier": "S"}, "SPIKE": {"tier": "S"},
+      "SURGE": {"tier": "A"}, "RICO": {"tier": "A"}, "MELODIE": {"tier": "A"}, "SAM": {"tier": "A"}, "BULL": {"tier": "A"}
+    },
+    "gemGrab": {
+      "MR. P": {"tier": "S", "wr": 0.531}, "BOLT": {"tier": "S", "wr": 0.566}, "EMZ": {"tier": "S"},
+      "EDGAR": {"tier": "S"}, "SURGE": {"tier": "S"}, "TARA": {"tier": "S"}, "BIBI": {"tier": "S"},
+      "BO": {"tier": "A"}, "LOU": {"tier": "A"}, "JANET": {"tier": "A"}, "SPIKE": {"tier": "A"}, "ROSA": {"tier": "A"},
+      "TRUNK": {"tier": "A"}, "PEARL": {"tier": "A"}, "ASH": {"tier": "A"}, "EL PRIMO": {"tier": "A"},
+      "BULL": {"tier": "A"}, "MORTIS": {"tier": "A"}, "MELODIE": {"tier": "A"}
+    },
+    "heist": {
+      "NORI": {"tier": "S", "wr": 0.592}, "BIBI": {"tier": "S"}, "8-BIT": {"tier": "S", "wr": 0.546},
+      "CHUCK": {"tier": "S"}, "MELODIE": {"tier": "S"}, "BO": {"tier": "S"}, "ANGELO": {"tier": "S"},
+      "MR. P": {"tier": "S"}, "TARA": {"tier": "S"}, "COLETTE": {"tier": "S"},
+      "EMZ": {"tier": "A"}, "HANK": {"tier": "A"}, "NITA": {"tier": "A"}, "BARLEY": {"tier": "A"}, "COLT": {"tier": "A"}
+    },
+    "bounty": {
+      "MR. P": {"tier": "S", "wr": 0.538}, "BOLT": {"tier": "S", "wr": 0.563}, "EDGAR": {"tier": "S"},
+      "EMZ": {"tier": "A"}, "ANGELO": {"tier": "A"}, "VINCE": {"tier": "A"}, "SURGE": {"tier": "A"}, "MELODIE": {"tier": "A"},
+      "ALLI": {"tier": "B"}, "MORTIS": {"tier": "B"}, "BROCK": {"tier": "B"}
+    },
+    "hotZone": {
+      "CHUCK": {"tier": "S", "wr": 0.600}, "HANK": {"tier": "S", "wr": 0.581}, "BO": {"tier": "S"},
+      "TRUNK": {"tier": "S"}, "MR. P": {"tier": "S"}, "LOU": {"tier": "S"}, "JUJU": {"tier": "S"},
+      "BOLT": {"tier": "S"}, "EMZ": {"tier": "S"}, "AMBER": {"tier": "S"},
+      "SPIKE": {"tier": "A"}, "SURGE": {"tier": "A"}, "NORI": {"tier": "A"}, "SIRIUS": {"tier": "A"},
+      "MELODIE": {"tier": "A"}, "EDGAR": {"tier": "A"}, "STARR NOVA": {"tier": "A"}, "BARLEY": {"tier": "A"}, "GLOWY": {"tier": "A"}
+    },
+    "knockout": {
+      "EDGAR": {"tier": "S", "wr": 0.555}, "MR. P": {"tier": "S", "wr": 0.528}, "ANGELO": {"tier": "S", "wr": 0.532},
+      "PEARL": {"tier": "S", "wr": 0.519},
+      "BROCK": {"tier": "A"}, "SPROUT": {"tier": "A"}, "DOUG": {"tier": "A"}
+    }
+  },
+
+  "_nerfs_note": "Only the Nov 11 maintenance nerfs are applied (-1% prior). The Nov 3 changes are already reflected in the 7-day tier data.",
+  "nerfs": {
+    "VINCE": "Nov 11", "CHESTER": "Nov 11", "LOU": "Nov 11", "GALE": "Nov 11", "MR. P": "Nov 11",
+    "WENDY": "Nov 11", "AMBER": "Nov 11", "MANDY": "Nov 11"
+  },
+  "buffs": {}
+}

@@ -1,0 +1,1145 @@
+{
+ "_about": "Known counter matchups: counter beats target. Engine adds +4%/+3%/+2% (high/med/low confidence) as the PRIOR for that head-to-head; live meta.db matchup data takes over as games accumulate. 'why' is shown in the UI. Add/edit pairs freely.",
+ "_updated": "2026-11-16 (Season 50)",
+ "_sources": [
+  "BU = brawl-up.com/brawlers/<target> head-to-head win rates (ranked + high trophy, Nov 16 2026)",
+  "Confidence: high = n>=250 & >=58%; med = n>=100 & >=54%; low = otherwise",
+  "Reasons are kit-based inference; Lou/Gale/Vince look like counters to almost everyone - they are generically strong (and often banned)."
+ ],
+ "pairs": [
+  {
+   "counter": "LOU",
+   "target": "NORI",
+   "confidence": "high",
+   "why": "slow/freeze zone stops hook dive",
+   "source": "BU:nori 62.8% n329"
+  },
+  {
+   "counter": "GALE",
+   "target": "NORI",
+   "confidence": "high",
+   "why": "knockback + slow wide cone",
+   "source": "BU:nori 59.0% n301"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "NORI",
+   "confidence": "med",
+   "why": "burst up close kills diver",
+   "source": "BU:nori 57.4% n331"
+  },
+  {
+   "counter": "VINCE",
+   "target": "NORI",
+   "confidence": "med",
+   "why": "area DPS vs low-HP diver",
+   "source": "BU:nori 56.5% n257"
+  },
+  {
+   "counter": "LUMI",
+   "target": "NORI",
+   "confidence": "low",
+   "why": "mace double-hit + root, tiny sample",
+   "source": "BU:nori 57.4% n80"
+  },
+  {
+   "counter": "LOU",
+   "target": "CHUCK",
+   "confidence": "med",
+   "why": "slows, wins lane",
+   "source": "BU:chuck 55.7% n141"
+  },
+  {
+   "counter": "VINCE",
+   "target": "CHUCK",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:chuck 54.8% n109"
+  },
+  {
+   "counter": "MELODIE",
+   "target": "CHUCK",
+   "confidence": "low",
+   "why": "assassin dive on Heist safe damage",
+   "source": "BU:chuck 53.1% n210"
+  },
+  {
+   "counter": "BERRY",
+   "target": "CHUCK",
+   "confidence": "low",
+   "why": "healer/thrower sustain",
+   "source": "BU:chuck 54.7% n73"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BOLT",
+   "confidence": "high",
+   "why": "burst punishes rolling tank",
+   "source": "BU:bolt 77.2% n416"
+  },
+  {
+   "counter": "LOU",
+   "target": "BOLT",
+   "confidence": "high",
+   "why": "slow/freeze stops the roll",
+   "source": "BU:bolt 76.9% n399"
+  },
+  {
+   "counter": "GALE",
+   "target": "BOLT",
+   "confidence": "high",
+   "why": "knockback stops the roll",
+   "source": "BU:bolt 76.6% n325"
+  },
+  {
+   "counter": "MANDY",
+   "target": "BOLT",
+   "confidence": "high",
+   "why": "long-range burst on a tank",
+   "source": "BU:bolt 74.2% n858"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BOLT",
+   "confidence": "high",
+   "why": "turret DPS",
+   "source": "BU:bolt 71.7% n245"
+  },
+  {
+   "counter": "LOU",
+   "target": "8-BIT",
+   "confidence": "med",
+   "why": "slows, area pressure",
+   "source": "BU:eight_bit 57.3% n295"
+  },
+  {
+   "counter": "VINCE",
+   "target": "8-BIT",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:eight_bit 56.6% n338"
+  },
+  {
+   "counter": "GALE",
+   "target": "8-BIT",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:eight_bit 54.6% n253"
+  },
+  {
+   "counter": "LUMI",
+   "target": "8-BIT",
+   "confidence": "low",
+   "why": "mace pressure",
+   "source": "BU:eight_bit 56.1% n87"
+  },
+  {
+   "counter": "LOU",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "freeze/slow stops dive",
+   "source": "BU:edgar 81.3% n580"
+  },
+  {
+   "counter": "LOU",
+   "target": "EMZ",
+   "confidence": "high",
+   "why": "slow + area",
+   "source": "BU:emz 67.6% n898"
+  },
+  {
+   "counter": "VINCE",
+   "target": "EMZ",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:emz 63.9% n590"
+  },
+  {
+   "counter": "GALE",
+   "target": "EMZ",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:emz 60.7% n915"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "EMZ",
+   "confidence": "med",
+   "why": "DPS",
+   "source": "BU:emz 59.7% n217"
+  },
+  {
+   "counter": "COSMO",
+   "target": "EMZ",
+   "confidence": "med",
+   "why": "knockback gadget + zone",
+   "source": "BU:emz 61.3% n124"
+  },
+  {
+   "counter": "ASH",
+   "target": "MR. P",
+   "confidence": "high",
+   "why": "tank rage closes onto thrower",
+   "source": "BU:mr_p 63.8% n427"
+  },
+  {
+   "counter": "HANK",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "tank DPS",
+   "source": "BU:mr_p 56.0% n143"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "turret DPS",
+   "source": "BU:mr_p 55.5% n445"
+  },
+  {
+   "counter": "JUJU",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "thrower vs thrower",
+   "source": "BU:mr_p 53.8% n101"
+  },
+  {
+   "counter": "MOE",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "dig dive, fragments hit behind walls",
+   "source": "BU:mr_p 52.5% n113"
+  },
+  {
+   "counter": "LOU",
+   "target": "BO",
+   "confidence": "high",
+   "why": "slows, mines don't stop it",
+   "source": "BU:bo 71.8% n720"
+  },
+  {
+   "counter": "GALE",
+   "target": "BO",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:bo 69.5% n703"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BO",
+   "confidence": "high",
+   "why": "turret DPS",
+   "source": "BU:bo 67.6% n628"
+  },
+  {
+   "counter": "NANI",
+   "target": "BO",
+   "confidence": "high",
+   "why": "long-range burst",
+   "source": "BU:bo 63.5% n400"
+  },
+  {
+   "counter": "STU",
+   "target": "BO",
+   "confidence": "high",
+   "why": "fast dive burst",
+   "source": "BU:bo 63.0% n299"
+  },
+  {
+   "counter": "MR. P",
+   "target": "ANGELO",
+   "confidence": "med",
+   "why": "thrower out-ranges sniper",
+   "source": "BU:angelo 57.5% n320"
+  },
+  {
+   "counter": "GRAY",
+   "target": "ANGELO",
+   "confidence": "med",
+   "why": "portals/healer sustain",
+   "source": "BU:angelo 55.2% n254"
+  },
+  {
+   "counter": "PEARL",
+   "target": "ANGELO",
+   "confidence": "low",
+   "why": "high DPS",
+   "source": "BU:angelo 53.1% n206"
+  },
+  {
+   "counter": "LOU",
+   "target": "BIBI",
+   "confidence": "high",
+   "why": "slows tank",
+   "source": "BU:bibi 84.6% n940"
+  },
+  {
+   "counter": "VINCE",
+   "target": "BIBI",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:bibi 76.4% n622"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BIBI",
+   "confidence": "high",
+   "why": "burst",
+   "source": "BU:bibi 74.9% n345"
+  },
+  {
+   "counter": "VINCE",
+   "target": "HANK",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:hank 54.5% n96"
+  },
+  {
+   "counter": "LOU",
+   "target": "HANK",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:hank 52.6% n116"
+  },
+  {
+   "counter": "VINCE",
+   "target": "SURGE",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:surge 68.5% n513"
+  },
+  {
+   "counter": "LOU",
+   "target": "SURGE",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:surge 67.3% n683"
+  },
+  {
+   "counter": "MR. P",
+   "target": "SURGE",
+   "confidence": "high",
+   "why": "thrower from range",
+   "source": "BU:surge 63.7% n421"
+  },
+  {
+   "counter": "ASH",
+   "target": "SURGE",
+   "confidence": "med",
+   "why": "tank bulk",
+   "source": "BU:surge 62.5% n170"
+  },
+  {
+   "counter": "COSMO",
+   "target": "SURGE",
+   "confidence": "low",
+   "why": "knockback gadget",
+   "source": "BU:surge 61.3% n80"
+  },
+  {
+   "counter": "ASH",
+   "target": "SPIKE",
+   "confidence": "med",
+   "why": "tank closes distance",
+   "source": "BU:spike 62.1% n153"
+  },
+  {
+   "counter": "VINCE",
+   "target": "SPIKE",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:spike 61.1% n506"
+  },
+  {
+   "counter": "MR. P",
+   "target": "SPIKE",
+   "confidence": "high",
+   "why": "thrower",
+   "source": "BU:spike 60.8% n437"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "SPIKE",
+   "confidence": "med",
+   "why": "turret DPS",
+   "source": "BU:spike 59.0% n238"
+  },
+  {
+   "counter": "BELLE",
+   "target": "SPIKE",
+   "confidence": "low",
+   "why": "sniper range",
+   "source": "BU:spike 59.4% n96"
+  },
+  {
+   "counter": "LOU",
+   "target": "MELODIE",
+   "confidence": "high",
+   "why": "slows, wins lane",
+   "source": "BU:melodie 60.0% n983"
+  },
+  {
+   "counter": "GALE",
+   "target": "MELODIE",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:melodie 57.4% n965"
+  },
+  {
+   "counter": "MOE",
+   "target": "MELODIE",
+   "confidence": "med",
+   "why": "knockback on surfacing",
+   "source": "BU:melodie 57.1% n137"
+  },
+  {
+   "counter": "LUMI",
+   "target": "MELODIE",
+   "confidence": "med",
+   "why": "root/mace",
+   "source": "BU:melodie 56.6% n170"
+  },
+  {
+   "counter": "BUSTER",
+   "target": "MELODIE",
+   "confidence": "low",
+   "why": "shield tank",
+   "source": "BU:melodie 55.6% n64"
+  },
+  {
+   "counter": "LOU",
+   "target": "EL PRIMO",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:el_primo 73.8% n582"
+  },
+  {
+   "counter": "GALE",
+   "target": "EL PRIMO",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:el_primo 70.7% n566"
+  },
+  {
+   "counter": "VINCE",
+   "target": "EL PRIMO",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:el_primo 70.0% n446"
+  },
+  {
+   "counter": "COSMO",
+   "target": "EL PRIMO",
+   "confidence": "med",
+   "why": "knockback gadget",
+   "source": "BU:el_primo 66.2% n131"
+  },
+  {
+   "counter": "LUMI",
+   "target": "EL PRIMO",
+   "confidence": "med",
+   "why": "root/mace",
+   "source": "BU:el_primo 63.3% n144"
+  },
+  {
+   "counter": "LOU",
+   "target": "TARA",
+   "confidence": "med",
+   "why": "slows",
+   "source": "BU:tara 61.7% n179"
+  },
+  {
+   "counter": "GALE",
+   "target": "TARA",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:tara 59.8% n181"
+  },
+  {
+   "counter": "VINCE",
+   "target": "TARA",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:tara 59.0% n155"
+  },
+  {
+   "counter": "MR. P",
+   "target": "TARA",
+   "confidence": "med",
+   "why": "thrower",
+   "source": "BU:tara 58.4% n107"
+  },
+  {
+   "counter": "LOU",
+   "target": "COLETTE",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:colette 64.4% n838"
+  },
+  {
+   "counter": "GALE",
+   "target": "COLETTE",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:colette 61.1% n810"
+  },
+  {
+   "counter": "VINCE",
+   "target": "COLETTE",
+   "confidence": "high",
+   "why": "area DPS",
+   "source": "BU:colette 60.6% n522"
+  },
+  {
+   "counter": "COSMO",
+   "target": "COLETTE",
+   "confidence": "low",
+   "why": "knockback",
+   "source": "BU:colette 57.6% n93"
+  },
+  {
+   "counter": "HANK",
+   "target": "COLETTE",
+   "confidence": "low",
+   "why": "tank bulk vs % damage",
+   "source": "BU:colette 57.1% n102"
+  },
+  {
+   "counter": "GALE",
+   "target": "PEARL",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:pearl 55.1% n220"
+  },
+  {
+   "counter": "LOU",
+   "target": "PEARL",
+   "confidence": "med",
+   "why": "slows",
+   "source": "BU:pearl 54.7% n287"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "PEARL",
+   "confidence": "low",
+   "why": "turret DPS",
+   "source": "BU:pearl 55.5% n104"
+  },
+  {
+   "counter": "COLETTE",
+   "target": "PEARL",
+   "confidence": "low",
+   "why": "% damage",
+   "source": "BU:pearl 53.3% n229"
+  },
+  {
+   "counter": "AMBER",
+   "target": "PEARL",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:pearl 53.0% n327"
+  },
+  {
+   "counter": "VINCE",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:willow 56.6% n94"
+  },
+  {
+   "counter": "MAX",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "speed support",
+   "source": "BU:willow 53.7% n53"
+  },
+  {
+   "counter": "MINA",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "dash assassin",
+   "source": "BU:willow 53.5% n78"
+  },
+  {
+   "counter": "GUS",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "shield support",
+   "source": "BU:willow 52.6% n99"
+  },
+  {
+   "counter": "BROCK",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "long-range burst",
+   "source": "BU:willow 52.3% n68"
+  },
+  {
+   "counter": "ANGELO",
+   "target": "LOU",
+   "confidence": "low",
+   "why": "long-range, no real counter",
+   "source": "BU:lou 52.3% n192"
+  },
+  {
+   "counter": "COSMO",
+   "target": "LOU",
+   "confidence": "low",
+   "why": "zone/knockback",
+   "source": "BU:lou 50.2% n83"
+  },
+  {
+   "counter": "LOU",
+   "target": "JUJU",
+   "confidence": "low",
+   "why": "slows, near coin-flip",
+   "source": "BU:juju 51.9% n85"
+  },
+  {
+   "counter": "AMBER",
+   "target": "JUJU",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:juju 50.4% n76"
+  },
+  {
+   "counter": "LOU",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "mirror controller",
+   "source": "BU:gale 57.8% n81"
+  },
+  {
+   "counter": "VINCE",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:gale 53.0% n692"
+  },
+  {
+   "counter": "MOE",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "dig dive",
+   "source": "BU:gale 52.1% n209"
+  },
+  {
+   "counter": "LARRY & LAWRIE",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Larry & Lawrie thrower",
+   "source": "BU:gale 51.9% n89"
+  },
+  {
+   "counter": "LOU",
+   "target": "AMBER",
+   "confidence": "med",
+   "why": "slows",
+   "source": "BU:amber 57.0% n203"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "AMBER",
+   "confidence": "med",
+   "why": "turret DPS",
+   "source": "BU:amber 55.9% n566"
+  },
+  {
+   "counter": "VINCE",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:amber 53.3% n788"
+  },
+  {
+   "counter": "SPROUT",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "thrower walls",
+   "source": "BU:amber 53.0% n222"
+  },
+  {
+   "counter": "SPROUT",
+   "target": "VINCE",
+   "confidence": "low",
+   "why": "thrower walls",
+   "source": "BU:vince 52.1% n211"
+  },
+  {
+   "counter": "LOU",
+   "target": "VINCE",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:vince 51.8% n675"
+  },
+  {
+   "counter": "LOU",
+   "target": "MANDY",
+   "confidence": "high",
+   "why": "slows, closes range",
+   "source": "BU:mandy 75.7% n634"
+  },
+  {
+   "counter": "GALE",
+   "target": "MANDY",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:mandy 73.7% n306"
+  },
+  {
+   "counter": "VINCE",
+   "target": "RICO",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:rico 63.0% n146"
+  },
+  {
+   "counter": "MR. P",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "thrower",
+   "source": "BU:rico 57.5% n73"
+  },
+  {
+   "counter": "ASH",
+   "target": "BROCK",
+   "confidence": "high",
+   "why": "tank closes distance",
+   "source": "BU:brock 65.7% n273"
+  },
+  {
+   "counter": "GALE",
+   "target": "BROCK",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:brock 62.9% n705"
+  },
+  {
+   "counter": "COSMO",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "knockback gadget",
+   "source": "BU:brock 62.3% n216"
+  },
+  {
+   "counter": "LUMI",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "root/mace",
+   "source": "BU:brock 61.8% n156"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "NAJIA",
+   "confidence": "med",
+   "why": "turret DPS",
+   "source": "BU:najia 58.7% n160"
+  },
+  {
+   "counter": "MR. P",
+   "target": "NAJIA",
+   "confidence": "med",
+   "why": "thrower",
+   "source": "BU:najia 56.6% n451"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "NAJIA",
+   "confidence": "med",
+   "why": "burst",
+   "source": "BU:najia 55.3% n141"
+  },
+  {
+   "counter": "BERRY",
+   "target": "NAJIA",
+   "confidence": "low",
+   "why": "healer sustain",
+   "source": "BU:najia 54.9% n118"
+  },
+  {
+   "counter": "DOUG",
+   "target": "NAJIA",
+   "confidence": "low",
+   "why": "healer sustain",
+   "source": "BU:najia 54.8% n131"
+  },
+  {
+   "counter": "LOU",
+   "target": "SIRIUS",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:sirius 60.0% n358"
+  },
+  {
+   "counter": "MR. P",
+   "target": "SIRIUS",
+   "confidence": "med",
+   "why": "thrower",
+   "source": "BU:sirius 56.9% n214"
+  },
+  {
+   "counter": "ASH",
+   "target": "SIRIUS",
+   "confidence": "med",
+   "why": "tank bulk",
+   "source": "BU:sirius 56.5% n128"
+  },
+  {
+   "counter": "VINCE",
+   "target": "SIRIUS",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:sirius 56.2% n220"
+  },
+  {
+   "counter": "AMBER",
+   "target": "SIRIUS",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:sirius 55.8% n330"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "STARR NOVA",
+   "confidence": "med",
+   "why": "turret DPS",
+   "source": "BU:starr_nova 60.4% n153"
+  },
+  {
+   "counter": "LOU",
+   "target": "STARR NOVA",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:starr_nova 60.1% n359"
+  },
+  {
+   "counter": "ASH",
+   "target": "STARR NOVA",
+   "confidence": "med",
+   "why": "tank bulk",
+   "source": "BU:starr_nova 57.0% n127"
+  },
+  {
+   "counter": "GALE",
+   "target": "STARR NOVA",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:starr_nova 56.0% n368"
+  },
+  {
+   "counter": "NANI",
+   "target": "STARR NOVA",
+   "confidence": "low",
+   "why": "long-range burst",
+   "source": "BU:starr_nova 57.6% n88"
+  },
+  {
+   "counter": "LOU",
+   "target": "DAMIAN",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:damian 72.4% n259"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "DAMIAN",
+   "confidence": "high",
+   "why": "burst",
+   "source": "BU:damian 66.3% n277"
+  },
+  {
+   "counter": "GALE",
+   "target": "DAMIAN",
+   "confidence": "high",
+   "why": "knockback",
+   "source": "BU:damian 66.2% n249"
+  },
+  {
+   "counter": "VINCE",
+   "target": "DAMIAN",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:damian 59.4% n138"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "DAMIAN",
+   "confidence": "low",
+   "why": "turret DPS",
+   "source": "BU:damian 57.8% n80"
+  },
+  {
+   "counter": "VINCE",
+   "target": "TRUNK",
+   "confidence": "low",
+   "why": "area DPS, small sample",
+   "source": "BU:trunk 57.0% n64"
+  },
+  {
+   "counter": "LOU",
+   "target": "TRUNK",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:trunk 54.4% n54"
+  },
+  {
+   "counter": "AMBER",
+   "target": "TRUNK",
+   "confidence": "low",
+   "why": "area DPS",
+   "source": "BU:trunk 53.4% n69"
+  },
+  {
+   "counter": "COLETTE",
+   "target": "TRUNK",
+   "confidence": "low",
+   "why": "% damage",
+   "source": "BU:trunk 52.9% n56"
+  },
+  {
+   "counter": "LOU",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "freeze/slow stops dive",
+   "source": "BU:mortis 86.0% n478"
+  },
+  {
+   "counter": "MR. P",
+   "target": "SPROUT",
+   "confidence": "low",
+   "why": "thrower beats thrower",
+   "source": "BU:sprout 52.2% n281"
+  },
+  {
+   "counter": "GRAY",
+   "target": "SPROUT",
+   "confidence": "low",
+   "why": "portals",
+   "source": "BU:sprout 52.0% n233"
+  },
+  {
+   "counter": "NAJIA",
+   "target": "SPROUT",
+   "confidence": "low",
+   "why": "long-range poison",
+   "source": "BU:sprout 51.8% n344"
+  },
+  {
+   "counter": "LOU",
+   "target": "SPROUT",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:sprout 51.4% n210"
+  },
+  {
+   "counter": "ASH",
+   "target": "PIPER",
+   "confidence": "high",
+   "why": "tank closes distance",
+   "source": "BU:piper 74.4% n291"
+  },
+  {
+   "counter": "MR. P",
+   "target": "PIPER",
+   "confidence": "high",
+   "why": "thrower",
+   "source": "BU:piper 69.4% n260"
+  },
+  {
+   "counter": "LOU",
+   "target": "PIPER",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:piper 65.5% n662"
+  },
+  {
+   "counter": "GALE",
+   "target": "JANET",
+   "confidence": "med",
+   "why": "knockback",
+   "source": "BU:janet 59.9% n107"
+  },
+  {
+   "counter": "LOU",
+   "target": "JANET",
+   "confidence": "med",
+   "why": "slows",
+   "source": "BU:janet 58.9% n110"
+  },
+  {
+   "counter": "MR. P",
+   "target": "JANET",
+   "confidence": "med",
+   "why": "thrower",
+   "source": "BU:janet 58.1% n129"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "JANET",
+   "confidence": "med",
+   "why": "burst",
+   "source": "BU:janet 57.0% n136"
+  },
+  {
+   "counter": "VINCE",
+   "target": "ROSA",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:rosa 60.2% n101"
+  },
+  {
+   "counter": "GALE",
+   "target": "ROSA",
+   "confidence": "low",
+   "why": "knockback",
+   "source": "BU:rosa 59.4% n89"
+  },
+  {
+   "counter": "ASH",
+   "target": "ROSA",
+   "confidence": "low",
+   "why": "tank bulk",
+   "source": "BU:rosa 57.9% n73"
+  },
+  {
+   "counter": "LOU",
+   "target": "ROSA",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:rosa 56.6% n94"
+  },
+  {
+   "counter": "BROCK",
+   "target": "ROSA",
+   "confidence": "low",
+   "why": "long-range burst",
+   "source": "BU:rosa 55.1% n84"
+  },
+  {
+   "counter": "LOU",
+   "target": "ASH",
+   "confidence": "med",
+   "why": "slows",
+   "source": "BU:ash 54.9% n271"
+  },
+  {
+   "counter": "BELLE",
+   "target": "ASH",
+   "confidence": "low",
+   "why": "sniper range",
+   "source": "BU:ash 54.2% n114"
+  },
+  {
+   "counter": "LUMI",
+   "target": "ASH",
+   "confidence": "low",
+   "why": "mace/root",
+   "source": "BU:ash 54.0% n126"
+  },
+  {
+   "counter": "GRAY",
+   "target": "ASH",
+   "confidence": "low",
+   "why": "portals",
+   "source": "BU:ash 53.7% n280"
+  },
+  {
+   "counter": "VINCE",
+   "target": "BARLEY",
+   "confidence": "med",
+   "why": "area DPS",
+   "source": "BU:barley 59.4% n180"
+  },
+  {
+   "counter": "COSMO",
+   "target": "BARLEY",
+   "confidence": "low",
+   "why": "zone/knockback",
+   "source": "BU:barley 63.1% n64"
+  },
+  {
+   "counter": "GALE",
+   "target": "BARLEY",
+   "confidence": "low",
+   "why": "knockback",
+   "source": "BU:barley 54.1% n188"
+  },
+  {
+   "counter": "LOU",
+   "target": "BARLEY",
+   "confidence": "low",
+   "why": "slows",
+   "source": "BU:barley 53.7% n178"
+  },
+  {
+   "counter": "LOU",
+   "target": "SQUEAK",
+   "confidence": "high",
+   "why": "slows",
+   "source": "BU:squeak 63.1% n782"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "SQUEAK",
+   "confidence": "high",
+   "why": "turret DPS",
+   "source": "BU:squeak 60.0% n460"
+  },
+  {
+   "counter": "ASH",
+   "target": "SQUEAK",
+   "confidence": "med",
+   "why": "tank bulk",
+   "source": "BU:squeak 60.3% n127"
+  },
+  {
+   "counter": "SPROUT",
+   "target": "SQUEAK",
+   "confidence": "med",
+   "why": "thrower",
+   "source": "BU:squeak 57.8% n291"
+  },
+  {
+   "counter": "HANK",
+   "target": "SQUEAK",
+   "confidence": "low",
+   "why": "tank bulk",
+   "source": "BU:squeak 58.8% n90"
+  },
+  {
+   "counter": "LOU",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "slow/freeze vs fragile thrower",
+   "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  },
+  {
+   "counter": "COLETTE",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "% max-HP damage shreds tanks",
+   "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  },
+  {
+   "counter": "SHELLY",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "close-range burst + knockback Super vs tanks",
+   "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  },
+  {
+   "counter": "CORDELIUS",
+   "target": "EL PRIMO",
+   "confidence": "low",
+   "why": "shadow realm isolates tanks",
+   "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  },
+  {
+   "counter": "GALE",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "knockback + wall-hugging pressure vs thrower",
+   "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  }
+ ]
+}

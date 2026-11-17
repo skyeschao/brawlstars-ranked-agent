@@ -14,7 +14,10 @@ ROLES = {
     "LUCKY": {"class": "Damage Dealer", "tags": []},
     "F1": {"class": "Support", "tags": []}, "F2": {"class": "Support", "tags": []},
     "F3": {"class": "Support", "tags": []}, "F4": {"class": "Support", "tags": []},
+    "DIVER": {"class": "Assassin", "tags": ["assassin"]}, "DIVER2": {"class": "Assassin", "tags": ["assassin"]},
+    "GUARD": {"class": "Controller", "tags": ["anti_dive"]}, "BLANK": {"class": "Controller", "tags": []},
 }
+KNOWN = {"pairs": [{"counter": "PLAIN", "target": "TANKY", "confidence": "high", "why": "test reason"}]}
 
 
 class DraftTest(unittest.TestCase):
@@ -35,7 +38,10 @@ class DraftTest(unittest.TestCase):
         roles_path = os.path.join(self.tmp.name, "roles.json")
         with open(roles_path, "w") as f:
             json.dump(ROLES, f)
-        self.m = Meta(meta_db=meta_path, roles_path=roles_path, my_db=os.path.join(self.tmp.name, "none.db"))
+        with open(os.path.join(self.tmp.name, "counters.json"), "w") as f:
+            json.dump(KNOWN, f)
+        self.m = Meta(meta_db=meta_path, roles_path=roles_path, my_db=os.path.join(self.tmp.name, "none.db"),
+                      knowledge_dir=self.tmp.name)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -49,6 +55,21 @@ class DraftTest(unittest.TestCase):
         self.assertGreater(scores["COUNTER"]["score"], scores["PLAIN"]["score"])
         self.assertTrue(any("tank counter" in r for r in scores["COUNTER"]["reasons"]))
         self.assertIn("tank counter", " ".join(i["text"] for i in self.m.analyze([], ["TANKY"], "heist")["issues"]))
+
+    def test_known_counter_is_a_prior_with_reason(self):
+        self.assertGreater(self.m.counter("PLAIN", "TANKY"), 0.02)
+        self.assertLess(self.m.counter("TANKY", "PLAIN"), -0.02)
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", [], ["TANKY"], [], False, limit=20)}
+        self.assertTrue(any("test reason" in r for r in picks["PLAIN"]["reasons"]))
+
+    def test_hedges_against_open_dive_threat(self):
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN"], [], [], True, limit=20)}
+        self.assertGreater(picks["GUARD"]["score"], picks["BLANK"]["score"])
+        self.assertTrue(any(r.startswith("covers assassin/dive") for r in picks["GUARD"]["reasons"]))
+        r = self.m.draft("Safe Zone", ["PLAIN"], [], [], we_first=True)
+        self.assertIn("risk", [i["kind"] for i in r["analysis"]["us"]["issues"]])
+        r = self.m.draft("Safe Zone", ["PLAIN", "GUARD"], ["F1", "F2"], [], we_first=True)
+        self.assertNotIn("risk", [i["kind"] for i in r["analysis"]["us"]["issues"]])
 
     def test_snake_pick_order_and_unavailable(self):
         r = self.m.draft("Safe Zone", ["PLAIN"], [], ["TANKY"], we_first=True)
