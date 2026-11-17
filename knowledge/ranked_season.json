@@ -8,7 +8,7 @@
   "rank_mapping": "API tier indices: Legendary I\u2013III 16\u201318, Masters I\u2013III 19\u201321, Pro 22.",
   "data_branch": "ranked-season-50",
   "source": "Supercell battlelog API (existing RoyaleAPI transport proxy)",
-  "rotation_source": "https://gamgem.com/brawl-stars/ranked (season 50 wiki pool transcription; no aggregate win rates imported)",
+  "rotation_source": "Published season-50 table cross-checked against this season's official soloRanked records. Flowing Springs and Goldarm Gulch retained based on API records despite their omission from the published table.",
   "maps": {
     "Double Swoosh": "gemGrab",
     "Gem Fort": "gemGrab",
@@ -35,6 +35,14 @@
     "New Horizons": "knockout",
     "Out in the Open": "knockout",
     "Beach Ball": "brawlBall",
-    "Spiraling Out": "brawlBall"
+    "Spiraling Out": "brawlBall",
+    "Flowing Springs": "knockout",
+    "Goldarm Gulch": "knockout"
+  },
+  "rotation_evidence": {
+    "Flowing Springs": "Present in saved raw soloRanked records in battles.db this season",
+    "Goldarm Gulch": "Present in normalized soloRanked collector records this season",
+    "Beach Ball": "Published season pool; not observed in existing local sample",
+    "Spiraling Out": "Published season pool; not observed in existing local sample"
   }
 }

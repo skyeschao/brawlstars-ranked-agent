@@ -22,10 +22,11 @@ recover an entire season retrospectively; repeated collection builds coverage.
 **Research caveat (2026-11-17):** Season 50's Oct 15 start and Nov 19 rollover are
 provisional UTC date boundaries derived from published season information, not
 an official exact reset timestamp. Confirm the in-game timer and map pool before
-rollover. The configured 26-map allowlist follows the published season-50 table;
-cache-only maps Goldarm Gulch/Flowing Springs were removed and Beach Ball/Spiraling
-Out added. This corrects the previous map file, rather than treating every map
-seen in a mixed cache as Ranked rotation. The collector refuses to run outside
+rollover. The allowlist combines the published season-50 pool with maps confirmed by
+this season's official soloRanked records. Flowing Springs and Goldarm Gulch
+remain included because the API records contradict their omission from the
+published list. Beach Ball and Spiraling Out are listed but not yet observed
+in the initial local sample. No mixed-queue aggregate statistics are imported. The collector refuses to run outside
 the window rather than silently blending seasons. A new season requires a new
 configuration and data branch. Existing matches are not deleted on rollover.
 
