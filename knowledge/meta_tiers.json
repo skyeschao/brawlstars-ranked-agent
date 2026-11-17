@@ -87,6 +87,25 @@
     }
   },
 
+  "opening_priors": {
+    "season": "ranked-50",
+    "reviewed": "2026-11-17",
+    "basis": "User expert assessment of current opening flexibility; Buffie mechanics checked against official November notes. Small residual heuristics after map pick/ban pressure integration; not measured win-rate gains.",
+    "source": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+    "assumption": "Current competitive Buffie loadouts; individual ownership/equipment is not recorded in the saved roster.",
+    "brawlers": {
+      "LOU": {
+        "bonus": 0.005
+      },
+      "MR. P": {
+        "bonus": 0.005
+      },
+      "MANDY": {
+        "bonus": 0.005
+      }
+    }
+  },
+
   "_nerfs_note": "Only the Nov 11 maintenance nerfs are applied (-1% prior). The Nov 3 changes are already reflected in the 7-day tier data.",
   "nerfs": {
     "VINCE": "Nov 11", "CHESTER": "Nov 11", "LOU": "Nov 11", "GALE": "Nov 11", "MR. P": "Nov 11",

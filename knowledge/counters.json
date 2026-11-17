@@ -1,5 +1,5 @@
 {
- "_about": "Known counter matchups: counter beats target. Engine adds +4%/+3%/+2% (high/med/low confidence) as the PRIOR for that head-to-head; live meta.db matchup data takes over as games accumulate. 'why' is shown in the UI. Add/edit pairs freely.",
+ "_about": "Counter priors are heuristic draft-score points, not duel win rates. Disabled entries remain for audit and are ignored. Automatic mixed-source pairs are not used as mechanical priors; contextual team-result adjustments are capped.",
  "_updated": "2026-11-16",
  "_sources": [
   "BU = brawl-up.com/brawlers/<target> head-to-head win rates (ranked + high trophy, Nov 16 2026)",
@@ -181,28 +181,36 @@
    "target": "MR. P",
    "confidence": "high",
    "why": "tank rage closes onto thrower",
-   "source": "BU:mr_p 63.8% n427"
+   "source": "BU:mr_p 63.8% n427",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "HANK",
    "target": "MR. P",
    "confidence": "med",
    "why": "tank DPS",
-   "source": "BU:mr_p 56.0% n143"
+   "source": "BU:mr_p 56.0% n143",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "8-BIT",
    "target": "MR. P",
    "confidence": "med",
    "why": "turret DPS",
-   "source": "BU:mr_p 55.5% n445"
+   "source": "BU:mr_p 55.5% n445",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "JUJU",
    "target": "MR. P",
    "confidence": "low",
    "why": "thrower vs thrower",
-   "source": "BU:mr_p 53.8% n101"
+   "source": "BU:mr_p 53.8% n101",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "MOE",
@@ -251,7 +259,9 @@
    "target": "ANGELO",
    "confidence": "med",
    "why": "thrower out-ranges sniper",
-   "source": "BU:angelo 57.5% n320"
+   "source": "BU:angelo 57.5% n320",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "GRAY",
@@ -321,7 +331,9 @@
    "target": "SURGE",
    "confidence": "high",
    "why": "thrower from range",
-   "source": "BU:surge 63.7% n421"
+   "source": "BU:surge 63.7% n421",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "ASH",
@@ -356,7 +368,9 @@
    "target": "SPIKE",
    "confidence": "high",
    "why": "thrower",
-   "source": "BU:spike 60.8% n437"
+   "source": "BU:spike 60.8% n437",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "8-BIT",
@@ -468,7 +482,9 @@
    "target": "TARA",
    "confidence": "med",
    "why": "thrower",
-   "source": "BU:tara 58.4% n107"
+   "source": "BU:tara 58.4% n107",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "LOU",
@@ -699,7 +715,9 @@
    "target": "RICO",
    "confidence": "low",
    "why": "thrower",
-   "source": "BU:rico 57.5% n73"
+   "source": "BU:rico 57.5% n73",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "ASH",
@@ -741,7 +759,9 @@
    "target": "NAJIA",
    "confidence": "med",
    "why": "thrower",
-   "source": "BU:najia 56.6% n451"
+   "source": "BU:najia 56.6% n451",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "CHESTER",
@@ -776,7 +796,9 @@
    "target": "SIRIUS",
    "confidence": "med",
    "why": "thrower",
-   "source": "BU:sirius 56.9% n214"
+   "source": "BU:sirius 56.9% n214",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "ASH",
@@ -909,7 +931,9 @@
    "target": "SPROUT",
    "confidence": "low",
    "why": "thrower beats thrower",
-   "source": "BU:sprout 52.2% n281"
+   "source": "BU:sprout 52.2% n281",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "GRAY",
@@ -944,7 +968,9 @@
    "target": "PIPER",
    "confidence": "high",
    "why": "thrower",
-   "source": "BU:piper 69.4% n260"
+   "source": "BU:piper 69.4% n260",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "LOU",
@@ -972,7 +998,9 @@
    "target": "JANET",
    "confidence": "med",
    "why": "thrower",
-   "source": "BU:janet 58.1% n129"
+   "source": "BU:janet 58.1% n129",
+   "disabled": true,
+   "audit_note": "Nov 17: invalid thrower classification or generic DPS rationale; pooled results do not establish this mechanical counter."
   },
   {
    "counter": "CHESTER",

@@ -1,10 +1,10 @@
-"""Fill knowledge/counters.json with head-to-head counters for every brawler.
+"""Import opposing-team matchup research into knowledge/counters.json (not duels).
 
 Crawls brawl-up.com/brawlers/<slug> (allowed by its robots.txt). Each page lists
-"Who beats X", "Who X beats" and "X vs popular picks" with head-to-head win rates
+"Who beats X", "Who X beats" and "X vs popular picks" with opposing-team win rates
 from ranked + high-trophy games.
 
-Raw head-to-head rates mostly measure overall strength (Lou "beats" nearly everyone),
+Raw opposing-team rates mostly measure overall strength (Lou "beats" nearly everyone),
 and the engine already accounts for strength, so a matchup only becomes a counter
 pair when the counter wins it AND does better than both brawlers' overall strength
 predicts. Strength = average result vs the page's "popular picks" (that list is
@@ -147,7 +147,7 @@ def main():
         if (a, b) in taken or (b, a) in taken:
             continue
         auto.append({"counter": a, "target": b, "confidence": confidence(edge, n),
-                     "why": f"{a.title()} wins {w:.0f}% of {n:,} head-to-head games",
+                     "why": f"Teams with {a.title()} won {w:.0f}% of {n:,} opposing-team observations (mixed source; not duels)",
                      "source": f"BU:{slug} {w:.1f}% n{n} edge+{edge:g}", "auto": True})
     pairs = manual + auto
 

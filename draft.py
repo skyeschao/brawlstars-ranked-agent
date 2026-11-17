@@ -26,9 +26,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWLEDGE = os.path.join(HERE, "knowledge")
 
 # Your main: never put in the 3 suggestion boxes; the UI shows a dedicated spotlight panel for it instead.
-SPOTLIGHT = "FANG"
+SPOTLIGHT = "AUTO"
 # Ranked only lets you play brawlers at this power level; suggestions for your team skip the rest.
 MIN_POWER = 11
+MIN_PICK_GAMES = 100
+MIN_PICK_RATE = 0.01
+MIN_MATCHUP_GAMES = 100
+MATCHUP_DATA_CAP = 0.01
+MIN_META_MATCHES = 100
+MAX_META_BONUS = 0.04
 RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
 
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
@@ -38,6 +44,7 @@ TAG_LABELS = {
     "aggro": "aggro", "tank": "tank", "assassin": "assassin/dive", "anti_tank": "tank counter",
     "anti_dive": "dive counter", "thrower": "thrower", "anti_thrower": "thrower counter",
     "wall_break": "wall break", "long_range": "long range", "control": "area control",
+    "spawn_pressure": "persistent spawns", "piercing": "piercing attacks",
     "support": "support/heal", "high_dps": "high DPS", "burst": "burst",
 }
 MODE_NAMES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist", "bounty": "Bounty",
@@ -45,7 +52,8 @@ MODE_NAMES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist"
 
 # What each mode needs on a team: (tag, why).
 MODE_NEEDS = {
-    "brawlBall": [("aggro", "an aggro to push and score"), ("wall_break", "wall break to open the goal")],
+    "brawlBall": [("aggro", "an aggro to push and score"), ("wall_break", "wall break to open the goal"),
+                  ("control", "control midfield and ball routes")],
     "gemGrab": [("control", "mid control to hold gems"), ("aggro", "an aggro to win gems back")],
     "heist": [("high_dps", "safe damage"), ("aggro", "an aggro to regain control")],
     "bounty": [("long_range", "long range to farm stars safely")],
@@ -101,7 +109,8 @@ def _clamp(x, lo=0.44, hi=0.58):
 
 class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
-                 knowledge_dir=None, spotlight=SPOTLIGHT, min_power=MIN_POWER):
+                 knowledge_dir=None, spotlight=SPOTLIGHT, min_power=MIN_POWER,
+                 min_pick_games=MIN_PICK_GAMES, min_pick_rate=MIN_PICK_RATE):
         self.meta_db = meta_db or os.path.join(HERE, "meta.db")
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
         self.roles_path = roles_path or os.path.join(self.knowledge_dir, "roles.json")
@@ -109,6 +118,8 @@ class Meta:
         self.my_tag = my_tag
         self.min_rank = min_rank
         self.min_power = min_power
+        self.min_pick_games = min_pick_games
+        self.min_pick_rate = min_pick_rate
         self.spotlight_setting = (spotlight or "").upper()
         self.reload()
 
@@ -119,6 +130,7 @@ class Meta:
         self.roles = up(_load_json(self.roles_path, {}))
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
+        self.opening_priors = tiers.get("opening_priors", {})
         self.tier_overall = up(tiers.get("overall", {}))
         self.tier_mode = {m: up(v) for m, v in tiers.get("modes", {}).items()}
         self.balance = {}
@@ -127,8 +139,13 @@ class Meta:
                 self.balance[name] = (kind, note)
 
         self.pairs = {}
+        self.auto_pairs = set()
         for p in _load_json(os.path.join(self.knowledge_dir, "counters.json"), {}).get("pairs", []):
+            if p.get("disabled"):
+                continue
             key = (p["counter"].upper(), p["target"].upper())
+            if p.get("auto"):
+                self.auto_pairs.add(key)
             self.pairs[key] = (PAIR_DELTA.get(p.get("confidence", "med"), 0.03), p.get("why", ""))
 
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
@@ -145,6 +162,7 @@ class Meta:
         self.g_map = Counter(); self.w_map = Counter()
         self.bans_map = Counter()
         self.g_vs = Counter(); self.w_vs = Counter()
+        self.g_vs_map = Counter(); self.w_vs_map = Counter()
         self.g_with = Counter(); self.w_with = Counter()
         self.map_games = Counter(); self.mode_games = Counter()
         self.t_n = Counter(); self.t_w = Counter()  # teams fielding a threat / their wins, keyed (scope, threat)
@@ -234,6 +252,7 @@ class Meta:
                 self.g_map[(map_, x)] += 1; self.w_map[(map_, x)] += s
                 for y in enemy:
                     self.g_vs[(x, y)] += 1; self.w_vs[(x, y)] += s
+                    self.g_vs_map[(map_, x, y)] += 1; self.w_vs_map[(map_, x, y)] += s
                 for y in team:
                     if y != x:
                         self.g_with[(x, y)] += 1; self.w_with[(x, y)] += s
@@ -294,17 +313,60 @@ class Meta:
             self._cache[key] = self._smooth(self.w_map[(map_, x)], self.g_map[(map_, x)], prior, K_MAP)
         return self._cache[key]
 
-    def counter(self, x, y):
-        """How much better x does vs y than both brawlers' overall strength predicts (knowledge prior + data)."""
-        key = ("c", x, y)
+    def counter(self, x, y, map_=None):
+        """Mechanical priors plus a small, contextual opposing-team association.
+
+        These results are not isolated duels. Mixed-source automatic pairs are
+        retained for reference but cannot establish a mechanical counter.
+        """
+        key = ("c", x, y, map_)
         if key not in self._cache:
-            known = self.pairs.get((x, y), (0.0,))[0] - self.pairs.get((y, x), (0.0,))[0]
-            expected = self.wr_global(x) - (self.wr_global(y) - 0.5)
-            self._cache[key] = self._smooth(self.w_vs[(x, y)], self.g_vs[(x, y)], expected + known, K_PAIR) - expected
+            known = sum(sign * self.pairs.get(pair, (0.0,))[0]
+                        for pair, sign in (((x, y), 1), ((y, x), -1)) if pair not in self.auto_pairs)
+            if map_ is not None:
+                games, wins = self.g_vs_map[(map_, x, y)], self.w_vs_map[(map_, x, y)]
+                expected = self.wr_map(x, map_) - self.wr_map(y, map_) + 0.5
+            else:
+                games, wins = self.g_vs[(x, y)], self.w_vs[(x, y)]
+                expected = self.wr_global(x) - self.wr_global(y) + 0.5
+            adjustment = 0.0
+            if games >= MIN_MATCHUP_GAMES:
+                residual = (wins - games * expected) / (games + K_PAIR)
+                adjustment = max(-MATCHUP_DATA_CAP, min(MATCHUP_DATA_CAP, residual))
+            self._cache[key] = known + adjustment
         return self._cache[key]
 
+    def matchup_edge(self, x, y, map_):
+        """Apply the same known kit disadvantages to current and future enemies."""
+        edge = self.counter(x, y, map_)
+        tags, theirs = self.tags(x), self.tags(y)
+        if "tank" in tags and "anti_tank" in theirs:
+            edge = min(edge, -0.04)
+        if "assassin" in tags and "anti_dive" in theirs:
+            edge = min(edge, -0.05)
+        return edge
+
+    def counter_coverage(self, x, map_, pool):
+        """Weighted share of the available enemy pool with a strong answer.
+
+        This is an exposure proxy, not the probability of an enemy counterpick.
+        """
+        weighted = [(self.meta_pressure(y, map_)["pick_rate_when_available"],
+                     self.matchup_edge(x, y, map_)) for y in pool if y != x]
+        total = sum(weight for weight, _ in weighted)
+        return sum(weight for weight, edge in weighted if edge <= -0.025) / total if total else 0.0
+
+    def counter_explanation(self, x, y, edge=None):
+        for pair, label in (((x, y), f"{pretty(x)} pressures {pretty(y)}"),
+                            ((y, x), f"{pretty(y)} pressures {pretty(x)}")):
+            if edge is not None and ((edge < 0 and pair == (x, y)) or (edge > 0 and pair == (y, x))):
+                continue
+            if pair in self.pairs and pair not in self.auto_pairs:
+                return label + (f": {self.pairs[pair][1]}" if self.pairs[pair][1] else "")
+        return "small opposing-team association; not a duel win rate"
+
     def wr_vs(self, x, y):
-        """Estimated win rate of x when facing y (overall strength of both + matchup)."""
+        """Strength baseline plus association; not an isolated-duel probability."""
         return self.wr_global(x) - (self.wr_global(y) - 0.5) + self.counter(x, y)
 
     def synergy(self, x, y):
@@ -318,6 +380,30 @@ class Meta:
     def ban_rate(self, x, map_):
         n = self.map_games[map_]
         return self.bans_map[(map_, x)] / n if n else 0.0
+
+    def meta_pressure(self, x, map_):
+        """Smoothed map contest signal; pick rate is conditional on not being banned.
+
+        Match frequency is distinct from the team-share recommendation gate.
+        Popularity/ban pressure is a bounded heuristic, not a win probability.
+        """
+        matches = self.map_games[map_]
+        bans = min(matches, max(0, self.bans_map[(map_, x)]))
+        available = max(0, matches - bans)
+        picks = min(available, max(0, self.g_map[(map_, x)]))
+        ban_rate = bans / matches if matches else 0.0
+        available_rate = picks / available if available else 0.0
+        # Zero-centered smoothing prevents tiny samples or tiny availability
+        # denominators from fabricating a high-confidence contested pick.
+        pressure = 0.06 * bans / (matches + 200) + 0.02 * picks / (available + 100)
+        bonus = min(MAX_META_BONUS, pressure) if matches >= MIN_META_MATCHES else 0.0
+        return {"matches": matches, "bans": bans, "available_matches": available,
+                "ban_rate": ban_rate, "pick_rate_when_available": available_rate,
+                "bonus": bonus}
+
+    def meta_bonus(self, x, map_, team, enemy):
+        phase_weight = 1.0 if not team and not enemy else 0.5
+        return self.meta_pressure(x, map_)["bonus"] * phase_weight
 
     def tags(self, x):
         return set(self.roles.get(x, {}).get("tags", []))
@@ -343,7 +429,7 @@ class Meta:
     def likely_pool(self, map_, unavailable, n=15):
         """The brawlers the enemy is most likely to pick next: strongest + most popular still available."""
         pool = [y for y in self.all_brawlers() if y not in unavailable]
-        pool.sort(key=lambda y: -(self.wr_map(y, map_) + 0.3 * self.pick_rate(y, map_)))
+        pool.sort(key=lambda y: -(self.wr_map(y, map_) + 0.15 * self.meta_pressure(y, map_)["pick_rate_when_available"]))
         return pool[:n]
 
     def threat_level(self, threat, map_):
@@ -412,15 +498,24 @@ class Meta:
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
 
+    def opening_bonus(self, x, team, enemy):
+        """Season-scoped expert opener prior, before either team is known."""
+        if team or enemy or not self.season or self.opening_priors.get("season") != self.season["id"]:
+            return 0.0
+        profile = self.opening_priors.get("brawlers", {}).get(x, {})
+        return max(0.0, min(0.01, float(profile.get("bonus", 0))))
+
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False):
         mode = self.map_mode.get(map_)
         tags = self.tags(x)
         reasons = []
 
         # 1. How strong x is on this map this season.
-        score = base = self.wr_map(x, map_)
+        base = self.wr_map(x, map_)
         n = self.g_map[(map_, x)]
-        reasons.append(f"{base:.0%} est. win rate here ({n} high-rank games)")
+        # Confidence discounts optimistic estimates even after the eligibility gate.
+        score = 0.5 + (base - 0.5) * n / (n + MIN_PICK_GAMES)
+        reasons.append(f"{base:.0%} estimated map win rate ({n} appearances; on {self.pick_rate(x, map_):.1%} of teams)")
         t = self.mode_tier(x, mode).get("tier")
         if t in ("S", "A"):
             reasons.append(f"{t} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
@@ -430,18 +525,43 @@ class Meta:
             kind, note = self.balance[x]
             reasons.append(f"{'nerfed' if kind == 'nerf' else 'buffed'} {note}")
 
+        pressure = self.meta_pressure(x, map_)
+        meta = self.meta_bonus(x, map_, team, enemy)
+        if meta:
+            score += meta
+            reasons.append(f"+{meta * 100:.1f} draft pts: map contest pressure "
+                           f"({pressure['ban_rate']:.0%} banned; "
+                           f"{pressure['pick_rate_when_available']:.0%} picked when available)")
+
+        opener = self.opening_bonus(x, team, enemy)
+        if opener:
+            score += opener
+            reasons.append(f"+{opener * 100:.1f} draft pts: season-reviewed opener priority (assumes Buffie loadout)")
+
         # 2. Matchups vs the brawlers they already picked; synergy with ours.
         for e in enemy:
-            c = self.counter(x, e)
+            c = self.matchup_edge(x, e, map_)
+            enemy_tags = self.tags(e)
+            disadvantage = None
+            if "tank" in tags and "anti_tank" in enemy_tags:
+                c = min(c, -0.04)
+                disadvantage = f"{pretty(e)} has anti-tank tools"
+            if "assassin" in tags and "anti_dive" in enemy_tags:
+                c = min(c, -0.05)
+                disadvantage = f"{pretty(e)} punishes dives"
             score += c
             if abs(c) >= 0.008:
-                why = self.pairs.get((x, e), self.pairs.get((e, x), (0, "")))[1]
-                reasons.append(f"{'+' if c > 0 else ''}{c:.0%} vs {pretty(e)}" + (f" ({why})" if why else ""))
+                why = disadvantage or self.counter_explanation(x, e, c)
+                reasons.append(f"{c * 100:+.1f} draft pts vs {pretty(e)} ({why})")
+        spawners = [e for e in enemy if "spawn_pressure" in self.tags(e)]
+        if spawners and "piercing" in tags:
+            score += 0.02
+            reasons.append("+2.0 draft pts: piercing attacks clear spawns without blocking lane damage")
         for a in team:
             s = 0.5 * self.synergy(x, a)
             score += s
             if abs(s) >= 0.006:
-                reasons.append(f"{'+' if s > 0 else ''}{s:.0%} synergy with {pretty(a)}")
+                reasons.append(f"{s * 100:+.1f} draft pts synergy with {pretty(a)}")
 
         # 3. Team needs for the mode and answers to threats (ours vs theirs).
         have = Counter(t for a in team for t in self.tags(a))
@@ -479,11 +599,15 @@ class Meta:
 
         # 4. Counter-pick risk while the enemy still has picks to answer x.
         if enemy_left > 0:
-            for t, w in (("thrower", 0.012), ("assassin", 0.006)):
-                if t in tags:
+            for t, w in (("thrower", 0.015), ("assassin", 0.02), ("tank", 0.012 if safe_pick else 0.0)):
+                if t in tags and w:
                     score -= w * enemy_left
                     reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]})")
-            worst = sorted((self.counter(x, y), y) for y in (pool if safe_pick else pool[:12]) if y != x)[:2]
+            def exposure(y):
+                # Unknown future picks matter in proportion to their map frequency.
+                weight = min(1.0, self.meta_pressure(y, map_)["pick_rate_when_available"] / 0.10) if safe_pick and self.map_games[map_] else 1.0
+                return self.matchup_edge(x, y, map_) * weight
+            worst = sorted((exposure(y), y) for y in (pool if safe_pick else pool[:12]) if y != x)[:2]
             risk = min((c for c, _ in worst), default=0) if safe_pick else sum(c for c, _ in worst) / max(1, len(worst))
             if risk < 0:
                 # If they pick after all our remaining picks, their last pick sees x and can hard-counter it
@@ -493,6 +617,15 @@ class Meta:
                     reasons.append("counterable by " + ", ".join(pretty(y) for c, y in worst if c < -0.005)
                                    + (" (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""))
 
+            coverage = self.counter_coverage(x, map_, pool)
+            # Favor flexible first picks; counter exposure fades as enemy picks
+            # become visible, leaving narrow counters valuable later in the draft.
+            breadth_penalty = 0.12 * coverage * min(enemy_left, 3) / 3
+            if breadth_penalty:
+                score -= breadth_penalty
+                reasons.append(f"-{breadth_penalty * 100:.1f} draft pts: multiple available answers "
+                               f"({coverage:.0%} of frequency-weighted enemy pool)")
+
         # 5. Your own comfort on x.
         if use_mine and x in self.my:
             g, wins = self.my[x]
@@ -500,21 +633,72 @@ class Meta:
             reasons.append(f"you: {int(wins)}-{g - int(wins)} on {pretty(x)}")
         return score, reasons
 
-    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True):
+    def favorable_matchups(self, x, enemy, map_):
+        """Lane hints from enabled matchup knowledge and shared kit mechanics.
+
+        A small team-result association alone is insufficient for a strong label.
+        Known disadvantages take precedence over broad role advantages.
+        """
+        tags, favorable = self.tags(x), []
+        for y in dict.fromkeys(enemy):
+            theirs = self.tags(y)
+            if (("tank" in tags and "anti_tank" in theirs)
+                    or ("assassin" in tags and "anti_dive" in theirs)):
+                continue
+            edge = self.counter(x, y, map_)
+            if edge <= -0.02:
+                continue
+            role_answer = any(threat in theirs and answer in tags for threat, answer, _ in THREATS)
+            clears_spawns = "spawn_pressure" in theirs and "piercing" in tags
+            if edge >= 0.02 or role_answer or clears_spawns:
+                favorable.append(y)
+        return favorable
+
+    def pick_evidence(self, x, map_):
+        games, rate = self.g_map[(map_, x)], self.pick_rate(x, map_)
+        available_rate = self.meta_pressure(x, map_)["pick_rate_when_available"] / 2
+        return {"eligible": games >= self.min_pick_games and available_rate >= self.min_pick_rate,
+                "games": games, "pick_rate": rate, "available_team_pick_rate": available_rate,
+                "min_games": self.min_pick_games, "min_pick_rate": self.min_pick_rate}
+
+    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True, require_evidence=True):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
         enemy_left = 3 - len(enemy)
-        pool = self.likely_pool(map_, unavailable, n=25 if not order_known else 15)
+        pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         out = []
         for x in self.all_brawlers():
-            if x in unavailable or x in exclude:
+            if x in unavailable or x in exclude or (require_evidence and not self.pick_evidence(x, map_)["eligible"]):
                 continue
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known)
-            out.append({"brawler": x, "score": s, "reasons": reasons})
-        out.sort(key=lambda r: -r["score"])
+            out.append({"brawler": x, "score": s, "reasons": reasons, "strong_into": self.favorable_matchups(x, enemy, map_), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_)})
+        out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
+
+    def ranked_playable(self, name):
+        """Favorites require a confirmed Power 11+ roster entry, even in debug mode."""
+        return self.roster.get(name, 0) >= MIN_POWER
+
+    def favorite_ratings(self, map_, team, enemy, bans, we_first, favorites, order_known=True):
+        """Power 11+ favorites get diagnostic ratings without map-evidence gates."""
+        known = set(self.all_brawlers())
+        names = list(dict.fromkeys(x.upper() for x in favorites if isinstance(x, str) and x.upper() in known and x.upper() != self.spotlight_name and self.ranked_playable(x.upper())))
+        unavailable = self.unplayable()
+        scored = self.suggest_picks(map_, team, enemy, bans, we_first, limit=None,
+                                    exclude=known - set(names), order_known=order_known,
+                                    require_evidence=False) if len(team) < 3 and names else []
+        by_name = {row["brawler"]: row for row in scored}
+        result = []
+        for name in names:
+            status = "banned" if name in bans else "ours" if name in team else "theirs" if name in enemy else "complete" if len(team) >= 3 else "available"
+            row = dict(by_name.get(name, {"brawler": name, "score": None, "strong_into": [],
+                                          "evidence": self.pick_evidence(name, map_)}))
+            row.update(status=status, playable=name not in unavailable,
+                       power=self.roster.get(name) if self.roster else None)
+            result.append(row)
+        return result
 
     def unplayable(self):
         """Brawlers you can't take into Ranked (not owned or below MIN_POWER). Empty until the roster is synced."""
@@ -543,7 +727,7 @@ class Meta:
             "bans": self.suggest_bans(map_, unavailable),
             "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
                                        exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
-            "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
+            "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
             "threats": self.threat_levels(map_),
@@ -560,16 +744,17 @@ class Meta:
         return {"games": len(games), "wins": wins, "losses": losses, "draws": len(games) - wins - losses}
 
     def personal_records(self):
-        """Selected account's saved Ranked record, across all brawlers, by mode/map."""
+        """Selected account's saved Ranked record; map rows are limited to this rotation."""
+        rotation = {row["name"]: row["mode"] for row in self.maps()}
         catalog = defaultdict(set)
-        for row in self.maps():
-            catalog[row["mode"]].add(row["name"])
+        for name, mode in rotation.items():
+            catalog[mode].add(name)
         by_mode, by_map = defaultdict(list), defaultdict(list)
         for game in self.my_games:
             mode, map_ = game["mode"] or "unknown", game["map"] or "Unknown map"
-            catalog[mode].add(map_)
             by_mode[mode].append(game)
-            by_map[(mode, map_)].append(game)
+            if rotation.get(map_) == mode:
+                by_map[(mode, map_)].append(game)
         return [{"mode": mode, "record": self.record(by_mode[mode]),
                  "maps": [{"name": name, "record": self.record(by_map[(mode, name)])}
                           for name in sorted(catalog[mode])]}
@@ -591,12 +776,22 @@ class Meta:
                                         exclude=self.unplayable() - {x}, order_known=order_known)
             for i, r in enumerate(ranked):
                 if r["brawler"] == x:
-                    fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"]}
+                    fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"], "opening_prior": r.get("opening_prior", 0)}
+
+        # The spotlight is an explicit user choice, so always provide a diagnostic
+        # score while available. Low evidence still prevents a recommendation rank.
+        if status == "available" and len(ours) < 3 and fit is None:
+            diagnostic = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None,
+                                            exclude=set(self.all_brawlers()) - {x},
+                                            order_known=order_known, require_evidence=False)
+            if diagnostic:
+                row = diagnostic[0]
+                fit = {"score": row["score"], "rank": None, "of": len(ranked), "reasons": row["reasons"], "opening_prior": row.get("opening_prior", 0)}
 
         def matchup(y):
-            why = self.pairs.get((x, y), self.pairs.get((y, x), (0, "")))[1]
+            why = self.counter_explanation(x, y, self.counter(x, y, map_))
             return {"brawler": y, "you": self.record([g for g in mine if y in g["enemies"]]),
-                    "wr": self.wr_vs(x, y), "edge": self.counter(x, y), "games": self.g_vs[(x, y)], "why": why}
+                    "wr": self.wr_vs(x, y), "edge": self.counter(x, y, map_), "games": self.g_vs_map[(map_, x, y)], "why": why}
 
         vs = [matchup(y) for y in theirs if y != x]
         threats = []
@@ -609,7 +804,7 @@ class Meta:
             "record": {"overall": self.record(mine),
                        "mode": self.record([g for g in mine if g["mode"] == mode]) if mode else None,
                        "map": self.record([g for g in mine if g["map"] == map_]) if map_ else None},
-            "mode": mode, "fit": fit, "vs": vs, "threats": threats,
+            "mode": mode, "fit": fit, "team_complete": len(ours) >= 3, "evidence": self.pick_evidence(x, map_), "vs": vs, "threats": threats,
         }
 
 

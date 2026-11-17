@@ -191,7 +191,7 @@ erDiagram
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
-`Meta.personal_records()` groups the selected account's saved `soloRanked` games by mode and map across all brawlers. `/api/meta` returns these records with mode labels/icons for the compact sidebar above the main-brawler panel. Personal history remains separate from season-filtered meta statistics. Maps in the current pool with no saved account games show empty records; played historical maps remain visible under their modes.
+`Meta.personal_records()` groups the selected account's saved `soloRanked` games by mode and map across all brawlers. `/api/meta` returns these records with mode labels/icons for the compact sidebar above the main-brawler panel. Personal history remains separate from season-filtered meta statistics. Maps in the current pool with no saved account games show empty records; maps outside the current rotation are not listed.
 
 `accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none).
 
@@ -202,12 +202,12 @@ One `Meta` instance per account. They share `meta.db` and `knowledge/`, but each
 ```mermaid
 flowchart TD
     REQ["/api/draft<br/>account, map, our picks, their picks, bans, who picks first"] --> M["Meta for that account"]
-    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>minus your main (spotlight)<br/>minus brawlers below power 11"]
+    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>minus your main (spotlight)<br/>minus brawlers below power 11<br/>minimum 100 map appearances + 1% of teams"]
     POOL --> S1
 
     subgraph SCORE["score_pick (per candidate)"]
         S1["1. Map strength<br/>win-rate estimate: knowledge prior,<br/>updated by meta.db (shrunk on small samples)"]
-        S2["2. Matchups<br/>counter vs each enemy pick (data + counters.json)<br/>synergy with our picks"]
+        S2["2. Matchups<br/>counter vs each enemy (enabled mechanical priors<br/>+ capped same-map team associations)<br/>synergy with our picks"]
         S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>answer threats they already picked"]
         S3b{"Enemy picks after<br/>our last pick?"}
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
@@ -300,3 +300,92 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 | `knowledge/` | researched meta (editable) |
 | `.github/workflows/sync.yml`, `meta.yml` | scheduled data collection |
 | `test_draft.py`, `test_meta_collect.py`, `test_meta_archive.py` | engine, collection, retention and archive tests (`python3 -m unittest`) |
+
+### Recommendation confidence policy
+
+The recommendation gate requires 100 verified map appearances and a 1% available-team pick
+rate before scoring. It applies to quick/advanced suggestions and main-brawler
+ranking, with no low-sample fallback. The explicitly selected spotlight still
+receives a diagnostic score, labelled provisional and without a recommendation
+rank when evidence is insufficient. Enemy predictions remain unrestricted:
+an enemy can pick a brawler our recommendation filter would reject. Evidence
+is returned in recommendation rows and the policy in `/api/meta`.
+
+`g_vs_map`/`w_vs_map` count opposing-team co-occurrences on each map. At least 100
+observations are required to apply an empirical adjustment; it is capped at ±1
+draft point. Automatic mixed-source and disabled counter entries cannot supply
+mechanical priors. Known enemy anti-tank/anti-dive tools impose matchup penalties;
+piercing versus persistent spawns is handled as a shared mechanic. Future counter
+exposure is weighted by map pick rate and ends when all enemies are known.
+The UI labels the resulting score as a heuristic, not a win probability.
+
+### Account menu and favorites
+
+The header user icon opens account switching and a `/favorites` management page.
+The same HTML document serves `/` and `/favorites`; History API navigation keeps
+the active draft in memory, while direct GET routes and browser navigation work.
+The page renders a searchable, scrollable Power 11+ roster catalog with pressed-state
+star buttons. Favorites are keyed by account in browser local storage and are
+separate from personal match history and the season database.
+
+`POST /api/draft` accepts a `favorites` name list. `Meta.favorite_ratings()` validates
+and deduplicates known names, then scores explicit favorites with the same model
+while bypassing map-evidence gates while enforcing confirmed Power 11+ roster eligibility. Returned rows include
+score, evidence, lane hints, playability, power and draft availability. Taken/banned
+favorites and full teams have status in place of a score. The regular recommended
+pool remains filtered. Account changes invalidate pending draft requests and
+metadata responses are guarded against arriving out of order.
+
+Favorites selection and ratings require confirmed Power 11+ brawlers in the
+selected account’s synced roster. Saved favorites that no longer qualify are
+hidden, and the server rejects unowned/underleveled favorites even if submitted
+directly or the app runs with a lower debug power threshold.
+
+The account’s spotlight brawler is excluded from favorite selection and ratings,
+including previously saved favorites. Its rating appears in the spotlight header
+badge; the separate In this draft section is removed. Limited-data qualification
+is available in the badge tooltip.
+
+### Season-scoped opener priors
+
+`meta_tiers.json` can carry user-reviewed `opening_priors` keyed by the active
+season ID. `Meta.opening_bonus()` applies a capped heuristic bonus only when
+neither team has known picks; it does not alter observed win rates or bypass
+roster/map-evidence gates. Lou/Mr. P/Mandy currently carry reviewed priors based
+on expert feedback about their Buffie kits. Official November notes verify kit
+changes, not the numeric ranking weights. Those priors assume competitive Buffie
+loadouts; card tooltips disclose that assumption. The local roster does not
+record Buffie ownership. Priors stop applying after enemy/team picks are known
+or when the configured season ID changes.
+
+### Map contest signal
+
+`meta_pressure()` returns observed ban rate, availability-adjusted pick rate and
+smoothed pressure from the same filtered season/map sample. With `N` map matches,
+`B` unique bans and `P` appearances, availability is `A = max(0, N − B)`.
+Pick counts are clamped to availability for defensive handling of inconsistent
+inputs. The raw conditional pick rate is `P/A` (zero if A is zero). The heuristic
+bonus in draft points is `min(4, 6*B/(N+200) + 2*P/(A+100))`, enabled only when
+N is at least 100; its weight halves after any team/enemy pick is known.
+
+This signal is separate from matchup strength and does not bypass the minimum
+100 actual appearances or roster gate. Popularity eligibility uses `P/(2*A)`;
+future-counter frequency uses conditional pick rate. Fixed opener priors are
+reduced to 0.5 points each and capped at one point in the engine. API candidate
+rows retain signal details for inspection without adding card bullets.
+
+Recommendation cards are native buttons with a red hover/focus BANNED stamp.
+Activation adds the brawler to the current UI's unavailable/bans list, refreshes
+the API request and offers a restore chip. The list is local draft state and
+resets on New draft; it never modifies collected match records.
+
+`matchup_edge()` shares anti-tank/anti-dive disadvantages between known enemies
+and available future counters. `counter_coverage()` divides the conditional-pick
+frequency of strong answers by total available-pool frequency. With unseen enemy
+slots, this breadth proxy contributes up to twelve extra risk points scaled by
+slots/3, in addition to worst-counter exposure and stronger early assassin,
+thrower and tank commitment penalties. These penalties fade as enemy picks are
+entered, preserving narrow counterpicks for later in the draft.
+It is not interpreted as a literal counterpick probability. All-three-known
+comparisons ignore unpicked counters. The header username is derived from the
+same selected-account metadata used by the user menu.

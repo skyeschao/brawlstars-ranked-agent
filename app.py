@@ -50,6 +50,8 @@ def meta_payload(tag=None):
     brawlers = [
         {"name": b, "label": pretty(b), "icon": brawler_icon(m, b),
          "class": m.roles.get(b, {}).get("class", "?"),
+         "power": m.roster.get(b), "ranked_playable": m.ranked_playable(b),
+         "favorite_eligible": m.ranked_playable(b) and b != m.spotlight_name,
          "tags": [TAG_LABELS.get(t, t) for t in m.roles.get(b, {}).get("tags", [])]}
         for b in m.all_brawlers()
     ]
@@ -61,6 +63,7 @@ def meta_payload(tag=None):
                 for row in m.personal_records()]
     playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
+            "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
             "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
 
@@ -74,9 +77,15 @@ def draft_payload(req):
                                     True, limit=8, exclude={m.spotlight_name} | m.unplayable(), order_known=False)
     if req.get("quick") and m.spotlight_name:
         r["spotlight"] = m.spotlight(req.get("map", ""), [], req.get("theirs", []), req.get("bans", []), True, order_known=False)
+    favorites = req.get("favorites", [])
+    favorites = favorites if isinstance(favorites, list) else []
+    r["favorites"] = m.favorite_ratings(req.get("map", ""), [] if req.get("quick") else req.get("ours", []),
+                                         req.get("theirs", []), req.get("bans", []),
+                                         bool(req.get("we_first", True)), favorites,
+                                         order_known=not bool(req.get("quick")))
     sp = r["spotlight"]
     rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
-    for key in ("bans", "ours", "theirs", "map_table"):
+    for key in ("bans", "ours", "theirs", "map_table", "favorites"):
         rows += r[key]
     for row in rows:
         row["label"] = pretty(row["brawler"])
@@ -99,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html"):
+        if url.path in ("/", "/index.html", "/favorites", "/favorites/"):
             with open(os.path.join(HERE, "web", "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if url.path == "/api/meta":

@@ -12,10 +12,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
 
 ## Accounts
 
-[`accounts.json`](accounts.json) lists the accounts: currently **the nuke** (`#G0229CR0`, main Fang) and **bipedalseal** (`#2LLPU8LLRQ`, main = most-played Ranked brawler).
+[`accounts.json`](accounts.json) lists the accounts: currently **the nuke** (`#G0229CR0`, main = most-played Ranked brawler) and **bipedalseal** (`#2LLPU8LLRQ`, main = most-played Ranked brawler).
 
 - Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account, [`REPORT-2LLPU8LLRQ.md`](REPORT-2LLPU8LLRQ.md) for the second.
-- The **👤 selector** at the top right of True IGL switches whose roster, history and main are used. Your choice is remembered.
+- The **user icon** at the top right opens a player menu with an account switcher and **Favorite brawlers**. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
 - To add an account, add `{"tag": "#TAG", "spotlight": "auto"}` and push. `spotlight` is a brawler name, `"auto"`, or `""` for no panel.
 
 ## True IGL (draft UI) on your Mac (or Windows)
@@ -63,17 +63,17 @@ Good to know:
 
 Using it during a draft:
 
-The default quick view only needs a **map**. Type a map to see eight picks from your account's eligible roster. Optionally tap or search enemy brawlers to adjust Recommended Picks for counters. With zero enemies entered, recommendations favor safe first picks. While any enemy picks are unknown, available hard counters carry a stronger penalty. With all three enemies entered, recommendations focus on the known matchup without a future counter-pick penalty. Tap an entered enemy to remove it. Picks already taken in-game can simply be skipped. **New draft** clears the current match.
+The default quick view only needs a **map**. Type a map and press Enter to see eight picks from your account's eligible roster. Optionally type an enemy brawler and press Enter to adjust Recommended Picks for counters. With zero enemies entered, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known, saving narrow counterpicks for later. With all three enemies entered, recommendations focus on the known matchup without a future counter-pick penalty. Tap an entered enemy to remove it. Picks already taken in-game can simply be skipped. **New draft** clears the current match.
 
-The right sidebar shows **Your Ranked win rates** above your main brawler. It groups saved account history across all brawlers by mode and map, with a scrollable list. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand its full map list manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
+The right sidebar shows **Win Rates** above your main brawler. It summarizes saved account history by mode and lists only maps in the current Ranked rotation. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand the current-rotation maps manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
 
 Expand **Advanced draft** for the full pick-order and team workflow below. Quick-view enemy selections stay separate from the advanced draft; the map and bans are shared.
 
-1. Type the **map** and press Enter (or pick it from the dropdown).
+1. Type the **map** and press Enter.
 2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).
 3. Optional: type the **bans** as you see them, so banned brawlers aren't suggested.
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
-5. The **suggestion boxes at the bottom** show the best brawlers for **our team's next pick**, with reasons: every brawler tied for the top percentage, and always at least 3. They update after every pick. When it's our turn, click a suggestion to lock it in.
+5. The **suggestion boxes at the bottom** show the best brawlers for **our team's next pick**, with reasons: the top eligible picks plus ties at the displayed score, subject to the evidence threshold. They update after every pick. Click a recommendation to mark it banned/unavailable; use the restore chip to undo. Enter locked picks in the draft input.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
    - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available — on 62% of teams here (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis) — on 62% of teams here. Cover it now".
    - Under the map name, **Threats here** shows how often high-rank teams bring a tank, a diver or a thrower on that map, e.g. "tank 4% (rare) · assassin/dive 62% · thrower 12%" on Hideout. Rare threats get no warnings.
@@ -97,12 +97,14 @@ Two kinds of input:
 
 Knowledge is the starting point and live data takes over as games pile up.
 
-The score is roughly the brawler's expected win rate, adjusted for the draft:
+The displayed rating uses signed whole points relative to the neutral baseline: the former 55 becomes green **+5**, 47 becomes red **−3**, and 50 becomes muted **0**. Higher is better. This is a heuristic draft rating, not a predicted win percentage or a change from the brawler's own undrafted score. Recommendation eligibility requires **at least 100 verified appearances on the selected map and a 1% share of available teams**, regardless of win rate. Sparse candidates are excluded; the app shows fewer picks or an evidence message instead of filling empty places with niche picks. This gate uses the high-rank meta sample, not your personal win-rate history.
+
+Scoring uses:
 1. **Strength on this map this season.**
    - Start from the published Masters+ win rate or tier.
    - Adjust for the mode tier, the map type (open maps favour long range; closed maps favour assassins and tanks), whether it's recommended on this map, and recent nerfs.
-   - Blend in real games from `meta.db`. A 3–0 on 3 games doesn't look like 100%.
-2. **Counters vs their picks and synergy with ours.** Uses the researched counter pairs (the reason is shown, e.g. "+4% vs Bolt (slow/freeze stops the roll)") plus real head-to-head results.
+   - Blend in real games from `meta.db` and discount optimistic estimates with weaker map evidence. Mode/map fit is evaluated before draft bonuses.
+2. **Counters vs their picks and synergy with ours.** Uses enabled, kit-based counter priors and small opposing-team associations from the selected map. At least 100 pair observations are required for the data adjustment, capped at ±1 draft point. These are team results, not isolated duels. Automatic mixed-source pairs and disabled knowledge entries do not establish counter priors. Known anti-tank/anti-dive enemies meaningfully penalize vulnerable candidates; piercing attacks can help against persistent spawns.
 3. **Team needs per mode.**
    - Brawl Ball: aggro and wall break.
    - Gem Grab: control and aggro.
@@ -187,3 +189,95 @@ The 2026-11-17 collection contains **50,932 verified matches**, including **1,92
 on Sneaky Fields** and **1,352 involving Pro players**. See
 [the collection report](knowledge/COLLECTION_REPORT.md) for the audit, date
 limitations, and source links. These are snapshot counts; later runs add matches.
+
+Scoring audit (2026-11-17): Mr. P and Penny no longer count as primary-attack
+throwers. Mr. P counter entries based on that classification or generic DPS
+claims are disabled and preserved for review. Remaining kit-based priors remain
+heuristics. Unknown future counters are weighted by their map pick rates; this
+risk stops once all three enemies are entered, while disadvantages against
+known enemies still apply. Your main always receives a diagnostic draft score while available, even with
+limited map data. A provisional label replaces its recommendation rank when it
+fails the evidence threshold; the regular recommendation gate stays unchanged.
+
+Recommended Pick cards show only a concise **Strong into …** lane hint for the
+entered enemy picks (or **Strong into all 3**). With no favorable matchup they
+show no note. Detailed score reasons remain available in the API for inspection.
+Hints require enabled matchup knowledge or a kit-based role interaction; small
+team-result associations alone do not establish a favorable lane, and known
+anti-tank/anti-dive disadvantages take precedence.
+
+Recommendation cards use compact portraits and spacing. The UI omits candidates
+below the neutral draft-score baseline instead of padding the list to eight;
+if all evidence-qualified candidates fall below it, an explicit empty-state
+message is shown. A negative spotlight rating remains visible as a diagnostic.
+
+### Favorites
+
+Open the **user icon → Favorite brawlers** to visit `/favorites`. Search or scroll
+through the selected account’s Power 11+ brawler list, then click a brawler to add/remove its star.
+Selections save immediately per player account in this browser's local storage;
+they do not sync across devices. The top-left **back arrow** returns without clearing the
+current draft. The page also supports direct links, refresh, and browser Back.
+
+A **Favorites** panel below Recommended Picks shows the selected favorites using
+the same signed rating and concise lane hints. Ratings respond to the map and
+enemy picks. Explicit favorites bypass recommendation evidence gates, retain
+negative ratings, and show limited-data notes where needed.
+Picked/banned brawlers and completed teams show availability status rather than
+a selectable rating. Favorites never bypass filtering in Recommended Picks.
+
+Favorites selection and ratings require confirmed Power 11+ brawlers in the
+selected account’s synced roster. Saved favorites that no longer qualify are
+hidden, and the server rejects unowned/underleveled favorites even if submitted
+directly or the app runs with a lower debug power threshold.
+
+The account’s spotlight brawler is excluded from favorite selection and ratings,
+including previously saved favorites. Its rating appears in the spotlight header
+badge; the separate In this draft section is removed. Limited-data qualification
+is available in the badge tooltip.
+
+Both accounts use automatic spotlight selection: the most-played brawler in the
+selected account’s saved Ranked history, recalculated when data reloads. Fang
+currently leads the first account with nine saved Ranked games.
+
+Season 50 opener review (Nov 17): `meta_tiers.json` contains explicit user-reviewed
+opening priors for Lou, Mr. P and Mandy, informed by the new Buffie kits and the
+November 11 adjustments. These modest heuristic bonuses apply only before any
+team/enemy picks are entered, expire with the configured season ID, and do not
+bypass Power 11, sample or map suitability checks. They assume competitive
+Buffie loadouts; the saved roster does not confirm Buffie ownership. Official
+patch notes verify mechanics, not these numerical bonuses or a universal best
+first pick on every map.
+
+### Map pick/ban pressure and click-to-ban
+
+Pick scores include a bounded map-specific contest signal. `available matches =
+map matches − matches banning the brawler`; pick rate when available divides
+appearances by those available matches. Ban counts are unique per match, even
+if both teams ban the same brawler. Smoothed signals contribute at most **4 draft
+points** before picks and **2 points** once either team has known picks. Fewer
+than 100 map matches give no contest bonus. This is a heuristic popularity signal,
+not proof of a matchup advantage. The remaining fixed opener nudges are only
+**0.5 points** each, rather than their earlier 2.5–4 points.
+
+The 100-appearance minimum remains strict. The 1% popularity gate uses available
+teams (`appearances / (2 × available matches)`) so frequent bans do not make a
+well-sampled brawler look artificially rare. Unknown future-counter exposure also
+uses availability-adjusted pick frequency. Strong-into lane notes remain based
+on matchup mechanics, not popularity.
+
+Hovering or keyboard-focusing a recommendation turns it red with a **BANNED**
+stamp. Clicking/pressing Enter marks it unavailable for the current draft and
+refreshes recommendations, Favorites and the spotlight. Small name chips restore
+removed choices; **New draft** clears them. This changes app draft state only.
+In Advanced draft, recommendation clicks mark unavailable choices rather than
+locking a pick; use the typed pick input to record selections.
+
+Blind-pick safety evaluates both the strongest available counter and the breadth
+of common answers, including enemy anti-tank/anti-dive kits. Counter coverage is
+a frequency-weighted exposure proxy, not an enemy-choice probability. Assassins
+receive a stronger commitment penalty while enemies remain unknown; broad
+available-counter exposure adds up to four further points of risk, scaled by
+unseen enemy slots. Both future-risk terms stop after all three enemies are
+known; actual enemy disadvantages remain. The header shows the selected player’s
+username beside the user icon and updates it on account changes.

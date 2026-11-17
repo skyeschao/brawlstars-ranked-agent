@@ -41,7 +41,7 @@ class DraftTest(unittest.TestCase):
         with open(os.path.join(self.tmp.name, "counters.json"), "w") as f:
             json.dump(KNOWN, f)
         self.m = Meta(meta_db=meta_path, roles_path=roles_path, my_db=os.path.join(self.tmp.name, "none.db"),
-                      knowledge_dir=self.tmp.name)
+                      knowledge_dir=self.tmp.name, min_pick_games=0, min_pick_rate=0)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -54,6 +54,263 @@ class DraftTest(unittest.TestCase):
                        (f"{prefix}{i}", "t", mode, map_, *a, *b, "", "", "a" if i % 2 else "b", 20))
         db.commit(); db.close()
         self.m.reload()
+
+    def test_blind_diver_safety_accounts_for_multiple_common_answers(self):
+        m = self.m
+        m.roles["DIVER"]["tags"] = ["assassin"]
+        m.roles["F1"]["tags"] = ["anti_dive"]
+        m.roles["F2"]["tags"] = ["anti_dive"]
+        m.counter = lambda *args: 0.0
+        m.meta_pressure = lambda *args: {"pick_rate_when_available": 0.25, "bonus": 0.0, "ban_rate": 0.0}
+        m.wr_map = lambda name, map_: 0.60 if name == "DIVER" else 0.53
+        m.g_map[("Safe Zone", "DIVER")] = 10000
+        one = ["F1", "F3"]
+        several = ["F1", "F2", "F3"]
+        self.assertGreater(m.counter_coverage("DIVER", "Safe Zone", several),
+                           m.counter_coverage("DIVER", "Safe Zone", one))
+        def score(name, enemies, pool):
+            return m.score_pick(name, "Safe Zone", [], enemies, pool, 3, 3-len(enemies), safe_pick=True)
+        one_score, _ = score("DIVER", [], one)
+        several_score, reasons = score("DIVER", [], several)
+        self.assertLess(several_score, one_score)
+        self.assertLess(several_score, score("PLAIN", [], several)[0])
+        self.assertTrue(any("multiple available answers" in reason for reason in reasons))
+        # Once all enemies are known, unused available counters cannot affect fit.
+        final, final_reasons = score("DIVER", ["F3", "F4", "BLANK"], several)
+        self.assertGreater(final, several_score)
+        self.assertFalse(any("multiple available answers" in reason for reason in final_reasons))
+        self.assertEqual(final, score("DIVER", ["F3", "F4", "BLANK"], [])[0])
+        self.assertLess(score("DIVER", ["F1", "F4", "BLANK"], [])[0], final)
+
+    def test_ban_pressure_and_availability_adjusted_pick_rate(self):
+        m = self.m
+        m.map_games["Safe Zone"] = 1000
+        m.g_map[("Safe Zone", "PLAIN")] = 100
+        no_bans = m.meta_pressure("PLAIN", "Safe Zone")
+        m.bans_map[("Safe Zone", "PLAIN")] = 600
+        contested = m.meta_pressure("PLAIN", "Safe Zone")
+        self.assertEqual(contested["available_matches"], 400)
+        self.assertAlmostEqual(contested["pick_rate_when_available"], 0.25)
+        self.assertAlmostEqual(contested["ban_rate"], 0.6)
+        self.assertGreater(contested["bonus"], no_bans["bonus"])
+        self.assertLessEqual(contested["bonus"], 0.04)
+        self.assertAlmostEqual(m.meta_bonus("PLAIN", "Safe Zone", [], ["F1"]), contested["bonus"] / 2)
+        self.assertEqual(m.meta_pressure("PLAIN", "Unknown map")["bonus"], 0)
+        m.map_games["Tiny map"] = 1
+        m.bans_map[("Tiny map", "PLAIN")] = 1
+        self.assertEqual(m.meta_pressure("PLAIN", "Tiny map")["bonus"], 0)
+        m.bans_map[("Safe Zone", "PLAIN")] = 1000
+        m.g_map[("Safe Zone", "PLAIN")] = 0
+        blocked = m.meta_pressure("PLAIN", "Safe Zone")
+        self.assertEqual(blocked["pick_rate_when_available"], 0)
+        self.assertLessEqual(blocked["bonus"], 0.04)
+
+    def test_contested_pick_beats_equal_strength_without_bypassing_sample_gate(self):
+        m = self.m
+        m.wr_map = lambda *args: 0.5
+        m.tags = lambda _: set()
+        m.counter = lambda *args: 0
+        m.map_games["Safe Zone"] = 1000
+        for name in ["PLAIN", "COUNTER"]:
+            m.g_map[("Safe Zone", name)] = 100
+        m.bans_map[("Safe Zone", "COUNTER")] = 600
+        rows = m.suggest_picks("Safe Zone", [], [], [], True, limit=None, use_mine=False)
+        scores = {r["brawler"]: r["score"] for r in rows}
+        self.assertGreater(scores["COUNTER"], scores["PLAIN"])
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.g_map[("Safe Zone", "COUNTER")] = 99
+        self.assertNotIn("COUNTER", [r["brawler"] for r in m.suggest_picks("Safe Zone", [], [], [], True)])
+
+    def test_high_bans_do_not_make_a_well_sampled_pick_fail_popularity_gate(self):
+        m = self.m
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.map_games["Safe Zone"] = 10000
+        m.bans_map[("Safe Zone", "COUNTER")] = 9000
+        m.g_map[("Safe Zone", "COUNTER")] = 100
+        self.assertLess(m.pick_rate("COUNTER", "Safe Zone"), 0.01)
+        self.assertTrue(m.pick_evidence("COUNTER", "Safe Zone")["eligible"])
+        m.g_map[("Safe Zone", "COUNTER")] = 99
+        self.assertFalse(m.pick_evidence("COUNTER", "Safe Zone")["eligible"])
+
+    def test_season_opener_prior_is_conditional_and_cannot_bypass_gates(self):
+        m = self.m
+        m.season = {"id": "fixture-season"}
+        m.opening_priors = {"season": "fixture-season", "brawlers": {"LUCKY": {"bonus": 0.04}}}
+        self.assertEqual(m.opening_bonus("LUCKY", [], []), 0.01)
+        self.assertEqual(m.opening_bonus("LUCKY", [], ["F1"]), 0)
+        self.assertEqual(m.opening_bonus("LUCKY", ["F1"], []), 0)
+        before = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
+        m.opening_priors["season"] = "older-season"
+        after = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
+        self.assertAlmostEqual(before - after, 0.01)
+        m.opening_priors["season"] = "fixture-season"
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
+        m.roster = {"LUCKY": 9}
+        self.assertFalse(m.ranked_playable("LUCKY"))
+
+    def test_favorites_rate_sparse_negative_but_reject_unplayable_candidates(self):
+        m = self.m
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.roster = {"LUCKY": 11, "PLAIN": 10}
+        m.min_power = 0  # Debug recommendation settings cannot bypass Ranked favorites eligibility.
+        m.score_pick = lambda *args, **kwargs: (0.45, [])
+        rows = m.favorite_ratings("Safe Zone", [], [], [], True, ["lucky", "LUCKY", "PLAIN", "F1", "UNKNOWN", None], False)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["brawler"], "LUCKY")
+        self.assertEqual(rows[0]["score"], 0.45)
+        self.assertFalse(rows[0]["evidence"]["eligible"])
+        self.assertTrue(rows[0]["playable"])
+        self.assertEqual(rows[0]["power"], 11)
+        self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
+
+    def test_spotlight_cannot_be_favorited_even_when_power_11(self):
+        self.m.spotlight_name = "PLAIN"
+        self.m.roster = {"PLAIN": 11, "LUCKY": 11}
+        rows = self.m.favorite_ratings("Safe Zone", [], [], [], True, ["PLAIN", "LUCKY"])
+        self.assertEqual([row["brawler"] for row in rows], ["LUCKY"])
+
+    def test_favorites_require_known_roster(self):
+        self.assertEqual(self.m.favorite_ratings("Safe Zone", [], [], [], True, ["LUCKY"]), [])
+
+    def test_favorites_mark_unavailable_without_misleading_rating(self):
+        self.m.roster = {name: 11 for name in ["PLAIN", "TANKY", "LUCKY"]}
+        rows = self.m.favorite_ratings("Safe Zone", ["PLAIN"], ["TANKY"], ["LUCKY"], True,
+                                      ["PLAIN", "TANKY", "LUCKY"])
+        self.assertEqual([r["status"] for r in rows], ["ours", "theirs", "banned"])
+        self.assertTrue(all(r["score"] is None for r in rows))
+        complete = self.m.favorite_ratings("Safe Zone", ["F1", "F2", "F3"], [], [], True, ["LUCKY"])
+        self.assertEqual(complete[0]["status"], "complete")
+        self.assertIsNone(complete[0]["score"])
+
+    def test_lane_hints_only_list_favorable_entered_enemies(self):
+        m = self.m
+        self.assertEqual(m.favorable_matchups("COUNTER", [], "Safe Zone"), [])
+        self.assertEqual(m.favorable_matchups("COUNTER", ["TANKY", "F1"], "Safe Zone"), ["TANKY"])
+        self.assertEqual(m.favorable_matchups("PLAIN", ["TANKY"], "Safe Zone"), ["TANKY"])
+        self.assertEqual(m.favorable_matchups("TANKY", ["COUNTER"], "Safe Zone"), [])
+        m.roles["F1"]["tags"] = ["spawn_pressure"]
+        m.roles["F2"]["tags"] = ["spawn_pressure"]
+        m.roles["F3"]["tags"] = ["spawn_pressure"]
+        m.roles["PLAIN"]["tags"] = ["piercing"]
+        self.assertEqual(m.favorable_matchups("PLAIN", ["F1", "F2", "F3"], "Safe Zone"), ["F1", "F2", "F3"])
+        # Association capped at one point cannot establish a strong lane by itself.
+        m.counter = lambda x, y, map_=None: 0.01
+        self.assertEqual(m.favorable_matchups("COUNTER", ["F1"], "Safe Zone"), [])
+        # A known counter overrides a generic spawn-clearing advantage.
+        m.counter = lambda x, y, map_=None: -0.04
+        self.assertEqual(m.favorable_matchups("PLAIN", ["F1"], "Safe Zone"), [])
+
+    def test_sparse_winners_and_rare_picks_are_excluded(self):
+        m = self.m
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.map_games["Safe Zone"] = 5000
+        m.g_map[("Safe Zone", "LUCKY")] = 99
+        m.w_map[("Safe Zone", "LUCKY")] = 99  # Even an unbeaten small sample cannot bypass the gate.
+        m.g_map[("Safe Zone", "COUNTER")] = 100
+        m.w_map[("Safe Zone", "COUNTER")] = 50
+        rows = m.suggest_picks("Safe Zone", [], [], [], True, limit=None)
+        self.assertEqual([r["brawler"] for r in rows], ["COUNTER"])
+        m.map_games["Safe Zone"] = 10000  # Same count, but now under 1% of teams.
+        self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
+        self.assertEqual(m.suggest_picks("Unseen map", [], [], [], True), [])
+        # Actual opponents remain possible even if they would fail our recommendation gate.
+        self.assertTrue(m.suggest_picks("Safe Zone", [], [], [], True, require_evidence=False))
+
+    def test_larger_sample_breaks_equal_score_ties(self):
+        m = self.m
+        m.meta_bonus = lambda *args: 0.0
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.tags = lambda _: set()
+        m.counter = lambda x, y, map_=None: 0
+        m.wr_map = lambda x, map_: 0.5
+        m.g_map[("Safe Zone", "COUNTER")] = 100
+        m.g_map[("Safe Zone", "F1")] = 200
+        rows = m.suggest_picks("Safe Zone", [], [], [], True, use_mine=False)
+        self.assertEqual([row["brawler"] for row in rows], ["F1", "COUNTER"])
+
+    def test_main_distinguishes_completed_team_from_missing_rating(self):
+        self.m.spotlight_name = "LUCKY"
+        incomplete = self.m.spotlight("Safe Zone", [], [], [], True)
+        self.assertFalse(incomplete["team_complete"])
+        self.assertIsNotNone(incomplete["fit"])
+        complete = self.m.spotlight("Safe Zone", ["F1", "F2", "F3"], [], [], True)
+        self.assertTrue(complete["team_complete"])
+        self.assertIsNone(complete["fit"])
+
+    def test_main_gets_provisional_score_without_bypassing_recommendation_gate(self):
+        self.m.spotlight_name = "LUCKY"
+        self.m.min_pick_games, self.m.min_pick_rate = 100, 0.01
+        sp = self.m.spotlight("Safe Zone", [], [], [], True)
+        self.assertEqual(sp["status"], "available")
+        self.assertIsNotNone(sp["fit"])
+        self.assertIsInstance(sp["fit"]["score"], float)
+        self.assertIsNone(sp["fit"]["rank"])
+        self.assertNotIn("LUCKY", [r["brawler"] for r in self.m.suggest_picks("Safe Zone", [], [], [], True)])
+        self.assertFalse(sp["evidence"]["eligible"])
+        self.assertEqual(sp["evidence"]["min_games"], 100)
+
+    def test_counter_associations_are_contextual_bounded_and_directional(self):
+        m = self.m
+        # A pooled mixed-source automatic pair cannot establish a mechanical counter.
+        m.pairs[("TANKY", "F1")] = (0.04, "misleading mixed-source claim")
+        m.auto_pairs.add(("TANKY", "F1"))
+        self.assertEqual(m.counter("TANKY", "F1", "Safe Zone"), 0)
+        # A huge opposing-team result from another map cannot affect this map.
+        m.g_vs_map[("Other map", "TANKY", "F1")] = 1000
+        m.w_vs_map[("Other map", "TANKY", "F1")] = 1000
+        m._cache.clear()
+        self.assertEqual(m.counter("TANKY", "F1", "Safe Zone"), 0)
+        self.assertLessEqual(m.counter("TANKY", "F1", "Other map"), 0.01)
+        # Team associations cannot flip the known PLAIN -> TANKY relationship.
+        m.g_vs_map[("Safe Zone", "TANKY", "PLAIN")] = 1000
+        m.w_vs_map[("Safe Zone", "TANKY", "PLAIN")] = 1000
+        m._cache.clear()
+        edge = m.counter("TANKY", "PLAIN", "Safe Zone")
+        self.assertLess(edge, 0)
+        self.assertIn("Plain pressures Tanky", m.counter_explanation("TANKY", "PLAIN", edge))
+
+    def test_known_enemy_punishes_tanks_even_after_all_picks_are_known(self):
+        m = self.m
+        m.wr_map = lambda x, map_: 0.5
+        def score(enemies):
+            return m.score_pick("TANKY", "Safe Zone", [], enemies, [], 3, 0)[0]
+        self.assertLessEqual(score(["COUNTER", "F1", "F2"]), score(["F3", "F1", "F2"]) - 0.039)
+
+    def test_sneaky_fields_porter_draft_regression(self):
+        # Use real role/counter knowledge with a controlled adversarial sample.
+        # Ranking must come from shared mechanics and evidence, never a map whitelist.
+        m = self.m
+        knowledge = os.path.join(os.path.dirname(__file__), "knowledge")
+        with open(os.path.join(knowledge, "roles.json")) as f:
+            roles = json.load(f)
+        counts = {"EMZ": 545, "NITA": 118, "AMBER": 541, "BIBI": 89,
+                  "EDGAR": 309, "HANK": 69, "DRACO": 16, "CHUCK": 12}
+        names = set(counts) | {"MR. P", "CHESTER"}
+        m.roles = {name: roles[name] for name in names}
+        self.assertNotIn("thrower", m.tags("MR. P"))
+        self.assertNotIn("thrower", set(roles["PENNY"]["tags"]))
+        self.assertIn("thrower", set(roles["WILLOW"]["tags"]))
+        with open(os.path.join(knowledge, "counters.json")) as f:
+            pairs = json.load(f)["pairs"]
+        m.pairs = {(p["counter"], p["target"]): (0.04, p.get("why", ""))
+                   for p in pairs if not p.get("auto") and not p.get("disabled") and p["counter"] in names and p["target"] in names}
+        m.auto_pairs = set()
+        m.min_pick_games, m.min_pick_rate = 100, 0.01
+        m.map_games["Sneaky Fields"] = 1922
+        m.map_mode["Sneaky Fields"] = "brawlBall"
+        for name, n in counts.items():
+            m.g_map[("Sneaky Fields", name)] = n
+        strength = {"HANK": 0.80, "DRACO": 0.90, "CHUCK": 0.90, "EDGAR": 0.59,
+                    "EMZ": 0.54, "NITA": 0.53, "AMBER": 0.51, "BIBI": 0.58}
+        m.wr_map = lambda name, map_: strength.get(name, 0.5)
+        rows = m.suggest_picks("Sneaky Fields", [], ["MR. P", "CHESTER"], [], True,
+                               limit=None, use_mine=False, order_known=False)
+        self.assertEqual({r["brawler"] for r in rows[:3]}, {"EMZ", "NITA", "AMBER"})
+        self.assertTrue({"HANK", "DRACO", "CHUCK", "BIBI"}.isdisjoint(r["brawler"] for r in rows))
+        self.assertIn("EDGAR", [r["brawler"] for r in rows])
+        self.assertFalse(any("thrower counter for their Mr. P" in reason for r in rows for reason in r["reasons"]))
+        self.assertFalse(any("head-to-head" in reason for r in rows for reason in r["reasons"]))
 
     def test_personal_records_use_account_ranked_history_across_brawlers(self):
         path = os.path.join(self.tmp.name, "personal.db")
@@ -84,7 +341,7 @@ class DraftTest(unittest.TestCase):
     def test_tank_counter_bonus_when_enemy_has_tank(self):
         picks = self.m.suggest_picks("Safe Zone", [], ["TANKY"], [], team_is_first=False, use_mine=False)
         scores = {p["brawler"]: p for p in picks}
-        self.assertGreater(scores["COUNTER"]["score"], scores["PLAIN"]["score"])
+        self.assertGreater(scores["COUNTER"]["score"], scores["F1"]["score"])
         self.assertTrue(any("tank counter" in r for r in scores["COUNTER"]["reasons"]))
         self.assertIn("tank counter", " ".join(i["text"] for i in self.m.analyze([], ["TANKY"], "heist")["issues"]))
 
@@ -153,7 +410,7 @@ class DraftTest(unittest.TestCase):
         # so this checks actual matchup risk rather than class-based penalties.
         self.m.tags = lambda x: []
         self.m.wr_map = lambda x, map_: 0.5
-        self.m.counter = lambda x, y: (-0.08 if (x, y) == ("TANKY", "PLAIN") else
+        self.m.counter = lambda x, y, map_=None: (-0.08 if (x, y) == ("TANKY", "PLAIN") else
                                       0.06 if (x, y) == ("TANKY", "F1") else 0)
         def rows(enemies):
             return {r["brawler"]: r for r in self.m.suggest_picks(
@@ -191,7 +448,7 @@ class DraftTest(unittest.TestCase):
                        "PLAIN", res, json.dumps({"battle": {"teams": teams}})))
         db.commit(); db.close()
         m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
-                 knowledge_dir=self.tmp.name, spotlight="PLAIN")
+                 knowledge_dir=self.tmp.name, spotlight="PLAIN", min_pick_games=0, min_pick_rate=0)
         r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
         self.assertNotIn("PLAIN", [p["brawler"] for p in r["ours"]])
         sp = r["spotlight"]
@@ -211,7 +468,7 @@ class DraftTest(unittest.TestCase):
         sync_roster(db, "#ME", {"brawlers": roster})
         db.close()
         m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
-                 knowledge_dir=self.tmp.name, spotlight="")
+                 knowledge_dir=self.tmp.name, spotlight="", min_pick_games=0, min_pick_rate=0)
         r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
         self.assertEqual({p["brawler"] for p in r["ours"]}, {"GUARD", "PLAIN"})
         self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})  # the enemy can still pick anything
