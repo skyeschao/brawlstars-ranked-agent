@@ -46,6 +46,15 @@ class DraftTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def add_battles(self, prefix, n, mode, map_, a, b):
+        """n even battles (winners alternate) between team a and team b."""
+        db = sqlite3.connect(self.m.meta_db)
+        for i in range(n):
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (f"{prefix}{i}", "t", mode, map_, *a, *b, "", "", "a" if i % 2 else "b", 20))
+        db.commit(); db.close()
+        self.m.reload()
+
     def test_small_samples_are_shrunk(self):
         self.assertLess(self.m.wr_map("LUCKY", "Safe Zone"), 0.52)
 
@@ -65,6 +74,7 @@ class DraftTest(unittest.TestCase):
     def test_covers_open_threat_only_when_they_pick_last(self):
         self.assertEqual([enemy_answers_last(True, n) for n in (0, 3, 4)], [False, True, True])
         self.assertEqual([enemy_answers_last(False, n) for n in (1, 5)], [False, False])
+        self.add_battles("d", 30, "heist", "Safe Zone", ("DIVER", "F1", "F2"), ("F3", "F4", "PLAIN"))
         # We pick 4+5 and they still have pick 6: expect the dive and cover it now.
         picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN"], ["F1", "F2"], [], True, limit=20)}
         self.assertGreater(picks["GUARD"]["score"], picks["BLANK"]["score"] + 0.02)
@@ -80,12 +90,7 @@ class DraftTest(unittest.TestCase):
         self.assertNotIn("anti_dive", [i["tag"] for i in r["analysis"]["us"]["issues"] if i["kind"] == "risk"])
 
     def test_last_pick_watches_tank_dive_and_thrower(self):
-        db = sqlite3.connect(self.m.meta_db)
-        for i in range(20):  # neutral battles so a thrower is in the map pool
-            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                       (f"t{i}", "t", "heist", "Safe Zone", "LOBBER", "F1", "F2",
-                        "F3", "F4", "PLAIN", "", "", "a" if i % 2 else "b", 20))
-        db.commit(); db.close()
+        self.add_battles("t", 20, "heist", "Safe Zone", ("LOBBER", "DIVER", "F2"), ("F3", "F4", "PLAIN"))
         roles = dict(ROLES, LOBBER={"class": "Artillery", "tags": ["thrower"]},
                      WALLBREAK={"class": "Damage Dealer", "tags": ["anti_tank", "anti_dive", "anti_thrower"]})
         with open(self.m.roles_path, "w") as f:
@@ -98,6 +103,19 @@ class DraftTest(unittest.TestCase):
         covers = [r for r in picks["WALLBREAK"]["reasons"] if r.startswith("they pick last: covers")]
         self.assertEqual(len(covers), 3)
         self.assertGreater(picks["WALLBREAK"]["score"], picks["GUARD"]["score"])
+
+    def test_threat_rare_on_map_is_ignored(self):
+        # Tanks are on half the Safe Zone teams but nobody brings one on this bounty map.
+        self.add_battles("s", 300, "bounty", "Sniper Map", ("PLAIN", "F1", "DIVER"), ("F2", "F3", "DIVER2"))
+        self.add_battles("k", 10, "bounty", "Sniper Map", ("TANKY", "F1", "F4"), ("F2", "F3", "COUNTER"))
+        self.assertEqual(self.m.threat_level("tank", "Sniper Map")["scale"], 0)
+        self.assertGreater(self.m.threat_level("tank", "Safe Zone")["scale"], 0)
+        r = self.m.draft("Sniper Map", ["PLAIN"], ["F1", "F2"], [], we_first=True)
+        risks = {i["tag"] for i in r["analysis"]["us"]["issues"] if i["kind"] == "risk"}
+        self.assertNotIn("anti_tank", risks)
+        self.assertIn("anti_dive", risks)
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Sniper Map", ["PLAIN"], ["F1", "F2"], [], True, limit=30)}
+        self.assertFalse(any("covers tank" in r for r in picks["COUNTER"]["reasons"]))
 
     def test_spotlight_never_suggested_but_reported(self):
         my_db = os.path.join(self.tmp.name, "mine.db")

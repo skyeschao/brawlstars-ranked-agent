@@ -33,7 +33,8 @@ def meta_payload(tag=None):
     m = meta_for(tag)
     maps = [
         dict(mp, mode_name=pretty_mode(mp["mode"]),
-             icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[mp['mode']]}.png" if mp["mode"] in MODE_ICON_IDS else None)
+             icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[mp['mode']]}.png" if mp["mode"] in MODE_ICON_IDS else None,
+             threats=[{k: t[k] for k in ("label", "share", "wr", "scale")} for t in m.threat_levels(mp["name"])])
         for mp in m.maps()
     ]
     brawlers = [

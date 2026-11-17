@@ -150,7 +150,7 @@ flowchart TD
         S2["2. Matchups<br/>counter vs each enemy pick (data + counters.json)<br/>synergy with our picks"]
         S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>answer threats they already picked"]
         S3b{"Enemy picks after<br/>our last pick?"}
-        S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower)"]
+        S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
         S3d["No hedge: we can answer<br/>after they show it"]
         S4["4. Counter-pick risk<br/>while enemy picks remain"]
         S5["5. Your comfort<br/>your record on that brawler"]
@@ -168,6 +168,8 @@ flowchart TD
 ```
 
 Pick order is fixed: the first-pick team takes picks 1, 4 and 5; the other team takes 2, 3 and 6. `enemy_answers_last()` checks whether every pick we have left comes before the enemy's next pick. If so, they will see our comp and respond, so the engine covers open threats now. Otherwise it waits and counters them directly when they show the threat.
+
+`threat_level()` weighs each threat type per map from `meta.db`: the share of high-rank teams that field one there, times how well those teams do. Small samples lean on the mode's numbers. Threats below 0.10 count as rare on that map (for example tanks on Bounty, or throwers in Gem Grab and Heist), so they get no warning and no cover bonus. Above 0.30 they get full weight.
 
 ## Local app
 

@@ -88,6 +88,7 @@ Notes:
   - Knockout: long range and thrower pressure.
   - Hot Zone: control and a brawler that can sit in the zone.
 - Cover dive with your last picks if the enemy picks after you (pick 6) and strong divers are still open. The engine shows this as an italic "They pick last" warning and gives "they pick last: covers …" bonuses. If you still pick after them, wait and counter the diver once they show it.
+- The same goes for tanks and throwers, weighted by how often high-rank teams actually bring them on that map (`threat_level()` in `draft.py`, computed from `meta.db`). Tanks are rare on Bounty, Heist and most Knockout maps but common in Brawl Ball and Hot Zone. Throwers are rare in Gem Grab and Heist.
 - Class loops:
   - Assassins beat marksmen.
   - Marksmen beat tanks.

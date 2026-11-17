@@ -75,6 +75,7 @@
   .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
+  .threats { color:var(--muted); font-size:12px; margin-top:2px; }
   /* spotlight panel for your main */
   .spot { position:sticky; top:12px; border:1px solid #5a3fa8; background:linear-gradient(180deg, #221a3d 0%, var(--panel) 140px); }
   .spot-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
@@ -215,6 +216,16 @@ async function loadMeta() {
   render();
 }
 
+// How often high-rank teams bring each threat on this map; rare ones are ignored by the last-pick warnings.
+function threatsEl(m) {
+  if (!m.threats?.length) return null;
+  return el("div", { class: "threats" }, "Threats here: ", ...m.threats.flatMap((t, k) => [k ? " · " : "",
+    el("span", { class: t.scale ? (t.scale >= 1 ? "wr-r" : "wr-y") : "muted",
+                 title: `${pct(t.share)} of high-rank teams field a ${t.label} here; those teams win ${pct(t.wr)}` +
+                        (t.scale ? "" : ". Rare here, so not treated as a threat") },
+      `${t.label} ${pct(t.share)}` + (t.scale ? "" : " (rare)"))]));
+}
+
 function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("mapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return; }
@@ -222,7 +233,7 @@ function setMap(text) {
   $("mapInput").value = m.name;
   $("mapMsg").textContent = "";
   $("mapIcon").src = m.icon || ""; $("mapIcon").classList.toggle("hidden", !m.icon);
-  $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`));
+  $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`), threatsEl(m));
   render(); refresh();
   (state.myTurn ? $("brawlerInput") : $("turnBtns").firstChild)?.focus();
 }

@@ -48,7 +48,8 @@ Using it during a draft:
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
 5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
-   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis). Cover it now".
+   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available — on 62% of teams here (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis) — on 62% of teams here. Cover it now".
+   - Under the map name, **Threats here** shows how often high-rank teams bring a tank, a diver or a thrower on that map, e.g. "tank 4% (rare) · assassin/dive 62% · thrower 12%" on Hideout. Rare threats get no warnings.
 6. The **⭐ main panel** on the right (Fang for the nuke) is for the selected account's main. That brawler is never put in the three suggestion boxes; the panel shows instead:
    - your Ranked record on him overall, in this mode and on this map;
    - his draft score right now and where he would rank among all picks;
@@ -84,7 +85,8 @@ The score is roughly the brawler's expected win rate, adjusted for the draft:
    - Hot Zone: control and tank.
 4. **Vulnerabilities.**
    - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
-   - **If the enemy picks after our last pick** (we're first pick and on picks 4–5, so they have pick 6), expect them to exploit any hole. Picks that cover an open threat get a bonus ("they pick last: covers assassin/dive (Edgar, Mortis still open)").
+   - **If the enemy picks after our last pick** (we're first pick and on picks 4–5, so they have pick 6), expect them to exploit any hole. Picks that cover an open threat get a bonus ("they pick last: covers assassin/dive (Edgar, Mortis still open; on 62% of teams here)").
+   - **How much each threat matters depends on the map.** It's the share of high-rank teams that field one there, times how well those teams win. Tanks barely show up on Bounty and most Heist and Knockout maps, and throwers are rare in Gem Grab and Heist, so those holes are ignored there. Tanks matter more in Brawl Ball and Hot Zone. Divers are on 35–67% of teams on every map, so they always count.
    - If we still pick after them, there's no hedge. We counter the threat once they actually show it.
 5. **Blind-pick risk.**
    - Throwers and assassins are penalized while the enemy still has picks to counter them.

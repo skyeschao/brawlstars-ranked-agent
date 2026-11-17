@@ -59,6 +59,11 @@ THREATS = [
     ("assassin", "anti_dive", "dive counter"),
     ("thrower", "anti_thrower", "thrower counter"),
 ]
+# How much a threat matters on a map = share of high-rank teams that field one there x how well those teams do.
+# Below THREAT_MIN it's rare here (e.g. tanks on Bounty): no warnings, no cover bonus. At THREAT_FULL+ it gets full weight.
+THREAT_MIN, THREAT_FULL = 0.10, 0.30
+K_THREAT = 150  # pseudo-teams: map numbers lean on the mode's numbers until a map has a few hundred teams
+THREAT_PRIOR = 0.25  # assumed share of teams with each threat before any data
 
 
 def enemy_answers_last(team_is_first, n_done):
@@ -135,7 +140,8 @@ class Meta:
         self.bans_map = Counter()
         self.g_vs = Counter(); self.w_vs = Counter()
         self.g_with = Counter(); self.w_with = Counter()
-        self.map_games = Counter()
+        self.map_games = Counter(); self.mode_games = Counter()
+        self.t_n = Counter(); self.t_w = Counter()  # teams fielding a threat / their wins, keyed (scope, threat)
         self.map_mode = {}
         self.brawler_ids = {}
         self.battles = 0
@@ -195,9 +201,15 @@ class Meta:
     def _add(self, mode, map_, a, b, a_bans, b_bans, winner):
         self.battles += 1
         self.map_games[map_] += 1
+        self.mode_games[mode] += 1
         self.map_mode[map_] = mode
         score_a = {"a": 1.0, "b": 0.0, "draw": 0.5}[winner]
         for team, enemy, s in ((a, b, score_a), (b, a, 1.0 - score_a)):
+            team_tags = {t for x in team for t in self.tags(x)}
+            for threat, _answer, _label in THREATS:
+                if threat in team_tags:
+                    for scope in (None, ("mode", mode), ("map", map_)):
+                        self.t_n[(scope, threat)] += 1; self.t_w[(scope, threat)] += s
             for x in team:
                 self.g[x] += 1; self.w[x] += s
                 self.g_mode[(mode, x)] += 1; self.w_mode[(mode, x)] += s
@@ -316,9 +328,29 @@ class Meta:
         pool.sort(key=lambda y: -(self.wr_map(y, map_) + 0.3 * self.pick_rate(y, map_)))
         return pool[:n]
 
+    def threat_level(self, threat, map_):
+        """How dangerous a threat type is on this map, from how often high-rank teams field it and how they do."""
+        key = ("t", threat, map_)
+        if key in self._cache:
+            return self._cache[key]
+        mode = self.map_mode.get(map_)
+        share, wr = THREAT_PRIOR, 0.5
+        for scope, teams in ((None, 2 * self.battles), (("mode", mode), 2 * self.mode_games[mode]),
+                             (("map", map_), 2 * self.map_games[map_])):
+            n, w = self.t_n[(scope, threat)], self.t_w[(scope, threat)]
+            share = self._smooth(n, teams, share, K_THREAT)
+            wr = self._smooth(w, n, wr, K_THREAT)
+        weight = share * max(0.5, min(1.5, 1 + 5 * (wr - 0.5)))
+        self._cache[key] = lvl = {"threat": threat, "label": TAG_LABELS[threat], "share": share, "wr": wr,
+                                  "weight": weight, "scale": min(1.0, weight / THREAT_FULL) if weight >= THREAT_MIN else 0.0}
+        return lvl
+
+    def threat_levels(self, map_):
+        return [self.threat_level(t, map_) for t, _a, _l in THREATS]
+
     # ---------- team analysis ----------
 
-    def analyze(self, team, enemy, mode, pool=(), enemy_left=0, last_word=False):
+    def analyze(self, team, enemy, mode, pool=(), enemy_left=0, last_word=False, map_=None):
         have = Counter(t for x in team for t in self.tags(x))
         enemy_have = Counter(t for x in enemy for t in self.tags(x))
         issues = []
@@ -332,11 +364,15 @@ class Meta:
                 who = ", ".join(pretty(x) for x in enemy if threat in self.tags(x))
                 issues.append({"kind": "threat", "tag": answer, "text": f"No {label} vs {who}"})
             elif enemy_left and team:
+                lvl = self.threat_level(threat, map_) if map_ else None
+                if lvl and not lvl["scale"]:
+                    continue  # rarely picked / doesn't win on this map
                 open_ = [pretty(y) for y in pool if threat in self.tags(y)][:3]
                 if len(open_) >= 2 or (last_word and open_):
-                    text = (f"They pick last — expect {TAG_LABELS[threat]} ({', '.join(open_)}). Cover it now"
+                    seen = f" — on {lvl['share']:.0%} of teams here" if lvl else ""
+                    text = (f"They pick last — expect {TAG_LABELS[threat]} ({', '.join(open_)}){seen}. Cover it now"
                             if last_word else
-                            f"Weak to {TAG_LABELS[threat]} — {', '.join(open_)} still available (answer it if they pick one)")
+                            f"Weak to {TAG_LABELS[threat]} — {', '.join(open_)} still available{seen} (answer it if they pick one)")
                     issues.append({"kind": "risk", "tag": answer, "text": text})
         return {
             "roles": {pretty(x): sorted(TAG_LABELS.get(t, t) for t in self.tags(x)) for x in team},
@@ -405,12 +441,14 @@ class Meta:
                 who = ", ".join(pretty(e) for e in enemy if threat in self.tags(e))
                 reasons.append(f"{label} for their {who}")
             elif enemy_left and last_word:
-                # They pick after our last pick: expect them to exploit the hole, so cover it now.
+                # They pick after our last pick: expect them to exploit the hole, so cover it now -
+                # scaled by how much that threat is actually picked and wins on this map.
+                lvl = self.threat_level(threat, map_)
                 hits = [y for y in pool if threat in self.tags(y) and y != x][:2]
-                if hits:
-                    score += 0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits)
+                if hits and lvl["scale"]:
+                    score += lvl["scale"] * (0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits))
                     reasons.append(f"they pick last: covers {TAG_LABELS[threat]} "
-                                   f"({', '.join(pretty(y) for y in hits)} still open)")
+                                   f"({', '.join(pretty(y) for y in hits)} still open; on {lvl['share']:.0%} of teams here)")
         if len(enemy) >= 2:
             for threat, answer, _label in THREATS:
                 if threat in tags and not enemy_tags[answer]:
@@ -485,8 +523,9 @@ class Meta:
             "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine,
                                        exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
-            "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n)),
-                         "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n))},
+            "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
+                         "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
+            "threats": self.threat_levels(map_),
             "map_table": self.map_table(map_),
             "spotlight": self.spotlight(map_, ours, theirs, bans, we_first) if self.spotlight_name else None,
         }
