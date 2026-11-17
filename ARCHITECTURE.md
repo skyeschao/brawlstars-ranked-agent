@@ -191,6 +191,8 @@ erDiagram
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
+`Meta.personal_records()` groups the selected account's saved `soloRanked` games by mode and map across all brawlers. `/api/meta` returns these records with mode labels/icons for the compact sidebar above the main-brawler panel. Personal history remains separate from season-filtered meta statistics. Maps in the current pool with no saved account games show empty records; played historical maps remain visible under their modes.
+
 `accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none).
 
 ## Draft engine (`draft.py`)

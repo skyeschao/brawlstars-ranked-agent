@@ -55,6 +55,29 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         self.m.reload()
 
+    def test_personal_records_use_account_ranked_history_across_brawlers(self):
+        path = os.path.join(self.tmp.name, "personal.db")
+        db = sqlite3.connect(path)
+        db.execute("CREATE TABLE battles (player_tag TEXT, type TEXT, mode TEXT, map TEXT, brawler TEXT, result TEXT, raw TEXT)")
+        db.executemany("INSERT INTO battles VALUES (?,?,?,?,?,?,?)", [
+            ("#ME", "soloRanked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
+            ("#ME", "soloRanked", "heist", "Safe Zone", "TANKY", "defeat", "{}"),
+            ("#ME", "soloRanked", "heist", "Other map", "PLAIN", "draw", "{}"),
+            ("#OTHER", "soloRanked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
+            ("#ME", "ranked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
+        ])
+        db.commit(); db.close()
+        self.m.my_db = path; self.m.my_tag = "#ME"; self.m.reload()
+        modes = {row["mode"]: row for row in self.m.personal_records()}
+        self.assertEqual(modes["heist"]["record"], {"games": 3, "wins": 1, "losses": 1, "draws": 1})
+        maps = {row["name"]: row["record"] for row in modes["heist"]["maps"]}
+        self.assertEqual(maps["Safe Zone"], {"games": 2, "wins": 1, "losses": 1, "draws": 0})
+        self.assertEqual(maps["Other map"]["draws"], 1)
+        self.m.my_tag = "#EMPTY"; self.m.reload()
+        empty = self.m.personal_records()
+        self.assertTrue(empty)
+        self.assertTrue(all(row["record"]["games"] == 0 for row in empty))
+
     def test_small_samples_are_shrunk(self):
         self.assertLess(self.m.wr_map("LUCKY", "Safe Zone"), 0.52)
 

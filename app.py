@@ -56,9 +56,12 @@ def meta_payload(tag=None):
     x = m.spotlight_name
     spotlight = {"brawler": x, "label": pretty(x), "icon": brawler_icon(m, x),
                  "record": m.record([g for g in m.my_games if g["brawler"] == x])} if x else None
+    personal = [dict(row, label=pretty_mode(row["mode"]),
+                     icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[row['mode']]}.png" if row["mode"] in MODE_ICON_IDS else None)
+                for row in m.personal_records()]
     playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
-            "pick_order": PICK_ORDER, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
+            "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
             "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
 
 

@@ -84,8 +84,25 @@
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
   .threats { color:var(--muted); font-size:12px; margin-top:2px; }
+  .winrates { padding:12px; }
+  .winrates h2 { margin-bottom:2px; }
+  .winrate-list { max-height:240px; overflow-y:auto; margin-top:8px; scrollbar-width:thin; }
+  .winrate-mode { border:0; border-radius:0; border-top:1px solid var(--line); }
+  .winrate-mode summary { display:grid; grid-template-columns:minmax(0,1fr) 42px 56px; gap:6px; align-items:center; padding:8px 2px; font-size:12px; }
+  .winrate-mode summary .mode-name { display:flex; align-items:center; gap:6px; min-width:0; }
+  .winrate-mode summary .mode-name::before { content:'▸'; color:var(--muted); }
+  .winrate-mode[open] summary .mode-name::before { content:'▾'; }
+  .winrate-mode.auto-map summary .mode-name::before { content:'▸'; }
+  .winrate-mode.auto-map .winrate-map:not(.selected) { display:none; }
+  .winrate-mode summary img { width:20px; height:20px; object-fit:contain; }
+  .winrate-mode summary::-webkit-details-marker { display:none; }
+  .winrate-map { display:grid; grid-template-columns:minmax(0,1fr) 42px 56px; gap:6px; padding:4px 2px 4px 22px; font-size:12px; border-radius:4px; }
+  .winrate-map.selected { background:var(--panel2); box-shadow:inset 2px 0 var(--us); }
+  .winrate-value, .winrate-record { text-align:right; font-variant-numeric:tabular-nums; }
+  .winrate-record { color:var(--muted); font-size:11px; }
+
   /* spotlight panel for your main */
-  .spot { position:sticky; top:12px; border:1px solid #5a3fa8; background:linear-gradient(180deg, #221a3d 0%, var(--panel) 140px); }
+  .spot { border:1px solid #5a3fa8; background:linear-gradient(180deg, #221a3d 0%, var(--panel) 140px); }
   .spot-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
   .spot-head img { width:64px; height:64px; object-fit:contain; }
   .spot-head .name { font-size:22px; font-weight:800; }
@@ -185,7 +202,14 @@
     <div class="sugs" id="sugs"></div>
   </section>
  </div>
-  <section class="spot hidden" id="spot"></section>
+  <aside class="col" aria-label="Your Ranked statistics">
+    <section class="winrates" aria-labelledby="winratesTitle">
+      <h2 id="winratesTitle">Your Ranked win rates</h2>
+      <div class="muted">Saved history · all brawlers</div>
+      <div class="winrate-list" id="winrates"></div>
+    </section>
+    <section class="spot hidden" id="spot"></section>
+  </aside>
 </main>
 
 <datalist id="mapList"></datalist>
@@ -265,6 +289,7 @@ async function loadMeta() {
   $("mapList").replaceChildren(...MAPS.map(m => el("option", { value: m.name }, m.mode_name)));
   $("stats").textContent = `${META.battles.toLocaleString()} ${META.season ? "verified season Ranked battles · Legendary+" : `high-rank Ranked battles (rank ${META.min_rank}+)`}` +
     (META.playable != null ? ` · suggesting your ${META.playable} power ${META.min_power}+ brawlers` : "");
+  renderWinRates();
   render();
 }
 
@@ -344,6 +369,7 @@ function slotEl(i) {
 function render() {
   if (!META) return;
   lastDraft = null;
+  syncWinRateFocus();
   renderQuickControls();
   setPanel(activePanel);
   $("turnBtns").replaceChildren(...[1, 2, 3, 4, 5, 6].map(n =>
@@ -452,6 +478,48 @@ function matchupEl(m) {
       el("span", { class: m.edge >= 0.005 ? "wr-g" : m.edge <= -0.005 ? "wr-r" : "muted",
                    title: `High-rank estimate: ${pct(m.wr)} win rate in this matchup (${m.games} games in meta.db + researched counters)` },
         `Meta ${signed(m.edge)}`)));
+}
+
+let winRateMap;
+function syncWinRateFocus() {
+  const changed = winRateMap !== state.map;
+  for (const group of $('winrates').querySelectorAll('.winrate-mode')) {
+    let containsMap = false;
+    for (const row of group.querySelectorAll('[data-map]')) {
+      const selected = row.dataset.map === state.map;
+      row.classList.toggle('selected', selected);
+      containsMap ||= selected;
+    }
+    if (changed) {
+      group.classList.toggle("auto-map", containsMap);
+      group.open = containsMap;
+    }
+  }
+  winRateMap = state.map;
+}
+
+function renderWinRates() {
+  const rows = META.personal_records || [];
+  function recordCells(r) {
+    const rate = r.games ? r.wins / r.games : null;
+    const title = `${r.wins} wins, ${r.losses} losses, ${r.draws} draws · ${r.games} games. Win rate = wins / all games.`;
+    return [el('span', {class:'winrate-value ' + (rate == null ? 'muted' : wrClass(rate)), title}, rate == null ? '—' : pct(rate)),
+      el('span', {class:'winrate-record', title}, r.games ? recText(r) : '0 games')];
+  }
+  $('winrates').replaceChildren(...rows.map(mode => el('details', {class:'winrate-mode'},
+    el('summary', {onclick: e => {
+      const group = e.currentTarget.parentElement;
+      if (group.classList.contains('auto-map')) {
+        e.preventDefault();
+        group.classList.remove('auto-map');
+        group.open = true;
+      }
+    }}, el('span', {class:'mode-name'}, img(mode.icon), mode.label), ...recordCells(mode.record)),
+    ...mode.maps.map(map => el('div', {class:'winrate-map', 'data-map':map.name},
+      el('span', {}, map.name), ...recordCells(map.record))))));
+  winRateMap = undefined;
+  syncWinRateFocus();
+  if (!rows.length) $('winrates').append(el('div', {class:'muted'}, 'No saved Ranked games yet.'));
 }
 
 function renderSpot(r) {

@@ -559,6 +559,22 @@ class Meta:
         losses = sum(g["score"] == 0.0 for g in games)
         return {"games": len(games), "wins": wins, "losses": losses, "draws": len(games) - wins - losses}
 
+    def personal_records(self):
+        """Selected account's saved Ranked record, across all brawlers, by mode/map."""
+        catalog = defaultdict(set)
+        for row in self.maps():
+            catalog[row["mode"]].add(row["name"])
+        by_mode, by_map = defaultdict(list), defaultdict(list)
+        for game in self.my_games:
+            mode, map_ = game["mode"] or "unknown", game["map"] or "Unknown map"
+            catalog[mode].add(map_)
+            by_mode[mode].append(game)
+            by_map[(mode, map_)].append(game)
+        return [{"mode": mode, "record": self.record(by_mode[mode]),
+                 "maps": [{"name": name, "record": self.record(by_map[(mode, name)])}
+                          for name in sorted(catalog[mode])]}
+                for mode in sorted(catalog, key=lambda key: MODE_NAMES.get(key, key))]
+
     def spotlight(self, map_, ours, theirs, bans, we_first, order_known=True):
         """Everything about your main for this draft: your records, how it fits right now, and its matchups."""
         x = self.spotlight_name

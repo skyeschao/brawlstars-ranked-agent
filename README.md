@@ -65,6 +65,8 @@ Using it during a draft:
 
 The default quick view only needs a **map**. Type a map to see eight picks from your account's eligible roster. Optionally tap or search enemy brawlers to adjust Recommended Picks for counters. With zero enemies entered, recommendations favor safe first picks. While any enemy picks are unknown, available hard counters carry a stronger penalty. With all three enemies entered, recommendations focus on the known matchup without a future counter-pick penalty. Tap an entered enemy to remove it. Picks already taken in-game can simply be skipped. **New draft** clears the current match.
 
+The right sidebar shows **Your Ranked win rates** above your main brawler. It groups saved account history across all brawlers by mode and map, with a scrollable list. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand its full map list manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
+
 Expand **Advanced draft** for the full pick-order and team workflow below. Quick-view enemy selections stay separate from the advanced draft; the map and bans are shared.
 
 1. Type the **map** and press Enter (or pick it from the dropdown).
