@@ -523,7 +523,7 @@ class Meta:
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
-            "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine,
+            "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
                                        exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),

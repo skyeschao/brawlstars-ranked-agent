@@ -160,7 +160,7 @@ flowchart TD
         S4 --> S5
     end
 
-    S5 --> TOP["Top 3 → suggestion boxes"]
+    S5 --> TOP["All picks tied with #1 → suggestion boxes"]
     M --> AN["analyze(): team holes / risks<br/>for both teams"]
     M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks,<br/>open counters"]
     M --> BANS["suggest_bans / enemy predictions<br/>(enemy may use any brawler)"]

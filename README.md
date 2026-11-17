@@ -66,11 +66,11 @@ Using it during a draft:
 2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).
 3. Optional: type the **bans** as you see them, so banned brawlers aren't suggested.
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
-5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
+5. The **suggestion boxes at the bottom** show the best brawlers for **our team's next pick**, with reasons: every brawler tied for the top percentage, so there can be one box or several. They update after every pick. When it's our turn, click a suggestion to lock it in.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
    - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available — on 62% of teams here (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis) — on 62% of teams here. Cover it now".
    - Under the map name, **Threats here** shows how often high-rank teams bring a tank, a diver or a thrower on that map, e.g. "tank 4% (rare) · assassin/dive 62% · thrower 12%" on Hideout. Rare threats get no warnings.
-6. The **⭐ main panel** on the right (Fang for the nuke) is for the selected account's main. That brawler is never put in the three suggestion boxes; the panel shows instead:
+6. The **⭐ main panel** on the right (Fang for the nuke) is for the selected account's main. That brawler is never put in the suggestion boxes; the panel shows instead:
    - your Ranked record on him overall, in this mode and on this map;
    - his draft score right now and where he would rank among all picks;
    - **vs their picks**: your own record against each enemy brawler, plus the high-rank matchup edge;
