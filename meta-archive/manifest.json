@@ -1,0 +1,22 @@
+{
+  "format": "sqlite-chunks-v1",
+  "bytes": 69124096,
+  "sha256": "cf65cffa96eb675fa34ff17173424b3fbfa7803a96a2ef555d68468e27c0a687",
+  "parts": [
+    {
+      "file": "meta-00000.part",
+      "bytes": 33554432,
+      "sha256": "88b40c95281bbac98c53b54ebd38224b904183909304677cf5ece43b4a0f79e8"
+    },
+    {
+      "file": "meta-00001.part",
+      "bytes": 33554432,
+      "sha256": "c86da9f17793fb0eb238f243a80cd27f505322adf690c394900fa3b81dc8bdcb"
+    },
+    {
+      "file": "meta-00002.part",
+      "bytes": 2015232,
+      "sha256": "f9047ae7b1aab12c86e6a4040dfebe7cfd162666e7a2e5d7b458fc12d9839b12"
+    }
+  ]
+}
