@@ -8,7 +8,7 @@ timestamp + all six player tags, regardless of whose log they came from).
 Usage:
     set BRAWLSTARS_API_KEY=<key>
     set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1   (when your IP isn't allow-listed)
-    python meta_collect.py [--players 400] [--min-rank 16] [--days 28]
+    python meta_collect.py [--players 2500] [--season knowledge/ranked_season.json]
 """
 
 import argparse
@@ -20,7 +20,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
@@ -42,6 +42,10 @@ def open_meta(path=META_DB):
         CREATE INDEX IF NOT EXISTS battles_map ON battles(map);
         CREATE TABLE IF NOT EXISTS players (
             tag TEXT PRIMARY KEY, rank INTEGER, last_crawled TEXT
+        );
+        CREATE TABLE IF NOT EXISTS battle_evidence (
+            battle_id TEXT PRIMARY KEY, season TEXT NOT NULL, min_rank INTEGER NOT NULL,
+            max_rank INTEGER NOT NULL, source TEXT NOT NULL, raw TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS brawlers (name TEXT PRIMARY KEY, id INTEGER);
         """
@@ -108,16 +112,38 @@ def battle_row(item, owner_tag):
         "b_bans": bans(bb),
         "winner": win,
         "avg_rank": sum(ranks) / len(ranks),
+        "raw": json.dumps(item, separators=(",", ":")),
         "players": [(p["tag"], p.get("brawler", {}).get("trophies") or 0) for p in a + bb],
     }
 
 
-def store(db, row):
+def load_season(path=None):
+    with open(path or os.path.join(HERE, "knowledge", "ranked_season.json")) as f:
+        config = json.load(f)
+    start = datetime.strptime(config["start"], "%Y%m%dT%H%M%S.%fZ")
+    end = datetime.strptime(config["end"], "%Y%m%dT%H%M%S.%fZ")
+    if start >= end or not config["maps"] or config["min_rank"] > config["max_rank"]:
+        raise ValueError("Invalid season dates, map pool or rank range")
+    return config
+
+
+def eligible(row, season):
+    return (season["start"] <= row["battle_time"] < season["end"]
+            and season["maps"].get(row["map"]) == row["mode"]
+            and len(row["players"]) == 6
+            and all(season["min_rank"] <= rank <= season["max_rank"] for _, rank in row["players"]))
+
+
+def store(db, row, season=None):
     cur = db.execute(
         "INSERT OR IGNORE INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (row["id"], row["battle_time"], row["mode"], row["map"], *row["a"], *row["b"],
          row["a_bans"], row["b_bans"], row["winner"], row["avg_rank"]),
     )
+    if season:
+        ranks = [rank for _, rank in row["players"]]
+        db.execute("INSERT OR IGNORE INTO battle_evidence VALUES (?,?,?,?,?,?)",
+                   (row["id"], season["id"], min(ranks), max(ranks), "supercell-battlelog", row["raw"]))
     return cur.rowcount
 
 
@@ -152,24 +178,26 @@ def refresh_brawlers(db, api):
         db.execute("INSERT OR REPLACE INTO brawlers VALUES (?, ?)", (b["name"], b["id"]))
 
 
-def crawl(db, api, n_players, min_rank):
+def crawl(db, api, n_players, min_rank, season=None):
     # Never-crawled players first (highest rank first), then the least recently crawled.
     queue = [t for (t,) in db.execute(
-        "SELECT tag FROM players ORDER BY last_crawled IS NOT NULL, COALESCE(last_crawled, ''), rank DESC LIMIT ?",
-        (n_players,),
+        "SELECT tag FROM players WHERE rank >= ? AND rank <= ? ORDER BY last_crawled IS NOT NULL, COALESCE(last_crawled, ''), rank DESC LIMIT ?",
+        (min_rank, season["max_rank"] if season else 99, n_players),
     )]
     new = 0
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
     for i, tag in enumerate(queue, 1):
         log = api.get(f"/players/{urllib.parse.quote(tag)}/battlelog")
+        if log is None:
+            continue
         db.execute("UPDATE players SET last_crawled=? WHERE tag=?", (now, tag))
         for item in (log or {}).get("items", []):
             row = battle_row(item, tag)
             if row is None:
                 continue
             remember_players(db, row["players"], min_rank)
-            if row["avg_rank"] >= min_rank:
-                new += store(db, row)
+            if eligible(row, season) if season else row["avg_rank"] >= min_rank:
+                new += store(db, row, season)
         if i % 50 == 0:
             db.commit()
             print(f"  crawled {i}/{len(queue)} players, {new} new battles")
@@ -177,20 +205,28 @@ def crawl(db, api, n_players, min_rank):
     return len(queue), new
 
 
-def prune(db, days):
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y%m%dT%H%M%S")
-    removed = db.execute("DELETE FROM battles WHERE battle_time < ?", (cutoff,)).rowcount
+def import_local_history(db, season):
+    if not os.path.exists(MY_DB):
+        return 0
+    new = 0
+    with sqlite3.connect(MY_DB) as mine:
+        for tag, raw in mine.execute("SELECT player_tag, raw FROM battles"):
+            row = battle_row(json.loads(raw), tag)
+            if row and eligible(row, season):
+                new += store(db, row, season)
     db.commit()
-    return removed
+    return new
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--players", type=int, default=400, help="battle logs to fetch this run")
-    ap.add_argument("--min-rank", type=int, default=16,
-                    help="minimum average rank tier of a battle to keep (16 = Legendary I)")
-    ap.add_argument("--days", type=int, default=28, help="drop battles older than this")
+    ap.add_argument("--players", type=int, default=2500, help="battle logs to fetch this run")
+    ap.add_argument("--season", help="season dates, rank bounds and map allowlist JSON")
     args = ap.parse_args()
+    season = load_season(args.season)
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.000Z")
+    if not season["start"] <= now < season["end"]:
+        sys.exit("Season configuration has expired or not started; update it before collecting.")
 
     key = os.environ.get("BRAWLSTARS_API_KEY")
     if not key:
@@ -198,14 +234,16 @@ def main():
     api = Api(key)
     db = open_meta()
     refresh_brawlers(db, api)
-    seed(db, api, args.min_rank)
+    seed(db, api, season["min_rank"])
     db.commit()
-    crawled, new = crawl(db, api, args.players, args.min_rank)
-    removed = prune(db, args.days)
+    local_new = import_local_history(db, season)
+    crawled, new = crawl(db, api, args.players, season["min_rank"], season)
     total = db.execute("SELECT COUNT(*) FROM battles").fetchone()[0]
     print(f"Crawled {crawled} players ({api.calls} API calls): {new} new battles, "
-          f"{removed} expired, {total} stored.")
-    db.execute("VACUUM")
+          f"{local_new} imported locally, {total} stored (history retained).")
+    verified = db.execute("SELECT COUNT(*) FROM battle_evidence WHERE season=?", (season["id"],)).fetchone()[0]
+    print(f"Verified {season['id']} Legendary/Masters matches: {verified}")
+    db.close()
 
 
 if __name__ == "__main__":
