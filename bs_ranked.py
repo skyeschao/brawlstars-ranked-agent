@@ -14,6 +14,7 @@ Battles are keyed by (player tag, battle timestamp), so re-syncing never adds du
 """
 
 import argparse
+import html
 import json
 import os
 import sqlite3
@@ -207,30 +208,53 @@ def markdown_report(tag, rows, stats, min_games, scope):
 
     pairs = ranked_rows(stats["brawler_map"], min_games)
 
-    def grouped_table(title, header, parents, parent_label, children_of, child_label):
+    def html_rate(wr):
+        return f"{badge(wr)} <b>{wr:.0%}</b> <code>{bar(wr)}</code>"
+
+    def grouped_table(title, heads, parents, parent_label, children_of, child_label):
+        parent_group, parent_col, child_group, child_col = heads
         lines = ["", f"## {title}", ""]
         if not parents:
             return lines + [f"_Nothing with {min_games}+ games yet._"]
-        lines += [f"| {header} | Games | W-L-D | Win rate |", "|:--|:-:|:-:|:--|"]
+        stat_heads = "<th>Games</th><th>W-L-D</th><th>Win rate</th>"
+        lines += [
+            "<table>",
+            f'<tr><th colspan="4">{parent_group}</th><th colspan="4">{child_group}</th></tr>',
+            f"<tr><th>{parent_col}</th>{stat_heads}<th>{child_col}</th>{stat_heads}</tr>",
+        ]
         for p in parents:
-            lines.append(f"| **{parent_label(p[0])}** | **{p[1]}** | **{wld(p)}** | {md_rate(p[5])} |")
-            for c in children_of(p[0]):
-                lines.append(f"| &emsp;↳ {child_label(c[0])} | {c[1]} | {wld(c)} | {md_rate(c[5])} |")
+            kids = children_of(p[0]) or [None]
+            span = f' rowspan="{len(kids)}"' if len(kids) > 1 else ""
+            parent_cells = (
+                f"<td{span}><b>{parent_label(p[0])}</b></td><td{span} align=\"center\">{p[1]}</td>"
+                f"<td{span} align=\"center\">{wld(p)}</td><td{span}>{html_rate(p[5])}</td>"
+            )
+            for i, c in enumerate(kids):
+                if c is None:
+                    child_cells = f'<td colspan="4"><i>no brawler with {min_games}+ games</i></td>'
+                else:
+                    child_cells = (
+                        f"<td>{child_label(c[0])}</td><td align=\"center\">{c[1]}</td>"
+                        f"<td align=\"center\">{wld(c)}</td><td>{html_rate(c[5])}</td>"
+                    )
+                lines.append(f"<tr>{parent_cells if i == 0 else ''}{child_cells}</tr>")
+        lines.append("</table>")
         return lines
 
+    esc = html.escape
     out += grouped_table(
-        "🗺️ By map", "Map / Brawler",
+        "🗺️ By map", ("Map overall", "Map", "Brawlers on this map", "Brawler"),
         ranked_rows(stats["map"], min_games),
-        lambda k: f"{k[0]} <sub>{pretty_mode(k[1])}</sub>",
+        lambda k: f"{esc(k[0])}<br><sub>{pretty_mode(k[1])}</sub>",
         lambda k: [r for r in pairs if r[0][0] == k],
-        lambda k: pretty_brawler(k[1]),
+        lambda k: esc(pretty_brawler(k[1])),
     )
     out += grouped_table(
-        "🦸 By brawler", "Brawler / Map",
+        "🦸 By brawler", ("Brawler overall", "Brawler", "Maps played", "Map"),
         ranked_rows(stats["brawler"], min_games),
-        pretty_brawler,
+        lambda k: esc(pretty_brawler(k)),
         lambda k: [r for r in pairs if r[0][1] == k],
-        lambda k: f"{k[0][0]} <sub>{pretty_mode(k[0][1])}</sub>",
+        lambda k: f"{esc(k[0][0])} <sub>{pretty_mode(k[0][1])}</sub>",
     )
 
     out.append("")
