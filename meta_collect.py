@@ -21,6 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
@@ -186,21 +187,26 @@ def crawl(db, api, n_players, min_rank, season=None):
     )]
     new = 0
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-    for i, tag in enumerate(queue, 1):
-        log = api.get(f"/players/{urllib.parse.quote(tag)}/battlelog")
-        if log is None:
-            continue
-        db.execute("UPDATE players SET last_crawled=? WHERE tag=?", (now, tag))
-        for item in (log or {}).get("items", []):
-            row = battle_row(item, tag)
-            if row is None:
+    # Network requests overlap; all SQLite writes stay on the collector thread.
+    # Four workers keeps the request burst modest; Api retries 429s with backoff.
+    def fetch_log(tag):
+        return api.get(f"/players/{urllib.parse.quote(tag)}/battlelog")
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        logs = executor.map(fetch_log, queue)
+        for i, (tag, log) in enumerate(zip(queue, logs), 1):
+            if log is None:
                 continue
-            remember_players(db, row["players"], min_rank)
-            if eligible(row, season) if season else row["avg_rank"] >= min_rank:
-                new += store(db, row, season)
-        if i % 50 == 0:
-            db.commit()
-            print(f"  crawled {i}/{len(queue)} players, {new} new battles")
+            db.execute("UPDATE players SET last_crawled=? WHERE tag=?", (now, tag))
+            for item in (log or {}).get("items", []):
+                row = battle_row(item, tag)
+                if row is None:
+                    continue
+                remember_players(db, row["players"], min_rank)
+                if eligible(row, season) if season else row["avg_rank"] >= min_rank:
+                    new += store(db, row, season)
+            if i % 50 == 0:
+                db.commit()
+                print(f"  crawled {i}/{len(queue)} players, {new} new battles")
     db.commit()
     return len(queue), new
 
