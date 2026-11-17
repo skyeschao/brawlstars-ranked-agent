@@ -186,5 +186,21 @@ class DraftTest(unittest.TestCase):
         self.assertEqual((r["next"], r["picks_now"], r["ours"]), ("them", 1, []))
 
 
+class FetchCountersTest(unittest.TestCase):
+    def test_strong_brawler_is_not_a_counter_just_for_being_strong(self):
+        import fetch_counters
+        # pages: {slug: (brawler, [(list, other, brawler's win rate %, games)])}
+        pages = {
+            "strong": ("STRONG", [("popular", "A", 65.0, 500), ("popular", "B", 65.0, 500),
+                                  ("victim", "WEAK", 62.0, 500)]),
+            "weak": ("WEAK", [("popular", "A", 45.0, 500), ("popular", "B", 45.0, 500),
+                              ("counter", "SPECIALIST", 40.0, 500)]),
+            "specialist": ("SPECIALIST", [("popular", "A", 50.0, 500), ("popular", "B", 50.0, 500)]),
+        }
+        found = {(a, b) for a, b, *_ in fetch_counters.counters(pages)}
+        self.assertIn(("SPECIALIST", "WEAK"), found)    # wins 60%, strength predicts 55%
+        self.assertNotIn(("STRONG", "WEAK"), found)     # wins 62%, but strength predicts 70%
+
+
 if __name__ == "__main__":
     unittest.main()

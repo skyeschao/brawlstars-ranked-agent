@@ -129,7 +129,7 @@ erDiagram
 |---|---|
 | `roles.json` | class and draft tags per brawler (`aggro`, `tank`, `assassin`, `anti_dive`, `thrower`, …) |
 | `meta_tiers.json` | this season's Masters+ tiers and win rates, overall and per mode, plus recent nerfs and buffs |
-| `counters.json` | known matchups: "X beats Y because …" |
+| `counters.json` | known matchups: "X beats Y because …" (hand-written + `fetch_counters.py`) |
 | `maps.json` | map type and recommended or most-banned picks per map |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 

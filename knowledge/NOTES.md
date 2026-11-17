@@ -8,7 +8,7 @@ The researched knowledge behind True IGL's draft engine (`draft.py`). Everything
 |---|---|---|
 | `roles.json` | Class and draft tags for every brawler: aggro, tank, assassin, anti_tank, anti_dive, thrower, anti_thrower, wall_break, long_range, control, support, high_dps, burst | Mode needs ("Brawl Ball needs an aggro"), threats ("they have a tank, we have no tank counter"), hedges, map-type fit |
 | `meta_tiers.json` | Masters+ tier and win rate overall and per mode, plus recent nerfs and buffs | Starting point for each brawler's strength (S +2.5%, A +1.2%, published win rate when known; nerfed −1%) |
-| `counters.json` | 221 "X beats Y" pairs with confidence and reason | Head-to-head starting point (+4/+3/+2% by confidence); the reason is shown in suggestions. Assassins (Fang, Edgar, Mortis, Leon) are covered in depth so their counter-pick risk compares fairly |
+| `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `fetch_counters.py` covering every brawler on brawl-up.com | Head-to-head starting point (+4/+3/+2% by confidence); the reason is shown in suggestions. Auto pairs only count a matchup the counter wins *by more than overall strength predicts*, so strong brawlers like Lou don't become "counters" to everyone |
 | `maps.json` | The 26 Ranked maps: mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
 
 ## How knowledge and live data combine
@@ -114,4 +114,4 @@ Where sources disagree:
 1. **Tiers:** update `meta_tiers.json` from a current Masters+ tier list (Brawlzone or BrawlMetrics). Clear `nerfs`/`buffs` once the tier data already reflects the patch.
 2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (mode, type, picks). Maps missing here still work from `meta.db` data alone.
 3. **New brawlers:** add them to `roles.json`. Untagged brawlers can't fill needs or answer threats, and the UI lists them as unknown roles.
-4. **Counters:** add pairs to `counters.json`. As `meta.db` grows, its real head-to-head data outweighs these anyway.
+4. **Counters:** run `python fetch_counters.py` (about 2 minutes, 1 page per second; `--dry-run` to preview). It rebuilds only the `"auto"` pairs. Hand-written pairs are never touched, so add or edit those freely. As `meta.db` grows, its real head-to-head data outweighs both. Not covered yet: Ruby, Rey and Thunder Frogs (no brawl-up pages), and Finx, Jae-Yong, Lola, Pam and Sam (too few games for a counter to clear the bar).

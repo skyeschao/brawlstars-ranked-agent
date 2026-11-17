@@ -1,10 +1,11 @@
 {
  "_about": "Known counter matchups: counter beats target. Engine adds +4%/+3%/+2% (high/med/low confidence) as the PRIOR for that head-to-head; live meta.db matchup data takes over as games accumulate. 'why' is shown in the UI. Add/edit pairs freely.",
- "_updated": "2026-11-16 (Season 50)",
+ "_updated": "2026-11-16",
  "_sources": [
   "BU = brawl-up.com/brawlers/<target> head-to-head win rates (ranked + high trophy, Nov 16 2026)",
   "Confidence: high = n>=250 & >=58%; med = n>=100 & >=54%; low = otherwise",
-  "Reasons are kit-based inference; Lou/Gale/Vince look like counters to almost everyone - they are generically strong (and often banned)."
+  "Reasons are kit-based inference; Lou/Gale/Vince look like counters to almost everyone - they are generically strong (and often banned).",
+  "auto pairs (478): fetch_counters.py crawl of brawl-up.com on 2026-11-16. Kept when the counter wins (>= 50%, >= 30 games) by more than overall strength predicts; confidence by that edge: high >= 8 pts & n >= 250, med >= 4 & n >= 100, low otherwise"
  ],
  "pairs": [
   {
@@ -1553,6 +1554,3830 @@
    "confidence": "med",
    "why": "closes the gap and bursts",
    "source": "BU:brock 57.0% n861"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "8-BIT",
+   "confidence": "low",
+   "why": "Chester wins 50% of 365 head-to-head games",
+   "source": "BU:eight_bit 50.3% n365 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "ASH",
+   "target": "8-BIT",
+   "confidence": "low",
+   "why": "Ash wins 54% of 70 head-to-head games",
+   "source": "BU:eight_bit 54.5% n70 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "ALLI",
+   "confidence": "med",
+   "why": "Mandy wins 51% of 194 head-to-head games",
+   "source": "BU:alli 50.6% n194 edge+12.4",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "ALLI",
+   "confidence": "low",
+   "why": "Chester wins 55% of 153 head-to-head games",
+   "source": "BU:alli 54.8% n153 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "ALLI",
+   "confidence": "low",
+   "why": "8-Bit wins 56% of 52 head-to-head games",
+   "source": "BU:alli 56.4% n52 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "AMBER",
+   "confidence": "med",
+   "why": "Nani wins 57% of 203 head-to-head games",
+   "source": "BU:amber 56.9% n203 edge+7.7",
+   "auto": true
+  },
+  {
+   "counter": "R-T",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "R-T wins 50% of 71 head-to-head games",
+   "source": "BU:r_t 50.2% n71 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "CHARLIE",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "Charlie wins 51% of 76 head-to-head games",
+   "source": "BU:charlie 50.9% n76 edge+1.5",
+   "auto": true
+  },
+  {
+   "counter": "JAE-YONG",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "Jae-Yong wins 51% of 59 head-to-head games",
+   "source": "BU:jae_yong 50.7% n59 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "HANK",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "Hank wins 52% of 108 head-to-head games",
+   "source": "BU:hank 52.3% n108 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "Buster wins 50% of 83 head-to-head games",
+   "source": "BU:buster 50.2% n83 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "FINX",
+   "target": "AMBER",
+   "confidence": "low",
+   "why": "Finx wins 52% of 83 head-to-head games",
+   "source": "BU:finx 51.9% n83 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "ALLI",
+   "target": "ANGELO",
+   "confidence": "low",
+   "why": "Alli wins 53% of 81 head-to-head games",
+   "source": "BU:angelo 52.8% n81 edge+6.1",
+   "auto": true
+  },
+  {
+   "counter": "HANK",
+   "target": "ASH",
+   "confidence": "low",
+   "why": "Hank wins 51% of 60 head-to-head games",
+   "source": "BU:hank 50.9% n60 edge+5.5",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "ASH",
+   "confidence": "low",
+   "why": "Vince wins 52% of 176 head-to-head games",
+   "source": "BU:ash 52.2% n176 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "SHELLY",
+   "target": "BARLEY",
+   "confidence": "low",
+   "why": "Shelly wins 52% of 54 head-to-head games",
+   "source": "BU:barley 52.0% n54 edge+15.6",
+   "auto": true
+  },
+  {
+   "counter": "SURGE",
+   "target": "BARLEY",
+   "confidence": "low",
+   "why": "Surge wins 53% of 84 head-to-head games",
+   "source": "BU:barley 52.6% n84 edge+10.9",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BEA",
+   "confidence": "low",
+   "why": "8-Bit wins 59% of 104 head-to-head games",
+   "source": "BU:bea 59.1% n104 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "BEA",
+   "confidence": "low",
+   "why": "Berry wins 52% of 62 head-to-head games",
+   "source": "BU:bea 52.4% n62 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "BEA",
+   "confidence": "low",
+   "why": "Mr. P wins 59% of 195 head-to-head games",
+   "source": "BU:bea 59.4% n195 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "BEA",
+   "confidence": "low",
+   "why": "Brock wins 51% of 255 head-to-head games",
+   "source": "BU:bea 51.1% n255 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BELLE",
+   "confidence": "med",
+   "why": "8-Bit wins 59% of 206 head-to-head games",
+   "source": "BU:belle 58.7% n206 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "DOUG",
+   "target": "BELLE",
+   "confidence": "low",
+   "why": "Doug wins 56% of 85 head-to-head games",
+   "source": "BU:belle 56.2% n85 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "SPROUT",
+   "target": "BELLE",
+   "confidence": "low",
+   "why": "Sprout wins 55% of 124 head-to-head games",
+   "source": "BU:belle 55.1% n124 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "BELLE",
+   "confidence": "low",
+   "why": "Brock wins 50% of 711 head-to-head games",
+   "source": "BU:belle 50.1% n711 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "CORDELIUS",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Cordelius wins 54% of 64 head-to-head games",
+   "source": "BU:cordelius 53.7% n64 edge+9.5",
+   "auto": true
+  },
+  {
+   "counter": "EMZ",
+   "target": "BERRY",
+   "confidence": "med",
+   "why": "Emz wins 52% of 317 head-to-head games",
+   "source": "BU:emz 52.5% n317 edge+5.2",
+   "auto": true
+  },
+  {
+   "counter": "NORI",
+   "target": "BERRY",
+   "confidence": "med",
+   "why": "Nori wins 54% of 173 head-to-head games",
+   "source": "BU:nori 53.6% n173 edge+4.9",
+   "auto": true
+  },
+  {
+   "counter": "DRACO",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Draco wins 52% of 59 head-to-head games",
+   "source": "BU:draco 51.7% n59 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "SIRIUS",
+   "target": "BERRY",
+   "confidence": "med",
+   "why": "Sirius wins 52% of 129 head-to-head games",
+   "source": "BU:sirius 52.3% n129 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Amber wins 56% of 521 head-to-head games",
+   "source": "BU:berry 55.7% n521 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "NITA",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Nita wins 51% of 65 head-to-head games",
+   "source": "BU:nita 51.2% n65 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "BARLEY",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Barley wins 51% of 123 head-to-head games",
+   "source": "BU:barley 51.3% n123 edge+1.5",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Vince wins 59% of 286 head-to-head games",
+   "source": "BU:berry 59.4% n286 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "HANK",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Hank wins 55% of 75 head-to-head games",
+   "source": "BU:hank 55.1% n75 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "PEARL",
+   "target": "BERRY",
+   "confidence": "low",
+   "why": "Pearl wins 52% of 75 head-to-head games",
+   "source": "BU:pearl 51.6% n75 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "BIBI",
+   "confidence": "high",
+   "why": "Mandy wins 71% of 1,065 head-to-head games",
+   "source": "BU:bibi 71.1% n1065 edge+14.9",
+   "auto": true
+  },
+  {
+   "counter": "GUS",
+   "target": "BIBI",
+   "confidence": "med",
+   "why": "Gus wins 74% of 345 head-to-head games",
+   "source": "BU:bibi 73.7% n345 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "CLANCY",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Clancy wins 57% of 221 head-to-head games",
+   "source": "BU:clancy 57.4% n221 edge+3.6",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Griff wins 67% of 552 head-to-head games",
+   "source": "BU:griff 66.7% n552 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "EMZ",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Emz wins 67% of 440 head-to-head games",
+   "source": "BU:emz 67.0% n440 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Gale wins 80% of 940 head-to-head games",
+   "source": "BU:bibi 80.4% n940 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Melodie wins 68% of 464 head-to-head games",
+   "source": "BU:melodie 68.2% n464 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "BIBI",
+   "confidence": "low",
+   "why": "Piper wins 60% of 276 head-to-head games",
+   "source": "BU:piper 59.9% n276 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BO",
+   "confidence": "low",
+   "why": "Chester wins 62% of 857 head-to-head games",
+   "source": "BU:bo 62.0% n857 edge+3",
+   "auto": true
+  },
+  {
+   "counter": "GENE",
+   "target": "BO",
+   "confidence": "low",
+   "why": "Gene wins 59% of 71 head-to-head games",
+   "source": "BU:gene 58.8% n71 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Bibi wins 55% of 74 head-to-head games",
+   "source": "BU:bibi 55.4% n74 edge+9.9",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Griff wins 64% of 164 head-to-head games",
+   "source": "BU:griff 63.7% n164 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Rico wins 68% of 299 head-to-head games",
+   "source": "BU:bolt 67.7% n299 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Amber wins 70% of 276 head-to-head games",
+   "source": "BU:amber 70.4% n276 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "SHADE",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Shade wins 60% of 83 head-to-head games",
+   "source": "BU:shade 60.1% n83 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "BO",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Bo wins 60% of 147 head-to-head games",
+   "source": "BU:bo 59.9% n147 edge+1.5",
+   "auto": true
+  },
+  {
+   "counter": "SURGE",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Surge wins 56% of 84 head-to-head games",
+   "source": "BU:surge 56.0% n84 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "DARRYL",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Darryl wins 57% of 68 head-to-head games",
+   "source": "BU:darryl 57.3% n68 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "PENNY",
+   "target": "BOLT",
+   "confidence": "low",
+   "why": "Penny wins 58% of 67 head-to-head games",
+   "source": "BU:penny 57.6% n67 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "BONNIE",
+   "confidence": "low",
+   "why": "Rico wins 53% of 59 head-to-head games",
+   "source": "BU:bonnie 53.1% n59 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "BONNIE",
+   "confidence": "low",
+   "why": "Brock wins 50% of 85 head-to-head games",
+   "source": "BU:bonnie 50.2% n85 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "BONNIE",
+   "confidence": "low",
+   "why": "Amber wins 52% of 53 head-to-head games",
+   "source": "BU:bonnie 52.2% n53 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "KAZE",
+   "target": "BROCK",
+   "confidence": "high",
+   "why": "Kaze wins 55% of 298 head-to-head games",
+   "source": "BU:kaze 55.1% n298 edge+8",
+   "auto": true
+  },
+  {
+   "counter": "DARRYL",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "Darryl wins 51% of 259 head-to-head games",
+   "source": "BU:darryl 51.1% n259 edge+7.9",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "Melodie wins 56% of 1,156 head-to-head games",
+   "source": "BU:melodie 55.9% n1156 edge+7.1",
+   "auto": true
+  },
+  {
+   "counter": "MOE",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Moe wins 59% of 73 head-to-head games",
+   "source": "BU:moe 58.7% n73 edge+5.9",
+   "auto": true
+  },
+  {
+   "counter": "SANDY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Sandy wins 56% of 80 head-to-head games",
+   "source": "BU:sandy 56.1% n80 edge+5.4",
+   "auto": true
+  },
+  {
+   "counter": "SAM",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Sam wins 53% of 50 head-to-head games",
+   "source": "BU:sam 53.0% n50 edge+5.3",
+   "auto": true
+  },
+  {
+   "counter": "NORI",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "Nori wins 54% of 564 head-to-head games",
+   "source": "BU:nori 53.9% n564 edge+5.1",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "8-Bit wins 61% of 1,258 head-to-head games",
+   "source": "BU:eight_bit 60.7% n1258 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "COLETTE",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "Colette wins 57% of 1,104 head-to-head games",
+   "source": "BU:colette 56.8% n1104 edge+4.7",
+   "auto": true
+  },
+  {
+   "counter": "STU",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "Stu wins 55% of 292 head-to-head games",
+   "source": "BU:stu 54.8% n292 edge+4.5",
+   "auto": true
+  },
+  {
+   "counter": "MEG",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Meg wins 55% of 64 head-to-head games",
+   "source": "BU:meg 54.7% n64 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Otis wins 54% of 211 head-to-head games",
+   "source": "BU:otis 54.3% n211 edge+3.8",
+   "auto": true
+  },
+  {
+   "counter": "GLOWY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Glowy wins 53% of 147 head-to-head games",
+   "source": "BU:glowy 52.9% n147 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "CHUCK",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Chuck wins 53% of 160 head-to-head games",
+   "source": "BU:chuck 52.9% n160 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Nani wins 56% of 1,024 head-to-head games",
+   "source": "BU:nani 55.5% n1024 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "TARA",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Tara wins 50% of 80 head-to-head games",
+   "source": "BU:tara 50.4% n80 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Berry wins 53% of 418 head-to-head games",
+   "source": "BU:berry 52.6% n418 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "CARL",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Carl wins 51% of 338 head-to-head games",
+   "source": "BU:carl 51.2% n338 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "HANK",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Hank wins 57% of 108 head-to-head games",
+   "source": "BU:hank 57.0% n108 edge+2.2",
+   "auto": true
+  },
+  {
+   "counter": "BARLEY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Barley wins 52% of 117 head-to-head games",
+   "source": "BU:barley 51.7% n117 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "PEARL",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Pearl wins 53% of 859 head-to-head games",
+   "source": "BU:pearl 53.3% n859 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "WENDY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Wendy wins 51% of 425 head-to-head games",
+   "source": "BU:wendy 50.6% n425 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "NITA",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Nita wins 51% of 148 head-to-head games",
+   "source": "BU:nita 50.7% n148 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "ANGELO",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Angelo wins 54% of 1,014 head-to-head games",
+   "source": "BU:angelo 53.9% n1014 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "NAJIA",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Najia wins 51% of 1,452 head-to-head games",
+   "source": "BU:najia 50.7% n1452 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "R-T",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "R-T wins 51% of 165 head-to-head games",
+   "source": "BU:r_t 51.4% n165 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "FINX",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Finx wins 55% of 81 head-to-head games",
+   "source": "BU:finx 55.4% n81 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "JUJU",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Juju wins 53% of 65 head-to-head games",
+   "source": "BU:juju 52.6% n65 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "MAISIE",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Maisie wins 54% of 140 head-to-head games",
+   "source": "BU:maisie 54.5% n140 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "GRAY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Gray wins 56% of 1,280 head-to-head games",
+   "source": "BU:gray 55.6% n1280 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "OLLIE",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Ollie wins 54% of 172 head-to-head games",
+   "source": "BU:ollie 54.0% n172 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "ZIGGY",
+   "target": "BROCK",
+   "confidence": "low",
+   "why": "Ziggy wins 52% of 70 head-to-head games",
+   "source": "BU:ziggy 52.3% n70 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "BULL",
+   "confidence": "high",
+   "why": "Mandy wins 56% of 568 head-to-head games",
+   "source": "BU:bull 56.5% n568 edge+12.3",
+   "auto": true
+  },
+  {
+   "counter": "KIT",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "Kit wins 51% of 81 head-to-head games",
+   "source": "BU:kit 50.6% n81 edge+5.2",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BULL",
+   "confidence": "med",
+   "why": "Chester wins 64% of 572 head-to-head games",
+   "source": "BU:bull 64.1% n572 edge+4.2",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "BULL",
+   "confidence": "med",
+   "why": "Vince wins 69% of 307 head-to-head games",
+   "source": "BU:bull 69.4% n307 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "Lou wins 73% of 498 head-to-head games",
+   "source": "BU:bull 72.7% n498 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "Amber wins 62% of 384 head-to-head games",
+   "source": "BU:bull 62.2% n384 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "Gale wins 69% of 451 head-to-head games",
+   "source": "BU:bull 68.7% n451 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "BULL",
+   "confidence": "low",
+   "why": "Rico wins 58% of 573 head-to-head games",
+   "source": "BU:bull 57.5% n573 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "GUS",
+   "target": "BUSTER",
+   "confidence": "low",
+   "why": "Gus wins 51% of 60 head-to-head games",
+   "source": "BU:buster 51.0% n60 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "POCO",
+   "target": "BUZZ",
+   "confidence": "low",
+   "why": "Poco wins 53% of 55 head-to-head games",
+   "source": "BU:poco 53.2% n55 edge+12.5",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "BUZZ",
+   "confidence": "high",
+   "why": "Mandy wins 57% of 397 head-to-head games",
+   "source": "BU:buzz 56.9% n397 edge+12.3",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "BUZZ",
+   "confidence": "med",
+   "why": "Piper wins 55% of 152 head-to-head games",
+   "source": "BU:buzz 55.3% n152 edge+7.6",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BUZZ",
+   "confidence": "med",
+   "why": "Chester wins 67% of 413 head-to-head games",
+   "source": "BU:buzz 66.8% n413 edge+6.4",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "BUZZ",
+   "confidence": "low",
+   "why": "Lou wins 73% of 311 head-to-head games",
+   "source": "BU:buzz 72.9% n311 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "BUZZ",
+   "confidence": "low",
+   "why": "Gale wins 68% of 318 head-to-head games",
+   "source": "BU:buzz 68.2% n318 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "BYRON",
+   "confidence": "high",
+   "why": "Mandy wins 58% of 943 head-to-head games",
+   "source": "BU:byron 57.6% n943 edge+10.8",
+   "auto": true
+  },
+  {
+   "counter": "CROW",
+   "target": "BYRON",
+   "confidence": "low",
+   "why": "Crow wins 53% of 63 head-to-head games",
+   "source": "BU:crow 52.6% n63 edge+7.3",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "BYRON",
+   "confidence": "low",
+   "why": "8-Bit wins 69% of 233 head-to-head games",
+   "source": "BU:byron 68.7% n233 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "EL PRIMO",
+   "target": "BYRON",
+   "confidence": "low",
+   "why": "El Primo wins 56% of 99 head-to-head games",
+   "source": "BU:el_primo 55.8% n99 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "GROM",
+   "target": "BYRON",
+   "confidence": "low",
+   "why": "Grom wins 57% of 85 head-to-head games",
+   "source": "BU:grom 56.6% n85 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "CARL",
+   "confidence": "low",
+   "why": "Otis wins 57% of 54 head-to-head games",
+   "source": "BU:carl 56.9% n54 edge+5.1",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "CARL",
+   "confidence": "low",
+   "why": "Chester wins 57% of 270 head-to-head games",
+   "source": "BU:carl 57.4% n270 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "CARL",
+   "confidence": "low",
+   "why": "Berry wins 52% of 111 head-to-head games",
+   "source": "BU:carl 52.1% n111 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "CARL",
+   "confidence": "low",
+   "why": "Vince wins 60% of 262 head-to-head games",
+   "source": "BU:carl 60.4% n262 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "CHARLIE",
+   "confidence": "low",
+   "why": "Brock wins 51% of 65 head-to-head games",
+   "source": "BU:charlie 51.2% n65 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "PAM",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Pam wins 55% of 66 head-to-head games",
+   "source": "BU:pam 54.6% n66 edge+10.5",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "CHESTER",
+   "confidence": "high",
+   "why": "Mr. P wins 63% of 1,276 head-to-head games",
+   "source": "BU:chester 62.8% n1276 edge+8.3",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Nani wins 57% of 116 head-to-head games",
+   "source": "BU:nani 56.8% n116 edge+7.7",
+   "auto": true
+  },
+  {
+   "counter": "TRUNK",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Trunk wins 57% of 133 head-to-head games",
+   "source": "BU:chester 57.2% n133 edge+6.9",
+   "auto": true
+  },
+  {
+   "counter": "GENE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Gene wins 54% of 63 head-to-head games",
+   "source": "BU:gene 54.0% n63 edge+6.8",
+   "auto": true
+  },
+  {
+   "counter": "ANGELO",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Angelo wins 56% of 68 head-to-head games",
+   "source": "BU:angelo 56.0% n68 edge+6.7",
+   "auto": true
+  },
+  {
+   "counter": "HANK",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Hank wins 58% of 165 head-to-head games",
+   "source": "BU:chester 57.8% n165 edge+6.7",
+   "auto": true
+  },
+  {
+   "counter": "LOLA",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Lola wins 55% of 90 head-to-head games",
+   "source": "BU:lola 55.4% n90 edge+6",
+   "auto": true
+  },
+  {
+   "counter": "WILLOW",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Willow wins 51% of 240 head-to-head games",
+   "source": "BU:willow 51.0% n240 edge+5.6",
+   "auto": true
+  },
+  {
+   "counter": "LARRY & LAWRIE",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Larry & Lawrie wins 53% of 114 head-to-head games",
+   "source": "BU:larry_lawrie 53.0% n114 edge+5.3",
+   "auto": true
+  },
+  {
+   "counter": "SIRIUS",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Sirius wins 50% of 548 head-to-head games",
+   "source": "BU:sirius 50.1% n548 edge+5.3",
+   "auto": true
+  },
+  {
+   "counter": "BARLEY",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Barley wins 51% of 221 head-to-head games",
+   "source": "BU:barley 50.9% n221 edge+4.7",
+   "auto": true
+  },
+  {
+   "counter": "PEARL",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Pearl wins 52% of 243 head-to-head games",
+   "source": "BU:pearl 52.4% n243 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Buster wins 54% of 128 head-to-head games",
+   "source": "BU:buster 53.6% n128 edge+4.4",
+   "auto": true
+  },
+  {
+   "counter": "RUFFS",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Ruffs wins 51% of 99 head-to-head games",
+   "source": "BU:colonel_ruffs 51.0% n99 edge+4.2",
+   "auto": true
+  },
+  {
+   "counter": "CHUCK",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Chuck wins 50% of 139 head-to-head games",
+   "source": "BU:chuck 50.2% n139 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "NITA",
+   "target": "CHESTER",
+   "confidence": "med",
+   "why": "Nita wins 50% of 162 head-to-head games",
+   "source": "BU:nita 50.0% n162 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "MEEPLE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Meeple wins 51% of 205 head-to-head games",
+   "source": "BU:meeple 51.0% n205 edge+3.8",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Berry wins 50% of 604 head-to-head games",
+   "source": "BU:berry 50.0% n604 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Otis wins 50% of 240 head-to-head games",
+   "source": "BU:otis 50.3% n240 edge+3.4",
+   "auto": true
+  },
+  {
+   "counter": "LUMI",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Lumi wins 53% of 357 head-to-head games",
+   "source": "BU:lumi 53.3% n357 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "JUJU",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Juju wins 52% of 100 head-to-head games",
+   "source": "BU:juju 51.6% n100 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "ZIGGY",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Ziggy wins 52% of 65 head-to-head games",
+   "source": "BU:ziggy 51.6% n65 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "ASH",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Ash wins 58% of 354 head-to-head games",
+   "source": "BU:ash 58.3% n354 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "BONNIE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Bonnie wins 51% of 67 head-to-head games",
+   "source": "BU:bonnie 51.1% n67 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "MOE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Moe wins 52% of 312 head-to-head games",
+   "source": "BU:moe 51.5% n312 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "SPROUT",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Sprout wins 52% of 118 head-to-head games",
+   "source": "BU:sprout 51.9% n118 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Amber wins 52% of 1,768 head-to-head games",
+   "source": "BU:amber 51.8% n1768 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "JAE-YONG",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Jae-Yong wins 51% of 55 head-to-head games",
+   "source": "BU:jae_yong 51.2% n55 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "CHARLIE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Charlie wins 51% of 82 head-to-head games",
+   "source": "BU:charlie 50.9% n82 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "FINX",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Finx wins 53% of 88 head-to-head games",
+   "source": "BU:finx 52.9% n88 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "MAISIE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Maisie wins 51% of 272 head-to-head games",
+   "source": "BU:maisie 51.2% n272 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Vince wins 56% of 1,017 head-to-head games",
+   "source": "BU:chester 56.0% n1017 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "SIRIUS",
+   "target": "CHUCK",
+   "confidence": "low",
+   "why": "Sirius wins 53% of 50 head-to-head games",
+   "source": "BU:chuck 53.0% n50 edge+4.4",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "CLANCY",
+   "confidence": "high",
+   "why": "Mandy wins 68% of 339 head-to-head games",
+   "source": "BU:clancy 67.9% n339 edge+15.5",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "CLANCY",
+   "confidence": "low",
+   "why": "Chester wins 70% of 367 head-to-head games",
+   "source": "BU:clancy 69.8% n367 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "CLANCY",
+   "confidence": "low",
+   "why": "Rico wins 66% of 259 head-to-head games",
+   "source": "BU:clancy 66.3% n259 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "COLETTE",
+   "confidence": "med",
+   "why": "Berry wins 54% of 368 head-to-head games",
+   "source": "BU:colette 53.7% n368 edge+5.7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "COLETTE",
+   "confidence": "low",
+   "why": "Chester wins 54% of 820 head-to-head games",
+   "source": "BU:colette 54.5% n820 edge+3",
+   "auto": true
+  },
+  {
+   "counter": "LOLA",
+   "target": "COLETTE",
+   "confidence": "low",
+   "why": "Lola wins 51% of 79 head-to-head games",
+   "source": "BU:lola 51.1% n79 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "COLT",
+   "confidence": "high",
+   "why": "Mandy wins 63% of 1,956 head-to-head games",
+   "source": "BU:colt 62.6% n1956 edge+14.1",
+   "auto": true
+  },
+  {
+   "counter": "POCO",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Poco wins 55% of 219 head-to-head games",
+   "source": "BU:poco 55.3% n219 edge+10.7",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Piper wins 59% of 951 head-to-head games",
+   "source": "BU:piper 58.6% n951 edge+7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Chester wins 71% of 1,432 head-to-head games",
+   "source": "BU:colt 71.2% n1432 edge+6.9",
+   "auto": true
+  },
+  {
+   "counter": "SPIKE",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Spike wins 60% of 448 head-to-head games",
+   "source": "BU:spike 60.0% n448 edge+5.2",
+   "auto": true
+  },
+  {
+   "counter": "MAX",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Max wins 67% of 380 head-to-head games",
+   "source": "BU:max 67.2% n380 edge+4.7",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "COLT",
+   "confidence": "med",
+   "why": "Vince wins 74% of 1,043 head-to-head games",
+   "source": "BU:colt 73.8% n1043 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Gale wins 75% of 1,142 head-to-head games",
+   "source": "BU:colt 74.7% n1142 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Lou wins 77% of 1,465 head-to-head games",
+   "source": "BU:colt 77.0% n1465 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "STARR NOVA",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Starr Nova wins 64% of 324 head-to-head games",
+   "source": "BU:starr_nova 63.9% n324 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Mr. P wins 70% of 919 head-to-head games",
+   "source": "BU:colt 70.0% n919 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Rico wins 62% of 1,411 head-to-head games",
+   "source": "BU:colt 61.8% n1411 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "SQUEAK",
+   "target": "COLT",
+   "confidence": "low",
+   "why": "Squeak wins 58% of 402 head-to-head games",
+   "source": "BU:squeak 58.3% n402 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "FANG",
+   "target": "CORDELIUS",
+   "confidence": "low",
+   "why": "Fang wins 57% of 61 head-to-head games",
+   "source": "BU:fang 56.9% n61 edge+22.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "CORDELIUS",
+   "confidence": "med",
+   "why": "Mandy wins 58% of 205 head-to-head games",
+   "source": "BU:cordelius 57.7% n205 edge+14.1",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "CORDELIUS",
+   "confidence": "low",
+   "why": "Piper wins 51% of 61 head-to-head games",
+   "source": "BU:cordelius 51.2% n61 edge+4.5",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "CORDELIUS",
+   "confidence": "med",
+   "why": "Chester wins 64% of 184 head-to-head games",
+   "source": "BU:cordelius 63.5% n184 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "CORDELIUS",
+   "confidence": "low",
+   "why": "Gale wins 68% of 160 head-to-head games",
+   "source": "BU:cordelius 67.7% n160 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "COSMO",
+   "confidence": "low",
+   "why": "Amber wins 51% of 90 head-to-head games",
+   "source": "BU:cosmo 51.2% n90 edge+5.4",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "COSMO",
+   "confidence": "low",
+   "why": "8-Bit wins 51% of 78 head-to-head games",
+   "source": "BU:cosmo 50.9% n78 edge+2.7",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "COSMO",
+   "confidence": "low",
+   "why": "Vince wins 52% of 112 head-to-head games",
+   "source": "BU:cosmo 51.5% n112 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "CROW",
+   "confidence": "high",
+   "why": "Mandy wins 67% of 533 head-to-head games",
+   "source": "BU:crow 66.6% n533 edge+15.1",
+   "auto": true
+  },
+  {
+   "counter": "FANG",
+   "target": "CROW",
+   "confidence": "med",
+   "why": "Fang wins 50% of 105 head-to-head games",
+   "source": "BU:crow 50.2% n105 edge+7.5",
+   "auto": true
+  },
+  {
+   "counter": "CLANCY",
+   "target": "CROW",
+   "confidence": "low",
+   "why": "Clancy wins 54% of 56 head-to-head games",
+   "source": "BU:clancy 53.9% n56 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "CROW",
+   "confidence": "med",
+   "why": "Chester wins 71% of 367 head-to-head games",
+   "source": "BU:crow 71.2% n367 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "CROW",
+   "confidence": "low",
+   "why": "Rico wins 68% of 287 head-to-head games",
+   "source": "BU:crow 68.0% n287 edge+3.7",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "CROW",
+   "confidence": "low",
+   "why": "Gale wins 77% of 301 head-to-head games",
+   "source": "BU:crow 76.7% n301 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "GUS",
+   "target": "CROW",
+   "confidence": "low",
+   "why": "Gus wins 66% of 160 head-to-head games",
+   "source": "BU:gus 65.5% n160 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "DAMIAN",
+   "confidence": "med",
+   "why": "Rico wins 58% of 198 head-to-head games",
+   "source": "BU:damian 57.5% n198 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "DARRYL",
+   "confidence": "high",
+   "why": "Mandy wins 58% of 629 head-to-head games",
+   "source": "BU:darryl 58.3% n629 edge+13.6",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "DARRYL",
+   "confidence": "med",
+   "why": "Chester wins 68% of 363 head-to-head games",
+   "source": "BU:darryl 67.6% n363 edge+7.1",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "DARRYL",
+   "confidence": "med",
+   "why": "Rico wins 62% of 312 head-to-head games",
+   "source": "BU:darryl 62.1% n312 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "DARRYL",
+   "confidence": "low",
+   "why": "Gale wins 72% of 305 head-to-head games",
+   "source": "BU:darryl 71.7% n305 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "DARRYL",
+   "confidence": "low",
+   "why": "Lou wins 74% of 324 head-to-head games",
+   "source": "BU:darryl 73.6% n324 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "DARRYL",
+   "confidence": "low",
+   "why": "Vince wins 68% of 238 head-to-head games",
+   "source": "BU:darryl 67.5% n238 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "DARRYL",
+   "confidence": "low",
+   "why": "Mr. P wins 66% of 233 head-to-head games",
+   "source": "BU:darryl 66.3% n233 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "DOUG",
+   "confidence": "high",
+   "why": "8-Bit wins 63% of 326 head-to-head games",
+   "source": "BU:doug 63.0% n326 edge+11",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Nani wins 59% of 234 head-to-head games",
+   "source": "BU:doug 59.1% n234 edge+10.3",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Chester wins 59% of 157 head-to-head games",
+   "source": "BU:doug 59.0% n157 edge+9.3",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Rico wins 53% of 171 head-to-head games",
+   "source": "BU:doug 53.3% n171 edge+6.6",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Vince wins 61% of 161 head-to-head games",
+   "source": "BU:doug 61.1% n161 edge+5.9",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Brock wins 51% of 427 head-to-head games",
+   "source": "BU:doug 51.1% n427 edge+5",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "DOUG",
+   "confidence": "med",
+   "why": "Lou wins 64% of 159 head-to-head games",
+   "source": "BU:doug 64.4% n159 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "DOUG",
+   "confidence": "low",
+   "why": "Gale wins 60% of 127 head-to-head games",
+   "source": "BU:doug 59.9% n127 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "DRACO",
+   "confidence": "low",
+   "why": "Rico wins 54% of 156 head-to-head games",
+   "source": "BU:draco 53.6% n156 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "DYNAMIKE",
+   "confidence": "high",
+   "why": "Mandy wins 66% of 341 head-to-head games",
+   "source": "BU:dynamike 66.2% n341 edge+17.1",
+   "auto": true
+  },
+  {
+   "counter": "MORTIS",
+   "target": "DYNAMIKE",
+   "confidence": "high",
+   "why": "Mortis wins 53% of 293 head-to-head games",
+   "source": "BU:mortis 53.3% n293 edge+11.5",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "DYNAMIKE",
+   "confidence": "med",
+   "why": "Bibi wins 52% of 145 head-to-head games",
+   "source": "BU:bibi 52.5% n145 edge+9.6",
+   "auto": true
+  },
+  {
+   "counter": "SHELLY",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Shelly wins 53% of 70 head-to-head games",
+   "source": "BU:dynamike 52.7% n70 edge+5.2",
+   "auto": true
+  },
+  {
+   "counter": "SURGE",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Surge wins 56% of 128 head-to-head games",
+   "source": "BU:surge 56.1% n128 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "BULL",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Bull wins 57% of 95 head-to-head games",
+   "source": "BU:bull 57.1% n95 edge+2.2",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Vince wins 72% of 325 head-to-head games",
+   "source": "BU:dynamike 72.4% n325 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Brock wins 62% of 191 head-to-head games",
+   "source": "BU:dynamike 61.6% n191 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Chester wins 65% of 310 head-to-head games",
+   "source": "BU:dynamike 65.2% n310 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "Rico wins 62% of 304 head-to-head games",
+   "source": "BU:dynamike 62.1% n304 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "Bibi wins 56% of 415 head-to-head games",
+   "source": "BU:bibi 56.3% n415 edge+7.8",
+   "auto": true
+  },
+  {
+   "counter": "COLT",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "Colt wins 62% of 832 head-to-head games",
+   "source": "BU:colt 61.8% n832 edge+5.6",
+   "auto": true
+  },
+  {
+   "counter": "POCO",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "Poco wins 56% of 248 head-to-head games",
+   "source": "BU:poco 56.3% n248 edge+5.5",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "Piper wins 62% of 840 head-to-head games",
+   "source": "BU:piper 62.5% n840 edge+4.7",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "Griff wins 65% of 709 head-to-head games",
+   "source": "BU:griff 65.0% n709 edge+2.2",
+   "auto": true
+  },
+  {
+   "counter": "BEA",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "Bea wins 67% of 276 head-to-head games",
+   "source": "BU:bea 67.4% n276 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "CLANCY",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "Clancy wins 53% of 130 head-to-head games",
+   "source": "BU:clancy 53.2% n130 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "CROW",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "Crow wins 54% of 184 head-to-head games",
+   "source": "BU:crow 53.9% n184 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "SHELLY",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "Shelly wins 54% of 269 head-to-head games",
+   "source": "BU:edgar 53.5% n269 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "EL PRIMO",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "El Primo wins 62% of 469 head-to-head games",
+   "source": "BU:el_primo 62.2% n469 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "BOLT",
+   "target": "EL PRIMO",
+   "confidence": "low",
+   "why": "Bolt wins 51% of 78 head-to-head games",
+   "source": "BU:bolt 50.9% n78 edge+9.8",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "EL PRIMO",
+   "confidence": "high",
+   "why": "Melodie wins 63% of 254 head-to-head games",
+   "source": "BU:melodie 63.1% n254 edge+9.3",
+   "auto": true
+  },
+  {
+   "counter": "BUZZ",
+   "target": "EL PRIMO",
+   "confidence": "med",
+   "why": "Buzz wins 54% of 129 head-to-head games",
+   "source": "BU:buzz 54.5% n129 edge+6.3",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "EL PRIMO",
+   "confidence": "low",
+   "why": "Chester wins 62% of 610 head-to-head games",
+   "source": "BU:el_primo 61.8% n610 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "EL PRIMO",
+   "confidence": "low",
+   "why": "Berry wins 56% of 183 head-to-head games",
+   "source": "BU:el_primo 55.6% n183 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "LARRY & LAWRIE",
+   "target": "EMZ",
+   "confidence": "low",
+   "why": "Larry & Lawrie wins 55% of 69 head-to-head games",
+   "source": "BU:larry_lawrie 54.8% n69 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "BYRON",
+   "target": "EVE",
+   "confidence": "low",
+   "why": "Byron wins 54% of 61 head-to-head games",
+   "source": "BU:eve 53.5% n61 edge+10",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "EVE",
+   "confidence": "med",
+   "why": "Piper wins 51% of 172 head-to-head games",
+   "source": "BU:eve 51.2% n172 edge+7.9",
+   "auto": true
+  },
+  {
+   "counter": "SQUEAK",
+   "target": "EVE",
+   "confidence": "low",
+   "why": "Squeak wins 52% of 67 head-to-head games",
+   "source": "BU:eve 52.1% n67 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "FANG",
+   "confidence": "low",
+   "why": "Amber wins 75% of 556 head-to-head games",
+   "source": "BU:amber 75.1% n556 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "FRANK",
+   "confidence": "high",
+   "why": "Mandy wins 55% of 276 head-to-head games",
+   "source": "BU:frank 54.7% n276 edge+11.7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "FRANK",
+   "confidence": "low",
+   "why": "Chester wins 62% of 279 head-to-head games",
+   "source": "BU:frank 61.5% n279 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "FRANK",
+   "confidence": "low",
+   "why": "Rico wins 57% of 249 head-to-head games",
+   "source": "BU:frank 57.4% n249 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "FRANK",
+   "confidence": "low",
+   "why": "Gale wins 67% of 212 head-to-head games",
+   "source": "BU:frank 67.4% n212 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "NAJIA",
+   "target": "GALE",
+   "confidence": "med",
+   "why": "Najia wins 51% of 124 head-to-head games",
+   "source": "BU:najia 50.7% n124 edge+11.6",
+   "auto": true
+  },
+  {
+   "counter": "R-T",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "R-T wins 50% of 78 head-to-head games",
+   "source": "BU:r_t 50.0% n78 edge+10.2",
+   "auto": true
+  },
+  {
+   "counter": "ANGELO",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Angelo wins 52% of 93 head-to-head games",
+   "source": "BU:angelo 51.8% n93 edge+9.8",
+   "auto": true
+  },
+  {
+   "counter": "JUJU",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Juju wins 50% of 66 head-to-head games",
+   "source": "BU:juju 50.0% n66 edge+8.8",
+   "auto": true
+  },
+  {
+   "counter": "TRUNK",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Trunk wins 52% of 76 head-to-head games",
+   "source": "BU:trunk 51.8% n76 edge+8.8",
+   "auto": true
+  },
+  {
+   "counter": "SPROUT",
+   "target": "GALE",
+   "confidence": "med",
+   "why": "Sprout wins 51% of 106 head-to-head games",
+   "source": "BU:sprout 50.8% n106 edge+8.5",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Buster wins 50% of 75 head-to-head games",
+   "source": "BU:buster 50.2% n75 edge+8.3",
+   "auto": true
+  },
+  {
+   "counter": "LOLA",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Lola wins 50% of 76 head-to-head games",
+   "source": "BU:lola 50.4% n76 edge+8.3",
+   "auto": true
+  },
+  {
+   "counter": "CHARLIE",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Charlie wins 50% of 53 head-to-head games",
+   "source": "BU:charlie 50.2% n53 edge+8.2",
+   "auto": true
+  },
+  {
+   "counter": "COSMO",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Cosmo wins 53% of 81 head-to-head games",
+   "source": "BU:cosmo 53.3% n81 edge+6.6",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "GALE",
+   "confidence": "med",
+   "why": "Mr. P wins 52% of 953 head-to-head games",
+   "source": "BU:gale 51.8% n953 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "ASH",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Ash wins 50% of 228 head-to-head games",
+   "source": "BU:ash 50.5% n228 edge+2.2",
+   "auto": true
+  },
+  {
+   "counter": "SPIKE",
+   "target": "GENE",
+   "confidence": "low",
+   "why": "Spike wins 53% of 62 head-to-head games",
+   "source": "BU:gene 53.3% n62 edge+10",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "GENE",
+   "confidence": "low",
+   "why": "Brock wins 52% of 498 head-to-head games",
+   "source": "BU:gene 52.3% n498 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "SPROUT",
+   "target": "GENE",
+   "confidence": "low",
+   "why": "Sprout wins 55% of 107 head-to-head games",
+   "source": "BU:gene 54.9% n107 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "ANGELO",
+   "target": "GENE",
+   "confidence": "low",
+   "why": "Angelo wins 55% of 123 head-to-head games",
+   "source": "BU:gene 54.6% n123 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "GIGI",
+   "confidence": "high",
+   "why": "Mandy wins 57% of 278 head-to-head games",
+   "source": "BU:gigi 57.2% n278 edge+15.3",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "GIGI",
+   "confidence": "med",
+   "why": "Piper wins 52% of 142 head-to-head games",
+   "source": "BU:gigi 51.7% n142 edge+6.7",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "GIGI",
+   "confidence": "low",
+   "why": "Melodie wins 55% of 137 head-to-head games",
+   "source": "BU:gigi 55.4% n137 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "GIGI",
+   "confidence": "low",
+   "why": "Brock wins 54% of 242 head-to-head games",
+   "source": "BU:gigi 54.3% n242 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "GRAY",
+   "target": "GLOWY",
+   "confidence": "low",
+   "why": "Gray wins 57% of 78 head-to-head games",
+   "source": "BU:glowy 57.0% n78 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "GLOWY",
+   "confidence": "low",
+   "why": "Rico wins 52% of 72 head-to-head games",
+   "source": "BU:glowy 52.2% n72 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "GLOWY",
+   "confidence": "low",
+   "why": "Chester wins 55% of 63 head-to-head games",
+   "source": "BU:glowy 54.9% n63 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "GRAY",
+   "confidence": "high",
+   "why": "Melodie wins 54% of 373 head-to-head games",
+   "source": "BU:gray 53.7% n373 edge+10.1",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "GRAY",
+   "confidence": "low",
+   "why": "Otis wins 54% of 87 head-to-head games",
+   "source": "BU:gray 54.4% n87 edge+9.1",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "GRAY",
+   "confidence": "low",
+   "why": "Gale wins 60% of 328 head-to-head games",
+   "source": "BU:gray 59.6% n328 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "BYRON",
+   "target": "GRIFF",
+   "confidence": "med",
+   "why": "Byron wins 57% of 158 head-to-head games",
+   "source": "BU:byron 56.8% n158 edge+11.7",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "GRIFF",
+   "confidence": "high",
+   "why": "Mandy wins 50% of 1,429 head-to-head games",
+   "source": "BU:griff 50.5% n1429 edge+8.6",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "GRIFF",
+   "confidence": "med",
+   "why": "Lou wins 73% of 902 head-to-head games",
+   "source": "BU:griff 73.3% n902 edge+5.8",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "GRIFF",
+   "confidence": "med",
+   "why": "Chester wins 62% of 1,313 head-to-head games",
+   "source": "BU:griff 62.5% n1313 edge+4.9",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "GRIFF",
+   "confidence": "med",
+   "why": "Mr. P wins 66% of 556 head-to-head games",
+   "source": "BU:griff 66.4% n556 edge+4.3",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "GRIFF",
+   "confidence": "low",
+   "why": "Rico wins 58% of 1,265 head-to-head games",
+   "source": "BU:griff 57.5% n1265 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "OLLIE",
+   "target": "GRIFF",
+   "confidence": "low",
+   "why": "Ollie wins 59% of 85 head-to-head games",
+   "source": "BU:ollie 58.7% n85 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "GRIFF",
+   "confidence": "low",
+   "why": "Vince wins 64% of 593 head-to-head games",
+   "source": "BU:griff 63.9% n593 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "GROM",
+   "confidence": "med",
+   "why": "Amber wins 63% of 115 head-to-head games",
+   "source": "BU:grom 62.6% n115 edge+5.8",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "GROM",
+   "confidence": "med",
+   "why": "8-Bit wins 64% of 266 head-to-head games",
+   "source": "BU:grom 64.2% n266 edge+5",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "GROM",
+   "confidence": "med",
+   "why": "Brock wins 57% of 370 head-to-head games",
+   "source": "BU:grom 57.3% n370 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "GROM",
+   "confidence": "low",
+   "why": "Nani wins 59% of 176 head-to-head games",
+   "source": "BU:grom 59.2% n176 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "GROM",
+   "confidence": "low",
+   "why": "Chester wins 59% of 136 head-to-head games",
+   "source": "BU:grom 59.1% n136 edge+2.2",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "GROM",
+   "confidence": "low",
+   "why": "Berry wins 54% of 67 head-to-head games",
+   "source": "BU:grom 54.4% n67 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "GUS",
+   "confidence": "low",
+   "why": "Mr. P wins 61% of 683 head-to-head games",
+   "source": "BU:gus 61.3% n683 edge+3.7",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "GUS",
+   "confidence": "low",
+   "why": "8-Bit wins 57% of 241 head-to-head games",
+   "source": "BU:gus 56.8% n241 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "GUS",
+   "confidence": "low",
+   "why": "Brock wins 51% of 1,486 head-to-head games",
+   "source": "BU:gus 50.7% n1486 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "JACKY",
+   "confidence": "med",
+   "why": "Mandy wins 57% of 134 head-to-head games",
+   "source": "BU:jacky 56.7% n134 edge+14.7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "JACKY",
+   "confidence": "low",
+   "why": "Chester wins 62% of 139 head-to-head games",
+   "source": "BU:jacky 61.6% n139 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "JACKY",
+   "confidence": "low",
+   "why": "Vince wins 64% of 112 head-to-head games",
+   "source": "BU:jacky 64.1% n112 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "JANET",
+   "confidence": "high",
+   "why": "Mandy wins 50% of 261 head-to-head games",
+   "source": "BU:janet 50.4% n261 edge+9.4",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "JANET",
+   "confidence": "low",
+   "why": "Brock wins 55% of 98 head-to-head games",
+   "source": "BU:janet 55.2% n98 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "JESSIE",
+   "confidence": "high",
+   "why": "Mandy wins 64% of 317 head-to-head games",
+   "source": "BU:jessie 63.8% n317 edge+16.1",
+   "auto": true
+  },
+  {
+   "counter": "EDGAR",
+   "target": "JESSIE",
+   "confidence": "med",
+   "why": "Edgar wins 54% of 129 head-to-head games",
+   "source": "BU:edgar 53.8% n129 edge+10.8",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "JESSIE",
+   "confidence": "low",
+   "why": "Bibi wins 51% of 77 head-to-head games",
+   "source": "BU:jessie 51.1% n77 edge+9.6",
+   "auto": true
+  },
+  {
+   "counter": "COLT",
+   "target": "JESSIE",
+   "confidence": "med",
+   "why": "Colt wins 58% of 230 head-to-head games",
+   "source": "BU:colt 57.9% n230 edge+8.7",
+   "auto": true
+  },
+  {
+   "counter": "POCO",
+   "target": "JESSIE",
+   "confidence": "low",
+   "why": "Poco wins 50% of 55 head-to-head games",
+   "source": "BU:jessie 50.2% n55 edge+6.4",
+   "auto": true
+  },
+  {
+   "counter": "SHELLY",
+   "target": "JESSIE",
+   "confidence": "low",
+   "why": "Shelly wins 51% of 55 head-to-head games",
+   "source": "BU:jessie 51.2% n55 edge+5.2",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "JESSIE",
+   "confidence": "low",
+   "why": "Chester wins 65% of 197 head-to-head games",
+   "source": "BU:jessie 64.8% n197 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "EDGAR",
+   "target": "KAZE",
+   "confidence": "med",
+   "why": "Edgar wins 50% of 140 head-to-head games",
+   "source": "BU:edgar 50.0% n140 edge+13.9",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "KAZE",
+   "confidence": "low",
+   "why": "Melodie wins 55% of 189 head-to-head games",
+   "source": "BU:kaze 54.6% n189 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "COLETTE",
+   "target": "KAZE",
+   "confidence": "low",
+   "why": "Colette wins 56% of 237 head-to-head games",
+   "source": "BU:kaze 56.1% n237 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "KAZE",
+   "confidence": "low",
+   "why": "Rico wins 54% of 144 head-to-head games",
+   "source": "BU:kaze 54.4% n144 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "SQUEAK",
+   "target": "KAZE",
+   "confidence": "low",
+   "why": "Squeak wins 50% of 56 head-to-head games",
+   "source": "BU:kaze 50.5% n56 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "KENJI",
+   "confidence": "high",
+   "why": "Mandy wins 52% of 353 head-to-head games",
+   "source": "BU:kenji 51.9% n353 edge+9.3",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "KENJI",
+   "confidence": "low",
+   "why": "Amber wins 61% of 131 head-to-head games",
+   "source": "BU:kenji 60.9% n131 edge+2.7",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "KENJI",
+   "confidence": "low",
+   "why": "Chester wins 60% of 243 head-to-head games",
+   "source": "BU:kenji 59.8% n243 edge+1.5",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "KIT",
+   "confidence": "high",
+   "why": "Mandy wins 64% of 473 head-to-head games",
+   "source": "BU:kit 63.6% n473 edge+14.8",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "KIT",
+   "confidence": "low",
+   "why": "Piper wins 55% of 212 head-to-head games",
+   "source": "BU:kit 54.7% n212 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "KIT",
+   "confidence": "low",
+   "why": "Brock wins 62% of 270 head-to-head games",
+   "source": "BU:kit 61.9% n270 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "SQUEAK",
+   "target": "LARRY & LAWRIE",
+   "confidence": "low",
+   "why": "Squeak wins 50% of 56 head-to-head games",
+   "source": "BU:larry_lawrie 50.5% n56 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "LILY",
+   "confidence": "high",
+   "why": "Mandy wins 66% of 339 head-to-head games",
+   "source": "BU:lily 65.6% n339 edge+18.1",
+   "auto": true
+  },
+  {
+   "counter": "MORTIS",
+   "target": "LILY",
+   "confidence": "med",
+   "why": "Mortis wins 52% of 151 head-to-head games",
+   "source": "BU:lily 51.8% n151 edge+11.6",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "LILY",
+   "confidence": "low",
+   "why": "Piper wins 52% of 167 head-to-head games",
+   "source": "BU:lily 52.4% n167 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "LILY",
+   "confidence": "low",
+   "why": "Brock wins 61% of 226 head-to-head games",
+   "source": "BU:lily 60.6% n226 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "LUMI",
+   "confidence": "med",
+   "why": "Berry wins 52% of 103 head-to-head games",
+   "source": "BU:lumi 51.8% n103 edge+5.5",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "LUMI",
+   "confidence": "med",
+   "why": "Amber wins 54% of 310 head-to-head games",
+   "source": "BU:lumi 53.9% n310 edge+4.2",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "MAISIE",
+   "confidence": "low",
+   "why": "8-Bit wins 55% of 84 head-to-head games",
+   "source": "BU:maisie 54.7% n84 edge+2.7",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "MAISIE",
+   "confidence": "low",
+   "why": "Vince wins 57% of 165 head-to-head games",
+   "source": "BU:maisie 57.1% n165 edge+2",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "MAISIE",
+   "confidence": "low",
+   "why": "Gale wins 58% of 204 head-to-head games",
+   "source": "BU:maisie 58.2% n204 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "8-Bit wins 75% of 2,922 head-to-head games",
+   "source": "BU:eight_bit 75.2% n2922 edge+7.1",
+   "auto": true
+  },
+  {
+   "counter": "MOE",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "Moe wins 72% of 306 head-to-head games",
+   "source": "BU:mandy 71.7% n306 edge+6.8",
+   "auto": true
+  },
+  {
+   "counter": "LUMI",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "Lumi wins 72% of 442 head-to-head games",
+   "source": "BU:lumi 71.5% n442 edge+5.6",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "Nani wins 70% of 2,055 head-to-head games",
+   "source": "BU:nani 70.3% n2055 edge+5.5",
+   "auto": true
+  },
+  {
+   "counter": "SANDY",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "Sandy wins 68% of 244 head-to-head games",
+   "source": "BU:sandy 68.3% n244 edge+5.4",
+   "auto": true
+  },
+  {
+   "counter": "ASH",
+   "target": "MANDY",
+   "confidence": "low",
+   "why": "Ash wins 75% of 634 head-to-head games",
+   "source": "BU:ash 74.9% n634 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "MANDY",
+   "confidence": "low",
+   "why": "Otis wins 66% of 357 head-to-head games",
+   "source": "BU:otis 66.1% n357 edge+3.4",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "MANDY",
+   "confidence": "low",
+   "why": "Buster wins 68% of 395 head-to-head games",
+   "source": "BU:buster 68.1% n395 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "TRUNK",
+   "target": "MANDY",
+   "confidence": "low",
+   "why": "Trunk wins 66% of 182 head-to-head games",
+   "source": "BU:trunk 66.3% n182 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "MAX",
+   "confidence": "med",
+   "why": "Berry wins 53% of 118 head-to-head games",
+   "source": "BU:max 52.6% n118 edge+4.4",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "MAX",
+   "confidence": "low",
+   "why": "Chester wins 54% of 548 head-to-head games",
+   "source": "BU:max 54.4% n548 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "MEEPLE",
+   "confidence": "low",
+   "why": "Berry wins 53% of 53 head-to-head games",
+   "source": "BU:meeple 53.2% n53 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "NAJIA",
+   "target": "MEEPLE",
+   "confidence": "low",
+   "why": "Najia wins 53% of 61 head-to-head games",
+   "source": "BU:meeple 53.1% n61 edge+3.8",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "MEEPLE",
+   "confidence": "low",
+   "why": "Brock wins 52% of 214 head-to-head games",
+   "source": "BU:meeple 51.9% n214 edge+2.7",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "MEG",
+   "confidence": "low",
+   "why": "Amber wins 53% of 71 head-to-head games",
+   "source": "BU:meg 52.9% n71 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "R-T",
+   "target": "MELODIE",
+   "confidence": "low",
+   "why": "R-T wins 53% of 115 head-to-head games",
+   "source": "BU:r_t 53.2% n115 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "SANDY",
+   "target": "MELODIE",
+   "confidence": "low",
+   "why": "Sandy wins 52% of 69 head-to-head games",
+   "source": "BU:sandy 52.0% n69 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "MICO",
+   "confidence": "med",
+   "why": "Mandy wins 60% of 182 head-to-head games",
+   "source": "BU:mico 60.2% n182 edge+15.8",
+   "auto": true
+  },
+  {
+   "counter": "EDGAR",
+   "target": "MICO",
+   "confidence": "med",
+   "why": "Edgar wins 50% of 106 head-to-head games",
+   "source": "BU:edgar 50.0% n106 edge+10.3",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "MICO",
+   "confidence": "low",
+   "why": "Piper wins 53% of 57 head-to-head games",
+   "source": "BU:mico 52.7% n57 edge+5.3",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "MICO",
+   "confidence": "med",
+   "why": "Melodie wins 60% of 152 head-to-head games",
+   "source": "BU:mico 59.9% n152 edge+4.6",
+   "auto": true
+  },
+  {
+   "counter": "BULL",
+   "target": "MICO",
+   "confidence": "low",
+   "why": "Bull wins 51% of 111 head-to-head games",
+   "source": "BU:mico 51.0% n111 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "MOE",
+   "target": "MINA",
+   "confidence": "low",
+   "why": "Moe wins 56% of 64 head-to-head games",
+   "source": "BU:mina 55.6% n64 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "MINA",
+   "confidence": "low",
+   "why": "Chester wins 54% of 609 head-to-head games",
+   "source": "BU:mina 54.4% n609 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "MINA",
+   "confidence": "low",
+   "why": "Mr. P wins 58% of 549 head-to-head games",
+   "source": "BU:mina 57.9% n549 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "MINA",
+   "confidence": "low",
+   "why": "Rico wins 50% of 593 head-to-head games",
+   "source": "BU:mina 50.2% n593 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "GUS",
+   "target": "MOE",
+   "confidence": "low",
+   "why": "Gus wins 51% of 115 head-to-head games",
+   "source": "BU:moe 50.9% n115 edge+3.1",
+   "auto": true
+  },
+  {
+   "counter": "CLANCY",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "Clancy wins 66% of 489 head-to-head games",
+   "source": "BU:clancy 65.9% n489 edge+10.9",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "MORTIS",
+   "confidence": "med",
+   "why": "Bibi wins 55% of 986 head-to-head games",
+   "source": "BU:bibi 55.3% n986 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "POCO",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Poco wins 57% of 415 head-to-head games",
+   "source": "BU:poco 56.8% n415 edge+3.4",
+   "auto": true
+  },
+  {
+   "counter": "BEA",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Bea wins 72% of 581 head-to-head games",
+   "source": "BU:bea 72.1% n581 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "GUS",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Gus wins 73% of 1,221 head-to-head games",
+   "source": "BU:gus 72.7% n1221 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Griff wins 68% of 1,308 head-to-head games",
+   "source": "BU:griff 67.6% n1308 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Otis wins 72% of 337 head-to-head games",
+   "source": "BU:otis 71.9% n337 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Nani wins 74% of 815 head-to-head games",
+   "source": "BU:nani 73.9% n815 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "PIERCE",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Pierce wins 67% of 692 head-to-head games",
+   "source": "BU:pierce 67.0% n692 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "BULL",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Bull wins 64% of 661 head-to-head games",
+   "source": "BU:bull 63.5% n661 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "STARR NOVA",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Starr Nova wins 71% of 610 head-to-head games",
+   "source": "BU:starr_nova 70.7% n610 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "LUMI",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Lumi wins 73% of 608 head-to-head games",
+   "source": "BU:lumi 73.4% n608 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "BARLEY",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "Barley wins 52% of 185 head-to-head games",
+   "source": "BU:barley 52.2% n185 edge+10.5",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "Otis wins 51% of 169 head-to-head games",
+   "source": "BU:otis 51.4% n169 edge+9",
+   "auto": true
+  },
+  {
+   "counter": "NITA",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Nita wins 50% of 58 head-to-head games",
+   "source": "BU:nita 50.0% n58 edge+8.6",
+   "auto": true
+  },
+  {
+   "counter": "GENE",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "Gene wins 50% of 146 head-to-head games",
+   "source": "BU:gene 50.3% n146 edge+7.6",
+   "auto": true
+  },
+  {
+   "counter": "JAE-YONG",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Jae-Yong wins 52% of 64 head-to-head games",
+   "source": "BU:jae_yong 51.9% n64 edge+7",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Buster wins 50% of 70 head-to-head games",
+   "source": "BU:buster 50.4% n70 edge+5.7",
+   "auto": true
+  },
+  {
+   "counter": "OLLIE",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "Ollie wins 51% of 122 head-to-head games",
+   "source": "BU:ollie 51.1% n122 edge+5.5",
+   "auto": true
+  },
+  {
+   "counter": "GRAY",
+   "target": "MR. P",
+   "confidence": "med",
+   "why": "Gray wins 52% of 610 head-to-head games",
+   "source": "BU:gray 51.6% n610 edge+4.5",
+   "auto": true
+  },
+  {
+   "counter": "FINX",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Finx wins 50% of 56 head-to-head games",
+   "source": "BU:finx 50.0% n56 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "COSMO",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Cosmo wins 52% of 104 head-to-head games",
+   "source": "BU:cosmo 52.4% n104 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "NORI",
+   "target": "NANI",
+   "confidence": "low",
+   "why": "Nori wins 52% of 70 head-to-head games",
+   "source": "BU:nani 52.3% n70 edge+6.2",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "NANI",
+   "confidence": "low",
+   "why": "Berry wins 51% of 122 head-to-head games",
+   "source": "BU:nani 50.7% n122 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "SPROUT",
+   "target": "NANI",
+   "confidence": "low",
+   "why": "Sprout wins 54% of 145 head-to-head games",
+   "source": "BU:nani 53.6% n145 edge+3",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "NITA",
+   "confidence": "med",
+   "why": "Vince wins 67% of 223 head-to-head games",
+   "source": "BU:nita 67.0% n223 edge+7.5",
+   "auto": true
+  },
+  {
+   "counter": "NORI",
+   "target": "NITA",
+   "confidence": "low",
+   "why": "Nori wins 54% of 78 head-to-head games",
+   "source": "BU:nita 53.5% n78 edge+4.3",
+   "auto": true
+  },
+  {
+   "counter": "COSMO",
+   "target": "NITA",
+   "confidence": "low",
+   "why": "Cosmo wins 62% of 74 head-to-head games",
+   "source": "BU:nita 61.6% n74 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "NITA",
+   "confidence": "low",
+   "why": "Melodie wins 53% of 142 head-to-head games",
+   "source": "BU:nita 52.7% n142 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "NORI",
+   "confidence": "low",
+   "why": "Rico wins 54% of 448 head-to-head games",
+   "source": "BU:nori 53.7% n448 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "MAX",
+   "target": "OLLIE",
+   "confidence": "low",
+   "why": "Max wins 52% of 57 head-to-head games",
+   "source": "BU:ollie 52.2% n57 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "OLLIE",
+   "confidence": "low",
+   "why": "Chester wins 52% of 106 head-to-head games",
+   "source": "BU:ollie 52.3% n106 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "OLLIE",
+   "confidence": "low",
+   "why": "Lou wins 60% of 126 head-to-head games",
+   "source": "BU:ollie 60.1% n126 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "SIRIUS",
+   "target": "OTIS",
+   "confidence": "low",
+   "why": "Sirius wins 51% of 58 head-to-head games",
+   "source": "BU:otis 51.4% n58 edge+3.5",
+   "auto": true
+  },
+  {
+   "counter": "PEARL",
+   "target": "OTIS",
+   "confidence": "low",
+   "why": "Pearl wins 52% of 54 head-to-head games",
+   "source": "BU:otis 51.5% n54 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "LUMI",
+   "target": "OTIS",
+   "confidence": "low",
+   "why": "Lumi wins 54% of 50 head-to-head games",
+   "source": "BU:otis 53.5% n50 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "PENNY",
+   "confidence": "med",
+   "why": "Mandy wins 51% of 646 head-to-head games",
+   "source": "BU:penny 51.3% n646 edge+7",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "PENNY",
+   "confidence": "low",
+   "why": "Brock wins 59% of 346 head-to-head games",
+   "source": "BU:penny 59.3% n346 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "NANI",
+   "target": "PENNY",
+   "confidence": "low",
+   "why": "Nani wins 62% of 105 head-to-head games",
+   "source": "BU:penny 61.6% n105 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "PENNY",
+   "confidence": "low",
+   "why": "8-Bit wins 64% of 276 head-to-head games",
+   "source": "BU:penny 64.1% n276 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "CHUCK",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Chuck wins 58% of 71 head-to-head games",
+   "source": "BU:chuck 57.5% n71 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "NAJIA",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Najia wins 57% of 242 head-to-head games",
+   "source": "BU:najia 56.6% n242 edge+3.7",
+   "auto": true
+  },
+  {
+   "counter": "ALLI",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Alli wins 55% of 59 head-to-head games",
+   "source": "BU:alli 55.0% n59 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Chester wins 59% of 393 head-to-head games",
+   "source": "BU:pierce 58.9% n393 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Mr. P wins 63% of 441 head-to-head games",
+   "source": "BU:pierce 62.8% n441 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Brock wins 54% of 956 head-to-head games",
+   "source": "BU:pierce 54.5% n956 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Rico wins 54% of 391 head-to-head games",
+   "source": "BU:pierce 54.3% n391 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "8-Bit wins 60% of 443 head-to-head games",
+   "source": "BU:pierce 59.5% n443 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "PIPER",
+   "confidence": "high",
+   "why": "Mandy wins 59% of 3,487 head-to-head games",
+   "source": "BU:piper 58.8% n3487 edge+11.9",
+   "auto": true
+  },
+  {
+   "counter": "BO",
+   "target": "PIPER",
+   "confidence": "high",
+   "why": "Bo wins 64% of 557 head-to-head games",
+   "source": "BU:bo 64.5% n557 edge+10.8",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "PIPER",
+   "confidence": "med",
+   "why": "8-Bit wins 69% of 1,036 head-to-head games",
+   "source": "BU:piper 69.3% n1036 edge+4.3",
+   "auto": true
+  },
+  {
+   "counter": "DOUG",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Doug wins 66% of 260 head-to-head games",
+   "source": "BU:doug 66.3% n260 edge+3.3",
+   "auto": true
+  },
+  {
+   "counter": "GROM",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Grom wins 59% of 218 head-to-head games",
+   "source": "BU:grom 59.0% n218 edge+3.2",
+   "auto": true
+  },
+  {
+   "counter": "WENDY",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Wendy wins 60% of 387 head-to-head games",
+   "source": "BU:wendy 60.5% n387 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "LUMI",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Lumi wins 64% of 122 head-to-head games",
+   "source": "BU:lumi 64.3% n122 edge+1.5",
+   "auto": true
+  },
+  {
+   "counter": "KAZE",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Kaze wins 58% of 206 head-to-head games",
+   "source": "BU:kaze 57.6% n206 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "EL PRIMO",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "El Primo wins 55% of 384 head-to-head games",
+   "source": "BU:el_primo 55.2% n384 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "NORI",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Nori wins 58% of 311 head-to-head games",
+   "source": "BU:nori 58.4% n311 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "DARRYL",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Darryl wins 52% of 187 head-to-head games",
+   "source": "BU:darryl 52.5% n187 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "LEON",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Leon wins 53% of 406 head-to-head games",
+   "source": "BU:leon 53.1% n406 edge+0.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "POCO",
+   "confidence": "high",
+   "why": "Mandy wins 67% of 681 head-to-head games",
+   "source": "BU:poco 67.3% n681 edge+13.4",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "POCO",
+   "confidence": "low",
+   "why": "Piper wins 59% of 153 head-to-head games",
+   "source": "BU:piper 59.4% n153 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "8-BIT",
+   "target": "POCO",
+   "confidence": "low",
+   "why": "8-Bit wins 73% of 248 head-to-head games",
+   "source": "BU:poco 72.6% n248 edge+0.6",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "R-T",
+   "confidence": "low",
+   "why": "Rico wins 55% of 97 head-to-head games",
+   "source": "BU:r_t 54.7% n97 edge+4.9",
+   "auto": true
+  },
+  {
+   "counter": "GIGI",
+   "target": "RICO",
+   "confidence": "med",
+   "why": "Gigi wins 52% of 450 head-to-head games",
+   "source": "BU:gigi 52.0% n450 edge+6.7",
+   "auto": true
+  },
+  {
+   "counter": "PAM",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Pam wins 53% of 53 head-to-head games",
+   "source": "BU:pam 53.2% n53 edge+6.2",
+   "auto": true
+  },
+  {
+   "counter": "WENDY",
+   "target": "RICO",
+   "confidence": "med",
+   "why": "Wendy wins 53% of 328 head-to-head games",
+   "source": "BU:wendy 52.9% n328 edge+4.2",
+   "auto": true
+  },
+  {
+   "counter": "ALLI",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Alli wins 53% of 268 head-to-head games",
+   "source": "BU:alli 52.9% n268 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "COSMO",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Cosmo wins 60% of 146 head-to-head games",
+   "source": "BU:cosmo 60.1% n146 edge+3",
+   "auto": true
+  },
+  {
+   "counter": "SAM",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Sam wins 50% of 88 head-to-head games",
+   "source": "BU:sam 50.0% n88 edge+3",
+   "auto": true
+  },
+  {
+   "counter": "CHARLIE",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Charlie wins 55% of 73 head-to-head games",
+   "source": "BU:charlie 55.2% n73 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "CARL",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Carl wins 51% of 298 head-to-head games",
+   "source": "BU:carl 50.9% n298 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "BUSTER",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Buster wins 55% of 130 head-to-head games",
+   "source": "BU:buster 54.6% n130 edge+2.4",
+   "auto": true
+  },
+  {
+   "counter": "CHUCK",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Chuck wins 52% of 172 head-to-head games",
+   "source": "BU:chuck 51.5% n172 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "GENE",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Gene wins 52% of 139 head-to-head games",
+   "source": "BU:gene 52.3% n139 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "RUFFS",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Ruffs wins 52% of 157 head-to-head games",
+   "source": "BU:colonel_ruffs 51.8% n157 edge+2",
+   "auto": true
+  },
+  {
+   "counter": "JAE-YONG",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Jae-Yong wins 54% of 50 head-to-head games",
+   "source": "BU:jae_yong 54.0% n50 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "MEG",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Meg wins 51% of 93 head-to-head games",
+   "source": "BU:meg 51.4% n93 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "MEEPLE",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Meeple wins 52% of 219 head-to-head games",
+   "source": "BU:meeple 51.5% n219 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "LARRY & LAWRIE",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Larry & Lawrie wins 52% of 89 head-to-head games",
+   "source": "BU:larry_lawrie 51.9% n89 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "ZIGGY",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Ziggy wins 53% of 93 head-to-head games",
+   "source": "BU:ziggy 52.7% n93 edge+1.2",
+   "auto": true
+  },
+  {
+   "counter": "NAJIA",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Najia wins 50% of 415 head-to-head games",
+   "source": "BU:najia 50.4% n415 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "OTIS",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Otis wins 51% of 223 head-to-head games",
+   "source": "BU:otis 50.9% n223 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "MAX",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Max wins 52% of 589 head-to-head games",
+   "source": "BU:max 52.0% n589 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Chester wins 54% of 2,146 head-to-head games",
+   "source": "BU:rico 53.8% n2146 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "MOE",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Moe wins 53% of 284 head-to-head games",
+   "source": "BU:moe 52.8% n284 edge+0.7",
+   "auto": true
+  },
+  {
+   "counter": "LOLA",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Lola wins 53% of 56 head-to-head games",
+   "source": "BU:lola 52.9% n56 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "ROSA",
+   "confidence": "med",
+   "why": "Mandy wins 51% of 135 head-to-head games",
+   "source": "BU:rosa 51.2% n135 edge+9.6",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "ROSA",
+   "confidence": "low",
+   "why": "Melodie wins 54% of 52 head-to-head games",
+   "source": "BU:rosa 54.0% n52 edge+1.4",
+   "auto": true
+  },
+  {
+   "counter": "SURGE",
+   "target": "RUFFS",
+   "confidence": "low",
+   "why": "Surge wins 51% of 71 head-to-head games",
+   "source": "BU:colonel_ruffs 51.1% n71 edge+10",
+   "auto": true
+  },
+  {
+   "counter": "STU",
+   "target": "RUFFS",
+   "confidence": "low",
+   "why": "Stu wins 51% of 101 head-to-head games",
+   "source": "BU:colonel_ruffs 51.0% n101 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "MINA",
+   "target": "SANDY",
+   "confidence": "low",
+   "why": "Mina wins 52% of 50 head-to-head games",
+   "source": "BU:sandy 52.0% n50 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "SANDY",
+   "confidence": "low",
+   "why": "Rico wins 51% of 112 head-to-head games",
+   "source": "BU:sandy 50.8% n112 edge+0.9",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "SANDY",
+   "confidence": "low",
+   "why": "Vince wins 58% of 86 head-to-head games",
+   "source": "BU:sandy 58.5% n86 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "SHADE",
+   "confidence": "high",
+   "why": "Mandy wins 56% of 773 head-to-head games",
+   "source": "BU:shade 55.6% n773 edge+12.5",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "SHADE",
+   "confidence": "med",
+   "why": "Chester wins 65% of 703 head-to-head games",
+   "source": "BU:shade 64.8% n703 edge+5.9",
+   "auto": true
+  },
+  {
+   "counter": "LOU",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Lou wins 71% of 559 head-to-head games",
+   "source": "BU:shade 71.4% n559 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Mr. P wins 66% of 430 head-to-head games",
+   "source": "BU:shade 65.5% n430 edge+2.1",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Rico wins 58% of 717 head-to-head games",
+   "source": "BU:shade 57.8% n717 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "MICO",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Mico wins 50% of 54 head-to-head games",
+   "source": "BU:mico 50.5% n54 edge+1.7",
+   "auto": true
+  },
+  {
+   "counter": "GALE",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Gale wins 68% of 483 head-to-head games",
+   "source": "BU:shade 67.8% n483 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Berry wins 57% of 199 head-to-head games",
+   "source": "BU:shade 56.7% n199 edge+1.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "SHELLY",
+   "confidence": "high",
+   "why": "Mandy wins 67% of 417 head-to-head games",
+   "source": "BU:mandy 67.0% n417 edge+15.4",
+   "auto": true
+  },
+  {
+   "counter": "FANG",
+   "target": "SHELLY",
+   "confidence": "med",
+   "why": "Fang wins 52% of 124 head-to-head games",
+   "source": "BU:fang 51.5% n124 edge+8.7",
+   "auto": true
+  },
+  {
+   "counter": "BOLT",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Bolt wins 54% of 67 head-to-head games",
+   "source": "BU:bolt 53.9% n67 edge+3.9",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Vince wins 76% of 406 head-to-head games",
+   "source": "BU:shelly 75.5% n406 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Chester wins 69% of 366 head-to-head games",
+   "source": "BU:chester 69.4% n366 edge+2",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Griff wins 61% of 177 head-to-head games",
+   "source": "BU:griff 60.9% n177 edge+1.1",
+   "auto": true
+  },
+  {
+   "counter": "SPIKE",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Spike wins 59% of 110 head-to-head games",
+   "source": "BU:spike 58.9% n110 edge+1",
+   "auto": true
+  },
+  {
+   "counter": "PIPER",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Piper wins 55% of 145 head-to-head games",
+   "source": "BU:piper 54.9% n145 edge+0.2",
+   "auto": true
+  },
+  {
+   "counter": "PIERCE",
+   "target": "SHELLY",
+   "confidence": "low",
+   "why": "Pierce wins 61% of 73 head-to-head games",
+   "source": "BU:pierce 61.0% n73 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "KIT",
+   "target": "SIRIUS",
+   "confidence": "low",
+   "why": "Kit wins 50% of 61 head-to-head games",
+   "source": "BU:kit 50.2% n61 edge+9.5",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "SIRIUS",
+   "confidence": "low",
+   "why": "Brock wins 54% of 186 head-to-head games",
+   "source": "BU:sirius 54.5% n186 edge+2.9",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "SPIKE",
+   "confidence": "high",
+   "why": "Mandy wins 54% of 771 head-to-head games",
+   "source": "BU:spike 54.4% n771 edge+10.7",
+   "auto": true
+  },
+  {
+   "counter": "BROCK",
+   "target": "SPIKE",
+   "confidence": "low",
+   "why": "Brock wins 57% of 449 head-to-head games",
+   "source": "BU:spike 56.6% n449 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "WENDY",
+   "target": "SPROUT",
+   "confidence": "low",
+   "why": "Wendy wins 52% of 59 head-to-head games",
+   "source": "BU:sprout 52.2% n59 edge+6.1",
+   "auto": true
+  },
+  {
+   "counter": "CORDELIUS",
+   "target": "SQUEAK",
+   "confidence": "low",
+   "why": "Cordelius wins 52% of 50 head-to-head games",
+   "source": "BU:cordelius 51.5% n50 edge+4.5",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "STU",
+   "confidence": "med",
+   "why": "Chester wins 58% of 1,165 head-to-head games",
+   "source": "BU:stu 58.3% n1165 edge+5",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "STU",
+   "confidence": "med",
+   "why": "Berry wins 55% of 255 head-to-head games",
+   "source": "BU:stu 54.6% n255 edge+4.8",
+   "auto": true
+  },
+  {
+   "counter": "VINCE",
+   "target": "STU",
+   "confidence": "low",
+   "why": "Vince wins 62% of 480 head-to-head games",
+   "source": "BU:stu 61.6% n480 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "MR. P",
+   "target": "STU",
+   "confidence": "low",
+   "why": "Mr. P wins 60% of 439 head-to-head games",
+   "source": "BU:stu 60.4% n439 edge+2.6",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "STU",
+   "confidence": "low",
+   "why": "Rico wins 50% of 1,044 head-to-head games",
+   "source": "BU:stu 50.4% n1044 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "SURGE",
+   "confidence": "high",
+   "why": "Mandy wins 59% of 657 head-to-head games",
+   "source": "BU:surge 58.7% n657 edge+12.4",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "TARA",
+   "confidence": "med",
+   "why": "Mandy wins 51% of 229 head-to-head games",
+   "source": "BU:tara 50.7% n229 edge+10.4",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "TARA",
+   "confidence": "low",
+   "why": "Rico wins 55% of 212 head-to-head games",
+   "source": "BU:tara 55.3% n212 edge+2.3",
+   "auto": true
+  },
+  {
+   "counter": "MANDY",
+   "target": "TICK",
+   "confidence": "high",
+   "why": "Mandy wins 87% of 3,311 head-to-head games",
+   "source": "BU:mandy 86.7% n3311 edge+16.9",
+   "auto": true
+  },
+  {
+   "counter": "CLANCY",
+   "target": "TICK",
+   "confidence": "med",
+   "why": "Clancy wins 72% of 233 head-to-head games",
+   "source": "BU:clancy 71.5% n233 edge+4.1",
+   "auto": true
+  },
+  {
+   "counter": "CHESTER",
+   "target": "TICK",
+   "confidence": "med",
+   "why": "Chester wins 90% of 1,633 head-to-head games",
+   "source": "BU:chester 89.5% n1633 edge+4",
+   "auto": true
+  },
+  {
+   "counter": "BIBI",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Bibi wins 66% of 338 head-to-head games",
+   "source": "BU:bibi 66.4% n338 edge+2.8",
+   "auto": true
+  },
+  {
+   "counter": "BO",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Bo wins 79% of 665 head-to-head games",
+   "source": "BU:bo 79.0% n665 edge+2.5",
+   "auto": true
+  },
+  {
+   "counter": "GRIFF",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Griff wins 80% of 663 head-to-head games",
+   "source": "BU:griff 79.8% n663 edge+1.9",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Amber wins 87% of 1,141 head-to-head games",
+   "source": "BU:amber 87.2% n1141 edge+1.8",
+   "auto": true
+  },
+  {
+   "counter": "COLT",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Colt wins 73% of 570 head-to-head games",
+   "source": "BU:colt 72.9% n570 edge+1.6",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Melodie wins 81% of 571 head-to-head games",
+   "source": "BU:melodie 81.3% n571 edge+0.5",
+   "auto": true
+  },
+  {
+   "counter": "RICO",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Rico wins 83% of 1,092 head-to-head games",
+   "source": "BU:rico 83.0% n1092 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "EMZ",
+   "target": "TICK",
+   "confidence": "low",
+   "why": "Emz wins 79% of 685 head-to-head games",
+   "source": "BU:emz 79.4% n685 edge+0.1",
+   "auto": true
+  },
+  {
+   "counter": "FINX",
+   "target": "VINCE",
+   "confidence": "low",
+   "why": "Finx wins 50% of 56 head-to-head games",
+   "source": "BU:finx 50.0% n56 edge+4.2",
+   "auto": true
+  },
+  {
+   "counter": "MELODIE",
+   "target": "WENDY",
+   "confidence": "med",
+   "why": "Melodie wins 55% of 134 head-to-head games",
+   "source": "BU:wendy 54.9% n134 edge+5.4",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "WENDY",
+   "confidence": "low",
+   "why": "Berry wins 51% of 87 head-to-head games",
+   "source": "BU:wendy 51.1% n87 edge+0.4",
+   "auto": true
+  },
+  {
+   "counter": "BERRY",
+   "target": "WILLOW",
+   "confidence": "low",
+   "why": "Berry wins 52% of 70 head-to-head games",
+   "source": "BU:willow 51.8% n70 edge+0.8",
+   "auto": true
+  },
+  {
+   "counter": "AMBER",
+   "target": "ZIGGY",
+   "confidence": "low",
+   "why": "Amber wins 52% of 63 head-to-head games",
+   "source": "BU:ziggy 52.1% n63 edge+0.8",
+   "auto": true
   }
  ]
 }

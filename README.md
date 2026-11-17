@@ -85,7 +85,7 @@ Suggestions for your team only include brawlers you own at **power 11** (Ranked'
 ### How picks are scored
 
 Two kinds of input:
-- **Researched knowledge** in [`knowledge/`](knowledge/NOTES.md): season tier lists and win rates (Masters+), counter matchups with reasons, map types and recommended picks, and brawler roles.
+- **Researched knowledge** in [`knowledge/`](knowledge/NOTES.md): season tier lists and win rates (Masters+), counter matchups for every brawler (hand-written ones with reasons, plus the rest from `python fetch_counters.py`), map types and recommended picks, and brawler roles.
 - **Live data**: `meta.db` (high-rank Ranked games, refreshed every 6 h) and your own `battles.db`.
 
 Knowledge is the starting point and live data takes over as games pile up.
