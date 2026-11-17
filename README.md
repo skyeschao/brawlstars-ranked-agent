@@ -41,6 +41,8 @@ This pulls the latest `battles.db` and `meta.db`, then opens http://127.0.0.1:87
 - `ready uninstall` removes it.
 - Without installing, `python3 ready.py up` (or `python3 app.py`) does the same thing.
 
+**Sharing with a friend:** while `ready up` is running, anyone on the same Wi-Fi can open the "Friends can open http://…" link it prints, on a phone or a laptop. The first time, Windows or macOS may ask whether to allow incoming connections; click Allow. For a friend somewhere else, add them as a collaborator on the repo so they can clone it and run `ready up` themselves. `ready up --host 127.0.0.1` keeps the app on this computer only.
+
 Using it during a draft:
 1. Type the **map** and press Enter (or pick it from the dropdown).
 2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).

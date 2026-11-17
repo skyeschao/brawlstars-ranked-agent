@@ -1,12 +1,13 @@
 """True IGL: local Ranked draft UI.
 
-    python3 app.py            # git pull latest data, start http://127.0.0.1:8765 and open the browser
+    python3 app.py            # git pull latest data, start http://127.0.0.1:8765 (also reachable from your network) and open the browser
     python3 app.py --no-pull  # skip git pull
 """
 
 import argparse
 import json
 import os
+import socket
 import subprocess
 import threading
 import urllib.parse
@@ -120,9 +121,22 @@ def fetch_meta_db():
     os.replace(tmp, os.path.join(HERE, "meta.db"))
 
 
+def lan_ip():
+    """This computer's address on the local network (a UDP 'connect' picks the route; nothing is sent)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--host", default="0.0.0.0",
+                    help="address to listen on (default: all, so other devices on your network can open it; "
+                         "127.0.0.1 = this computer only)")
     ap.add_argument("--min-rank", type=int, default=16, help="only use meta battles at/above this rank tier (16 = Legendary I)")
     ap.add_argument("--no-pull", action="store_true", help="don't git pull the latest data first")
     ap.add_argument("--no-browser", action="store_true")
@@ -147,7 +161,11 @@ def main():
               f"{len(m.my_games)} Ranked games, {len(m.all_brawlers()) - len(m.unplayable())} playable brawlers")
     url = f"http://127.0.0.1:{args.port}"
     print(f"{meta_for(None).battles} meta battles loaded (rank {args.min_rank}+). True IGL: {url}  (Ctrl+C to stop)")
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    if args.host not in ("127.0.0.1", "localhost"):
+        ip = lan_ip()
+        if ip:
+            print(f"  Same Wi-Fi? Friends can open http://{ip}:{args.port}")
     if not args.no_browser:
         threading.Timer(0.5, webbrowser.open, [url]).start()
     try:
