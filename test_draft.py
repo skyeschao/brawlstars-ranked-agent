@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import sqlite3
 import tempfile
@@ -103,6 +103,27 @@ class DraftTest(unittest.TestCase):
         covers = [r for r in picks["WALLBREAK"]["reasons"] if r.startswith("they pick last: covers")]
         self.assertEqual(len(covers), 3)
         self.assertGreater(picks["WALLBREAK"]["score"], picks["GUARD"]["score"])
+
+    def test_counterable_pick_avoided_when_they_pick_last(self):
+        # RISKY is a bit stronger than SAFE but has a hard counter (HUNTER) the enemy can still take.
+        self.add_battles("r", 40, "heist", "Safe Zone", ("RISKY", "SAFE", "HUNTER"), ("F1", "F2", "F3"))
+        db = sqlite3.connect(self.m.meta_db)
+        for i in range(1):
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (f"w{i}", "t", "heist", "Safe Zone", "RISKY", "F4", "F1", "F2", "F3", "PLAIN", "", "", "a", 20))
+        db.commit(); db.close()
+        roles = dict(ROLES, RISKY={"class": "Damage Dealer", "tags": []}, SAFE={"class": "Damage Dealer", "tags": []},
+                     HUNTER={"class": "Damage Dealer", "tags": []})
+        with open(self.m.roles_path, "w") as f:
+            json.dump(roles, f)
+        with open(os.path.join(self.tmp.name, "counters.json"), "w") as f:
+            json.dump({"pairs": KNOWN["pairs"] + [{"counter": "HUNTER", "target": "RISKY", "confidence": "high"}]}, f)
+        self.m.reload()
+        self.assertGreater(self.m.wr_map("RISKY", "Safe Zone"), self.m.wr_map("SAFE", "Safe Zone"))
+        # Pick 5 (we pick first, they still have pick 6): they get the last word.
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN", "F4"], ["F1", "F2"], [], True, limit=30)}
+        self.assertGreater(picks["SAFE"]["score"], picks["RISKY"]["score"])
+        self.assertTrue(any("(they pick last)" in r for r in picks["RISKY"]["reasons"]))
 
     def test_threat_rare_on_map_is_ignored(self):
         # Tanks are on half the Safe Zone teams but nobody brings one on this bounty map.

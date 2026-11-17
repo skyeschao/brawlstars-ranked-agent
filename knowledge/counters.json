@@ -1238,6 +1238,321 @@
    "confidence": "low",
    "why": "dives the thrower",
    "source": "BU:fang 56.4% n91"
+  },
+  {
+   "counter": "GALE",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "knockback and slow stop the jump and his punches",
+   "source": "BU:edgar 76.9% n1093"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "point-blank burst kills him as he lands",
+   "source": "BU:edgar 74.9% n1334"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "turret DPS out-damages his healing",
+   "source": "BU:edgar 73.4% n580"
+  },
+  {
+   "counter": "VINCE",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "area DPS vs a diver who has to come close",
+   "source": "BU:edgar 71.9% n1261"
+  },
+  {
+   "counter": "MANDY",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "long-range burst before he lands",
+   "source": "BU:edgar 70.8% n2125"
+  },
+  {
+   "counter": "MAX",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "too fast to catch, kites his jump",
+   "source": "BU:edgar 67.5% n404"
+  },
+  {
+   "counter": "MR. P",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "porters body-block and chip him",
+   "source": "BU:edgar 65.6% n1404"
+  },
+  {
+   "counter": "BROCK",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "Rocket Laces knocks him off and escapes",
+   "source": "BU:edgar 65.2% n1285"
+  },
+  {
+   "counter": "RICO",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "bouncing DPS punishes approach",
+   "source": "BU:edgar 63.1% n1339"
+  },
+  {
+   "counter": "BERRY",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "healing undoes his burst",
+   "source": "BU:edgar 60.4% n405"
+  },
+  {
+   "counter": "MORTIS",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "wins the assassin duel",
+   "source": "BU:edgar 55.7% n1396"
+  },
+  {
+   "counter": "EDGAR",
+   "target": "TICK",
+   "confidence": "high",
+   "why": "jumps the fragile thrower",
+   "source": "BU:tick 58.6% n449"
+  },
+  {
+   "counter": "GALE",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "knockback stops his dashes",
+   "source": "BU:mortis 83.8% n2674"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "turret DPS shreds him on approach",
+   "source": "BU:mortis 78.8% n1202"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "point-blank burst kills him after a dash",
+   "source": "BU:mortis 78.4% n3085"
+  },
+  {
+   "counter": "MOE",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "burst and control up close",
+   "source": "BU:mortis 75.3% n478"
+  },
+  {
+   "counter": "MR. P",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "porters body-block his dashes",
+   "source": "BU:mortis 72.9% n2168"
+  },
+  {
+   "counter": "MAX",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "too fast to catch",
+   "source": "BU:mortis 71.9% n934"
+  },
+  {
+   "counter": "VINCE",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "area DPS vs a low-HP diver",
+   "source": "BU:mortis 71.8% n1693"
+  },
+  {
+   "counter": "MANDY",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "long-range burst before he closes",
+   "source": "BU:mortis 68.4% n4775"
+  },
+  {
+   "counter": "BERRY",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "healing undoes his chip",
+   "source": "BU:mortis 67.1% n781"
+  },
+  {
+   "counter": "BROCK",
+   "target": "MORTIS",
+   "confidence": "high",
+   "why": "Rocket Laces knocks him off and escapes",
+   "source": "BU:mortis 64.5% n1881"
+  },
+  {
+   "counter": "MORTIS",
+   "target": "TICK",
+   "confidence": "high",
+   "why": "dashes onto the fragile thrower",
+   "source": "BU:tick 74.0% n1130"
+  },
+  {
+   "counter": "MORTIS",
+   "target": "BOLT",
+   "confidence": "med",
+   "why": "dashes onto him",
+   "source": "BU:bolt 56.5% n310"
+  },
+  {
+   "counter": "LOU",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "freeze reveals and stops him",
+   "source": "BU:leon 70.0% n223"
+  },
+  {
+   "counter": "MR. P",
+   "target": "LEON",
+   "confidence": "high",
+   "why": "porters spot and block him",
+   "source": "BU:leon 67.1% n272"
+  },
+  {
+   "counter": "GALE",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "knockback and slow stop the ambush",
+   "source": "BU:leon 66.1% n192"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "turret DPS punishes approach",
+   "source": "BU:leon 65.1% n128"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "point-blank burst",
+   "source": "BU:leon 64.4% n232"
+  },
+  {
+   "counter": "VINCE",
+   "target": "LEON",
+   "confidence": "high",
+   "why": "area damage hits him while invisible",
+   "source": "BU:leon 64.0% n258"
+  },
+  {
+   "counter": "RICO",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "bouncing DPS covers approach paths",
+   "source": "BU:leon 56.5% n234"
+  },
+  {
+   "counter": "MANDY",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "long-range burst before he closes",
+   "source": "BU:leon 56.2% n658"
+  },
+  {
+   "counter": "BROCK",
+   "target": "LEON",
+   "confidence": "med",
+   "why": "area rockets and escape",
+   "source": "BU:leon 55.8% n422"
+  },
+  {
+   "counter": "LEON",
+   "target": "TICK",
+   "confidence": "med",
+   "why": "invisible approach onto the thrower",
+   "source": "BU:tick 64.5% n197"
+  },
+  {
+   "counter": "LEON",
+   "target": "FANG",
+   "confidence": "med",
+   "why": "wins the assassin duel",
+   "source": "BU:fang 58.6% n123"
+  },
+  {
+   "counter": "LEON",
+   "target": "EDGAR",
+   "confidence": "med",
+   "why": "wins the assassin duel",
+   "source": "BU:edgar 56.9% n240"
+  },
+  {
+   "counter": "LEON",
+   "target": "MORTIS",
+   "confidence": "med",
+   "why": "wins the assassin duel",
+   "source": "BU:mortis 56.0% n363"
+  },
+  {
+   "counter": "LOU",
+   "target": "MAX",
+   "confidence": "high",
+   "why": "freeze/slow stops her speed",
+   "source": "BU:max 61.8% n513"
+  },
+  {
+   "counter": "VINCE",
+   "target": "MAX",
+   "confidence": "high",
+   "why": "area DPS hits a target that won't stop moving",
+   "source": "BU:max 60.7% n338"
+  },
+  {
+   "counter": "MR. P",
+   "target": "MAX",
+   "confidence": "high",
+   "why": "porters block and chip her",
+   "source": "BU:max 60.0% n337"
+  },
+  {
+   "counter": "GALE",
+   "target": "MAX",
+   "confidence": "med",
+   "why": "slow and knockback",
+   "source": "BU:max 55.6% n420"
+  },
+  {
+   "counter": "WENDY",
+   "target": "MAX",
+   "confidence": "med",
+   "why": "area damage hits her movement",
+   "source": "BU:max 55.0% n217"
+  },
+  {
+   "counter": "VINCE",
+   "target": "BROCK",
+   "confidence": "high",
+   "why": "area DPS and gap-close",
+   "source": "BU:brock 60.4% n1227"
+  },
+  {
+   "counter": "MR. P",
+   "target": "BROCK",
+   "confidence": "high",
+   "why": "porters pressure him and soak rockets",
+   "source": "BU:brock 58.5% n1718"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "BROCK",
+   "confidence": "med",
+   "why": "closes the gap and bursts",
+   "source": "BU:brock 57.0% n861"
   }
  ]
 }

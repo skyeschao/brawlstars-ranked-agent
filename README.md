@@ -110,7 +110,8 @@ The score is roughly the brawler's expected win rate, adjusted for the draft:
    - If we still pick after them, there's no hedge. We counter the threat once they actually show it.
 5. **Blind-pick risk.**
    - Throwers and assassins are penalized while the enemy still has picks to counter them.
-   - So is anything the best remaining brawlers counter hard.
+   - So is anything the best remaining brawlers counter hard ("counterable by Mandy, Mortis").
+   - This counts fully when they pick last ("(they pick last)"), because their final pick sees our whole comp and we can't answer it. So volatile picks with hard counters still open (e.g. Edgar into Brock and Max, with Mandy, Mr. P and 8-Bit available) drop down the list.
 6. **Your comfort.** Your own Ranked record on that brawler is factored in.
 
 Edit anything in `knowledge/` and press **Reload data**. [`knowledge/NOTES.md`](knowledge/NOTES.md) explains each file and how to refresh it for a new season.

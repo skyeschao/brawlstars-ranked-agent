@@ -468,9 +468,12 @@ class Meta:
             worst = sorted((self.counter(x, y), y) for y in pool[:12] if y != x)[:2]
             risk = sum(c for c, _ in worst) / max(1, len(worst))
             if risk < 0:
-                score += 0.5 * risk * enemy_left / 3
+                # If they pick after all our remaining picks, their last pick sees x and can hard-counter it
+                # with no answer from us: full exposure, however few picks they have left.
+                score += 0.5 * risk * (1.0 if last_word else enemy_left / 3)
                 if risk <= -0.008:
-                    reasons.append("counterable by " + ", ".join(pretty(y) for c, y in worst if c < -0.005))
+                    reasons.append("counterable by " + ", ".join(pretty(y) for c, y in worst if c < -0.005)
+                                   + (" (they pick last)" if last_word else ""))
 
         # 5. Your own comfort on x.
         if use_mine and x in self.my:

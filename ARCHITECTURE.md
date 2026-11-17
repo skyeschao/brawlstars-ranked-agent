@@ -152,7 +152,7 @@ flowchart TD
         S3b{"Enemy picks after<br/>our last pick?"}
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
         S3d["No hedge: we can answer<br/>after they show it"]
-        S4["4. Counter-pick risk<br/>while enemy picks remain"]
+        S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)"]
         S5["5. Your comfort<br/>your record on that brawler"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
