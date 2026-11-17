@@ -329,9 +329,9 @@ function renderSugs(r) {
   title.textContent = `Best for our next pick — Pick ${n + 1} (${who})` + (cur !== n ? ` · waiting on enemy pick ${cur + 1}` : "");
   if (!r) return;
   const ourTurn = cur === n;
-  // Every pick tied with #1 at the shown (rounded) percentage.
+  // At least the top 3, plus anything else tied with #1 at the shown (rounded) percentage.
   const top = r.ours.length ? pct(r.ours[0].score) : null;
-  $("sugs").replaceChildren(...r.ours.filter(s => pct(s.score) === top).map((s, k) => {
+  $("sugs").replaceChildren(...r.ours.filter((s, k) => k < 3 || pct(s.score) === top).map((s, k) => {
     const b = BRAWLERS[s.brawler];
     return el("div", { class: "sug" + (ourTurn ? " clickable" : ""), title: ourTurn ? "click to lock in" : "",
                        onclick: () => { if (ourTurn) addPick(b.label); } },
