@@ -47,7 +47,9 @@ Using it during a draft:
 
    Use `ready up --spotlight EDGAR` to spotlight a different brawler, or `--spotlight ""` to turn the panel off.
 
-Options: `ready up --min-rank 19` uses Masters+ games only, `--no-pull` stays offline, `--port 9000` changes the port.
+Options: `ready up --min-rank 19` uses Masters+ games only, `--min-power 0` also suggests brawlers you haven't maxed, `--no-pull` stays offline, `--port 9000` changes the port.
+
+Suggestions for your team only include brawlers you own at **power 11** (Ranked's requirement). The hourly sync reads your roster from the API into `battles.db`, so newly maxed brawlers show up automatically. Enemy predictions still consider every brawler.
 
 ### How picks are scored
 

@@ -202,7 +202,8 @@ async function loadMeta() {
   MAPS = META.maps;
   $("brawlerList").replaceChildren(...META.brawlers.map(b => el("option", { value: b.label })));
   $("mapList").replaceChildren(...MAPS.map(m => el("option", { value: m.name }, m.mode_name)));
-  $("stats").textContent = `${META.battles.toLocaleString()} high-rank Ranked battles (rank ${META.min_rank}+)`;
+  $("stats").textContent = `${META.battles.toLocaleString()} high-rank Ranked battles (rank ${META.min_rank}+)` +
+    (META.playable != null ? ` · suggesting your ${META.playable} power ${META.min_power}+ brawlers` : "");
   render();
 }
 

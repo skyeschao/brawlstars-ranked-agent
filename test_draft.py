@@ -90,6 +90,21 @@ class DraftTest(unittest.TestCase):
         self.assertIsNotNone(sp["fit"])
         self.assertEqual(m.draft("Safe Zone", [], ["PLAIN"], [], we_first=False)["spotlight"]["status"], "theirs")
 
+    def test_only_playable_brawlers_suggested_for_us(self):
+        from bs_ranked import open_db, sync_roster
+        my_db = os.path.join(self.tmp.name, "mine.db")
+        db = open_db(my_db)
+        roster = [{"name": "GUARD", "power": 11}, {"name": "PLAIN", "power": 11}, {"name": "COUNTER", "power": 1}]
+        sync_roster(db, "#ME", {"brawlers": roster})
+        db.close()
+        m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
+                 knowledge_dir=self.tmp.name, spotlight="")
+        r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
+        self.assertEqual({p["brawler"] for p in r["ours"]}, {"GUARD", "PLAIN"})
+        self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})  # the enemy can still pick anything
+        m.min_power = 0
+        self.assertIn("COUNTER", {p["brawler"] for p in m.draft("Safe Zone", [], ["TANKY"], [], False)["ours"]})
+
     def test_snake_pick_order_and_unavailable(self):
         r = self.m.draft("Safe Zone", ["PLAIN"], [], ["TANKY"], we_first=True)
         self.assertEqual((r["next"], r["picks_now"]), ("them", 2))

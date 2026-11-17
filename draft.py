@@ -2,7 +2,7 @@
 
 Data (refreshed automatically):
   meta.db      high-rank Ranked battles collected by meta_collect.py (map win rates, matchups, synergy)
-  battles.db   your own battles (comfort bonus)
+  battles.db   your own battles (comfort bonus) and roster (only brawlers at MIN_POWER are suggested for you)
 
 Knowledge (researched, in knowledge/ - edit freely, then "Reload data" in the UI):
   roles.json        class + draft tags per brawler (aggro, tank, anti_dive, ...)
@@ -27,6 +27,8 @@ KNOWLEDGE = os.path.join(HERE, "knowledge")
 
 # Your main: never put in the 3 suggestion boxes; the UI shows a dedicated spotlight panel for it instead.
 SPOTLIGHT = "FANG"
+# Ranked only lets you play brawlers at this power level; suggestions for your team skip the rest.
+MIN_POWER = 11
 RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
 
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
@@ -86,13 +88,14 @@ def _clamp(x, lo=0.44, hi=0.58):
 
 class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
-                 knowledge_dir=None, spotlight=SPOTLIGHT):
+                 knowledge_dir=None, spotlight=SPOTLIGHT, min_power=MIN_POWER):
         self.meta_db = meta_db or os.path.join(HERE, "meta.db")
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
         self.roles_path = roles_path or os.path.join(self.knowledge_dir, "roles.json")
         self.my_db = my_db or os.path.join(HERE, "battles.db")
         self.my_tag = my_tag
         self.min_rank = min_rank
+        self.min_power = min_power
         self.spotlight_name = (spotlight or "").upper()
         self.reload()
 
@@ -145,8 +148,12 @@ class Meta:
 
         self.my = defaultdict(lambda: [0, 0.0])
         self.my_games = []
+        self.roster = {}
         if os.path.exists(self.my_db):
             db = sqlite3.connect(self.my_db)
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='roster'").fetchone():
+                self.roster = {b.upper(): p or 0 for b, p in db.execute(
+                    "SELECT brawler, power FROM roster WHERE player_tag=?", (self.my_tag,))}
             for mode, map_, brawler, result, raw in db.execute(
                 "SELECT mode, map, brawler, result, raw FROM battles WHERE type='soloRanked' AND player_tag=?",
                 (self.my_tag,),
@@ -432,6 +439,12 @@ class Meta:
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
 
+    def unplayable(self):
+        """Brawlers you can't take into Ranked (not owned or below MIN_POWER). Empty until the roster is synced."""
+        if not self.roster or not self.min_power:
+            return set()
+        return {x for x in self.all_brawlers() if self.roster.get(x, 0) < self.min_power}
+
     def draft(self, map_, ours, theirs, bans, we_first, use_mine=True):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
@@ -452,7 +465,7 @@ class Meta:
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
             "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine,
-                                       exclude={self.spotlight_name}) if len(ours) < 3 else [],
+                                       exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs)),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours))},
@@ -480,7 +493,8 @@ class Meta:
 
         fit = None
         if status == "available" and len(ours) < 3:
-            ranked = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None)
+            ranked = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None,
+                                        exclude=self.unplayable() - {x})
             for i, r in enumerate(ranked):
                 if r["brawler"] == x:
                     fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"]}

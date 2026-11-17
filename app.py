@@ -13,7 +13,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from bs_ranked import ICON_CDN, MODE_ICON_IDS, pretty_mode
-from draft import HERE, PICK_ORDER, SPOTLIGHT, TAG_LABELS, Meta, pretty
+from draft import HERE, MIN_POWER, PICK_ORDER, SPOTLIGHT, TAG_LABELS, Meta, pretty
 
 META = None
 LOCK = threading.Lock()
@@ -39,8 +39,9 @@ def meta_payload():
     x = META.spotlight_name
     spotlight = {"brawler": x, "label": pretty(x), "icon": brawler_icon(x),
                  "record": META.record([g for g in META.my_games if g["brawler"] == x])} if x else None
+    playable = len(META.all_brawlers()) - len(META.unplayable()) if META.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": META.battles, "min_rank": META.min_rank,
-            "pick_order": PICK_ORDER, "spotlight": spotlight}
+            "pick_order": PICK_ORDER, "spotlight": spotlight, "playable": playable, "min_power": META.min_power}
 
 
 def draft_payload(req):
@@ -115,6 +116,8 @@ def main():
     ap.add_argument("--no-pull", action="store_true", help="don't git pull the latest data first")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--spotlight", default=SPOTLIGHT, help="your main: never suggested, gets its own panel instead ('' to disable)")
+    ap.add_argument("--min-power", type=int, default=MIN_POWER,
+                    help="only suggest your brawlers at this power level or higher (0 = suggest everything)")
     args = ap.parse_args()
 
     if not args.no_pull and os.path.isdir(os.path.join(HERE, ".git")):
@@ -123,7 +126,7 @@ def main():
             print("  git pull failed - using local battles.db.")
         fetch_meta_db()
 
-    META = Meta(min_rank=args.min_rank, spotlight=args.spotlight)
+    META = Meta(min_rank=args.min_rank, spotlight=args.spotlight, min_power=args.min_power)
     url = f"http://127.0.0.1:{args.port}"
     print(f"{META.battles} meta battles loaded (rank {args.min_rank}+). Draft assistant: {url}  (Ctrl+C to stop)")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)

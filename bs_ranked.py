@@ -11,6 +11,7 @@ Usage:
     python bs_ranked.py report --format markdown --out REPORT.md
 
 Battles are keyed by (player tag, battle timestamp), so re-syncing never adds duplicates.
+`sync` also stores your brawler roster and power levels (table `roster`) for the draft assistant.
 """
 
 import argparse
@@ -36,14 +37,21 @@ def norm_tag(tag):
     return "#" + tag.strip().lstrip("#").upper().replace("O", "0")
 
 
-def fetch_battlelog(tag, key):
-    url = f"{API}/players/{urllib.parse.quote(tag)}/battlelog"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
+def fetch_json(path, key):
+    req = urllib.request.Request(f"{API}{path}", headers={"Authorization": f"Bearer {key}"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            return json.load(r)["items"]
+            return json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f"API error {e.code}: {e.read().decode(errors='replace')}")
+
+
+def fetch_battlelog(tag, key):
+    return fetch_json(f"/players/{urllib.parse.quote(tag)}/battlelog", key)["items"]
+
+
+def fetch_player(tag, key):
+    return fetch_json(f"/players/{urllib.parse.quote(tag)}", key)
 
 
 def open_db(path=DB_PATH):
@@ -54,7 +62,25 @@ def open_db(path=DB_PATH):
             brawler TEXT, result TEXT, raw TEXT,
             PRIMARY KEY (player_tag, battle_time))"""
     )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS roster (
+            player_tag TEXT, brawler TEXT, id INTEGER, power INTEGER, rank INTEGER, trophies INTEGER,
+            PRIMARY KEY (player_tag, brawler))"""
+    )
     return db
+
+
+def sync_roster(db, tag, player):
+    """Store the brawlers you own and their power levels (the draft assistant only suggests playable ones)."""
+    new = sorted((b["name"], b.get("id"), b.get("power"), b.get("rank"), b.get("trophies"))
+                 for b in player.get("brawlers", []))
+    old = sorted(db.execute("SELECT brawler, id, power, rank, trophies FROM roster WHERE player_tag=?", (tag,)))
+    if new != old:  # only write on change so battles.db isn't re-committed every hour
+        db.execute("DELETE FROM roster WHERE player_tag=?", (tag,))
+        db.executemany("INSERT INTO roster VALUES (?,?,?,?,?,?)", [(tag, *row) for row in new])
+        db.commit()
+    maxed = sum(1 for row in new if (row[2] or 0) >= 11)
+    print(f"Roster: {len(new)} brawlers owned, {maxed} at power 11.")
 
 
 def parse_battle(item, tag):
@@ -347,6 +373,7 @@ def main():
             if not key:
                 sys.exit("Set BRAWLSTARS_API_KEY first (create one at developer.brawlstars.com).")
             items = fetch_battlelog(tag, key)
+            sync_roster(db, tag, fetch_player(tag, key))
         sync(db, tag, items)
     else:
         report(db, tag, args.all_modes, args.min_games, args.format, args.out)
