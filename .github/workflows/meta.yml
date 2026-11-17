@@ -26,7 +26,12 @@ jobs:
           DATA_BRANCH=$(python -c "from meta_collect import load_season; print(load_season()['data_branch'])")
           echo "DATA_BRANCH=$DATA_BRANCH" >> "$GITHUB_ENV"
           if git fetch -q origin "$DATA_BRANCH"; then
-            git show "FETCH_HEAD:meta.db" > meta.db
+            if git cat-file -e FETCH_HEAD:meta-archive/manifest.json 2>/dev/null; then
+              git archive FETCH_HEAD meta-archive | tar -x
+              python meta_archive.py unpack
+            else
+              git show "FETCH_HEAD:meta.db" > meta.db
+            fi
           elif git fetch -q origin meta-data; then
             git show FETCH_HEAD:meta.db > meta.db
           fi
@@ -44,14 +49,16 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          cp meta.db "$RUNNER_TEMP/season-meta.db"
+          python meta_archive.py pack
+          mv meta-archive "$RUNNER_TEMP/new-meta-archive"
           if git fetch -q origin "$DATA_BRANCH"; then
             git checkout -q -B season-publish FETCH_HEAD
           else
             git checkout -q --orphan season-publish
             git rm -rq --cached .
           fi
-          cp "$RUNNER_TEMP/season-meta.db" meta.db
-          git add -f meta.db
+          git rm -rf --ignore-unmatch meta.db meta-archive
+          mv "$RUNNER_TEMP/new-meta-archive" meta-archive
+          git add -f meta-archive
           git diff --cached --quiet || git commit -qm "Append verified season matches $(date -u +%FT%TZ)"
           git push origin "HEAD:$DATA_BRANCH"

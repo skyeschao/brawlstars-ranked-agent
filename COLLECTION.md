@@ -34,3 +34,9 @@ configuration and data branch. Existing matches are not deleted on rollover.
 Research: [official Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html),
 [November changes](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/),
 and [published season pool](https://gamgem.com/brawl-stars/ranked).
+
+Season snapshots are stored as 32 MiB parts under `meta-archive/` with a SHA-256
+manifest, avoiding GitHub's per-file size limit without dropping matches.
+Both local Git fetches and hosted downloads verify every part and the assembled
+SQLite database before replacing the current file. Unchanged snapshots skip
+part downloads. Older single-file snapshots remain readable.
