@@ -8,23 +8,28 @@ Tracks your Ranked games, keeps a live high-rank meta database, and gives you a 
 | `meta_collect.py` + **Collect meta** workflow | Crawls Legendary+ (rank 16+) players' battle logs. Stores picks, bans and results from the last 14 days in `meta.db` on the `meta-data` branch | GitHub Actions, every 6 h |
 | `app.py` + `draft.py` + [`knowledge/`](knowledge/NOTES.md) | Local draft assistant: pick suggestions from this season's meta, counters, and team holes | Your Mac |
 
-## Draft assistant on your Mac
+## Draft assistant on your Mac (or Windows)
 
-One-time setup (macOS already has `git` and `python3`; if not, run `xcode-select --install`):
+One-time setup (macOS already has `git` and `python3`; if not, run `xcode-select --install`. On Windows, install Python from python.org and use `python` instead of `python3`):
 
 ```bash
 gh repo clone skyeschao/brawlstars-ranked-agent   # or: git clone https://github.com/skyeschao/brawlstars-ranked-agent.git
 cd brawlstars-ranked-agent
+python3 ready.py install                          # adds the `ready` command; then open a NEW terminal
 ```
 
-Every time:
+Every time, from any folder:
 
 ```bash
-cd brawlstars-ranked-agent
-python3 app.py
+ready up
 ```
 
 This pulls the latest `battles.db` and `meta.db`, then opens http://127.0.0.1:8765. Press `Ctrl+C` to stop. There are no dependencies to install and no API key is needed locally.
+
+- On Mac, `install` adds a small `ready` function to `~/.zshrc`.
+- On Windows, it creates `%LOCALAPPDATA%\brawlstars-ready\ready.cmd` and adds that folder to your user PATH. This works in PowerShell and cmd.
+- `ready uninstall` removes it.
+- Without installing, `python3 ready.py up` (or `python3 app.py`) does the same thing.
 
 Using it during a draft:
 1. Type the **map** and press Enter (or pick it from the dropdown).
@@ -33,9 +38,16 @@ Using it during a draft:
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
 5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
-   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could, like "Weak to assassin/dive ? Edgar, Nori still available".
+   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could, like "Weak to assassin/dive — Edgar, Nori still available".
+6. The **⭐ Fang panel** on the right is for your main. Fang is never put in the three suggestion boxes; the panel shows instead:
+   - your Ranked record on him overall, in this mode and on this map;
+   - his draft score right now and where he would rank among all picks;
+   - **vs their picks**: your own record against each enemy brawler, plus the high-rank matchup edge;
+   - his counters that are still available.
 
-Options: `python3 app.py --min-rank 19` uses Masters+ games only, `--no-pull` stays offline, `--port 9000` changes the port.
+   Use `ready up --spotlight EDGAR` to spotlight a different brawler, or `--spotlight ""` to turn the panel off.
+
+Options: `ready up --min-rank 19` uses Masters+ games only, `--no-pull` stays offline, `--port 9000` changes the port.
 
 ### How picks are scored
 
@@ -49,7 +61,7 @@ The score is roughly the brawler's expected win rate, adjusted for the draft:
 1. **Strength on this map this season.**
    - Start from the published Masters+ win rate or tier.
    - Adjust for the mode tier, the map type (open maps favour long range; closed maps favour assassins and tanks), whether it's recommended on this map, and recent nerfs.
-   - Blend in real games from `meta.db`. A 3?0 on 3 games doesn't look like 100%.
+   - Blend in real games from `meta.db`. A 3–0 on 3 games doesn't look like 100%.
 2. **Counters vs their picks and synergy with ours.** Uses the researched counter pairs (the reason is shown, e.g. "+4% vs Bolt (slow/freeze stops the roll)") plus real head-to-head results.
 3. **Team needs per mode.**
    - Brawl Ball: aggro and wall break.

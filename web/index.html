@@ -13,7 +13,9 @@
   header h1 { font-size:18px; margin:0; }
   header .muted { margin-left:auto; }
   .muted { color:var(--muted); font-size:12px; }
-  main { padding:18px 22px; display:grid; gap:16px; max-width:1200px; margin:0 auto; }
+  main { padding:18px 22px; display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:16px; max-width:1560px; margin:0 auto; align-items:start; }
+  .col { display:grid; gap:16px; min-width:0; }
+  @media (max-width: 1100px) { main { grid-template-columns:1fr; } }
   section { background:var(--panel); border-radius:12px; padding:16px; }
   label.lbl { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
   input[type=text] { background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font-size:15px; width:100%; outline:none; }
@@ -71,6 +73,25 @@
   .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
+  /* spotlight panel for your main */
+  .spot { position:sticky; top:12px; border:1px solid #5a3fa8; background:linear-gradient(180deg, #221a3d 0%, var(--panel) 140px); }
+  .spot-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .spot-head img { width:64px; height:64px; object-fit:contain; }
+  .spot-head .name { font-size:22px; font-weight:800; }
+  .pill { margin-left:auto; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .pill.banned, .pill.theirs { color:var(--bad); border-color:var(--bad); } .pill.ours { color:var(--us); border-color:var(--us); }
+  .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .stat { background:var(--panel2); border-radius:8px; padding:8px; text-align:center; }
+  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .v { font-size:18px; font-weight:700; } .stat .s { font-size:11px; color:var(--muted); }
+  .spot h4 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
+  .fit { display:flex; align-items:baseline; gap:10px; } .fit .big { font-size:24px; font-weight:800; }
+  .spot ul { margin:6px 0 0; padding-left:16px; font-size:12px; color:var(--muted); }
+  .spot li.pos { color:var(--good); } .spot li.neg { color:var(--bad); }
+  .mu { display:grid; grid-template-columns:36px 1fr auto; gap:8px; align-items:center; background:var(--panel2); border-radius:8px; padding:6px 8px; margin-bottom:6px; }
+  .mu img { width:36px; height:36px; object-fit:contain; }
+  .mu .n { font-weight:600; } .mu .why { font-size:11px; color:var(--muted); }
+  .mu .nums { text-align:right; font-size:12px; line-height:1.35; white-space:nowrap; }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
 </head>
@@ -81,6 +102,7 @@
   <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
 </header>
 <main>
+ <div class="col">
   <section class="top">
     <div>
       <label class="lbl" for="mapInput">1. Map</label>
@@ -118,6 +140,8 @@
     <h2 id="sugTitle">Suggestions</h2>
     <div class="sugs" id="sugs"></div>
   </section>
+ </div>
+  <section class="spot hidden" id="spot"></section>
 </main>
 
 <datalist id="mapList"></datalist>
@@ -266,7 +290,7 @@ function render() {
     p.className = "prompt " + side;
     p.textContent = `Pick ${i + 1} · ${i === state.myTurn - 1 ? "YOUR pick" : side === "us" ? "teammate" : "enemy"}:`;
   }
-  if (!ready()) { $("usIssues").replaceChildren(); $("themIssues").replaceChildren(); renderSugs(null); }
+  if (!ready()) { $("usIssues").replaceChildren(); $("themIssues").replaceChildren(); renderSugs(null); renderSpot(null); }
 }
 
 function reasonClass(r) {
@@ -296,6 +320,67 @@ function renderSugs(r) {
   }));
 }
 
+// ---------- spotlight panel for your main (never in the suggestion boxes) ----------
+const recText = r => r && r.games ? `${r.wins}–${r.losses}` + (r.draws ? `–${r.draws}` : "") : "—";
+const recWr = r => r && r.games ? (r.wins + 0.5 * r.draws) / r.games : null;
+const signed = x => { const v = Math.round(x * 100); return v === 0 ? "±0%" : (v > 0 ? "+" : "−") + Math.abs(v) + "%"; };
+
+function statEl(k, r) {
+  const w = recWr(r);
+  return el("div", { class: "stat" }, el("div", { class: "k", title: k }, k),
+    el("div", { class: "v " + (w == null ? "" : wrClass(w)) }, recText(r)),
+    el("div", { class: "s" }, w == null ? "no games" : `${pct(w)} · ${r.games} game${r.games > 1 ? "s" : ""}`));
+}
+
+function matchupEl(m) {
+  const yours = m.you.games ? el("span", { class: wrClass(recWr(m.you)) }, `You ${recText(m.you)}`) : el("span", { class: "muted" }, "You: no games");
+  return el("div", { class: "mu" }, img(m.icon, m.label),
+    el("div", {}, el("div", { class: "n" }, m.label), m.why ? el("div", { class: "why" }, m.why) : null),
+    el("div", { class: "nums" }, yours, el("br"),
+      el("span", { class: m.edge >= 0.005 ? "wr-g" : m.edge <= -0.005 ? "wr-r" : "muted",
+                   title: `High-rank estimate: ${pct(m.wr)} win rate in this matchup (${m.games} games in meta.db + researched counters)` },
+        `Meta ${signed(m.edge)}`)));
+}
+
+function renderSpot(r) {
+  const base = META.spotlight;
+  if (!base) return;
+  const sp = r?.spotlight, box = $("spot");
+  box.classList.remove("hidden");
+  const status = sp?.status || "available";
+  const pillText = { available: "available", banned: "banned", ours: "on our team", theirs: "enemy picked" }[status];
+  const mode = MAPS.find(m => m.name === state.map);
+  const kids = [
+    el("div", { class: "spot-head" }, img(base.icon, base.label),
+      el("div", {}, el("div", { class: "muted" }, "⭐ Your main"), el("div", { class: "name" }, base.label)),
+      sp ? el("span", { class: "pill " + status }, pillText) : null),
+    el("h4", {}, "Your Ranked record"),
+    el("div", { class: "stats" }, statEl("Overall", sp?.record.overall || base.record),
+      statEl(mode ? mode.mode_name : "Mode", sp?.record.mode), statEl(state.map || "Map", sp?.record.map)),
+  ];
+  if (!sp) {
+    kids.push(el("div", { class: "muted", style: "margin-top:14px" }, `Set the map and your pick # to see how ${base.label} fits this draft and his matchups.`));
+    return box.replaceChildren(...kids);
+  }
+  kids.push(el("h4", { title: `${base.label} is never shown in the suggestion boxes — this is how he scores for our next pick` }, "In this draft"));
+  if (status === "banned") kids.push(el("div", { class: "muted" }, `${base.label} is banned this game.`));
+  else if (status === "theirs") kids.push(el("div", { class: "muted" }, `The enemy picked ${base.label}.`));
+  else if (status === "ours") kids.push(el("div", { class: "muted" }, `${base.label} is locked in. Matchups vs their team are below.`));
+  else if (!sp.fit) kids.push(el("div", { class: "muted" }, "Our team is complete."));
+  else {
+    const f = sp.fit, top = f.rank <= 3 ? "wr-g" : f.rank <= 10 ? "wr-y" : "muted";
+    kids.push(el("div", { class: "fit" }, el("span", { class: "big " + wrClass(f.score), title: "same draft score as the suggestion boxes" }, pct(f.score)),
+      el("span", { class: top }, f.rank <= 3 ? `would be a top-3 pick (#${f.rank} of ${f.of})` : `#${f.rank} of ${f.of} available picks`)),
+      el("ul", {}, ...f.reasons.map(t => el("li", { class: reasonClass(t) }, t))));
+  }
+  if (status !== "theirs") {
+    kids.push(el("h4", {}, "Vs their picks"));
+    kids.push(...(sp.vs.length ? sp.vs.map(matchupEl) : [el("div", { class: "muted" }, "No enemy picks yet.")]));
+    if (sp.threats.length) kids.push(el("h4", {}, `${base.label}'s counters still open`), ...sp.threats.map(matchupEl));
+  }
+  box.replaceChildren(...kids);
+}
+
 function issuesEl(a) {
   return a.issues.map(i => el("div", { class: "issue " + i.kind }, (i.kind === "threat" ? "⚠️ " : "• ") + i.text));
 }
@@ -313,6 +398,7 @@ async function refresh() {
   $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
   $("themIssues").replaceChildren(...(theirs.length ? issuesEl(r.analysis.them) : []));
   renderSugs(r);
+  renderSpot(r);
 }
 
 onCommit($("mapInput"), setMap);

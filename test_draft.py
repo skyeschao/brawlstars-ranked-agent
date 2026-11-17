@@ -71,6 +71,25 @@ class DraftTest(unittest.TestCase):
         r = self.m.draft("Safe Zone", ["PLAIN", "GUARD"], ["F1", "F2"], [], we_first=True)
         self.assertNotIn("risk", [i["kind"] for i in r["analysis"]["us"]["issues"]])
 
+    def test_spotlight_never_suggested_but_reported(self):
+        my_db = os.path.join(self.tmp.name, "mine.db")
+        db = sqlite3.connect(my_db)
+        db.execute("CREATE TABLE battles (player_tag, battle_time, type, mode, map, brawler, result, raw)")
+        for i, res in enumerate(["victory", "victory", "defeat"]):
+            teams = [[{"tag": "#ME", "brawler": {"name": "PLAIN"}}], [{"tag": "#X", "brawler": {"name": "TANKY" if i < 2 else "F1"}}]]
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?)", ("#ME", str(i), "soloRanked", "heist", "Safe Zone",
+                       "PLAIN", res, json.dumps({"battle": {"teams": teams}})))
+        db.commit(); db.close()
+        m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
+                 knowledge_dir=self.tmp.name, spotlight="PLAIN")
+        r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
+        self.assertNotIn("PLAIN", [p["brawler"] for p in r["ours"]])
+        sp = r["spotlight"]
+        self.assertEqual((sp["status"], sp["record"]["overall"]["wins"], sp["record"]["overall"]["losses"]), ("available", 2, 1))
+        self.assertEqual(sp["vs"][0]["you"], {"games": 2, "wins": 2, "losses": 0, "draws": 0})
+        self.assertIsNotNone(sp["fit"])
+        self.assertEqual(m.draft("Safe Zone", [], ["PLAIN"], [], we_first=False)["spotlight"]["status"], "theirs")
+
     def test_snake_pick_order_and_unavailable(self):
         r = self.m.draft("Safe Zone", ["PLAIN"], [], ["TANKY"], we_first=True)
         self.assertEqual((r["next"], r["picks_now"]), ("them", 2))

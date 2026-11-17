@@ -1140,6 +1140,104 @@
    "confidence": "low",
    "why": "knockback + wall-hugging pressure vs thrower",
    "source": "Brawl-Up / Smart Draft class matchups (Oct-Nov 2026)"
+  },
+  {
+   "counter": "LOU",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "freeze/slow stops his dive and Super chain",
+   "source": "BU:fang 83.5% n908"
+  },
+  {
+   "counter": "GALE",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "knockback + slow when he lands",
+   "source": "BU:fang 81.0% n821"
+  },
+  {
+   "counter": "MR. P",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "porters body-block and chip him from range",
+   "source": "BU:fang 77.9% n493"
+  },
+  {
+   "counter": "8-BIT",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "turret DPS shreds him on approach",
+   "source": "BU:fang 76.7% n430"
+  },
+  {
+   "counter": "CHESTER",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "burst up close kills the diver",
+   "source": "BU:fang 76.3% n945"
+  },
+  {
+   "counter": "MANDY",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "long-range burst before he closes",
+   "source": "BU:fang 72.7% n1678"
+  },
+  {
+   "counter": "VINCE",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "area DPS vs low-HP diver",
+   "source": "BU:fang 73.8% n514"
+  },
+  {
+   "counter": "RICO",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "bouncing DPS punishes approach",
+   "source": "BU:fang 68.0% n673"
+  },
+  {
+   "counter": "BROCK",
+   "target": "FANG",
+   "confidence": "high",
+   "why": "out-ranges and bursts him",
+   "source": "BU:fang 68.1% n570"
+  },
+  {
+   "counter": "BERRY",
+   "target": "FANG",
+   "confidence": "med",
+   "why": "healing undoes his chain",
+   "source": "BU:fang 61.5% n164"
+  },
+  {
+   "counter": "FANG",
+   "target": "TICK",
+   "confidence": "high",
+   "why": "dives the fragile thrower",
+   "source": "BU:fang 73.0% n451"
+  },
+  {
+   "counter": "FANG",
+   "target": "EDGAR",
+   "confidence": "high",
+   "why": "wins the assassin duel",
+   "source": "BU:fang 59.9% n393"
+  },
+  {
+   "counter": "FANG",
+   "target": "BIBI",
+   "confidence": "med",
+   "why": "kites/chains through her",
+   "source": "BU:fang 56.6% n352"
+  },
+  {
+   "counter": "FANG",
+   "target": "DYNAMIKE",
+   "confidence": "low",
+   "why": "dives the thrower",
+   "source": "BU:fang 56.4% n91"
   }
  ]
 }

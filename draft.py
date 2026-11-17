@@ -25,6 +25,10 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWLEDGE = os.path.join(HERE, "knowledge")
 
+# Your main: never put in the 3 suggestion boxes; the UI shows a dedicated spotlight panel for it instead.
+SPOTLIGHT = "FANG"
+RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
+
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
 PICK_ORDER = ["first", "second", "second", "first", "first", "second"]
 
@@ -82,13 +86,14 @@ def _clamp(x, lo=0.44, hi=0.58):
 
 class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
-                 knowledge_dir=None):
+                 knowledge_dir=None, spotlight=SPOTLIGHT):
         self.meta_db = meta_db or os.path.join(HERE, "meta.db")
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
         self.roles_path = roles_path or os.path.join(self.knowledge_dir, "roles.json")
         self.my_db = my_db or os.path.join(HERE, "battles.db")
         self.my_tag = my_tag
         self.min_rank = min_rank
+        self.spotlight_name = (spotlight or "").upper()
         self.reload()
 
     # ---------- loading ----------
@@ -139,16 +144,30 @@ class Meta:
                 self.map_mode.setdefault(name, info["mode"])
 
         self.my = defaultdict(lambda: [0, 0.0])
+        self.my_games = []
         if os.path.exists(self.my_db):
             db = sqlite3.connect(self.my_db)
-            for brawler, result in db.execute(
-                "SELECT brawler, result FROM battles WHERE type='soloRanked' AND player_tag=?", (self.my_tag,)
+            for mode, map_, brawler, result, raw in db.execute(
+                "SELECT mode, map, brawler, result, raw FROM battles WHERE type='soloRanked' AND player_tag=?",
+                (self.my_tag,),
             ):
-                if result in ("victory", "defeat", "draw") and brawler:
-                    self.my[brawler.upper()][0] += 1
-                    self.my[brawler.upper()][1] += {"victory": 1.0, "draw": 0.5, "defeat": 0.0}[result]
+                if result not in RESULT_SCORE or not brawler:
+                    continue
+                b, score = brawler.upper(), RESULT_SCORE[result]
+                self.my[b][0] += 1
+                self.my[b][1] += score
+                self.my_games.append({"brawler": b, "mode": mode, "map": map_, "score": score,
+                                      "enemies": self._enemies(raw)})
             db.close()
         self._cache = {}
+
+    def _enemies(self, raw):
+        try:
+            teams = json.loads(raw)["battle"].get("teams") or []
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return []
+        return [p["brawler"]["name"].upper() for team in teams
+                if not any(p.get("tag") == self.my_tag for p in team) for p in team]
 
     def _add(self, mode, map_, a, b, a_bans, b_bans, winner):
         self.battles += 1
@@ -230,6 +249,10 @@ class Meta:
             expected = self.wr_global(x) - (self.wr_global(y) - 0.5)
             self._cache[key] = self._smooth(self.w_vs[(x, y)], self.g_vs[(x, y)], expected + known, K_PAIR) - expected
         return self._cache[key]
+
+    def wr_vs(self, x, y):
+        """Estimated win rate of x when facing y (overall strength of both + matchup)."""
+        return self.wr_global(x) - (self.wr_global(y) - 0.5) + self.counter(x, y)
 
     def synergy(self, x, y):
         expected = self.wr_global(x) + (self.wr_global(y) - 0.5)
@@ -394,7 +417,7 @@ class Meta:
             reasons.append(f"you: {int(wins)}-{g - int(wins)} on {pretty(x)}")
         return score, reasons
 
-    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True):
+    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=()):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
@@ -402,7 +425,7 @@ class Meta:
         pool = self.likely_pool(map_, unavailable)
         out = []
         for x in self.all_brawlers():
-            if x in unavailable:
+            if x in unavailable or x in exclude:
                 continue
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine)
             out.append({"brawler": x, "score": s, "reasons": reasons})
@@ -428,11 +451,57 @@ class Meta:
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
-            "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine) if len(ours) < 3 else [],
+            "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine,
+                                       exclude={self.spotlight_name}) if len(ours) < 3 else [],
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs)),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours))},
             "map_table": self.map_table(map_),
+            "spotlight": self.spotlight(map_, ours, theirs, bans, we_first) if self.spotlight_name else None,
+        }
+
+    # ---------- your main ----------
+
+    @staticmethod
+    def record(games):
+        wins = sum(g["score"] == 1.0 for g in games)
+        losses = sum(g["score"] == 0.0 for g in games)
+        return {"games": len(games), "wins": wins, "losses": losses, "draws": len(games) - wins - losses}
+
+    def spotlight(self, map_, ours, theirs, bans, we_first):
+        """Everything about your main for this draft: your records, how it fits right now, and its matchups."""
+        x = self.spotlight_name
+        ours = [b.upper() for b in ours if b]
+        theirs = [b.upper() for b in theirs if b]
+        bans = [b.upper() for b in bans if b]
+        mode = self.map_mode.get(map_)
+        mine = [g for g in self.my_games if g["brawler"] == x]
+        status = "banned" if x in bans else "ours" if x in ours else "theirs" if x in theirs else "available"
+
+        fit = None
+        if status == "available" and len(ours) < 3:
+            ranked = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None)
+            for i, r in enumerate(ranked):
+                if r["brawler"] == x:
+                    fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"]}
+
+        def matchup(y):
+            why = self.pairs.get((x, y), self.pairs.get((y, x), (0, "")))[1]
+            return {"brawler": y, "you": self.record([g for g in mine if y in g["enemies"]]),
+                    "wr": self.wr_vs(x, y), "edge": self.counter(x, y), "games": self.g_vs[(x, y)], "why": why}
+
+        vs = [matchup(y) for y in theirs if y != x]
+        threats = []
+        if len(theirs) < 3 and status != "theirs":
+            pool = self.likely_pool(map_, set(bans) | set(ours) | set(theirs) | {x}, n=25)
+            worst = sorted(pool, key=lambda y: self.counter(x, y))[:3]
+            threats = [matchup(y) for y in worst if self.counter(x, y) < -0.005]
+        return {
+            "brawler": x, "status": status,
+            "record": {"overall": self.record(mine),
+                       "mode": self.record([g for g in mine if g["mode"] == mode]) if mode else None,
+                       "map": self.record([g for g in mine if g["map"] == map_]) if map_ else None},
+            "mode": mode, "fit": fit, "vs": vs, "threats": threats,
         }
 
 

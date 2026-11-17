@@ -1,4 +1,4 @@
-﻿"""Local Ranked draft assistant UI.
+"""Local Ranked draft assistant UI.
 
     python3 app.py            # git pull latest data, start http://127.0.0.1:8765 and open the browser
     python3 app.py --no-pull  # skip git pull
@@ -13,7 +13,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from bs_ranked import ICON_CDN, MODE_ICON_IDS, pretty_mode
-from draft import HERE, PICK_ORDER, TAG_LABELS, Meta, pretty
+from draft import HERE, PICK_ORDER, SPOTLIGHT, TAG_LABELS, Meta, pretty
 
 META = None
 LOCK = threading.Lock()
@@ -36,17 +36,23 @@ def meta_payload():
          "tags": [TAG_LABELS.get(t, t) for t in META.roles.get(b, {}).get("tags", [])]}
         for b in META.all_brawlers()
     ]
+    x = META.spotlight_name
+    spotlight = {"brawler": x, "label": pretty(x), "icon": brawler_icon(x),
+                 "record": META.record([g for g in META.my_games if g["brawler"] == x])} if x else None
     return {"maps": maps, "brawlers": brawlers, "battles": META.battles, "min_rank": META.min_rank,
-            "pick_order": PICK_ORDER}
+            "pick_order": PICK_ORDER, "spotlight": spotlight}
 
 
 def draft_payload(req):
     r = META.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
                    bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)))
+    sp = r["spotlight"]
+    rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
     for key in ("bans", "ours", "theirs", "map_table"):
-        for row in r[key]:
-            row["label"] = pretty(row["brawler"])
-            row["icon"] = brawler_icon(row["brawler"])
+        rows += r[key]
+    for row in rows:
+        row["label"] = pretty(row["brawler"])
+        row["icon"] = brawler_icon(row["brawler"])
     return r
 
 
@@ -108,6 +114,7 @@ def main():
     ap.add_argument("--min-rank", type=int, default=16, help="only use meta battles at/above this rank tier (16 = Legendary I)")
     ap.add_argument("--no-pull", action="store_true", help="don't git pull the latest data first")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--spotlight", default=SPOTLIGHT, help="your main: never suggested, gets its own panel instead ('' to disable)")
     args = ap.parse_args()
 
     if not args.no_pull and os.path.isdir(os.path.join(HERE, ".git")):
@@ -116,7 +123,7 @@ def main():
             print("  git pull failed - using local battles.db.")
         fetch_meta_db()
 
-    META = Meta(min_rank=args.min_rank)
+    META = Meta(min_rank=args.min_rank, spotlight=args.spotlight)
     url = f"http://127.0.0.1:{args.port}"
     print(f"{META.battles} meta battles loaded (rank {args.min_rank}+). Draft assistant: {url}  (Ctrl+C to stop)")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)

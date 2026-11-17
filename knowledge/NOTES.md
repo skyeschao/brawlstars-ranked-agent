@@ -56,6 +56,15 @@ Each number is a weighted average of this knowledge and real games:
 
 - **Nov 11 nerfs:** Vince, Chester, Lou, Gale, Mr. P, Wendy, Amber, Mandy.
 
+## Your main: Fang
+
+Fang data from brawl-up.com (2,222 ranked and high-trophy games, Nov 16 2026). The matchups are in `counters.json`.
+- **Tier:** B every week since Oct 12. Best mode is Brawl Ball (55.1%).
+- **Hard counters:** Lou 83.5%, Gale 81%, Mr. P 78%, 8-Bit 77%, Chester 76%, Vince 74%, Mandy 73%, Brock 68%, Rico 68% (the opponent's win rate vs Fang).
+- **Beats:** Tick 73%, Edgar 60%, Bibi 57%, Dynamike 56% (Fang's win rate).
+- **Best teammates:** Lou, Gale, Jae-Yong, Frank, Mr. P.
+- **Tips:** pick him into fragile teams that group up, after the enemy's anti-dive is gone. Approach through bushes and save the Super for chain kills.
+
 ## Counter cheat-sheet
 
 | Need | Best answers right now |
