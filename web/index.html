@@ -28,6 +28,14 @@
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
   .hidden { display:none !important; }
 
+  .draft-panel { border:2px solid var(--line); transition:border-color .15s, box-shadow .15s; }
+  .draft-panel.active { border-color:var(--us); box-shadow:0 0 0 3px rgba(61,139,255,.18); }
+  .panel-heading { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .panel-heading h2 { margin:0; }
+  .panel-status { color:var(--muted); font-size:12px; margin-left:auto; }
+  .draft-panel.active .panel-status { color:var(--us); font-weight:600; }
+  .draft-panel:focus-visible, .sug:focus-visible { outline:2px solid var(--warn); outline-offset:3px; }
+
   /* top row: map + my pick number + bans */
   .top { display:grid; grid-template-columns:minmax(240px, 1.2fr) auto minmax(240px, 1fr); gap:20px; align-items:start; }
   .withicon { display:flex; align-items:center; gap:8px; }
@@ -107,7 +115,9 @@
 </header>
 <main>
  <div class="col">
-  <section class="top">
+  <section class="draft-panel" id="setupPanel" tabindex="0" aria-labelledby="setupHeading">
+    <div class="panel-heading"><h2 id="setupHeading">1 · Map &amp; bans</h2><span class="panel-status" id="setupStatus"></span></div>
+    <div class="top">
     <div>
       <label class="lbl" for="mapInput">1. Map</label>
       <div class="withicon"><img id="mapIcon" class="hidden" alt=""><input type="text" id="mapInput" list="mapList" placeholder="Type the map…" autocomplete="off"></div>
@@ -124,9 +134,11 @@
       <div class="chips" id="banChips"></div>
       <div class="err" id="banMsg"></div>
     </div>
+    </div>
   </section>
 
-  <section>
+  <section class="draft-panel" id="teamsPanel" tabindex="0" aria-labelledby="teamsHeading">
+    <div class="panel-heading"><h2 id="teamsHeading">2 · Team picks</h2><span class="panel-status" id="teamsStatus"></span></div>
     <div class="board">
       <div class="team us"><h3>🔵 Our team</h3><div id="usSlots"></div><div class="issues" id="usIssues"></div></div>
       <div class="team them"><h3>🔴 Their team</h3><div id="themSlots"></div><div class="issues" id="themIssues"></div></div>
@@ -141,7 +153,7 @@
   </section>
 
   <section>
-    <h2 id="sugTitle">Suggestions</h2>
+    <h2 id="sugTitle" aria-live="polite">Suggestions</h2>
     <div class="sugs" id="sugs"></div>
   </section>
  </div>
@@ -166,6 +178,16 @@ const pct = x => (x * 100).toFixed(0) + "%";
 const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 
 let META = null, BRAWLERS = {}, MAPS = [];
+let activePanel = "setup", lastDraft = null;
+
+function setPanel(panel) {
+  activePanel = panel;
+  for (const name of ["setup", "teams"]) {
+    $(name + "Panel").classList.toggle("active", name === panel);
+    $(name + "Status").textContent = name === panel ? "Active · " + (name === "setup" ? "ban suggestions" : "pick suggestions") : "Click to activate";
+  }
+  renderSugs(lastDraft);
+}
 const state = { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] };
 
 // Pick i (0-based) belongs to the first-pick team when PICK_ORDER[i] === "first" (1-2-2-1-1-2 snake).
@@ -237,13 +259,13 @@ function setMap(text) {
   $("mapIcon").src = m.icon || ""; $("mapIcon").classList.toggle("hidden", !m.icon);
   $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`), threatsEl(m));
   render(); refresh();
-  (state.myTurn ? $("brawlerInput") : $("turnBtns").firstChild)?.focus();
+  (state.myTurn ? $("banInput") : $("turnBtns").firstChild)?.focus();
 }
 
 function setTurn(n) {
   state.myTurn = n;
   render(); refresh();
-  $("brawlerInput").focus();
+  $("banInput").focus();
 }
 
 function brawlerFrom(text, msgEl) {
@@ -287,6 +309,8 @@ function slotEl(i) {
 
 function render() {
   if (!META) return;
+  lastDraft = null;
+  setPanel(activePanel);
   $("turnBtns").replaceChildren(...[1, 2, 3, 4, 5, 6].map(n =>
     el("button", { class: state.myTurn === n ? "on" : "", onclick: () => setTurn(n) }, String(n))));
   $("firstInfo").textContent = state.myTurn ? (weFirst() ? "Our team picks first (1, 4, 5)" : "Their team picks first — we pick 2, 3, 6") : "Which pick are you in the draft?";
@@ -322,6 +346,21 @@ function reasonClass(r) {
 }
 
 function renderSugs(r) {
+  if (activePanel === "setup") {
+    $("sugTitle").textContent = "Suggested bans · click a brawler to ban";
+    const message = !state.map ? "Choose a map to get ban suggestions." : state.bans.length >= 6 ? "All six bans entered. Select panel 2 for pick suggestions." : !r ? "Loading ban suggestions…" : null;
+    if (message) { $("sugs").replaceChildren(el("div", { class: "placeholder" }, message)); return; }
+    $("sugs").replaceChildren(...r.bans.map((s, k) => {
+      const b = BRAWLERS[s.brawler];
+      return el("div", { class: "sug clickable", role: "button", tabindex: "0", title: "Click to add ban",
+        onclick: () => addBan(b?.label || s.brawler),
+        onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addBan(b?.label || s.brawler); } } },
+        el("div", { class: "head" }, img(b?.icon, b?.label),
+          el("div", {}, el("div", { class: "rank" }, `Ban #${k + 1} · ${b?.class || ""}`), el("div", { class: "name" }, b?.label || s.brawler))),
+        el("ul", {}, ...s.reasons.map(t => el("li", {}, t))));
+    }));
+    return;
+  }
   const n = ready() ? ourNext() : -1;
   const title = $("sugTitle");
   if (!ready()) { title.textContent = "Suggestions"; $("sugs").replaceChildren(el("div", { class: "placeholder" }, "Enter the map and your pick # to get suggestions.")); return; }
@@ -329,7 +368,7 @@ function renderSugs(r) {
   const cur = current();
   const who = n === state.myTurn - 1 ? "your pick" : "teammate's pick";
   title.textContent = `Best for our next pick — Pick ${n + 1} (${who})` + (cur !== n ? ` · waiting on enemy pick ${cur + 1}` : "");
-  if (!r) return;
+  if (!r) { $("sugs").replaceChildren(el("div", { class: "placeholder" }, "Loading pick suggestions…")); return; }
   const ourTurn = cur === n;
   // At least the top 3, plus anything else tied with #1 at the shown (rounded) percentage.
   const top = r.ours.length ? pct(r.ours[0].score) : null;
@@ -411,20 +450,25 @@ function issuesEl(a) {
 
 let seq = 0;
 async function refresh() {
-  if (!ready()) return;
   const my = ++seq;
+  if (!state.map) return;
   const ours = state.picks.filter((p, i) => p && sideOf(i) === "us");
   const theirs = state.picks.filter((p, i) => p && sideOf(i) === "them");
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, map: state.map, ours, theirs, bans: state.bans, we_first: weFirst() }) });
+    body: JSON.stringify({ account: ACCOUNT, map: state.map, ours, theirs, bans: state.bans, we_first: state.myTurn ? weFirst() : true }) });
   const r = await res.json();
   if (my !== seq) return;
   $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
   $("themIssues").replaceChildren(...(theirs.length ? issuesEl(r.analysis.them) : []));
+  lastDraft = r;
   renderSugs(r);
-  renderSpot(r);
+  renderSpot(ready() ? r : null);
 }
 
+for (const [id, panel] of [["setupPanel", "setup"], ["teamsPanel", "teams"]]) {
+  $(id).addEventListener("click", () => setPanel(panel));
+  $(id).addEventListener("focusin", () => setPanel(panel));
+}
 onCommit($("mapInput"), setMap);
 onCommit($("brawlerInput"), addPick);
 onCommit($("banInput"), addBan);
@@ -432,10 +476,12 @@ $("undo").onclick = () => {
   const last = state.picks.map(Boolean).lastIndexOf(true);
   if (last >= 0) { state.picks[last] = ""; render(); refresh(); }
 };
-$("reset").onclick = () => {
+$("reset").onclick = e => {
+  e.stopPropagation();
   Object.assign(state, { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] });
   $("mapInput").value = ""; $("mapIcon").classList.add("hidden");
   ["mapMsg", "pickMsg", "banMsg"].forEach(id => $(id).textContent = "");
+  ++seq; activePanel = "setup";
   render(); $("mapInput").focus();
 };
 $("reload").onclick = async () => { await fetch("/api/reload", { method: "POST" }); await loadMeta(); refresh(); };
