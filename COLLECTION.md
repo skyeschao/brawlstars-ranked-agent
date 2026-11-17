@@ -1,9 +1,8 @@
 # Season-scoped meta collection
 
 `knowledge/ranked_season.json` defines the season window, allowed map/mode pairs,
-API rank-index bounds (16–21: Legendary and Masters), and append-only data branch.
-Every player must qualify; an eligible average alone is insufficient. Pro and lower
-ranks are excluded. Only `soloRanked` records are accepted. Ranked season numbers
+API rank-index bounds (16–22: Legendary, Masters and Pro), and append-only data branch.
+Every player must qualify; an eligible average alone is insufficient. Ranks below Legendary are excluded. Only `soloRanked` records are accepted. Ranked season numbers
 are separate from Brawl Pass season numbers.
 
 Matches come from Supercell's battle-log API via the existing RoyaleAPI proxy.
