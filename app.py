@@ -1,7 +1,8 @@
-"""True IGL: local Ranked draft UI.
+"""True IGL: Ranked draft UI.
 
     python3 app.py            # git pull latest data, start http://127.0.0.1:8765 (also reachable from your network) and open the browser
     python3 app.py --no-pull  # skip git pull
+    python3 app.py --source github --refresh 30 --no-browser   # hosted (Render): download data from GitHub, refresh every 30 min
 """
 
 import argparse
@@ -10,7 +11,10 @@ import os
 import socket
 import subprocess
 import threading
+import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -19,6 +23,9 @@ from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
+DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
+# (file, branch) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on meta-data (every 6 h).
+DATA_FILES = (("battles.db", "main"), ("meta.db", "meta-data"))
 
 
 def meta_for(tag):
@@ -121,6 +128,68 @@ def fetch_meta_db():
     os.replace(tmp, os.path.join(HERE, "meta.db"))
 
 
+def download_data():
+    """Hosted mode: fetch the data files through the GitHub API (no git needed).
+    A private repo needs DATA_TOKEN: a fine-grained token with read-only 'Contents' access to the repo."""
+    token = os.environ.get("DATA_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    ok = True
+    for name, branch in DATA_FILES:
+        # No token: raw.githubusercontent.com (public repo) avoids the API's 60 requests/hour anonymous limit.
+        url = (f"https://api.github.com/repos/{DATA_REPO}/contents/{name}?ref={branch}" if token
+               else f"https://raw.githubusercontent.com/{DATA_REPO}/{branch}/{name}")
+        req = urllib.request.Request(
+            url, headers={"Accept": "application/vnd.github.raw", "User-Agent": "true-igl",
+                          **({"Authorization": f"Bearer {token}"} if token else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+        except (urllib.error.URLError, OSError) as e:
+            print(f"  couldn't download {name} from {DATA_REPO}@{branch}: {e}"
+                  + ("" if token else " (private repo? set DATA_TOKEN)"))
+            ok = False
+            continue
+        tmp = os.path.join(HERE, name + ".tmp")
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, os.path.join(HERE, name))
+    return ok
+
+
+def pull_latest(source):
+    if source == "github":
+        print(f"Downloading latest data from {DATA_REPO}...")
+        return download_data()
+    if os.path.isdir(os.path.join(HERE, ".git")):
+        print("Pulling latest data...")
+        if subprocess.run(["git", "-C", HERE, "pull", "--quiet", "--ff-only"]).returncode:
+            print("  git pull failed - using local battles.db.")
+        fetch_meta_db()
+    return True
+
+
+def load_metas(args):
+    metas = {}
+    # accounts.json is read after the pull so a newly added account shows up right away.
+    for a in load_accounts():
+        spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "auto")
+        metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
+    return metas
+
+
+def refresh_loop(args):
+    """Keep a long-running (hosted) server on the data the hourly / 6-hourly Actions publish."""
+    while True:
+        time.sleep(args.refresh * 60)
+        try:
+            if pull_latest(args.source):
+                metas = load_metas(args)
+                with LOCK:
+                    METAS.clear(); METAS.update(metas)
+                print(f"Refreshed data: {meta_for(None).battles} meta battles.")
+        except Exception as e:  # keep serving the old data
+            print(f"  refresh failed: {e}")
+
+
 def lan_ip():
     """This computer's address on the local network (a UDP 'connect' picks the route; nothing is sent)."""
     try:
@@ -133,7 +202,7 @@ def lan_ip():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     ap.add_argument("--host", default="0.0.0.0",
                     help="address to listen on (default: all, so other devices on your network can open it; "
                          "127.0.0.1 = this computer only)")
@@ -144,25 +213,24 @@ def main():
                                         "(never suggested, gets its own panel; 'auto' = most played, '' = none)")
     ap.add_argument("--min-power", type=int, default=MIN_POWER,
                     help="only suggest your brawlers at this power level or higher (0 = suggest everything)")
+    ap.add_argument("--source", choices=("git", "github"), default="git",
+                    help="where to get fresh data: 'git' pull (local clone) or 'github' API download (hosted)")
+    ap.add_argument("--refresh", type=int, default=0, metavar="MINUTES",
+                    help="re-download the data every N minutes while running (0 = only at startup)")
     args = ap.parse_args()
 
-    if not args.no_pull and os.path.isdir(os.path.join(HERE, ".git")):
-        print("Pulling latest data...")
-        if subprocess.run(["git", "-C", HERE, "pull", "--quiet", "--ff-only"]).returncode:
-            print("  git pull failed - using local battles.db.")
-        fetch_meta_db()
-
-    # accounts.json is read after the pull so a newly added account shows up right away.
-    for a in load_accounts():
-        spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "auto")
-        m = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
-        METAS[a["tag"]] = m
-        print(f"  {m.player_name or a['tag']}: main {pretty(m.spotlight_name) or '-'}, "
+    if not args.no_pull:
+        pull_latest(args.source)
+    METAS.update(load_metas(args))
+    for m in METAS.values():
+        print(f"  {m.player_name or m.my_tag}: main {pretty(m.spotlight_name) or '-'}, "
               f"{len(m.my_games)} Ranked games, {len(m.all_brawlers()) - len(m.unplayable())} playable brawlers")
+    if args.refresh > 0:
+        threading.Thread(target=refresh_loop, args=(args,), daemon=True).start()
     url = f"http://127.0.0.1:{args.port}"
     print(f"{meta_for(None).battles} meta battles loaded (rank {args.min_rank}+). True IGL: {url}  (Ctrl+C to stop)")
     server = ThreadingHTTPServer((args.host, args.port), Handler)
-    if args.host not in ("127.0.0.1", "localhost"):
+    if args.host not in ("127.0.0.1", "localhost") and args.source == "git":
         ip = lan_ip()
         if ip:
             print(f"  Same Wi-Fi? Friends can open http://{ip}:{args.port}")

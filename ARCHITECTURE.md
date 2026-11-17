@@ -196,6 +196,29 @@ sequenceDiagram
 
 `ready.py install` puts a `ready` command on your PATH. On Mac it adds a function to `~/.zshrc`; on Windows it creates `%LOCALAPPDATA%\brawlstars-ready\ready.cmd` and adds it to the user PATH.
 
+## Hosted app (Render)
+
+The same `app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads the two databases through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub"]
+        CODE[/"code + accounts.json + knowledge (main)"/]
+        BDB[("battles.db (main, hourly)")]
+        MDB[("meta.db (meta-data, every 6 h)")]
+    end
+    subgraph RENDER["Render free web service"]
+        APP["app.py --source github --refresh 30<br/>listens on $PORT"]
+    end
+    FRIEND["You / friend<br/>https://true-igl.onrender.com"]
+
+    CODE -- "push to code paths → redeploy" --> RENDER
+    BDB & MDB -- "GitHub contents API + DATA_TOKEN<br/>at startup, then every 30 min" --> APP
+    FRIEND <-->|"HTTPS"| APP
+```
+
+The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart, which doesn't matter here because the data is downloaded fresh at startup. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync commits don't trigger a redeploy.
+
 ## Files
 
 | File | Role |
@@ -203,7 +226,8 @@ sequenceDiagram
 | `bs_ranked.py` | sync battle logs and rosters for every account; build the Markdown reports |
 | `meta_collect.py` | crawl high-rank Ranked battles into `meta.db` |
 | `draft.py` | the draft engine (`Meta`) |
-| `app.py` | local HTTP server and JSON API; pulls the latest data on start |
+| `app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
+| `render.yaml` | Render Blueprint for the free hosted version |
 | `web/index.html` | the True IGL UI (single file, no build step) |
 | `ready.py` | `ready up` / `install` / `uninstall` |
 | `accounts.json` | accounts and their mains |

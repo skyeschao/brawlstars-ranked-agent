@@ -1,0 +1,24 @@
+# Render Blueprint: hosts True IGL as a free web service so friends can open it from a link.
+# Setup steps: see "Hosting it online (free)" in README.md.
+services:
+  - type: web
+    name: true-igl
+    runtime: python
+    plan: free
+    buildCommand: echo "stdlib only - nothing to install"
+    # Downloads battles.db / meta.db from GitHub at startup, then every 30 min (port comes from Render's $PORT).
+    startCommand: python app.py --source github --refresh 30 --no-browser
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DATA_TOKEN # read-only GitHub token for this private repo (leave blank if the repo is public)
+        sync: false
+    # The hourly / 6-hourly data commits don't need a redeploy - the app re-downloads that data itself.
+    buildFilter:
+      ignoredPaths:
+        - battles.db
+        - meta.db
+        - REPORT*.md

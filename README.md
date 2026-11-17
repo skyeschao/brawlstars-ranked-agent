@@ -41,7 +41,25 @@ This pulls the latest `battles.db` and `meta.db`, then opens http://127.0.0.1:87
 - `ready uninstall` removes it.
 - Without installing, `python3 ready.py up` (or `python3 app.py`) does the same thing.
 
-**Sharing with a friend:** while `ready up` is running, anyone on the same Wi-Fi can open the "Friends can open http://…" link it prints, on a phone or a laptop. The first time, Windows or macOS may ask whether to allow incoming connections; click Allow. For a friend somewhere else, add them as a collaborator on the repo so they can clone it and run `ready up` themselves. `ready up --host 127.0.0.1` keeps the app on this computer only.
+**Sharing with a friend:** while `ready up` is running, anyone on the same Wi-Fi can open the "Friends can open http://…" link it prints, on a phone or a laptop. The first time, Windows or macOS may ask whether to allow incoming connections; click Allow. For a friend somewhere else, host it online (next section). You can also add them as a collaborator on the repo so they can clone it and run `ready up` themselves. `ready up --host 127.0.0.1` keeps the app on this computer only.
+
+### Hosting it online (free, on Render)
+
+With hosting, anyone can open True IGL from a link (e.g. `https://true-igl.onrender.com`), even when your computer is off. `render.yaml` describes the service. The hosted app downloads `battles.db` (main) and `meta.db` (meta-data branch) from GitHub at startup and again every 30 minutes, so the hourly syncs show up without redeploying.
+
+1. **Read-only token** (the repo is private). On GitHub as `skyeschao`, go to Settings → Developer settings → Fine-grained tokens → Generate new token ([direct link](https://github.com/settings/personal-access-tokens/new)).
+   - Repository access: *Only select repositories* → `brawlstars-ranked-agent`.
+   - Permissions → Repository → **Contents: Read-only**.
+   - Pick the longest expiration, generate it, and copy the token.
+2. **Render account.** Sign up at [render.com](https://dashboard.render.com/register) with **GitHub** (no credit card needed). Allow Render to see `brawlstars-ranked-agent`.
+3. **Deploy.** Dashboard → **New → Blueprint** → choose the repo. Render reads `render.yaml` and asks for `DATA_TOKEN`; paste the token, then click **Deploy Blueprint**.
+4. When the log shows `… meta battles loaded`, open the service's `onrender.com` URL and send it to your friend.
+
+Good to know:
+- **Free servers sleep** after 15 minutes with no visitors. The next visit takes about a minute to wake it up (Render shows a loading page). Open the link in the lobby, before the draft starts. To keep it always awake, add a free [UptimeRobot](https://uptimerobot.com) HTTP monitor on the URL every 5 minutes. Render's 750 free hours/month cover one service running 24/7.
+- Pushing code changes (`*.py`, `web/`, `knowledge/`, `accounts.json`) redeploys automatically. Data-only commits (`battles.db`, `meta.db`, `REPORT*.md`) don't trigger a redeploy, because the app re-downloads that data itself.
+- If the repo is ever made public, `DATA_TOKEN` can be left empty; the app then downloads from `raw.githubusercontent.com`.
+- To try hosted mode locally: `DATA_TOKEN=… python3 app.py --source github --refresh 30`.
 
 Using it during a draft:
 1. Type the **map** and press Enter (or pick it from the dropdown).
