@@ -189,7 +189,47 @@ def fmt_time(battle_time):
     return t.strftime("%Y-%m-%d %H:%M UTC")
 
 
-def markdown_report(tag, rows, stats, min_games, scope):
+ICON_CDN = "https://cdn.brawlify.com"
+# Brawlify game-mode icon IDs (48000000 + n), identified from the icons themselves.
+MODE_ICON_IDS = {
+    "gemGrab": 48000000, "heist": 48000002, "bounty": 48000003, "brawlBall": 48000005,
+    "hotZone": 48000017, "knockout": 48000020,
+    "brawlBall5V5": 48000032, "gemGrab5V5": 48000033, "knockout5V5": 48000035,
+}
+
+
+def brawler_ids(db):
+    ids = {}
+    for (raw,) in db.execute("SELECT raw FROM battles"):
+        b = json.loads(raw).get("battle", {})
+        for team in b.get("teams") or [b.get("players", [])]:
+            for p in team:
+                br = p.get("brawler") or {}
+                if br.get("name") and br.get("id"):
+                    ids[br["name"]] = br["id"]
+    return ids
+
+
+def icon(url, alt, size):
+    a = html.escape(alt, quote=True)
+    return f'<img src="{url}" width="{size}" height="{size}" alt="{a}" title="{a}">'
+
+
+def map_label(map_, mode):
+    name = html.escape(map_)
+    if mode in MODE_ICON_IDS:
+        return f"{icon(f'{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[mode]}.png', pretty_mode(mode), 20)} {name}"
+    return f"{name}<br><sub>{pretty_mode(mode)}</sub>"
+
+
+def brawler_label(name, ids):
+    text = html.escape(pretty_brawler(name))
+    if name in ids:
+        return f"{icon(f'{ICON_CDN}/brawlers/borderless/{ids[name]}.png', pretty_brawler(name), 28)} {text}"
+    return text
+
+
+def markdown_report(tag, rows, stats, min_games, scope, ids):
     out = []
     w = sum(1 for r in rows if r[4] == "victory")
     l = sum(1 for r in rows if r[4] == "defeat")
@@ -241,20 +281,19 @@ def markdown_report(tag, rows, stats, min_games, scope):
         lines.append("</table>")
         return lines
 
-    esc = html.escape
     out += grouped_table(
         "🗺️ By map", ("Map overall", "Map", "Brawlers on this map", "Brawler"),
         ranked_rows(stats["map"], min_games),
-        lambda k: f"{esc(k[0])}<br><sub>{pretty_mode(k[1])}</sub>",
+        lambda k: map_label(*k),
         lambda k: [r for r in pairs if r[0][0] == k],
-        lambda k: esc(pretty_brawler(k[1])),
+        lambda k: brawler_label(k[1], ids),
     )
     out += grouped_table(
         "🦸 By brawler", ("Brawler overall", "Brawler", "Maps played", "Map"),
         ranked_rows(stats["brawler"], min_games),
-        lambda k: esc(pretty_brawler(k)),
+        lambda k: brawler_label(k, ids),
         lambda k: [r for r in pairs if r[0][1] == k],
-        lambda k: f"{esc(k[0][0])} <sub>{pretty_mode(k[0][1])}</sub>",
+        lambda k: map_label(*k[0]),
     )
 
     out.append("")
@@ -276,7 +315,7 @@ def report(db, tag, all_modes, min_games, fmt, out_path):
         print(f"{len(rows)} {scope} battles for {tag}")
         text_report(stats, min_games)
         return
-    md = markdown_report(tag, rows, stats, min_games, scope)
+    md = markdown_report(tag, rows, stats, min_games, scope, brawler_ids(db))
     if out_path:
         with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(md)
