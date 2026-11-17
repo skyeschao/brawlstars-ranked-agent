@@ -177,13 +177,15 @@ const ourNext = () => state.picks.findIndex((p, i) => !p && sideOf(i) === "us");
 const taken = () => new Set([...state.picks, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
+// Case, spaces and punctuation are ignored, so "mr p" finds Mr. P and "8bit" finds 8-Bit.
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 function resolve(text, items, key) {
-  const q = text.trim().toLowerCase();
+  const q = norm(text);
   if (!q) return null;
-  const exact = items.find(x => key(x).toLowerCase() === q);
+  const exact = items.find(x => norm(key(x)) === q);
   if (exact) return exact;
   for (const test of [s => s.startsWith(q), s => s.includes(q)]) {
-    const hits = items.filter(x => test(key(x).toLowerCase()));
+    const hits = items.filter(x => test(norm(key(x))));
     if (hits.length === 1) return hits[0];
     if (hits.length > 1) return { ambiguous: hits.slice(0, 4).map(key) };
   }
