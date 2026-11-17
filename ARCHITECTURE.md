@@ -9,21 +9,21 @@ flowchart LR
     subgraph Supercell["Supercell"]
         API["Brawl Stars API<br/>(key allow-lists one IP)"]
     end
-    PROXY["RoyaleAPI proxy<br/>bsproxy.royaleapi.dev<br/>(fixed IP 45.79.218.79)"]
+    PROXY["RoyaleAPI proxy<br/>bsproxy.royaleapi.dev<br/>(allow-listed egress IP)"]
 
     subgraph GH["GitHub: skyeschao/brawlstars-ranked-agent"]
         direction TB
         SECRET[["secret BRAWLSTARS_API_KEY"]]
         SYNC["sync.yml (hourly)<br/>bs_ranked.py sync + report"]
-        META["meta.yml (every 6 h)<br/>meta_collect.py"]
+        META["meta.yml (every 2 h)<br/>meta_collect.py"]
         ACC[/"accounts.json"/]
         subgraph MAIN["branch: main"]
             BDB[("battles.db<br/>your battles, rosters, names")]
             REP["REPORT.md<br/>REPORT-TAG.md per extra account"]
             KNOW[/"knowledge/*.json<br/>researched meta, counters, roles, maps"/]
         end
-        subgraph MD["branch: meta-data (1 commit, force-pushed)"]
-            MDB[("meta.db<br/>high-rank Ranked battles")]
+        subgraph MD["branch: ranked-season-50 (append-only)"]
+            MDB[("meta-archive/manifest.json + 32 MiB parts<br/>verified season Ranked matches")]
         end
     end
 
@@ -45,15 +45,15 @@ flowchart LR
     META --> MDB
 
     READY --> APP
-    APP -- "git pull (main)<br/>git fetch meta-data" --> GH
+    APP -- "git pull (main)<br/>git fetch ranked-season-50" --> GH
     APP --> ENGINE
     BDB & MDB & KNOW & ACC --> ENGINE
     UI <-->|"JSON /api/meta, /api/draft"| APP
 ```
 
-**Why the proxy?** Supercell API keys only work from allow-listed IPs, and GitHub Actions runners change IP every run. The key is created for the RoyaleAPI proxy's fixed IP, and every call goes through `https://bsproxy.royaleapi.dev/v1`.
+**Why the proxy?** Supercell API keys only work from allow-listed IPs, and GitHub Actions runners change IP every run. The collection key is allow-listed for the proxy, and collection calls go through `https://bsproxy.royaleapi.dev/v1`.
 
-**Why two branches?** `meta.db` is several MB and changes every 6 hours. Keeping it on a single-commit `meta-data` branch (force-pushed) stops it from bloating `main`'s history. `battles.db` is small, so it lives on `main`. It's only re-committed when there are new battles or a roster change.
+**Why separate branches?** The season branch stores bounded parts of the SQLite database and a checksum manifest in `meta-archive/`. `meta.db` is reassembled locally from append-only snapshots. This keeps match data out of `main` without rewriting data history. `battles.db` is small, so it lives on `main`. It's only re-committed when there are new battles or a roster change.
 
 ## Data collection
 
@@ -78,7 +78,54 @@ sequenceDiagram
     Cron->>Git: commit battles.db + REPORT*.md if anything changed
 ```
 
-`meta_collect.py` (every 6 h) seeds from the global top-200 ladder plus the opponents and teammates in `battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and pruned after 14 days.
+`meta_collect.py` (every 2 h) seeds from the global top-200 ladder plus the opponents and teammates in `battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and retained across the entire configured season. All six players must be Legendary, Masters or Pro; map/mode and season dates must match the allowlist. Raw rank evidence is stored separately; legacy average-only rows remain archived but are excluded from recommendations.
+
+### Source, eligibility, and retention
+
+Supercell's battle-log API is the single source of collected match observations.
+RoyaleAPI transports those API requests; it is not an additional dataset.
+External tier lists and matchup research remain knowledge priors, separate from
+counted match observations.
+
+`knowledge/ranked_season.json` defines season dates, allowed map/mode pairs, API
+rank bounds, and the data branch. Only `soloRanked` matches with all six players
+in tiers 16–22 (Legendary, Masters, Pro) qualify. `avg_rank` is retained as a
+summary; it is not sufficient to admit a match. The rotation combines the
+published season list with maps confirmed by season Ranked API records. The
+configured UTC date boundaries are provisional and must be confirmed at rollover.
+
+`battle_evidence` stores the season ID, source, observed minimum/maximum ranks,
+and gzip-compressed raw API JSON. Legacy rows without evidence stay archived
+but are excluded from recommendation statistics. No rolling age deletion runs.
+Season changes use a new configuration and data branch, preserving earlier data.
+The collector stops outside its configured date window, and the quick UI blocks
+recommendations when its season configuration has expired.
+
+Automated runs request up to 1,000 player logs every two hours; manual runs default
+to 2,500. Four network workers share a collector whose SQLite writes run on one
+thread. API retries handle rate limiting and transient errors. Logs only cover
+recent matches, so collection cannot reconstruct missing earlier season history.
+
+### Snapshot publication and restoration
+
+`meta_archive.py` splits SQLite into parts no larger than 32 MiB. The manifest
+records part sizes/checksums and the complete database SHA-256. The workflow
+restores the prior snapshot, inserts distinct matches, uploads a database artifact,
+and appends the new parts/manifest to the season branch without force pushing.
+This avoids GitHub's per-file limit as the season database grows.
+
+Both local Git fetches and hosted GitHub Contents API downloads read the manifest.
+If the installed database hash matches, they skip reading parts. Otherwise they
+assemble a temporary file, verify all checksums and SQLite integrity, then replace
+`meta.db` atomically. A failed restoration preserves the previous database.
+Readers also support older single-file snapshots.
+
+Application code, workflows, documentation, and season configuration are pushed
+to `origin/main`; match snapshots are published to the configured season branch.
+Local `meta.db` and generated `meta-archive/` are ignored on the source branch.
+The initial audited snapshot contains 50,932 verified matches across 26 observed
+maps; [COLLECTION_REPORT.md](knowledge/COLLECTION_REPORT.md) records its coverage
+and research limitations.
 
 ## Data model
 
@@ -113,8 +160,17 @@ erDiagram
         text b1_b2_b3 "team B picks"
         text a_bans_b_bans
         text winner "a / b / draw"
-        real avg_rank "filtered by --min-rank"
+        real avg_rank "legacy summary; evidence filters all six ranks"
     }
+    META_DB_battle_evidence {
+        text battle_id PK
+        text season
+        int min_rank
+        int max_rank
+        text source "supercell-battlelog"
+        blob raw "gzip-compressed API JSON"
+    }
+    META_DB_battles ||--o| META_DB_battle_evidence : verified_by
     META_DB_brawlers {
         text name PK
         int id "icon URL id"
@@ -131,6 +187,8 @@ erDiagram
 | `meta_tiers.json` | this season's Masters+ tiers and win rates, overall and per mode, plus recent nerfs and buffs |
 | `counters.json` | known matchups: "X beats Y because …" (hand-written + `fetch_counters.py`) |
 | `maps.json` | map type and recommended or most-banned picks per map |
+| `ranked_season.json` | season dates, map/mode allowlist, rank bounds and archive branch |
+| `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
 `accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none).
@@ -160,12 +218,17 @@ flowchart TD
         S4 --> S5
     end
 
-    S5 --> TOP["Top 3 + any ties with #1 → suggestion boxes"]
+    S5 --> TOP["Quick view: top 8 eligible picks<br/>Advanced: top 3 + ties with #1"]
     M --> AN["analyze(): team holes / risks<br/>for both teams"]
     M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks,<br/>open counters"]
     M --> BANS["suggest_bans / enemy predictions<br/>(enemy may use any brawler)"]
     TOP & AN & SP & BANS --> RESP["JSON response → UI"]
 ```
+
+The quick view requires only a map, with optional enemy picks. It uses a stronger
+penalty for available hard counters while any enemy picks remain unknown. With
+all three enemies entered, future counter-pick penalties stop. Advanced draft
+uses explicit teams and pick order.
 
 Pick order is fixed: the first-pick team takes picks 1, 4 and 5; the other team takes 2, 3 and 6. `enemy_answers_last()` checks whether every pick we have left comes before the enemy's next pick. If so, they will see our comp and respond, so the engine covers open threats now. Otherwise it waits and counters them directly when they show the threat.
 
@@ -184,7 +247,7 @@ sequenceDiagram
     You->>Ready: ready up [--min-rank 19 --min-power 0 --spotlight X ...]
     Ready->>App: app.main(args)
     App->>Git: git pull --ff-only (battles.db, knowledge, accounts.json)
-    App->>Git: git fetch origin meta-data → meta.db
+    App->>Git: git fetch configured season branch → verify parts → meta.db
     App->>App: build one Meta per account
     App->>UI: open http://127.0.0.1:8765
     UI->>App: GET /api/meta?account=TAG (maps, brawlers, accounts, main)
@@ -198,14 +261,14 @@ sequenceDiagram
 
 ## Hosted app (Render)
 
-The same `app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads the two databases through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
+The same `app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `battles.db` and the season archive through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
 
 ```mermaid
 flowchart LR
     subgraph GH["GitHub"]
         CODE[/"code + accounts.json + knowledge (main)"/]
         BDB[("battles.db (main, hourly)")]
-        MDB[("meta.db (meta-data, every 6 h)")]
+        MDB[("manifest + database parts<br/>(season branch, every 2 h)")]
     end
     subgraph RENDER["Render free web service"]
         APP["app.py --source github --refresh 30<br/>listens on $PORT"]
@@ -224,7 +287,8 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 | File | Role |
 |---|---|
 | `bs_ranked.py` | sync battle logs and rosters for every account; build the Markdown reports |
-| `meta_collect.py` | crawl high-rank Ranked battles into `meta.db` |
+| `meta_collect.py` | collect and verify season/rank/map-filtered Ranked battles into SQLite |
+| `meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
 | `draft.py` | the draft engine (`Meta`) |
 | `app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |
@@ -233,4 +297,4 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 | `accounts.json` | accounts and their mains |
 | `knowledge/` | researched meta (editable) |
 | `.github/workflows/sync.yml`, `meta.yml` | scheduled data collection |
-| `test_draft.py` | engine tests (`python -m unittest`) |
+| `test_draft.py`, `test_meta_collect.py`, `test_meta_archive.py` | engine, collection, retention and archive tests (`python3 -m unittest`) |

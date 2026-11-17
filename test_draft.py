@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import sqlite3
 import tempfile
@@ -124,6 +124,26 @@ class DraftTest(unittest.TestCase):
         picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN", "F4"], ["F1", "F2"], [], True, limit=30)}
         self.assertGreater(picks["SAFE"]["score"], picks["RISKY"]["score"])
         self.assertTrue(any("(they pick last)" in r for r in picks["RISKY"]["reasons"]))
+
+    def test_quick_picks_balance_counters_and_safety(self):
+        # Equal-strength candidates: TANKY loses to PLAIN; other roles are neutralized
+        # so this checks actual matchup risk rather than class-based penalties.
+        self.m.tags = lambda x: []
+        self.m.wr_map = lambda x, map_: 0.5
+        self.m.counter = lambda x, y: (-0.08 if (x, y) == ("TANKY", "PLAIN") else
+                                      0.06 if (x, y) == ("TANKY", "F1") else 0)
+        def rows(enemies):
+            return {r["brawler"]: r for r in self.m.suggest_picks(
+                "Safe Zone", [], enemies, [], True, limit=None, use_mine=False, order_known=False)}
+        for enemies in ([], ["F1"], ["F1", "F2"]):
+            picks = rows(enemies)
+            self.assertGreater(picks["COUNTER"]["score"], picks["TANKY"]["score"])
+            self.assertTrue(any("counterable by" in r for r in picks["TANKY"]["reasons"]))
+        final = rows(["F1", "F2", "F3"])
+        self.assertGreater(final["TANKY"]["score"], final["COUNTER"]["score"])
+        self.assertFalse(any("counterable by" in r or "risky with" in r for r in final["TANKY"]["reasons"]))
+        self.assertNotIn("F1", final)
+        self.assertGreater(rows(["F1"])["TANKY"]["score"], rows([])["TANKY"]["score"])
 
     def test_threat_rare_on_map_is_ignored(self):
         # Tanks are on half the Safe Zone teams but nobody brings one on this bounty map.

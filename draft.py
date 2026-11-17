@@ -134,6 +134,12 @@ class Meta:
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
         self.map_info = {k: v for k, v in maps.items() if not k.startswith("_")}
 
+        season_path = os.path.join(self.knowledge_dir, "ranked_season.json")
+        self.season = _load_json(season_path, None)
+        if self.season:
+            self.map_info = {name: dict(self.map_info.get(name, {}), mode=mode)
+                             for name, mode in self.season["maps"].items()}
+
         self.g = Counter(); self.w = Counter()
         self.g_mode = Counter(); self.w_mode = Counter()
         self.g_map = Counter(); self.w_map = Counter()
@@ -149,10 +155,22 @@ class Meta:
         if os.path.exists(self.meta_db):
             db = sqlite3.connect(self.meta_db)
             self.brawler_ids = dict(db.execute("SELECT name, id FROM brawlers"))
-            rows = db.execute(
-                "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner FROM battles WHERE avg_rank >= ?",
-                (self.min_rank,),
-            ).fetchall()
+            if self.season:
+                has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
+                rows = db.execute(
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner "
+                    "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
+                    "WHERE e.season=? AND e.min_rank>=? AND e.max_rank<=? "
+                    "AND battle_time>=? AND battle_time<?",
+                    (self.season["id"], max(self.min_rank, self.season["min_rank"]),
+                     self.season["max_rank"], self.season["start"], self.season["end"]),
+                ).fetchall() if has_evidence else []
+                rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
+            else:
+                rows = db.execute(
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner FROM battles WHERE avg_rank >= ?",
+                    (self.min_rank,),
+                ).fetchall()
             db.close()
             for mode, map_, a1, a2, a3, b1, b2, b3, ab, bb, winner in rows:
                 self._add(mode, map_, [a1, a2, a3], [b1, b2, b3], ab, bb, winner)
@@ -394,7 +412,7 @@ class Meta:
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
 
-    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False):
+    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False):
         mode = self.map_mode.get(map_)
         tags = self.tags(x)
         reasons = []
@@ -465,15 +483,15 @@ class Meta:
                 if t in tags:
                     score -= w * enemy_left
                     reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]})")
-            worst = sorted((self.counter(x, y), y) for y in pool[:12] if y != x)[:2]
-            risk = sum(c for c, _ in worst) / max(1, len(worst))
+            worst = sorted((self.counter(x, y), y) for y in (pool if safe_pick else pool[:12]) if y != x)[:2]
+            risk = min((c for c, _ in worst), default=0) if safe_pick else sum(c for c, _ in worst) / max(1, len(worst))
             if risk < 0:
                 # If they pick after all our remaining picks, their last pick sees x and can hard-counter it
                 # with no answer from us: full exposure, however few picks they have left.
-                score += 0.5 * risk * (1.0 if last_word else enemy_left / 3)
+                score += risk * (1.25 if safe_pick else 0.5 * (1.0 if last_word else enemy_left / 3))
                 if risk <= -0.008:
                     reasons.append("counterable by " + ", ".join(pretty(y) for c, y in worst if c < -0.005)
-                                   + (" (they pick last)" if last_word else ""))
+                                   + (" (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""))
 
         # 5. Your own comfort on x.
         if use_mine and x in self.my:
@@ -482,18 +500,18 @@ class Meta:
             reasons.append(f"you: {int(wins)}-{g - int(wins)} on {pretty(x)}")
         return score, reasons
 
-    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=()):
+    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
         enemy_left = 3 - len(enemy)
-        pool = self.likely_pool(map_, unavailable)
-        last_word = enemy_answers_last(team_is_first, len(team) + len(enemy))
+        pool = self.likely_pool(map_, unavailable, n=25 if not order_known else 15)
+        last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         out = []
         for x in self.all_brawlers():
             if x in unavailable or x in exclude:
                 continue
-            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word)
+            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known)
             out.append({"brawler": x, "score": s, "reasons": reasons})
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
@@ -541,7 +559,7 @@ class Meta:
         losses = sum(g["score"] == 0.0 for g in games)
         return {"games": len(games), "wins": wins, "losses": losses, "draws": len(games) - wins - losses}
 
-    def spotlight(self, map_, ours, theirs, bans, we_first):
+    def spotlight(self, map_, ours, theirs, bans, we_first, order_known=True):
         """Everything about your main for this draft: your records, how it fits right now, and its matchups."""
         x = self.spotlight_name
         ours = [b.upper() for b in ours if b]
@@ -554,7 +572,7 @@ class Meta:
         fit = None
         if status == "available" and len(ours) < 3:
             ranked = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None,
-                                        exclude=self.unplayable() - {x})
+                                        exclude=self.unplayable() - {x}, order_known=order_known)
             for i, r in enumerate(ranked):
                 if r["brawler"] == x:
                     fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"]}

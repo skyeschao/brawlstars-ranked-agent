@@ -17,7 +17,7 @@ Each number is a weighted average of this knowledge and real games:
 
 - `estimate = (wins + K × knowledge_prior) / (games + K)`
 - K is 150–400 "pseudo-games". With a few games on a map, the knowledge dominates. With hundreds of games, the live data does.
-- Live data is `meta.db`: Legendary+ Ranked games crawled every 6 h by GitHub Actions, published on the `meta-data` branch.
+- Live data is `meta.db`: verified current-season Ranked games where all six players are Legendary, Masters or Pro. The updated GitHub Actions workflow collects every 2 h once merged, preserving season history on the configured data branch.
 
 ## Ranked draft facts
 

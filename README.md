@@ -5,7 +5,7 @@ Tracks your Ranked games, keeps a live high-rank meta database, and gives you **
 | Piece | What it does | Runs |
 |---|---|---|
 | `bs_ranked.py` + **Sync battle log** workflow | Saves each account's Ranked battles and roster to `battles.db` and rebuilds [`REPORT.md`](REPORT.md) (win rates by map and by brawler) | GitHub Actions, hourly |
-| `meta_collect.py` + **Collect meta** workflow | Crawls Legendary+ (rank 16+) players' battle logs. Stores picks, bans and results from the last 14 days in `meta.db` on the `meta-data` branch | GitHub Actions, every 6 h |
+| `meta_collect.py` + **Collect season meta** workflow | Crawls Legendary+ (rank 16+) players' battle logs. Stores picks, bans and results from the configured Ranked season in `meta.db` on the season-specific data branch | GitHub Actions, every 2 h |
 | `app.py` + `draft.py` + [`knowledge/`](knowledge/NOTES.md) | Local draft UI (True IGL): pick suggestions from this season's meta, counters, and team holes | Your Mac |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
@@ -45,7 +45,7 @@ This pulls the latest `battles.db` and `meta.db`, then opens http://127.0.0.1:87
 
 ### Hosting it online (free, on Render)
 
-With hosting, anyone can open True IGL from a link (e.g. `https://true-igl.onrender.com`), even when your computer is off. `render.yaml` describes the service. The hosted app downloads `battles.db` (main) and `meta.db` (meta-data branch) from GitHub at startup and again every 30 minutes, so the hourly syncs show up without redeploying.
+With hosting, anyone can open True IGL from a link (e.g. `https://true-igl.onrender.com`), even when your computer is off. `render.yaml` describes the service. The hosted app downloads `battles.db` (main) and `meta.db` (configured season branch) from GitHub at startup and again every 30 minutes, so the hourly syncs show up without redeploying.
 
 1. **Read-only token** (the repo is private). On GitHub as `skyeschao`, go to Settings → Developer settings → Fine-grained tokens → Generate new token ([direct link](https://github.com/settings/personal-access-tokens/new)).
    - Repository access: *Only select repositories* → `brawlstars-ranked-agent`.
@@ -62,6 +62,11 @@ Good to know:
 - To try hosted mode locally: `DATA_TOKEN=… python3 app.py --source github --refresh 30`.
 
 Using it during a draft:
+
+The default quick view only needs a **map**. Type a map to see eight picks from your account's eligible roster. Optionally tap or search enemy brawlers to adjust Recommended Picks for counters. With zero enemies entered, recommendations favor safe first picks. While any enemy picks are unknown, available hard counters carry a stronger penalty. With all three enemies entered, recommendations focus on the known matchup without a future counter-pick penalty. Tap an entered enemy to remove it. Picks already taken in-game can simply be skipped. **New draft** clears the current match.
+
+Expand **Advanced draft** for the full pick-order and team workflow below. Quick-view enemy selections stay separate from the advanced draft; the map and bans are shared.
+
 1. Type the **map** and press Enter (or pick it from the dropdown).
 2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).
 3. Optional: type the **bans** as you see them, so banned brawlers aren't suggested.
@@ -86,7 +91,7 @@ Suggestions for your team only include brawlers you own at **power 11** (Ranked'
 
 Two kinds of input:
 - **Researched knowledge** in [`knowledge/`](knowledge/NOTES.md): season tier lists and win rates (Masters+), counter matchups for every brawler (hand-written ones with reasons, plus the rest from `python fetch_counters.py`), map types and recommended picks, and brawler roles.
-- **Live data**: `meta.db` (high-rank Ranked games, refreshed every 6 h) and your own `battles.db`.
+- **Live data**: `meta.db` (high-rank Ranked games, refreshed every 2 h) and your own `battles.db`.
 
 Knowledge is the starting point and live data takes over as games pile up.
 
@@ -123,3 +128,60 @@ Edit anything in `knowledge/` and press **Reload data**. [`knowledge/NOTES.md`](
 - Both workflows can be started manually from the **Actions** tab.
 
 Tests: `python3 -m unittest`
+
+### Season-scoped meta collection
+
+`knowledge/ranked_season.json` defines the season window, allowed map/mode pairs,
+API rank-index bounds (16–22: Legendary, Masters and Pro), and append-only data branch.
+Every player must qualify; an eligible average alone is insufficient. Ranks below Legendary are excluded. Only `soloRanked` records are accepted. Ranked season numbers
+are separate from Brawl Pass season numbers.
+
+Matches come from Supercell's battle-log API via the existing RoyaleAPI proxy.
+The same timestamp plus the sorted six player tags is one match regardless of
+whose log supplied it. `INSERT OR IGNORE` prevents duplicate inserts. The new
+`battle_evidence` table retains the source, raw record, season, and observed rank
+bounds. Raw evidence is gzip-compressed JSON (`gzip.decompress(raw)`); older
+text evidence is compressed on the next collection run. Existing rows without this evidence remain stored but do not contribute
+to season recommendations until independently verified from a raw API record.
+No rolling age deletion runs; old seasons remain archived and are excluded by
+season ID/date/map filters. App data fetches use the configured season branch.
+
+The collector checks up to 1,000 player logs every two hours from the default
+branch workflow. Manual runs default to 2,500. This is a request
+budget, not a promise of that many new matches. Sampling recent logs cannot
+recover an entire season retrospectively; repeated collection builds coverage.
+
+**Research caveat (2026-11-17):** Season 50's Oct 15 start and Nov 19 rollover are
+provisional UTC date boundaries derived from published season information, not
+an official exact reset timestamp. Confirm the in-game timer and map pool before
+rollover. The allowlist combines the published season-50 pool with maps confirmed by
+this season's official soloRanked records. Flowing Springs and Goldarm Gulch
+remain included because the API records contradict their omission from the
+published list. Beach Ball and Spiraling Out are listed but not yet observed
+in the initial local sample. No mixed-queue aggregate statistics are imported. The collector refuses to run outside
+the window rather than silently blending seasons. A new season requires a new
+configuration and data branch. Existing matches are not deleted on rollover.
+
+Research: [official Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html),
+[November changes](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/),
+and [published season pool](https://gamgem.com/brawl-stars/ranked).
+
+Season snapshots are stored as 32 MiB parts under `meta-archive/` with a SHA-256
+manifest, avoiding GitHub's per-file size limit without dropping matches.
+Both local Git fetches and hosted downloads verify every part and the assembled
+SQLite database before replacing the current file. Unchanged snapshots skip
+part downloads. Older single-file snapshots remain readable.
+
+### What is pushed to `origin/main`?
+
+Application code, collection workflows, tests, documentation, and
+`knowledge/ranked_season.json` belong on `main`. The match archive is already
+published separately on the configured season data branch (`ranked-season-50`
+for the current configuration). Local `meta.db` and generated `meta-archive/`
+files are ignored on the source branch. Pushing `main` activates the updated
+collection schedule and supplies the app with the reader for the season archive.
+
+The 2026-11-17 collection contains **50,932 verified matches**, including **1,922
+on Sneaky Fields** and **1,352 involving Pro players**. See
+[the collection report](knowledge/COLLECTION_REPORT.md) for the audit, date
+limitations, and source links. These are snapshot counts; later runs add matches.

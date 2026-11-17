@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>True IGL</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23181c2f%22%2F%3E%3Cpath%20d%3D%22M19%2015h26v14c0%209-5%2015-13%2015s-13-6-13-15Z%22%20fill%3D%22%23ffcc45%22%2F%3E%3Cpath%20d%3D%22M19%2019h-7v8c0%207%205%2011%2012%2011M45%2019h7v8c0%207-5%2011-12%2011%22%20fill%3D%22none%22%20stroke%3D%22%23ffcc45%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M32%2043v8m-10%202h20%22%20fill%3D%22none%22%20stroke%3D%22%23ffcc45%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m32%2021%202.5%205%205.5.8-4%203.9.9%205.5-4.9-2.6-4.9%202.6.9-5.5-4-3.9%205.5-.8Z%22%20fill%3D%22%23181c2f%22%2F%3E%3C%2Fsvg%3E">
 <style>
   :root { --bg:#0f1220; --panel:#181c2f; --panel2:#20253d; --line:#2f3657; --text:#e8ebf7; --muted:#8a91b4; --us:#3d8bff; --them:#ff4d6a; --good:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; }
   * { box-sizing:border-box; }
@@ -103,6 +103,18 @@
   .mu img { width:36px; height:36px; object-fit:contain; }
   .mu .n { font-weight:600; } .mu .why { font-size:11px; color:var(--muted); }
   .mu .nums { text-align:right; font-size:12px; line-height:1.35; white-space:nowrap; }
+  .quick-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .quick-row button { display:flex; align-items:center; gap:6px; }
+  .quick-row img { width:28px; height:28px; }
+  summary { cursor:pointer; font-weight:600; padding:14px; }
+  details { border:1px solid var(--line); border-radius:12px; }
+  #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .quick-field { min-width:0; }
+  #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }
+  #quickPanel .quick-row { margin:8px 0 0; gap:5px; }
+  #quickPanel .quick-row button { padding:4px 7px; font-size:12px; }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } header .muted { margin-left:0; flex-basis:100%; } main { padding:12px; } }
+  @media(max-width:650px) { .sugs { grid-template-columns:1fr; } .top { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
 </head>
@@ -110,11 +122,26 @@
 <header>
   <h1>🏆 True IGL</h1>
   <span class="muted" id="stats">loading…</span>
+  <button id="newDraft">New draft</button>
   <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
   <label class="account" title="Whose roster, history and main to use">👤 <select id="account"></select></label>
 </header>
 <main>
  <div class="col">
+  <section id="quickPanel">
+    <div class="quick-field">
+      <label class="lbl" for="quickMap">Map</label>
+      <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" list="mapList" placeholder="Type the map…" autocomplete="off"></div>
+      <div class="err" id="quickMapMsg"></div>
+    </div>
+    <div class="quick-field">
+      <label class="lbl" for="enemySearch">Enemy Picks</label>
+      <input type="text" id="enemySearch" list="brawlerList" placeholder="Add an enemy brawler…" autocomplete="off">
+      <div class="quick-row" id="enemySelected"></div>
+      <div class="quick-row" id="enemyOptions"></div><div class="err" id="enemyMsg"></div>
+    </div>
+  </section>
+  <details id="advanced"><summary>Advanced draft · pick order and full teams</summary>
   <section class="draft-panel" id="setupPanel" tabindex="0" aria-labelledby="setupHeading">
     <div class="panel-heading"><h2 id="setupHeading">1 · Map &amp; bans</h2><span class="panel-status" id="setupStatus"></span></div>
     <div class="top">
@@ -152,6 +179,7 @@
     <div class="err" id="pickMsg"></div>
   </section>
 
+  </details>
   <section>
     <h2 id="sugTitle" aria-live="polite">Suggestions</h2>
     <div class="sugs" id="sugs"></div>
@@ -188,7 +216,7 @@ function setPanel(panel) {
   }
   renderSugs(lastDraft);
 }
-const state = { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] };
+const state = { map: null, myTurn: null, picks: Array(6).fill(""), bans: [], enemies: [] };
 
 // Pick i (0-based) belongs to the first-pick team when PICK_ORDER[i] === "first" (1-2-2-1-1-2 snake).
 const weFirst = () => META.pick_order[state.myTurn - 1] === "first";
@@ -196,7 +224,7 @@ const sideOf = i => (META.pick_order[i] === "first") === weFirst() ? "us" : "the
 const ready = () => state.map && state.myTurn;
 const current = () => state.picks.findIndex(p => !p);
 const ourNext = () => state.picks.findIndex((p, i) => !p && sideOf(i) === "us");
-const taken = () => new Set([...state.picks, ...state.bans].filter(Boolean));
+const taken = () => new Set([...state.picks, ...state.bans, ...state.enemies].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
 // Case, spaces and punctuation are ignored, so "mr p" finds Mr. P and "8bit" finds 8-Bit.
@@ -235,7 +263,7 @@ async function loadMeta() {
   MAPS = META.maps;
   $("brawlerList").replaceChildren(...META.brawlers.map(b => el("option", { value: b.label })));
   $("mapList").replaceChildren(...MAPS.map(m => el("option", { value: m.name }, m.mode_name)));
-  $("stats").textContent = `${META.battles.toLocaleString()} high-rank Ranked battles (rank ${META.min_rank}+)` +
+  $("stats").textContent = `${META.battles.toLocaleString()} ${META.season ? "verified season Ranked battles · Legendary+" : `high-rank Ranked battles (rank ${META.min_rank}+)`}` +
     (META.playable != null ? ` · suggesting your ${META.playable} power ${META.min_power}+ brawlers` : "");
   render();
 }
@@ -252,14 +280,20 @@ function threatsEl(m) {
 
 function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
-  if (!m || m.ambiguous) { $("mapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return; }
+  if (!m || m.ambiguous) { $("quickMapMsg").textContent = $("mapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return; }
+  if (!$('advanced').open && state.map !== m.name) { state.enemies = []; state.bans = []; }
   state.map = m.name;
+  $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
+  $('quickMapIcon').src = m.icon || '';
+  $('quickMapIcon').alt = m.mode_name || '';
+  $('quickMapIcon').title = m.mode_name || '';
+  $('quickMapIcon').classList.toggle('hidden', !m.icon);
   $("mapInput").value = m.name;
   $("mapMsg").textContent = "";
   $("mapIcon").src = m.icon || ""; $("mapIcon").classList.toggle("hidden", !m.icon);
   $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`), threatsEl(m));
   render(); refresh();
-  (state.myTurn ? $("banInput") : $("turnBtns").firstChild)?.focus();
+  if ($('advanced').open) (state.myTurn ? $("banInput") : $("turnBtns").firstChild)?.focus();
 }
 
 function setTurn(n) {
@@ -310,6 +344,7 @@ function slotEl(i) {
 function render() {
   if (!META) return;
   lastDraft = null;
+  renderQuickControls();
   setPanel(activePanel);
   $("turnBtns").replaceChildren(...[1, 2, 3, 4, 5, 6].map(n =>
     el("button", { class: state.myTurn === n ? "on" : "", onclick: () => setTurn(n) }, String(n))));
@@ -346,6 +381,20 @@ function reasonClass(r) {
 }
 
 function renderSugs(r) {
+  if (META?.season_active === false) {
+    $('sugTitle').textContent = 'Recommended Picks';
+    $('sugs').replaceChildren(el('div', {class:'placeholder'}, 'Season configuration has expired. Update the season dates and map pool before drafting.'));
+    return;
+  }
+  if (!$('advanced').open) {
+    $('sugTitle').textContent = 'Recommended Picks' ;
+    const placeholder = !state.map ? 'Choose a map to see recommendations.' : !r ? 'Loading recommendations…' : null;
+    $('sugs').replaceChildren();
+    if (placeholder) { $('sugs').append(el('div', {class:'placeholder'}, placeholder)); return; }
+    $('sugs').replaceChildren(...r.ours.slice(0, 8).map((s, i) => quickCard(s, i)));
+    if (!r.ours.length) $('sugs').append(el('div', {class:'placeholder'}, 'No eligible brawlers remain. Remove exclusions or change account.'));
+    return;
+  }
   if (activePanel === "setup") {
     $("sugTitle").textContent = "Suggested bans · click a brawler to ban";
     const message = !state.map ? "Choose a map to get ban suggestions." : state.bans.length >= 6 ? "All six bans entered. Select panel 2 for pick suggestions." : !r ? "Loading ban suggestions…" : null;
@@ -452,17 +501,19 @@ let seq = 0;
 async function refresh() {
   const my = ++seq;
   if (!state.map) return;
-  const ours = state.picks.filter((p, i) => p && sideOf(i) === "us");
-  const theirs = state.picks.filter((p, i) => p && sideOf(i) === "them");
+  const quick = !$("advanced").open;
+  const ours = quick ? [] : state.picks.filter((p, i) => p && sideOf(i) === "us");
+  const theirs = quick ? state.enemies : state.picks.filter((p, i) => p && sideOf(i) === "them");
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, map: state.map, ours, theirs, bans: state.bans, we_first: state.myTurn ? weFirst() : true }) });
+    body: JSON.stringify({ account: ACCOUNT, quick, map: state.map, ours, theirs, bans: state.bans, we_first: state.myTurn ? weFirst() : true }) });
   const r = await res.json();
   if (my !== seq) return;
   $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
   $("themIssues").replaceChildren(...(theirs.length ? issuesEl(r.analysis.them) : []));
   lastDraft = r;
+  renderEnemyOptions();
   renderSugs(r);
-  renderSpot(ready() ? r : null);
+  renderSpot(quick || ready() ? r : null);
 }
 
 for (const [id, panel] of [["setupPanel", "setup"], ["teamsPanel", "teams"]]) {
@@ -478,11 +529,14 @@ $("undo").onclick = () => {
 };
 $("reset").onclick = e => {
   e.stopPropagation();
-  Object.assign(state, { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] });
+  Object.assign(state, { map: null, myTurn: null, picks: Array(6).fill(""), bans: [], enemies: [] });
+  $("quickMapIcon").classList.add("hidden");
+  $("quickMap").value = ""; $("quickMapMsg").textContent = "";
   $("mapInput").value = ""; $("mapIcon").classList.add("hidden");
-  ["mapMsg", "pickMsg", "banMsg"].forEach(id => $(id).textContent = "");
+  ["enemySearch"].forEach(id => $(id).value = "");
+  ["enemyMsg", "mapMsg", "pickMsg", "banMsg"].forEach(id => $(id).textContent = "");
   ++seq; activePanel = "setup";
-  render(); $("mapInput").focus();
+  render(); ($("advanced").open ? $("mapInput") : $("quickMap")).focus();
 };
 $("reload").onclick = async () => { await fetch("/api/reload", { method: "POST" }); await loadMeta(); refresh(); };
 $("account").onchange = async e => {
@@ -491,7 +545,34 @@ $("account").onchange = async e => {
   await loadMeta();
   refresh();
 };
-loadMeta().then(() => $("mapInput").focus());
+function quickCard(s, i) {
+  const b = BRAWLERS[s.brawler];
+  return el('div', {class:'sug'},
+    el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, el('div', {class:'rank'}, `#${i+1}`), el('div', {class:'name'}, b?.label || s.brawler)),
+      el('div', {class:'score '+wrClass(s.score)}, pct(s.score))),
+    el('ul', {}, ...s.reasons.map(t=>el('li', {class:reasonClass(t)}, t))));
+}
+function addEnemy(text) {
+  if(state.enemies.length>=3) { $('enemyMsg').textContent='All three enemy picks entered.'; return; }
+  const b=brawlerFrom(text, $('enemyMsg')); if(!b)return;
+  state.enemies.push(b.name); $('enemySearch').value=''; render(); refresh();
+}
+function renderQuickControls() {
+  $('quickPanel').classList.toggle('hidden', $('advanced').open);
+  for(const [id, names] of [['enemySelected',state.enemies]]) $(id).replaceChildren(...names.map(n=>el('button', {title:'Remove '+BRAWLERS[n]?.label, onclick:()=>{names.splice(names.indexOf(n),1);render();refresh();}},img(BRAWLERS[n]?.icon), (BRAWLERS[n]?.label||n)+' ×')));
+  renderEnemyOptions();
+}
+function renderEnemyOptions() {
+  const q=norm($('enemySearch').value);
+  const names=q ? META.brawlers.filter(b=>norm(b.label).includes(q)).map(b=>b.name) : [];
+  $('enemyOptions').replaceChildren(...names.filter(n=>!taken().has(n)).slice(0,8).map(n=>el('button',{onclick:()=>addEnemy(BRAWLERS[n].label)},img(BRAWLERS[n]?.icon),BRAWLERS[n]?.label)));
+  for (const button of $('enemyOptions').children) button.disabled=state.enemies.length>=3;
+}
+onCommit($('quickMap'), setMap); onCommit($('enemySearch'), addEnemy);
+$('enemySearch').addEventListener('input', renderEnemyOptions);
+$('newDraft').onclick=()=>{ $('reset').click(); };
+$('advanced').addEventListener('toggle',()=>{ render(); refresh(); });
+loadMeta().then(() => $('quickMap').focus());
 </script>
 </body>
 </html>

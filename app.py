@@ -20,12 +20,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, pretty_mode
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
+from meta_collect import load_season
+from meta_archive import install as install_meta_archive
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
-# (file, branch) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on meta-data (every 6 h).
-DATA_FILES = (("battles.db", "main"), ("meta.db", "meta-data"))
+# (file, branch) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
+DATA_FILES = (("battles.db", "main"), ("meta.db", load_season()["data_branch"]))
 
 
 def meta_for(tag):
@@ -57,13 +59,18 @@ def meta_payload(tag=None):
     playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_order": PICK_ORDER, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
-            "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
+            "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
     m = meta_for(req.get("account"))
     r = m.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
                 bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)))
+    if req.get("quick"):
+        r["ours"] = m.suggest_picks(req.get("map", ""), [], req.get("theirs", []), req.get("bans", []),
+                                    True, limit=8, exclude={m.spotlight_name} | m.unplayable(), order_known=False)
+    if req.get("quick") and m.spotlight_name:
+        r["spotlight"] = m.spotlight(req.get("map", ""), [], req.get("theirs", []), req.get("bans", []), True, order_known=False)
     sp = r["spotlight"]
     rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
     for key in ("bans", "ours", "theirs", "map_table"):
@@ -114,13 +121,23 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def fetch_meta_db():
-    """meta.db is published to the single-commit 'meta-data' branch by the Collect meta workflow."""
-    if subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", "meta-data"]).returncode:
-        print("  couldn't fetch meta-data branch - using local meta.db.")
+    """Fetch the append-only snapshot from the configured season data branch."""
+    if subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", load_season()["data_branch"]]).returncode:
+        print("  couldn't fetch season data branch - using local meta.db.")
+        return
+    manifest = subprocess.run(["git", "-C", HERE, "show", "FETCH_HEAD:meta-archive/manifest.json"], capture_output=True)
+    if manifest.returncode == 0:
+        def read_part(name):
+            return subprocess.run(["git", "-C", HERE, "show", "FETCH_HEAD:meta-archive/" + name],
+                                  capture_output=True, check=True).stdout
+        try:
+            install_meta_archive(json.loads(manifest.stdout), read_part, os.path.join(HERE, "meta.db"))
+        except (ValueError, OSError, subprocess.CalledProcessError) as e:
+            print(f"  couldn't verify season archive; keeping local meta.db: {e}")
         return
     blob = subprocess.run(["git", "-C", HERE, "show", "FETCH_HEAD:meta.db"], capture_output=True)
     if blob.returncode or not blob.stdout:
-        print("  meta-data branch has no meta.db - using local meta.db.")
+        print("  season data branch has no meta.db - using local meta.db.")
         return
     tmp = os.path.join(HERE, "meta.db.tmp")
     with open(tmp, "wb") as f:
@@ -132,26 +149,35 @@ def download_data():
     """Hosted mode: fetch the data files through the GitHub API (no git needed).
     A private repo needs DATA_TOKEN: a fine-grained token with read-only 'Contents' access to the repo."""
     token = os.environ.get("DATA_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    ok = True
-    for name, branch in DATA_FILES:
-        # No token: raw.githubusercontent.com (public repo) avoids the API's 60 requests/hour anonymous limit.
+    def read_file(name, branch):
         url = (f"https://api.github.com/repos/{DATA_REPO}/contents/{name}?ref={branch}" if token
                else f"https://raw.githubusercontent.com/{DATA_REPO}/{branch}/{name}")
-        req = urllib.request.Request(
-            url, headers={"Accept": "application/vnd.github.raw", "User-Agent": "true-igl",
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github.raw", "User-Agent": "true-igl",
                           **({"Authorization": f"Bearer {token}"} if token else {})})
+        with urllib.request.urlopen(req, timeout=60) as response:
+            return response.read()
+
+    ok = True
+    for name, branch in DATA_FILES:
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
-        except (urllib.error.URLError, OSError) as e:
-            print(f"  couldn't download {name} from {DATA_REPO}@{branch}: {e}"
-                  + ("" if token else " (private repo? set DATA_TOKEN)"))
+            if name == "meta.db":
+                try:
+                    manifest = json.loads(read_file("meta-archive/manifest.json", branch))
+                except urllib.error.HTTPError as e:
+                    if e.code != 404:
+                        raise
+                else:
+                    install_meta_archive(manifest, lambda part: read_file("meta-archive/" + part, branch),
+                                         os.path.join(HERE, name))
+                    continue
+            data = read_file(name, branch)
+            tmp = os.path.join(HERE, name + ".tmp")
+            with open(tmp, "wb") as f:
+                f.write(data)
+            os.replace(tmp, os.path.join(HERE, name))
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"  couldn't download {name} from {DATA_REPO}@{branch}: {e}")
             ok = False
-            continue
-        tmp = os.path.join(HERE, name + ".tmp")
-        with open(tmp, "wb") as f:
-            f.write(data)
-        os.replace(tmp, os.path.join(HERE, name))
     return ok
 
 
