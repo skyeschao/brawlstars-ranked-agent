@@ -60,6 +60,14 @@ THREATS = [
     ("thrower", "anti_thrower", "thrower counter"),
 ]
 
+
+def enemy_answers_last(team_is_first, n_done):
+    """True when all our remaining picks come before the enemy's next one: they see our comp and we can't respond."""
+    side = "first" if team_is_first else "second"
+    ours = [i for i in range(n_done, 6) if PICK_ORDER[i] == side]
+    theirs = [i for i in range(n_done, 6) if PICK_ORDER[i] != side]
+    return bool(ours and theirs) and min(theirs) > max(ours)
+
 TIER_BONUS = {"S": 0.025, "A": 0.012, "B": 0.0, "C": -0.012, "D": -0.025}
 PAIR_DELTA = {"high": 0.04, "med": 0.03, "low": 0.02}
 BALANCE_ADJ = {"nerf": -0.01, "buff": 0.006}
@@ -96,7 +104,7 @@ class Meta:
         self.my_tag = my_tag
         self.min_rank = min_rank
         self.min_power = min_power
-        self.spotlight_name = (spotlight or "").upper()
+        self.spotlight_setting = (spotlight or "").upper()
         self.reload()
 
     # ---------- loading ----------
@@ -149,11 +157,15 @@ class Meta:
         self.my = defaultdict(lambda: [0, 0.0])
         self.my_games = []
         self.roster = {}
+        self.player_name = None
         if os.path.exists(self.my_db):
             db = sqlite3.connect(self.my_db)
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='roster'").fetchone():
                 self.roster = {b.upper(): p or 0 for b, p in db.execute(
                     "SELECT brawler, power FROM roster WHERE player_tag=?", (self.my_tag,))}
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='players'").fetchone():
+                row = db.execute("SELECT name FROM players WHERE player_tag=?", (self.my_tag,)).fetchone()
+                self.player_name = row[0] if row else None
             for mode, map_, brawler, result, raw in db.execute(
                 "SELECT mode, map, brawler, result, raw FROM battles WHERE type='soloRanked' AND player_tag=?",
                 (self.my_tag,),
@@ -166,6 +178,10 @@ class Meta:
                 self.my_games.append({"brawler": b, "mode": mode, "map": map_, "score": score,
                                       "enemies": self._enemies(raw)})
             db.close()
+        self.spotlight_name = self.spotlight_setting
+        if self.spotlight_name == "AUTO":  # the account's most-played Ranked brawler
+            played = Counter(g["brawler"] for g in self.my_games).most_common(1)
+            self.spotlight_name = played[0][0] if played else ""
         self._cache = {}
 
     def _enemies(self, raw):
@@ -302,7 +318,7 @@ class Meta:
 
     # ---------- team analysis ----------
 
-    def analyze(self, team, enemy, mode, pool=(), enemy_left=0):
+    def analyze(self, team, enemy, mode, pool=(), enemy_left=0, last_word=False):
         have = Counter(t for x in team for t in self.tags(x))
         enemy_have = Counter(t for x in enemy for t in self.tags(x))
         issues = []
@@ -317,9 +333,11 @@ class Meta:
                 issues.append({"kind": "threat", "tag": answer, "text": f"No {label} vs {who}"})
             elif enemy_left and team:
                 open_ = [pretty(y) for y in pool if threat in self.tags(y)][:3]
-                if len(open_) >= 2:
-                    issues.append({"kind": "risk", "tag": answer,
-                                   "text": f"Weak to {TAG_LABELS[threat]} — {', '.join(open_)} still available"})
+                if len(open_) >= 2 or (last_word and open_):
+                    text = (f"They pick last — expect {TAG_LABELS[threat]} ({', '.join(open_)}). Cover it now"
+                            if last_word else
+                            f"Weak to {TAG_LABELS[threat]} — {', '.join(open_)} still available (answer it if they pick one)")
+                    issues.append({"kind": "risk", "tag": answer, "text": text})
         return {
             "roles": {pretty(x): sorted(TAG_LABELS.get(t, t) for t in self.tags(x)) for x in team},
             "issues": issues,
@@ -340,7 +358,7 @@ class Meta:
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
 
-    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True):
+    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False):
         mode = self.map_mode.get(map_)
         tags = self.tags(x)
         reasons = []
@@ -386,14 +404,13 @@ class Meta:
                 score += 0.03
                 who = ", ".join(pretty(e) for e in enemy if threat in self.tags(e))
                 reasons.append(f"{label} for their {who}")
-            elif enemy_left:
-                # Hedge: they haven't shown this threat yet but strong ones are still open.
-                hits = [y for y in pool if threat in self.tags(y) and y != x]
-                p = 1 - (1 - len(hits) / max(1, len(pool))) ** enemy_left
-                bonus = 0.025 * p
-                score += bonus
-                if bonus >= 0.008:
-                    reasons.append(f"covers {TAG_LABELS[threat]} ({', '.join(pretty(y) for y in hits[:2])} still open)")
+            elif enemy_left and last_word:
+                # They pick after our last pick: expect them to exploit the hole, so cover it now.
+                hits = [y for y in pool if threat in self.tags(y) and y != x][:2]
+                if hits:
+                    score += 0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits)
+                    reasons.append(f"they pick last: covers {TAG_LABELS[threat]} "
+                                   f"({', '.join(pretty(y) for y in hits)} still open)")
         if len(enemy) >= 2:
             for threat, answer, _label in THREATS:
                 if threat in tags and not enemy_tags[answer]:
@@ -430,11 +447,12 @@ class Meta:
         picks_left_team = len(own_slots) - len(team)
         enemy_left = 3 - len(enemy)
         pool = self.likely_pool(map_, unavailable)
+        last_word = enemy_answers_last(team_is_first, len(team) + len(enemy))
         out = []
         for x in self.all_brawlers():
             if x in unavailable or x in exclude:
                 continue
-            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine)
+            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word)
             out.append({"brawler": x, "score": s, "reasons": reasons})
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
@@ -467,8 +485,8 @@ class Meta:
             "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, use_mine=use_mine,
                                        exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False) if len(theirs) < 3 else [],
-            "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs)),
-                         "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours))},
+            "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n)),
+                         "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n))},
             "map_table": self.map_table(map_),
             "spotlight": self.spotlight(map_, ours, theirs, bans, we_first) if self.spotlight_name else None,
         }

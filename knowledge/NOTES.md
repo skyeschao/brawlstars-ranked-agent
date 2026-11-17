@@ -1,6 +1,6 @@
 # Draft knowledge base
 
-The researched knowledge behind the draft assistant (`draft.py`). Everything here is plain JSON or Markdown: edit it, then press **↻ Reload data** in the UI.
+The researched knowledge behind True IGL's draft engine (`draft.py`). Everything here is plain JSON or Markdown: edit it, then press **↻ Reload data** in the UI.
 
 **Researched:** Nov 16 2026, Season 50. Season 51 starts around Nov 19, so refresh this after the first balance patch (see below).
 
@@ -87,7 +87,7 @@ Notes:
   - Bounty: long range.
   - Knockout: long range and thrower pressure.
   - Hot Zone: control and a brawler that can sit in the zone.
-- Cover dive early if strong divers are still open. The engine shows this as an italic risk warning and gives "covers …" bonuses.
+- Cover dive with your last picks if the enemy picks after you (pick 6) and strong divers are still open. The engine shows this as an italic "They pick last" warning and gives "they pick last: covers …" bonuses. If you still pick after them, wait and counter the diver once they show it.
 - Class loops:
   - Assassins beat marksmen.
   - Marksmen beat tanks.

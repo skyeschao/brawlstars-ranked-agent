@@ -1,4 +1,4 @@
-# 🏆 Brawl Stars Ranked Report — `#G0229CR0`
+# 🏆 Brawl Stars Ranked Report — the nuke (`#G0229CR0`)
 
 | Battles | Record (W-L-D) | Win rate | Latest battle |
 |:-:|:-:|:-:|:-:|

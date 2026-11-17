@@ -1,11 +1,11 @@
-"""`ready up`: start the draft assistant from any terminal.
+"""`ready up`: start True IGL from any terminal.
 
 One-time install (adds a `ready` command, then open a new terminal):
     Mac:      python3 ready.py install
     Windows:  python ready.py install
 
 Then, from anywhere:
-    ready up                   start the draft assistant (pulls the latest data, opens the browser)
+    ready up                   start True IGL (pulls the latest data, opens the browser)
     ready up --no-pull         any app.py option works (--min-rank 19, --spotlight EDGAR, --port 9000, ...)
     ready uninstall            remove the `ready` command
 """

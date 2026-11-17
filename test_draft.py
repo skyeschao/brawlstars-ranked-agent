@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from draft import Meta
+from draft import Meta, enemy_answers_last
 from meta_collect import open_meta
 
 ROLES = {
@@ -62,14 +62,42 @@ class DraftTest(unittest.TestCase):
         picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", [], ["TANKY"], [], False, limit=20)}
         self.assertTrue(any("test reason" in r for r in picks["PLAIN"]["reasons"]))
 
-    def test_hedges_against_open_dive_threat(self):
+    def test_covers_open_threat_only_when_they_pick_last(self):
+        self.assertEqual([enemy_answers_last(True, n) for n in (0, 3, 4)], [False, True, True])
+        self.assertEqual([enemy_answers_last(False, n) for n in (1, 5)], [False, False])
+        # We pick 4+5 and they still have pick 6: expect the dive and cover it now.
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN"], ["F1", "F2"], [], True, limit=20)}
+        self.assertGreater(picks["GUARD"]["score"], picks["BLANK"]["score"] + 0.02)
+        self.assertTrue(any(r.startswith("they pick last: covers assassin/dive") for r in picks["GUARD"]["reasons"]))
+        r = self.m.draft("Safe Zone", ["PLAIN"], ["F1", "F2"], [], we_first=True)
+        self.assertIn("They pick last", " ".join(i["text"] for i in r["analysis"]["us"]["issues"]))
+        # We still pick after them: no hedge yet, just a warning that we can answer later.
         picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN"], [], [], True, limit=20)}
-        self.assertGreater(picks["GUARD"]["score"], picks["BLANK"]["score"])
-        self.assertTrue(any(r.startswith("covers assassin/dive") for r in picks["GUARD"]["reasons"]))
+        self.assertFalse(any("covers" in r for r in picks["GUARD"]["reasons"]))
         r = self.m.draft("Safe Zone", ["PLAIN"], [], [], we_first=True)
-        self.assertIn("risk", [i["kind"] for i in r["analysis"]["us"]["issues"]])
+        self.assertIn("answer it if they pick one", " ".join(i["text"] for i in r["analysis"]["us"]["issues"]))
         r = self.m.draft("Safe Zone", ["PLAIN", "GUARD"], ["F1", "F2"], [], we_first=True)
-        self.assertNotIn("risk", [i["kind"] for i in r["analysis"]["us"]["issues"]])
+        self.assertNotIn("anti_dive", [i["tag"] for i in r["analysis"]["us"]["issues"] if i["kind"] == "risk"])
+
+    def test_last_pick_watches_tank_dive_and_thrower(self):
+        db = sqlite3.connect(self.m.meta_db)
+        for i in range(20):  # neutral battles so a thrower is in the map pool
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (f"t{i}", "t", "heist", "Safe Zone", "LOBBER", "F1", "F2",
+                        "F3", "F4", "PLAIN", "", "", "a" if i % 2 else "b", 20))
+        db.commit(); db.close()
+        roles = dict(ROLES, LOBBER={"class": "Artillery", "tags": ["thrower"]},
+                     WALLBREAK={"class": "Damage Dealer", "tags": ["anti_tank", "anti_dive", "anti_thrower"]})
+        with open(self.m.roles_path, "w") as f:
+            json.dump(roles, f)
+        self.m.reload()
+        r = self.m.draft("Safe Zone", ["PLAIN"], ["F1", "F2"], [], we_first=True)
+        risks = {i["tag"] for i in r["analysis"]["us"]["issues"] if i["kind"] == "risk" and "They pick last" in i["text"]}
+        self.assertEqual(risks, {"anti_tank", "anti_dive", "anti_thrower"})
+        picks = {p["brawler"]: p for p in self.m.suggest_picks("Safe Zone", ["PLAIN"], ["F1", "F2"], [], True, limit=30)}
+        covers = [r for r in picks["WALLBREAK"]["reasons"] if r.startswith("they pick last: covers")]
+        self.assertEqual(len(covers), 3)
+        self.assertGreater(picks["WALLBREAK"]["score"], picks["GUARD"]["score"])
 
     def test_spotlight_never_suggested_but_reported(self):
         my_db = os.path.join(self.tmp.name, "mine.db")
@@ -89,6 +117,9 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(sp["vs"][0]["you"], {"games": 2, "wins": 2, "losses": 0, "draws": 0})
         self.assertIsNotNone(sp["fit"])
         self.assertEqual(m.draft("Safe Zone", [], ["PLAIN"], [], we_first=False)["spotlight"]["status"], "theirs")
+        auto = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
+                    knowledge_dir=self.tmp.name, spotlight="auto")
+        self.assertEqual(auto.spotlight_name, "PLAIN")  # most played
 
     def test_only_playable_brawlers_suggested_for_us(self):
         from bs_ranked import open_db, sync_roster

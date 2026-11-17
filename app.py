@@ -1,4 +1,4 @@
-"""Local Ranked draft assistant UI.
+"""True IGL: local Ranked draft UI.
 
     python3 app.py            # git pull latest data, start http://127.0.0.1:8765 and open the browser
     python3 app.py --no-pull  # skip git pull
@@ -9,51 +9,59 @@ import json
 import os
 import subprocess
 import threading
+import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from bs_ranked import ICON_CDN, MODE_ICON_IDS, pretty_mode
-from draft import HERE, MIN_POWER, PICK_ORDER, SPOTLIGHT, TAG_LABELS, Meta, pretty
+from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, pretty_mode
+from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 
-META = None
+METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
 
 
-def brawler_icon(name):
-    bid = META.brawler_ids.get(name)
+def meta_for(tag):
+    return METAS.get((tag or "").upper()) or next(iter(METAS.values()))
+
+
+def brawler_icon(m, name):
+    bid = m.brawler_ids.get(name)
     return f"{ICON_CDN}/brawlers/borderless/{bid}.png" if bid else None
 
 
-def meta_payload():
+def meta_payload(tag=None):
+    m = meta_for(tag)
     maps = [
-        dict(m, mode_name=pretty_mode(m["mode"]),
-             icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[m['mode']]}.png" if m["mode"] in MODE_ICON_IDS else None)
-        for m in META.maps()
+        dict(mp, mode_name=pretty_mode(mp["mode"]),
+             icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[mp['mode']]}.png" if mp["mode"] in MODE_ICON_IDS else None)
+        for mp in m.maps()
     ]
     brawlers = [
-        {"name": b, "label": pretty(b), "icon": brawler_icon(b),
-         "class": META.roles.get(b, {}).get("class", "?"),
-         "tags": [TAG_LABELS.get(t, t) for t in META.roles.get(b, {}).get("tags", [])]}
-        for b in META.all_brawlers()
+        {"name": b, "label": pretty(b), "icon": brawler_icon(m, b),
+         "class": m.roles.get(b, {}).get("class", "?"),
+         "tags": [TAG_LABELS.get(t, t) for t in m.roles.get(b, {}).get("tags", [])]}
+        for b in m.all_brawlers()
     ]
-    x = META.spotlight_name
-    spotlight = {"brawler": x, "label": pretty(x), "icon": brawler_icon(x),
-                 "record": META.record([g for g in META.my_games if g["brawler"] == x])} if x else None
-    playable = len(META.all_brawlers()) - len(META.unplayable()) if META.roster else None
-    return {"maps": maps, "brawlers": brawlers, "battles": META.battles, "min_rank": META.min_rank,
-            "pick_order": PICK_ORDER, "spotlight": spotlight, "playable": playable, "min_power": META.min_power}
+    x = m.spotlight_name
+    spotlight = {"brawler": x, "label": pretty(x), "icon": brawler_icon(m, x),
+                 "record": m.record([g for g in m.my_games if g["brawler"] == x])} if x else None
+    playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
+    return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
+            "pick_order": PICK_ORDER, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
+            "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
-    r = META.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
-                   bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)))
+    m = meta_for(req.get("account"))
+    r = m.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
+                bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)))
     sp = r["spotlight"]
     rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
     for key in ("bans", "ours", "theirs", "map_table"):
         rows += r[key]
     for row in rows:
         row["label"] = pretty(row["brawler"])
-        row["icon"] = brawler_icon(row["brawler"])
+        row["icon"] = brawler_icon(m, row["brawler"])
     return r
 
 
@@ -71,12 +79,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path in ("/", "/index.html"):
             with open(os.path.join(HERE, "web", "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
-        if self.path == "/api/meta":
+        if url.path == "/api/meta":
+            tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
             with LOCK:
-                return self.send(200, meta_payload())
+                return self.send(200, meta_payload(tag))
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -88,8 +98,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/draft":
                 return self.send(200, draft_payload(req))
             if self.path == "/api/reload":
-                META.reload()
-                return self.send(200, {"battles": META.battles})
+                for m in METAS.values():
+                    m.reload()
+                return self.send(200, {"battles": meta_for(None).battles})
         self.send(404, {"error": "not found"})
 
 
@@ -109,13 +120,13 @@ def fetch_meta_db():
 
 
 def main():
-    global META
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--min-rank", type=int, default=16, help="only use meta battles at/above this rank tier (16 = Legendary I)")
     ap.add_argument("--no-pull", action="store_true", help="don't git pull the latest data first")
     ap.add_argument("--no-browser", action="store_true")
-    ap.add_argument("--spotlight", default=SPOTLIGHT, help="your main: never suggested, gets its own panel instead ('' to disable)")
+    ap.add_argument("--spotlight", help="override every account's main from accounts.json "
+                                        "(never suggested, gets its own panel; 'auto' = most played, '' = none)")
     ap.add_argument("--min-power", type=int, default=MIN_POWER,
                     help="only suggest your brawlers at this power level or higher (0 = suggest everything)")
     args = ap.parse_args()
@@ -126,9 +137,15 @@ def main():
             print("  git pull failed - using local battles.db.")
         fetch_meta_db()
 
-    META = Meta(min_rank=args.min_rank, spotlight=args.spotlight, min_power=args.min_power)
+    # accounts.json is read after the pull so a newly added account shows up right away.
+    for a in load_accounts():
+        spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "auto")
+        m = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
+        METAS[a["tag"]] = m
+        print(f"  {m.player_name or a['tag']}: main {pretty(m.spotlight_name) or '-'}, "
+              f"{len(m.my_games)} Ranked games, {len(m.all_brawlers()) - len(m.unplayable())} playable brawlers")
     url = f"http://127.0.0.1:{args.port}"
-    print(f"{META.battles} meta battles loaded (rank {args.min_rank}+). Draft assistant: {url}  (Ctrl+C to stop)")
+    print(f"{meta_for(None).battles} meta battles loaded (rank {args.min_rank}+). True IGL: {url}  (Ctrl+C to stop)")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     if not args.no_browser:
         threading.Timer(0.5, webbrowser.open, [url]).start()

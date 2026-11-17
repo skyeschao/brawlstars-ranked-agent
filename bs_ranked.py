@@ -11,7 +11,8 @@ Usage:
     python bs_ranked.py report --format markdown --out REPORT.md
 
 Battles are keyed by (player tag, battle timestamp), so re-syncing never adds duplicates.
-`sync` also stores your brawler roster and power levels (table `roster`) for the draft assistant.
+`sync` also stores each account's brawler roster and power levels (table `roster`) for True IGL.
+Accounts come from accounts.json (`--tag` picks one); each account's data is kept separate by tag.
 """
 
 import argparse
@@ -29,7 +30,24 @@ from datetime import datetime
 # Set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1 when running from changing IPs (e.g. GitHub Actions).
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
 DEFAULT_TAG = "#G0229CR0"
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "battles.db")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(HERE, "battles.db")
+ACCOUNTS_PATH = os.path.join(HERE, "accounts.json")
+
+
+def load_accounts(path=ACCOUNTS_PATH):
+    """Accounts to sync / show in the UI's account selector (accounts.json)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            accounts = json.load(f).get("accounts", [])
+    except FileNotFoundError:
+        accounts = []
+    return [dict(a, tag=norm_tag(a["tag"])) for a in accounts if a.get("tag")] or [{"tag": DEFAULT_TAG}]
+
+
+def player_name(db, tag):
+    row = db.execute("SELECT name FROM players WHERE player_tag=?", (tag,)).fetchone()
+    return row[0] if row else None
 
 
 def norm_tag(tag):
@@ -67,11 +85,15 @@ def open_db(path=DB_PATH):
             player_tag TEXT, brawler TEXT, id INTEGER, power INTEGER, rank INTEGER, trophies INTEGER,
             PRIMARY KEY (player_tag, brawler))"""
     )
+    db.execute("CREATE TABLE IF NOT EXISTS players (player_tag TEXT PRIMARY KEY, name TEXT)")
     return db
 
 
 def sync_roster(db, tag, player):
-    """Store the brawlers you own and their power levels (the draft assistant only suggests playable ones)."""
+    """Store the brawlers you own and their power levels (True IGL only suggests playable ones)."""
+    if player.get("name") and player["name"] != player_name(db, tag):
+        db.execute("INSERT OR REPLACE INTO players VALUES (?,?)", (tag, player["name"]))
+        db.commit()
     new = sorted((b["name"], b.get("id"), b.get("power"), b.get("rank"), b.get("trophies"))
                  for b in player.get("brawlers", []))
     old = sorted(db.execute("SELECT brawler, id, power, rank, trophies FROM roster WHERE player_tag=?", (tag,)))
@@ -80,7 +102,7 @@ def sync_roster(db, tag, player):
         db.executemany("INSERT INTO roster VALUES (?,?,?,?,?,?)", [(tag, *row) for row in new])
         db.commit()
     maxed = sum(1 for row in new if (row[2] or 0) >= 11)
-    print(f"Roster: {len(new)} brawlers owned, {maxed} at power 11.")
+    print(f"Roster for {player.get('name') or tag}: {len(new)} brawlers owned, {maxed} at power 11.")
 
 
 def parse_battle(item, tag):
@@ -256,7 +278,7 @@ def brawler_label(name, ids):
     return text
 
 
-def markdown_report(tag, rows, stats, min_games, scope, ids):
+def markdown_report(tag, rows, stats, min_games, scope, ids, name=None):
     out = []
     w = sum(1 for r in rows if r[4] == "victory")
     l = sum(1 for r in rows if r[4] == "defeat")
@@ -264,7 +286,8 @@ def markdown_report(tag, rows, stats, min_games, scope, ids):
     overall = w / len(rows)
     latest = max(r[5] for r in rows)
 
-    out.append(f"# 🏆 Brawl Stars {scope.title()} Report — `{tag}`")
+    who = f"{html.escape(name)} (`{tag}`)" if name else f"`{tag}`"
+    out.append(f"# 🏆 Brawl Stars {scope.title()} Report — {who}")
     out.append("")
     out.append("| Battles | Record (W-L-D) | Win rate | Latest battle |")
     out.append("|:-:|:-:|:-:|:-:|")
@@ -342,7 +365,7 @@ def report(db, tag, all_modes, min_games, fmt, out_path):
         print(f"{len(rows)} {scope} battles for {tag}")
         text_report(stats, min_games)
         return
-    md = markdown_report(tag, rows, stats, min_games, scope, brawler_ids(db))
+    md = markdown_report(tag, rows, stats, min_games, scope, brawler_ids(db), player_name(db, tag))
     if out_path:
         with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(md)
@@ -354,29 +377,36 @@ def report(db, tag, all_modes, min_games, fmt, out_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["sync", "report"])
-    ap.add_argument("--tag", default=DEFAULT_TAG)
+    ap.add_argument("--tag", help="one player tag (default: every account in accounts.json)")
     ap.add_argument("--all-modes", action="store_true", help="include non-ranked 3v3 battles")
     ap.add_argument("--min-games", type=int, default=1)
     ap.add_argument("--format", choices=["text", "markdown"], default="text", help="report output format")
-    ap.add_argument("--out", help="write the report to this file (UTF-8) instead of stdout")
+    ap.add_argument("--out", help="write the report to this file (UTF-8) instead of stdout; "
+                                  "extra accounts get e.g. REPORT-2LLPU8LLRQ.md next to it")
     ap.add_argument("--from-file", help="sync from a saved battlelog JSON instead of the API")
     args = ap.parse_args()
 
-    tag = norm_tag(args.tag)
+    tags = [norm_tag(args.tag)] if args.tag else [a["tag"] for a in load_accounts()]
     db = open_db()
     if args.command == "sync":
         if args.from_file:
             with open(args.from_file, encoding="utf-8") as f:
-                items = json.load(f)["items"]
-        else:
-            key = os.environ.get("BRAWLSTARS_API_KEY")
-            if not key:
-                sys.exit("Set BRAWLSTARS_API_KEY first (create one at developer.brawlstars.com).")
+                sync(db, tags[0], json.load(f)["items"])
+            return
+        key = os.environ.get("BRAWLSTARS_API_KEY")
+        if not key:
+            sys.exit("Set BRAWLSTARS_API_KEY first (create one at developer.brawlstars.com).")
+        for tag in tags:
             items = fetch_battlelog(tag, key)
             sync_roster(db, tag, fetch_player(tag, key))
-        sync(db, tag, items)
+            sync(db, tag, items)
     else:
-        report(db, tag, args.all_modes, args.min_games, args.format, args.out)
+        for i, tag in enumerate(tags):
+            out = args.out
+            if out and i > 0:
+                root, ext = os.path.splitext(out)
+                out = f"{root}-{tag.lstrip('#')}{ext}"
+            report(db, tag, args.all_modes, args.min_games, args.format, out)
 
 
 if __name__ == "__main__":

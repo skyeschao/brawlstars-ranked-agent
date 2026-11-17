@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ranked Draft Assistant</title>
+<title>True IGL</title>
 <link rel="icon" href="data:,">
 <style>
   :root { --bg:#0f1220; --panel:#181c2f; --panel2:#20253d; --line:#2f3657; --text:#e8ebf7; --muted:#8a91b4; --us:#3d8bff; --them:#ff4d6a; --good:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; }
@@ -23,6 +23,8 @@
   input:disabled { opacity:.5; }
   button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px; white-space:nowrap; }
   button:hover { border-color:#4a5490; }
+  .account { display:flex; align-items:center; gap:6px; }
+  .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
   .hidden { display:none !important; }
 
@@ -97,9 +99,10 @@
 </head>
 <body>
 <header>
-  <h1>🏆 Ranked Draft Assistant</h1>
+  <h1>🏆 True IGL</h1>
   <span class="muted" id="stats">loading…</span>
   <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
+  <label class="account" title="Whose roster, history and main to use">👤 <select id="account"></select></label>
 </header>
 <main>
  <div class="col">
@@ -196,8 +199,13 @@ function onCommit(input, fn) {
   });
 }
 
+let ACCOUNT = localStorage.getItem("account") || "";
 async function loadMeta() {
-  META = await (await fetch("/api/meta")).json();
+  META = await (await fetch("/api/meta?account=" + encodeURIComponent(ACCOUNT))).json();
+  ACCOUNT = META.account;
+  $("account").replaceChildren(...META.accounts.map(a =>
+    el("option", { value: a.tag }, a.name ? `${a.name} (${a.tag})` : a.tag)));
+  $("account").value = ACCOUNT;
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
   $("brawlerList").replaceChildren(...META.brawlers.map(b => el("option", { value: b.label })));
@@ -296,7 +304,7 @@ function render() {
 
 function reasonClass(r) {
   if (/^-|risky|counterable|second |^nerfed/.test(r)) return "neg";
-  if (/^\+|fills|counter for|they have no|^covers|tier in|recommended|^buffed/.test(r)) return "pos";
+  if (/^\+|fills|counter for|they have no|^covers|they pick last|tier in|recommended|^buffed/.test(r)) return "pos";
   return "";
 }
 
@@ -345,7 +353,7 @@ function matchupEl(m) {
 
 function renderSpot(r) {
   const base = META.spotlight;
-  if (!base) return;
+  if (!base) { $("spot").classList.add("hidden"); return; }
   const sp = r?.spotlight, box = $("spot");
   box.classList.remove("hidden");
   const status = sp?.status || "available";
@@ -393,7 +401,7 @@ async function refresh() {
   const ours = state.picks.filter((p, i) => p && sideOf(i) === "us");
   const theirs = state.picks.filter((p, i) => p && sideOf(i) === "them");
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ map: state.map, ours, theirs, bans: state.bans, we_first: weFirst() }) });
+    body: JSON.stringify({ account: ACCOUNT, map: state.map, ours, theirs, bans: state.bans, we_first: weFirst() }) });
   const r = await res.json();
   if (my !== seq) return;
   $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
@@ -416,6 +424,12 @@ $("reset").onclick = () => {
   render(); $("mapInput").focus();
 };
 $("reload").onclick = async () => { await fetch("/api/reload", { method: "POST" }); await loadMeta(); refresh(); };
+$("account").onchange = async e => {
+  ACCOUNT = e.target.value;
+  localStorage.setItem("account", ACCOUNT);
+  await loadMeta();
+  refresh();
+};
 loadMeta().then(() => $("mapInput").focus());
 </script>
 </body>

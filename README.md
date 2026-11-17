@@ -1,14 +1,24 @@
 # Brawl Stars Ranked agent
 
-Tracks your Ranked games, keeps a live high-rank meta database, and gives you a local **draft assistant** UI to help you climb to Masters.
+Tracks your Ranked games, keeps a live high-rank meta database, and gives you **True IGL**, a local draft UI to help you climb to Masters.
 
 | Piece | What it does | Runs |
 |---|---|---|
-| `bs_ranked.py` + **Sync battle log** workflow | Saves your Ranked battles to `battles.db` and rebuilds [`REPORT.md`](REPORT.md) (win rates by map and by brawler) | GitHub Actions, hourly |
+| `bs_ranked.py` + **Sync battle log** workflow | Saves each account's Ranked battles and roster to `battles.db` and rebuilds [`REPORT.md`](REPORT.md) (win rates by map and by brawler) | GitHub Actions, hourly |
 | `meta_collect.py` + **Collect meta** workflow | Crawls Legendary+ (rank 16+) players' battle logs. Stores picks, bans and results from the last 14 days in `meta.db` on the `meta-data` branch | GitHub Actions, every 6 h |
-| `app.py` + `draft.py` + [`knowledge/`](knowledge/NOTES.md) | Local draft assistant: pick suggestions from this season's meta, counters, and team holes | Your Mac |
+| `app.py` + `draft.py` + [`knowledge/`](knowledge/NOTES.md) | Local draft UI (True IGL): pick suggestions from this season's meta, counters, and team holes | Your Mac |
 
-## Draft assistant on your Mac (or Windows)
+See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
+
+## Accounts
+
+[`accounts.json`](accounts.json) lists the accounts: currently **the nuke** (`#G0229CR0`, main Fang) and **bipedalseal** (`#2LLPU8LLRQ`, main = most-played Ranked brawler).
+
+- Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account, [`REPORT-2LLPU8LLRQ.md`](REPORT-2LLPU8LLRQ.md) for the second.
+- The **👤 selector** at the top right of True IGL switches whose roster, history and main are used. Your choice is remembered.
+- To add an account, add `{"tag": "#TAG", "spotlight": "auto"}` and push. `spotlight` is a brawler name, `"auto"`, or `""` for no panel.
+
+## True IGL (draft UI) on your Mac (or Windows)
 
 One-time setup (macOS already has `git` and `python3`; if not, run `xcode-select --install`. On Windows, install Python from python.org and use `python` instead of `python3`):
 
@@ -38,14 +48,14 @@ Using it during a draft:
 4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
 5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
    - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
-   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could, like "Weak to assassin/dive — Edgar, Nori still available".
-6. The **⭐ Fang panel** on the right is for your main. Fang is never put in the three suggestion boxes; the panel shows instead:
+   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis). Cover it now".
+6. The **⭐ main panel** on the right (Fang for the nuke) is for the selected account's main. That brawler is never put in the three suggestion boxes; the panel shows instead:
    - your Ranked record on him overall, in this mode and on this map;
    - his draft score right now and where he would rank among all picks;
    - **vs their picks**: your own record against each enemy brawler, plus the high-rank matchup edge;
    - his counters that are still available.
 
-   Use `ready up --spotlight EDGAR` to spotlight a different brawler, or `--spotlight ""` to turn the panel off.
+   Mains are set per account in `accounts.json`. `ready up --spotlight EDGAR` overrides them for one session, and `--spotlight ""` turns the panel off.
 
 Options: `ready up --min-rank 19` uses Masters+ games only, `--min-power 0` also suggests brawlers you haven't maxed, `--no-pull` stays offline, `--port 9000` changes the port.
 
@@ -74,7 +84,8 @@ The score is roughly the brawler's expected win rate, adjusted for the draft:
    - Hot Zone: control and tank.
 4. **Vulnerabilities.**
    - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
-   - Before they pick a threat, it also **hedges**: if strong divers are still available and we have no anti-dive, anti-dive picks get a bonus ("covers assassin/dive (Edgar, Nori still open)").
+   - **If the enemy picks after our last pick** (we're first pick and on picks 4–5, so they have pick 6), expect them to exploit any hole. Picks that cover an open threat get a bonus ("they pick last: covers assassin/dive (Edgar, Mortis still open)").
+   - If we still pick after them, there's no hedge. We counter the threat once they actually show it.
 5. **Blind-pick risk.**
    - Throwers and assassins are penalized while the enemy still has picks to counter them.
    - So is anything the best remaining brawlers counter hard.
@@ -84,7 +95,7 @@ Edit anything in `knowledge/` and press **Reload data**. [`knowledge/NOTES.md`](
 
 ## Report and data
 
-- `python3 bs_ranked.py report` prints your stats in the terminal. `REPORT.md` is the same data rendered for GitHub.
+- `python3 bs_ranked.py report` prints every account's stats in the terminal (`--tag "#TAG"` for one). `REPORT*.md` is the same data rendered for GitHub.
 - The repo secret `BRAWLSTARS_API_KEY` must be a developer.brawlstars.com key allowlisted for **45.79.218.79** (the RoyaleAPI proxy).
 - Both workflows can be started manually from the **Actions** tab.
 
