@@ -134,6 +134,12 @@ class Meta:
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
         self.map_info = {k: v for k, v in maps.items() if not k.startswith("_")}
 
+        season_path = os.path.join(self.knowledge_dir, "ranked_season.json")
+        self.season = _load_json(season_path, None)
+        if self.season:
+            self.map_info = {name: dict(self.map_info.get(name, {}), mode=mode)
+                             for name, mode in self.season["maps"].items()}
+
         self.g = Counter(); self.w = Counter()
         self.g_mode = Counter(); self.w_mode = Counter()
         self.g_map = Counter(); self.w_map = Counter()
@@ -149,10 +155,22 @@ class Meta:
         if os.path.exists(self.meta_db):
             db = sqlite3.connect(self.meta_db)
             self.brawler_ids = dict(db.execute("SELECT name, id FROM brawlers"))
-            rows = db.execute(
-                "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner FROM battles WHERE avg_rank >= ?",
-                (self.min_rank,),
-            ).fetchall()
+            if self.season:
+                has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
+                rows = db.execute(
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner "
+                    "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
+                    "WHERE e.season=? AND e.min_rank>=? AND e.max_rank<=? "
+                    "AND battle_time>=? AND battle_time<?",
+                    (self.season["id"], max(self.min_rank, self.season["min_rank"]),
+                     self.season["max_rank"], self.season["start"], self.season["end"]),
+                ).fetchall() if has_evidence else []
+                rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
+            else:
+                rows = db.execute(
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner FROM battles WHERE avg_rank >= ?",
+                    (self.min_rank,),
+                ).fetchall()
             db.close()
             for mode, map_, a1, a2, a3, b1, b2, b3, ab, bb, winner in rows:
                 self._add(mode, map_, [a1, a2, a3], [b1, b2, b3], ab, bb, winner)

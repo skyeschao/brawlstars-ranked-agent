@@ -1,4 +1,5 @@
 import copy
+import gzip
 import sqlite3
 import json
 import tempfile
@@ -53,6 +54,8 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(row['winner'], opponent['winner'])
         self.assertEqual(store(db, opponent, self.season), 0)
         self.assertEqual(db.execute('SELECT COUNT(*) FROM battle_evidence').fetchone()[0], 1)
+        evidence = db.execute('SELECT raw FROM battle_evidence').fetchone()[0]
+        self.assertEqual(json.loads(gzip.decompress(evidence))['battleTime'], self.item['battleTime'])
         db.close()
 
     def test_parallel_crawl_keeps_dedup_and_strict_filters(self):
@@ -66,6 +69,25 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(db.execute('SELECT COUNT(*) FROM battle_evidence').fetchone()[0], 1)
         db.close()
 
+    def test_recommendations_use_only_verified_season_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "ranked_season.json").write_text(json.dumps(self.season))
+            db = open_meta(str(root / "meta.db"))
+            verified = self.row()
+            store(db, verified, self.season)
+            legacy = dict(verified, id="legacy")
+            store(db, legacy)
+            old = dict(verified, id="old-season", battle_time="20260901T000000.000Z")
+            store(db, old, dict(self.season, id="older"))
+            db.commit(); db.close()
+            meta = Meta(meta_db=str(root / "meta.db"), my_db=str(root / "none.db"),
+                        knowledge_dir=temp, roles_path=str(root / "roles.json"))
+            self.assertEqual(meta.battles, 1)
+            self.assertEqual({m["name"] for m in meta.maps()}, set(self.season["maps"]))
+            db = sqlite3.connect(root / "meta.db")
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM battles").fetchone()[0], 3)
+            db.close()
 
 
 if __name__ == '__main__':

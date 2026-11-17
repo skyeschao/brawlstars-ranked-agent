@@ -9,7 +9,8 @@ Matches come from Supercell's battle-log API via the existing RoyaleAPI proxy.
 The same timestamp plus the sorted six player tags is one match regardless of
 whose log supplied it. `INSERT OR IGNORE` prevents duplicate inserts. The new
 `battle_evidence` table retains the source, raw record, season, and observed rank
-bounds. Existing rows without this evidence remain stored but do not contribute
+bounds. Raw evidence is gzip-compressed JSON (`gzip.decompress(raw)`); older
+text evidence is compressed on the next collection run. Existing rows without this evidence remain stored but do not contribute
 to season recommendations until independently verified from a raw API record.
 No rolling age deletion runs; old seasons remain archived and are excluded by
 season ID/date/map filters. App data fetches use the configured season branch.

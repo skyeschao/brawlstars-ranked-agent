@@ -20,12 +20,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, pretty_mode
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
+from meta_collect import load_season
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
 # (file, branch) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on meta-data (every 6 h).
-DATA_FILES = (("battles.db", "main"), ("meta.db", "meta-data"))
+DATA_FILES = (("battles.db", "main"), ("meta.db", load_season()["data_branch"]))
 
 
 def meta_for(tag):
@@ -115,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def fetch_meta_db():
     """meta.db is published to the single-commit 'meta-data' branch by the Collect meta workflow."""
-    if subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", "meta-data"]).returncode:
+    if subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", load_season()["data_branch"]]).returncode:
         print("  couldn't fetch meta-data branch - using local meta.db.")
         return
     blob = subprocess.run(["git", "-C", HERE, "show", "FETCH_HEAD:meta.db"], capture_output=True)

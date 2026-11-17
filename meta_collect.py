@@ -254,7 +254,7 @@ def main():
     print(f"Crawled {crawled} players ({api.calls} API calls): {new} new battles, "
           f"{local_new} imported locally, {total} stored (history retained).")
     verified = db.execute("SELECT COUNT(*) FROM battle_evidence WHERE season=?", (season["id"],)).fetchone()[0]
-    print(f"Verified {season['id']} Legendary/Masters matches: {verified}")
+    print(f"Verified {season['id']} Legendary/Masters/Pro matches: {verified}")
     db.close()
 
 
