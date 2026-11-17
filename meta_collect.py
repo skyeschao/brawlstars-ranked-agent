@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import gzip
 import json
 import os
 import sqlite3
@@ -51,6 +52,11 @@ def open_meta(path=META_DB):
         CREATE TABLE IF NOT EXISTS brawlers (name TEXT PRIMARY KEY, id INTEGER);
         """
     )
+    # SQLite accepts BLOBs in this column even in an older TEXT-declared schema.
+    # Compress raw evidence to keep season archives below GitHub's file-size limit.
+    db.create_function("gzip_record", 1, lambda raw: gzip.compress(raw.encode(), mtime=0))
+    db.execute("UPDATE battle_evidence SET raw=gzip_record(raw) WHERE typeof(raw)='text'")
+    db.commit()
     return db
 
 
@@ -144,7 +150,7 @@ def store(db, row, season=None):
     if season:
         ranks = [rank for _, rank in row["players"]]
         db.execute("INSERT OR IGNORE INTO battle_evidence VALUES (?,?,?,?,?,?)",
-                   (row["id"], season["id"], min(ranks), max(ranks), "supercell-battlelog", row["raw"]))
+                   (row["id"], season["id"], min(ranks), max(ranks), "supercell-battlelog", gzip.compress(row["raw"].encode(), mtime=0)))
     return cur.rowcount
 
 
