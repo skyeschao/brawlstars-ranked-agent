@@ -6,118 +6,120 @@
 <title>Ranked Draft Assistant</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { --bg:#0f1220; --panel:#181c2f; --panel2:#20253d; --text:#e8ebf7; --muted:#8a91b4; --us:#3d8bff; --them:#ff4d6a; --good:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; }
+  :root { --bg:#0f1220; --panel:#181c2f; --panel2:#20253d; --line:#2f3657; --text:#e8ebf7; --muted:#8a91b4; --us:#3d8bff; --them:#ff4d6a; --good:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; gap:16px; padding:14px 22px; background:var(--panel); border-bottom:1px solid #2a3050; position:sticky; top:0; z-index:5; }
+  header { display:flex; align-items:center; gap:16px; padding:12px 22px; background:var(--panel); border-bottom:1px solid #2a3050; }
   header h1 { font-size:18px; margin:0; }
   header .muted { margin-left:auto; }
   .muted { color:var(--muted); font-size:12px; }
-  main { padding:18px 22px; display:grid; gap:16px; max-width:1400px; margin:0 auto; }
-  section { background:var(--panel); border-radius:12px; padding:14px 16px; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; }
-  input[type=text] { background:var(--panel2); border:1px solid #2f3657; color:var(--text); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; }
-  button { background:var(--panel2); color:var(--text); border:1px solid #2f3657; border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  main { padding:18px 22px; display:grid; gap:16px; max-width:1200px; margin:0 auto; }
+  section { background:var(--panel); border-radius:12px; padding:16px; }
+  label.lbl { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+  input[type=text] { background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font-size:15px; width:100%; outline:none; }
+  input[type=text]:focus { border-color:var(--us); }
+  input:disabled { opacity:.5; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px; white-space:nowrap; }
   button:hover { border-color:#4a5490; }
-  button.on { background:#2b3a6b; border-color:var(--us); }
-  img.ic { width:28px; height:28px; object-fit:contain; vertical-align:middle; }
-  img.sm { width:20px; height:20px; object-fit:contain; vertical-align:middle; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
+  .hidden { display:none !important; }
 
-  /* map picker */
-  .modes { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:10px; margin-top:10px; }
-  .mode h3 { margin:0 0 6px; font-size:13px; display:flex; gap:6px; align-items:center; }
-  .map { display:flex; justify-content:space-between; padding:5px 8px; border-radius:6px; cursor:pointer; color:var(--text); }
-  .map:hover { background:var(--panel2); }
-  .map.sel { background:#2b3a6b; outline:1px solid var(--us); }
-  .map .muted { font-size:11px; }
-  #mapChosen { font-size:16px; font-weight:600; display:flex; gap:8px; align-items:center; }
+  /* top row: map + my pick number + bans */
+  .top { display:grid; grid-template-columns:minmax(240px, 1.2fr) auto minmax(240px, 1fr); gap:20px; align-items:start; }
+  .withicon { display:flex; align-items:center; gap:8px; }
+  .withicon img { width:32px; height:32px; object-fit:contain; }
+  .turns { display:flex; gap:6px; }
+  .turns button { width:42px; height:42px; font-size:16px; font-weight:600; padding:0; }
+  .turns button.on { background:var(--us); border-color:var(--us); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chip { display:flex; align-items:center; gap:4px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:2px 8px 2px 3px; font-size:12px; cursor:pointer; text-decoration:line-through; color:var(--muted); }
+  .chip img { width:20px; height:20px; object-fit:contain; }
 
-  /* draft board */
-  .board { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .team h3 { margin:0 0 8px; font-size:14px; }
+  /* the six draft boxes */
+  .board { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .team h3 { margin:0 0 10px; font-size:15px; }
   .team.us h3 { color:var(--us); } .team.them h3 { color:var(--them); }
-  .slot { display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid #2f3657; border-radius:10px; padding:6px 8px; margin-bottom:6px; }
-  .slot .num { width:60px; font-size:11px; color:var(--muted); flex-shrink:0; }
-  .slot img { width:30px; height:30px; object-fit:contain; }
-  .slot input { border:none; background:transparent; padding:4px; }
-  .slot .x { border:none; background:none; color:var(--muted); padding:2px 6px; }
-  .slot.next { border-color:var(--warn); box-shadow:0 0 0 1px var(--warn) inset; }
+  .slot { display:flex; align-items:center; gap:12px; height:68px; background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:10px; transition:border-color .15s, box-shadow .15s; }
+  .slot .num { width:54px; font-size:12px; color:var(--muted); flex-shrink:0; }
+  .slot .num b { display:block; font-size:11px; color:var(--warn); }
+  .slot img { width:48px; height:48px; object-fit:contain; }
+  .slot .name { font-size:17px; font-weight:600; }
+  .slot .empty { color:var(--muted); font-style:italic; }
+  .slot.filled { cursor:pointer; }
   .us .slot.filled { border-color:#2d5aa8; } .them .slot.filled { border-color:#a83a4d; }
-  .bans { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; }
-  .bans .slot { margin:0; }
-  .bans .slot.them { border-style:dashed; }
-  .slot input { flex:1; min-width:0; }
-
-  /* suggestions */
-  .grid3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
-  .sug { display:flex; gap:10px; padding:8px; border-radius:8px; cursor:pointer; }
-  .sug:hover { background:var(--panel2); }
-  .sug .score { margin-left:auto; font-weight:600; white-space:nowrap; }
-  .sug .name { font-weight:600; }
-  .reasons { font-size:12px; color:var(--muted); }
-  .reasons span { display:inline-block; margin-right:8px; }
-  .reasons .pos { color:var(--good); } .reasons .neg { color:var(--bad); }
-  .turn { padding:3px 8px; border-radius:999px; font-size:12px; font-weight:600; }
-  .turn.us { background:var(--us); } .turn.them { background:var(--them); } .turn.done { background:#3a3f5c; }
-  .issue { padding:6px 8px; border-left:3px solid var(--warn); background:var(--panel2); border-radius:4px; margin-bottom:6px; font-size:13px; }
+  .slot.current { border-color:var(--warn); box-shadow:0 0 0 3px rgba(255,176,32,.25); }
+  .slot.current .empty { color:var(--warn); font-style:normal; font-weight:600; }
+  .issues { font-size:12px; margin-top:2px; }
+  .issue { padding:4px 8px; border-left:3px solid var(--warn); background:var(--panel2); border-radius:4px; margin-bottom:4px; }
   .issue.threat { border-color:var(--bad); }
-  .ok { color:var(--good); font-size:13px; }
-  .tags { font-size:11px; color:var(--muted); font-weight:400; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { text-align:left; padding:5px 6px; border-bottom:1px solid #262b45; }
-  th { color:var(--muted); font-weight:500; font-size:12px; }
-  td.n, th.n { text-align:right; }
-  .hidden { display:none; }
+
+  .pickbar { display:flex; gap:10px; align-items:center; margin-top:6px; }
+  .pickbar .prompt { font-weight:600; white-space:nowrap; }
+  .prompt.us { color:var(--us); } .prompt.them { color:var(--them); }
+
+  /* three suggestion boxes */
+  h2 { font-size:14px; margin:0 0 12px; }
+  .sugs { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .sug { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .sug.clickable { cursor:pointer; } .sug.clickable:hover { border-color:var(--us); }
+  .sug .head { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .sug .head img { width:60px; height:60px; object-fit:contain; }
+  .sug .rank { font-size:12px; color:var(--muted); }
+  .sug .name { font-size:18px; font-weight:700; }
+  .sug .score { margin-left:auto; font-size:20px; font-weight:700; }
+  .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
+  .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
+  .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
 </head>
 <body>
 <header>
   <h1>🏆 Ranked Draft Assistant</h1>
   <span class="muted" id="stats">loading…</span>
-  <button id="reload" title="Re-read meta.db / battles.db">↻ Reload data</button>
+  <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
 </header>
 <main>
-  <section>
-    <div class="row">
-      <div id="mapChosen">Pick a map</div>
-      <div style="flex:1; min-width:220px; max-width:360px; margin-left:auto"><input type="text" id="mapSearch" placeholder="Search map or mode…" autocomplete="off"></div>
-      <button id="toggleMaps">Hide maps</button>
+  <section class="top">
+    <div>
+      <label class="lbl" for="mapInput">1. Map</label>
+      <div class="withicon"><img id="mapIcon" class="hidden" alt=""><input type="text" id="mapInput" list="mapList" placeholder="Type the map…" autocomplete="off"></div>
+      <div class="err" id="mapMsg"></div>
     </div>
-    <div class="modes" id="modes"></div>
-  </section>
-
-  <section>
-    <div class="row" style="margin-bottom:12px">
-      <span>First pick:</span>
-      <button id="firstUs" class="on">🔵 Our team</button>
-      <button id="firstThem">🔴 Their team</button>
-      <label class="muted" style="margin-left:12px"><input type="checkbox" id="useMine" checked> factor in my own win rates</label>
-      <span style="margin-left:auto" id="turn"></span>
-      <button id="reset">Reset draft</button>
+    <div>
+      <label class="lbl">2. My pick #</label>
+      <div class="turns" id="turnBtns"></div>
+      <div class="muted" id="firstInfo" style="margin-top:6px"></div>
     </div>
-    <h2>Bans <span class="muted" style="text-transform:none; letter-spacing:0">(enemy bans are hidden until picks start — fill them in once revealed)</span></h2>
-    <div class="bans" id="bans"></div>
-    <div class="board" style="margin-top:14px">
-      <div class="team us"><h3>🔵 Our team</h3><div id="usSlots"></div></div>
-      <div class="team them"><h3>🔴 Their team</h3><div id="themSlots"></div></div>
+    <div>
+      <label class="lbl" for="banInput">Bans <span style="text-transform:none">(optional)</span></label>
+      <input type="text" id="banInput" list="brawlerList" placeholder="Type a banned brawler…" autocomplete="off">
+      <div class="chips" id="banChips"></div>
+      <div class="err" id="banMsg"></div>
     </div>
   </section>
 
-  <div class="grid3">
-    <section id="secOurs"><h2>Best picks for us</h2><div id="ours" class="muted">Choose a map first.</div></section>
-    <section id="secTheirs"><h2>Their likely picks</h2><div id="theirs"></div></section>
-    <section id="secBans"><h2>Suggested bans</h2><div id="banSug"></div></section>
-  </div>
+  <section>
+    <div class="board">
+      <div class="team us"><h3>🔵 Our team</h3><div id="usSlots"></div><div class="issues" id="usIssues"></div></div>
+      <div class="team them"><h3>🔴 Their team</h3><div id="themSlots"></div><div class="issues" id="themIssues"></div></div>
+    </div>
+    <div class="pickbar">
+      <span class="prompt" id="prompt"></span>
+      <input type="text" id="brawlerInput" list="brawlerList" placeholder="Type the brawler that was picked…" autocomplete="off">
+      <button id="undo">↶ Undo</button>
+      <button id="reset">New draft</button>
+    </div>
+    <div class="err" id="pickMsg"></div>
+  </section>
 
-  <div class="grid3">
-    <section><h2>Our vulnerabilities</h2><div id="anUs"></div></section>
-    <section><h2>Their vulnerabilities</h2><div id="anThem"></div></section>
-    <section><h2>Map meta (rank <span id="minRank"></span>+)</h2><div id="mapTable"></div></section>
-  </div>
+  <section>
+    <h2 id="sugTitle">Suggestions</h2>
+    <div class="sugs" id="sugs"></div>
+  </section>
 </main>
 
+<datalist id="mapList"></datalist>
 <datalist id="brawlerList"></datalist>
 
 <script>
@@ -130,91 +132,140 @@ const el = (tag, attrs = {}, ...kids) => {
   for (const k of kids) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(k));
   return e;
 };
-const img = (src, cls = "ic", alt = "") => src ? el("img", { src, class: cls, alt, loading: "lazy", referrerpolicy: "no-referrer" }) : null;
-
-let META = null, BY_NAME = {}, BY_LABEL = {};
-const state = { map: null, weFirst: true, picks: ["", "", "", "", "", ""], bans: ["", "", "", "", "", ""], useMine: true };
-
-function sideOf(i) { return (META.pick_order[i] === "first") === state.weFirst ? "us" : "them"; }
-function nextSlot() { return state.picks.findIndex(p => !p); }
-function taken() { return new Set([...state.picks, ...state.bans].filter(Boolean)); }
-function wrClass(w) { return w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r"; }
+const img = (src, alt = "") => src ? el("img", { src, alt, referrerpolicy: "no-referrer" }) : null;
 const pct = x => (x * 100).toFixed(0) + "%";
+const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
+
+let META = null, BRAWLERS = {}, MAPS = [];
+const state = { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] };
+
+// Pick i (0-based) belongs to the first-pick team when PICK_ORDER[i] === "first" (1-2-2-1-1-2 snake).
+const weFirst = () => META.pick_order[state.myTurn - 1] === "first";
+const sideOf = i => (META.pick_order[i] === "first") === weFirst() ? "us" : "them";
+const ready = () => state.map && state.myTurn;
+const current = () => state.picks.findIndex(p => !p);
+const ourNext = () => state.picks.findIndex((p, i) => !p && sideOf(i) === "us");
+const taken = () => new Set([...state.picks, ...state.bans].filter(Boolean));
+
+// Resolve typed text: exact match, else the only option that starts with / contains it.
+function resolve(text, items, key) {
+  const q = text.trim().toLowerCase();
+  if (!q) return null;
+  const exact = items.find(x => key(x).toLowerCase() === q);
+  if (exact) return exact;
+  for (const test of [s => s.startsWith(q), s => s.includes(q)]) {
+    const hits = items.filter(x => test(key(x).toLowerCase()));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) return { ambiguous: hits.slice(0, 4).map(key) };
+  }
+  return null;
+}
+
+// Commit on Enter, or immediately when a datalist option is chosen.
+function onCommit(input, fn) {
+  input.addEventListener("keydown", e => { if (e.key === "Enter") fn(input.value); });
+  input.addEventListener("input", e => {
+    if (e.inputType && e.inputType !== "insertReplacementText") return;
+    const v = input.value.trim().toLowerCase();
+    if ([...input.list.options].some(o => o.value.toLowerCase() === v)) fn(input.value);
+  });
+}
 
 async function loadMeta() {
   META = await (await fetch("/api/meta")).json();
-  BY_NAME = {}; BY_LABEL = {};
-  for (const b of META.brawlers) { BY_NAME[b.name] = b; BY_LABEL[b.label.toLowerCase()] = b; }
+  BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
+  MAPS = META.maps;
   $("brawlerList").replaceChildren(...META.brawlers.map(b => el("option", { value: b.label })));
+  $("mapList").replaceChildren(...MAPS.map(m => el("option", { value: m.name }, m.mode_name)));
   $("stats").textContent = `${META.battles.toLocaleString()} high-rank Ranked battles (rank ${META.min_rank}+)`;
-  $("minRank").textContent = META.min_rank;
-  renderMaps();
-  renderBoard();
+  render();
 }
 
-function renderMaps() {
-  const q = $("mapSearch").value.trim().toLowerCase();
-  const groups = {};
-  for (const m of META.maps) if (!q || m.name.toLowerCase().includes(q) || m.mode_name.toLowerCase().includes(q)) (groups[m.mode] ||= []).push(m);
-  $("modes").replaceChildren(...Object.values(groups).map(ms => el("div", { class: "mode" },
-    el("h3", {}, img(ms[0].icon, "sm"), ms[0].mode_name),
-    ...ms.map(m => el("div", { class: "map" + (state.map === m.name ? " sel" : ""), onclick: () => chooseMap(m) },
-      el("span", {}, m.name), el("span", { class: "muted" }, `${m.games} games`))))));
-}
-
-function chooseMap(m) {
+function setMap(text) {
+  const m = resolve(text, MAPS, x => x.name);
+  if (!m || m.ambiguous) { $("mapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return; }
   state.map = m.name;
-  $("mapChosen").replaceChildren(img(m.icon, "ic"), m.name, el("span", { class: "muted" }, m.mode_name));
-  $("mapSearch").value = "";
-  renderMaps();
-  refresh();
+  $("mapInput").value = m.name;
+  $("mapMsg").textContent = "";
+  $("mapIcon").src = m.icon || ""; $("mapIcon").classList.toggle("hidden", !m.icon);
+  $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`));
+  render(); refresh();
+  (state.myTurn ? $("brawlerInput") : $("turnBtns").firstChild)?.focus();
 }
 
-function slotEl(kind, i, cls) {
-  const value = kind === "pick" ? state.picks[i] : state.bans[i];
-  const b = BY_NAME[value];
-  const input = el("input", { type: "text", list: "brawlerList", placeholder: kind === "pick" ? "type a brawler…" : (i < 3 ? "our ban…" : "their ban…"), autocomplete: "off" });
-  input.value = b ? b.label : "";
-  input.addEventListener("change", () => setSlot(kind, i, input.value));
-  return el("div", { class: `slot ${cls || ""} ${b ? "filled" : ""}` },
-    kind === "pick" ? el("span", { class: "num" }, `Pick ${i + 1}`) : null,
-    b ? img(b.icon, "", b.label) : null,
-    input,
-    b ? el("button", { class: "x", title: "clear", onclick: () => setSlot(kind, i, "") }, "✕") : null);
+function setTurn(n) {
+  state.myTurn = n;
+  render(); refresh();
+  $("brawlerInput").focus();
 }
 
-function setSlot(kind, i, text) {
-  const arr = kind === "pick" ? state.picks : state.bans;
-  if (!text) { arr[i] = ""; renderBoard(); return refresh(); }
-  const b = BY_LABEL[text.trim().toLowerCase()];
-  if (!b) { alert(`Unknown brawler: ${text}`); return renderBoard(); }
-  if (taken().has(b.name) && arr[i] !== b.name) { alert(`${b.label} is already picked or banned.`); return renderBoard(); }
-  arr[i] = b.name;
-  renderBoard();
-  refresh();
+function brawlerFrom(text, msgEl) {
+  const b = resolve(text, META.brawlers, x => x.label);
+  if (!b) { msgEl.textContent = `Unknown brawler "${text}"`; return null; }
+  if (b.ambiguous) { msgEl.textContent = `Did you mean: ${b.ambiguous.join(", ")}?`; return null; }
+  if (taken().has(b.name)) { msgEl.textContent = `${b.label} is already picked or banned.`; return null; }
+  msgEl.textContent = "";
+  return b;
 }
 
-function renderBoard() {
-  const nxt = nextSlot();
-  $("firstUs").classList.toggle("on", state.weFirst);
-  $("firstThem").classList.toggle("on", !state.weFirst);
-  $("bans").replaceChildren(...state.bans.map((_, i) => slotEl("ban", i, i < 3 ? "us" : "them")));
+function addPick(text) {
+  const i = current();
+  if (!ready() || i < 0) return;
+  const b = brawlerFrom(text, $("pickMsg"));
+  if (!b) return;
+  state.picks[i] = b.name;
+  $("brawlerInput").value = "";
+  render(); refresh();
+}
+
+function addBan(text) {
+  if (state.bans.length >= 6) return;
+  const b = brawlerFrom(text, $("banMsg"));
+  if (!b) return;
+  state.bans.push(b.name);
+  $("banInput").value = "";
+  render(); refresh();
+}
+
+function slotEl(i) {
+  const b = BRAWLERS[state.picks[i]];
+  const isCur = ready() && i === current();
+  const mine = i === state.myTurn - 1;
+  return el("div", { class: `slot ${b ? "filled" : ""} ${isCur ? "current" : ""}`, title: b ? "click to clear this pick" : "",
+                     onclick: () => { if (b) { state.picks[i] = ""; render(); refresh(); } } },
+    el("div", { class: "num" }, `Pick ${i + 1}`, mine ? el("b", {}, "YOU") : null),
+    b ? img(b.icon, b.label) : null,
+    b ? el("span", { class: "name" }, b.label) : el("span", { class: "empty" }, isCur ? "Picking now…" : "—"));
+}
+
+function render() {
+  if (!META) return;
+  $("turnBtns").replaceChildren(...[1, 2, 3, 4, 5, 6].map(n =>
+    el("button", { class: state.myTurn === n ? "on" : "", onclick: () => setTurn(n) }, String(n))));
+  $("firstInfo").textContent = state.myTurn ? (weFirst() ? "Our team picks first (1, 4, 5)" : "Their team picks first — we pick 2, 3, 6") : "Which pick are you in the draft?";
+
   const us = [], them = [];
-  state.picks.forEach((_, i) => (sideOf(i) === "us" ? us : them).push(slotEl("pick", i, i === nxt ? "next" : "")));
+  if (state.myTurn) state.picks.forEach((_, i) => (sideOf(i) === "us" ? us : them).push(slotEl(i)));
   $("usSlots").replaceChildren(...us);
   $("themSlots").replaceChildren(...them);
-  const t = $("turn");
-  if (nxt < 0) t.replaceChildren(el("span", { class: "turn done" }, "Draft complete"));
-  else t.replaceChildren(el("span", { class: "turn " + sideOf(nxt) }, `Pick ${nxt + 1}: ${sideOf(nxt) === "us" ? "OUR" : "THEIR"} turn`));
-}
+  if (!state.myTurn) $("usSlots").replaceChildren(el("div", { class: "muted" }, "Choose your pick # to set up the teams."));
 
-function fillNext(side, name) {
-  const i = state.picks.findIndex((p, k) => !p && sideOf(k) === side);
-  if (i >= 0) setSlot("pick", i, BY_NAME[name].label);
-}
-function fillBan(name) {
-  const i = state.bans.findIndex((p, k) => !p && k < 3);
-  if (i >= 0) setSlot("ban", i, BY_NAME[name].label);
+  $("banChips").replaceChildren(...state.bans.map((n, k) => el("span", { class: "chip", title: "click to remove",
+    onclick: () => { state.bans.splice(k, 1); render(); refresh(); } }, img(BRAWLERS[n]?.icon), BRAWLERS[n]?.label || n)));
+
+  const i = current();
+  const input = $("brawlerInput");
+  input.disabled = !ready() || i < 0;
+  const p = $("prompt");
+  if (!state.map) { p.className = "prompt"; p.textContent = "Set the map first"; }
+  else if (!state.myTurn) { p.className = "prompt"; p.textContent = "Set your pick #"; }
+  else if (i < 0) { p.className = "prompt"; p.textContent = "Draft complete ✓"; }
+  else {
+    const side = sideOf(i);
+    p.className = "prompt " + side;
+    p.textContent = `Pick ${i + 1} · ${i === state.myTurn - 1 ? "YOUR pick" : side === "us" ? "teammate" : "enemy"}:`;
+  }
+  if (!ready()) { $("usIssues").replaceChildren(); $("themIssues").replaceChildren(); renderSugs(null); }
 }
 
 function reasonClass(r) {
@@ -222,71 +273,62 @@ function reasonClass(r) {
   if (/^\+|fills|counter for|they have no/.test(r)) return "pos";
   return "";
 }
-function reasonsEl(reasons) {
-  return el("div", { class: "reasons" }, ...reasons.map(r => el("span", { class: reasonClass(r) }, r)));
+
+function renderSugs(r) {
+  const n = ready() ? ourNext() : -1;
+  const title = $("sugTitle");
+  if (!ready()) { title.textContent = "Suggestions"; $("sugs").replaceChildren(el("div", { class: "placeholder" }, "Enter the map and your pick # to get suggestions.")); return; }
+  if (n < 0) { title.textContent = "Our team is complete"; $("sugs").replaceChildren(el("div", { class: "placeholder" }, "Good luck! Hit “New draft” for the next game.")); return; }
+  const cur = current();
+  const who = n === state.myTurn - 1 ? "your pick" : "teammate's pick";
+  title.textContent = `Best for our next pick — Pick ${n + 1} (${who})` + (cur !== n ? ` · waiting on enemy pick ${cur + 1}` : "");
+  if (!r) return;
+  const ourTurn = cur === n;
+  $("sugs").replaceChildren(...r.ours.slice(0, 3).map((s, k) => {
+    const b = BRAWLERS[s.brawler];
+    return el("div", { class: "sug" + (ourTurn ? " clickable" : ""), title: ourTurn ? "click to lock in" : "",
+                       onclick: () => { if (ourTurn) addPick(b.label); } },
+      el("div", { class: "head" }, img(b?.icon, b?.label),
+        el("div", {}, el("div", { class: "rank" }, `#${k + 1} · ${b?.class || ""}`), el("div", { class: "name" }, b?.label || s.brawler)),
+        el("div", { class: "score " + wrClass(s.score), title: "draft score ≈ expected win rate incl. draft bonuses" }, pct(s.score))),
+      el("ul", {}, ...s.reasons.map(t => el("li", { class: reasonClass(t) }, t))));
+  }));
 }
 
-function sugList(rows, onPick, showScore = true) {
-  if (!rows.length) return el("div", { class: "muted" }, "—");
-  return el("div", {}, ...rows.map((r, k) => el("div", { class: "sug", title: "click to fill the next slot", onclick: () => onPick(r.brawler) },
-    img(r.icon, "ic"),
-    el("div", {}, el("div", { class: "name" }, `${k + 1}. ${r.label} `, el("span", { class: "tags" }, BY_NAME[r.brawler]?.class || "")), reasonsEl(r.reasons)),
-    showScore ? el("div", { class: "score " + wrClass(r.score), title: "draft score (≈ expected win rate incl. bonuses)" }, pct(r.score)) : null)));
-}
-
-function analysisEl(a) {
-  const kids = [];
-  if (!a.issues.length) kids.push(el("div", { class: "ok" }, Object.keys(a.roles).length ? "✓ No obvious holes" : "No picks yet"));
-  for (const i of a.issues) kids.push(el("div", { class: "issue " + i.kind }, (i.kind === "threat" ? "⚠️ " : "• ") + i.text));
-  for (const [name, tags] of Object.entries(a.roles)) {
-    const b = BY_LABEL[name.toLowerCase()];
-    kids.push(el("div", { style: "margin-top:6px" }, img(b?.icon, "sm"), ` ${name} `, el("span", { class: "tags" }, tags.join(", "))));
-  }
-  if (a.unknown_roles.length) kids.push(el("div", { class: "muted" }, "No role data: " + a.unknown_roles.join(", ")));
-  return el("div", {}, ...kids);
-}
-
-function mapTableEl(rows) {
-  if (!rows.length) return el("div", { class: "muted" }, "No data for this map yet.");
-  return el("table", {},
-    el("tr", {}, el("th", {}, "Brawler"), el("th", { class: "n" }, "Win"), el("th", { class: "n" }, "Games"), el("th", { class: "n" }, "Pick"), el("th", { class: "n" }, "Ban")),
-    ...rows.map(r => el("tr", {},
-      el("td", {}, img(r.icon, "sm"), " ", r.label),
-      el("td", { class: "n " + wrClass(r.wr) }, pct(r.wr)),
-      el("td", { class: "n" }, String(r.games)), el("td", { class: "n" }, pct(r.pick_rate)), el("td", { class: "n" }, pct(r.ban_rate)))));
+function issuesEl(a) {
+  return a.issues.map(i => el("div", { class: "issue " + i.kind }, (i.kind === "threat" ? "⚠️ " : "• ") + i.text));
 }
 
 let seq = 0;
 async function refresh() {
-  if (!state.map) return;
+  if (!ready()) return;
   const my = ++seq;
   const ours = state.picks.filter((p, i) => p && sideOf(i) === "us");
   const theirs = state.picks.filter((p, i) => p && sideOf(i) === "them");
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ map: state.map, ours, theirs, bans: state.bans.filter(Boolean), we_first: state.weFirst, use_mine: state.useMine }) });
+    body: JSON.stringify({ map: state.map, ours, theirs, bans: state.bans, we_first: weFirst() }) });
   const r = await res.json();
   if (my !== seq) return;
-  const turnUs = r.next === "us";
-  $("secOurs").style.outline = turnUs ? "2px solid var(--us)" : "none";
-  $("secTheirs").style.outline = r.next === "them" ? "2px solid var(--them)" : "none";
-  $("secOurs").querySelector("h2").textContent = turnUs ? `Best picks for us — ${r.picks_now} pick${r.picks_now > 1 ? "s" : ""} now` : "Best picks for us";
-  $("ours").className = "";
-  $("ours").replaceChildren(sugList(r.ours, n => fillNext("us", n)));
-  $("theirs").replaceChildren(sugList(r.theirs, n => fillNext("them", n)));
-  $("banSug").replaceChildren(sugList(r.bans, fillBan, false));
-  $("anUs").replaceChildren(analysisEl(r.analysis.us));
-  $("anThem").replaceChildren(analysisEl(r.analysis.them));
-  $("mapTable").replaceChildren(mapTableEl(r.map_table));
+  $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
+  $("themIssues").replaceChildren(...(theirs.length ? issuesEl(r.analysis.them) : []));
+  renderSugs(r);
 }
 
-$("mapSearch").addEventListener("input", renderMaps);
-$("toggleMaps").onclick = () => { const h = $("modes").classList.toggle("hidden"); $("toggleMaps").textContent = h ? "Show maps" : "Hide maps"; };
-$("firstUs").onclick = () => { state.weFirst = true; renderBoard(); refresh(); };
-$("firstThem").onclick = () => { state.weFirst = false; renderBoard(); refresh(); };
-$("useMine").onchange = e => { state.useMine = e.target.checked; refresh(); };
-$("reset").onclick = () => { state.picks.fill(""); state.bans.fill(""); renderBoard(); refresh(); };
+onCommit($("mapInput"), setMap);
+onCommit($("brawlerInput"), addPick);
+onCommit($("banInput"), addBan);
+$("undo").onclick = () => {
+  const last = state.picks.map(Boolean).lastIndexOf(true);
+  if (last >= 0) { state.picks[last] = ""; render(); refresh(); }
+};
+$("reset").onclick = () => {
+  Object.assign(state, { map: null, myTurn: null, picks: Array(6).fill(""), bans: [] });
+  $("mapInput").value = ""; $("mapIcon").classList.add("hidden");
+  ["mapMsg", "pickMsg", "banMsg"].forEach(id => $(id).textContent = "");
+  render(); $("mapInput").focus();
+};
 $("reload").onclick = async () => { await fetch("/api/reload", { method: "POST" }); await loadMeta(); refresh(); };
-loadMeta();
+loadMeta().then(() => $("mapInput").focus());
 </script>
 </body>
 </html>

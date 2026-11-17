@@ -27,13 +27,12 @@ python3 app.py
 This pulls the latest `battles.db` and `meta.db`, then opens http://127.0.0.1:8765. Press `Ctrl+C` to stop. There are no dependencies to install and no API key is needed locally.
 
 Using it during a draft:
-1. Click the map.
-2. Set who has **first pick** (it's a coin flip in-game).
-3. Ban phase: use **Suggested bans**. Clicking a suggestion fills your ban slot. Enemy bans are hidden in-game until picks start; add them once you see them.
-4. Type each pick into the highlighted slot as it happens. The order is the 1‑2‑2‑1‑1‑2 snake.
-   - **Best picks for us** ranks what to take now, with reasons.
-   - **Their likely picks** shows what the enemy will probably take next.
-   - **Vulnerabilities** lists missing roles for the mode (e.g. no aggro in Brawl Ball) and threats you have no answer for (e.g. no tank counter vs Bull).
+1. Type the **map** and press Enter (or pick it from the dropdown).
+2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).
+3. Optional: type the **bans** as you see them, so banned brawlers aren't suggested.
+4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
+5. The **three boxes at the bottom** suggest the best brawlers for **our team's next pick**, with reasons. They update after every pick. When it's our turn, click a suggestion to lock it in.
+   - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
 
 Options: `python3 app.py --min-rank 19` uses Masters+ games only, `--no-pull` stays offline, `--port 9000` changes the port.
 
@@ -50,7 +49,7 @@ The score is roughly the brawler's expected win rate, adjusted for the draft:
   - Hot Zone: control and tank.
 - **Answers to enemy threats.** A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
 - **Blind-pick risk.** Throwers and assassins are penalized while the enemy still has picks to counter them, and so is anything the best remaining brawlers counter hard.
-- **Your comfort.** Your own Ranked record on that brawler is factored in (toggle in the UI).
+- **Your comfort.** Your own Ranked record on that brawler is factored in.
 
 Roles live in `roles.json`. Entries marked `"unsure": true` are best guesses; edit tags freely and press **Reload data**.
 
