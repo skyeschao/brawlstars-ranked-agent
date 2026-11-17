@@ -1,0 +1,212 @@
+"""Collect high-rank Ranked (soloRanked) battles to build a live draft meta.
+
+Crawls battle logs of high-rank players, starting from the global top players and
+your own recent opponents/teammates, then snowballing through everyone met in
+high-rank Ranked games. Battles are stored once each in meta.db (deduplicated by
+timestamp + all six player tags, regardless of whose log they came from).
+
+Usage:
+    set BRAWLSTARS_API_KEY=<key>
+    set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1   (when your IP isn't allow-listed)
+    python meta_collect.py [--players 400] [--min-rank 16] [--days 28]
+"""
+
+import argparse
+import json
+import os
+import sqlite3
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
+META_DB = os.path.join(HERE, "meta.db")
+MY_DB = os.path.join(HERE, "battles.db")
+
+
+def open_meta(path=META_DB):
+    db = sqlite3.connect(path)
+    db.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS battles (
+            id TEXT PRIMARY KEY, battle_time TEXT, mode TEXT, map TEXT,
+            a1 TEXT, a2 TEXT, a3 TEXT, b1 TEXT, b2 TEXT, b3 TEXT,
+            a_bans TEXT, b_bans TEXT,
+            winner TEXT,           -- 'a', 'b' or 'draw'
+            avg_rank REAL
+        );
+        CREATE INDEX IF NOT EXISTS battles_map ON battles(map);
+        CREATE TABLE IF NOT EXISTS players (
+            tag TEXT PRIMARY KEY, rank INTEGER, last_crawled TEXT
+        );
+        CREATE TABLE IF NOT EXISTS brawlers (name TEXT PRIMARY KEY, id INTEGER);
+        """
+    )
+    return db
+
+
+class Api:
+    def __init__(self, key):
+        self.key = key
+        self.calls = 0
+
+    def get(self, path):
+        req = urllib.request.Request(API + path, headers={"Authorization": f"Bearer {self.key}"})
+        for attempt in range(3):
+            self.calls += 1
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    return json.load(r)
+            except urllib.error.HTTPError as e:
+                if e.code == 429 or e.code >= 500:
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                if e.code == 404:
+                    return None
+                raise
+            except (urllib.error.URLError, TimeoutError):
+                time.sleep(2 * (attempt + 1))
+        return None
+
+
+def battle_row(item, owner_tag):
+    """Normalize a soloRanked battle-log item into a canonical row, or None."""
+    b = item.get("battle", {})
+    if b.get("type") != "soloRanked" or b.get("result") not in ("victory", "defeat", "draw"):
+        return None
+    teams = b.get("teams") or []
+    if len(teams) != 2 or any(len(t) != 3 for t in teams):
+        return None
+    owner_team = next((i for i, t in enumerate(teams) if any(p.get("tag") == owner_tag for p in t)), None)
+    if owner_team is None:
+        return None
+    winner = {"victory": owner_team, "defeat": 1 - owner_team, "draw": None}[b["result"]]
+
+    # Canonical team order (by sorted tags) so the same battle from any player's log is identical.
+    keyed = sorted(range(2), key=lambda i: sorted(p["tag"] for p in teams[i]))
+    a, bb = teams[keyed[0]], teams[keyed[1]]
+    win = "draw" if winner is None else ("a" if keyed[0] == winner else "b")
+    tags = sorted(p["tag"] for p in a + bb)
+    ranks = [p.get("brawler", {}).get("trophies") or 0 for p in a + bb]
+
+    def bans(team):
+        return ",".join(sorted(p["bannedBrawler"]["name"] for p in team if p.get("bannedBrawler")))
+
+    ev = item.get("event", {})
+    return {
+        "id": item["battleTime"] + "|" + "|".join(tags),
+        "battle_time": item["battleTime"],
+        "mode": ev.get("mode") or b.get("mode"),
+        "map": ev.get("map"),
+        "a": sorted(p["brawler"]["name"] for p in a),
+        "b": sorted(p["brawler"]["name"] for p in bb),
+        "a_bans": bans(a),
+        "b_bans": bans(bb),
+        "winner": win,
+        "avg_rank": sum(ranks) / len(ranks),
+        "players": [(p["tag"], p.get("brawler", {}).get("trophies") or 0) for p in a + bb],
+    }
+
+
+def store(db, row):
+    cur = db.execute(
+        "INSERT OR IGNORE INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (row["id"], row["battle_time"], row["mode"], row["map"], *row["a"], *row["b"],
+         row["a_bans"], row["b_bans"], row["winner"], row["avg_rank"]),
+    )
+    return cur.rowcount
+
+
+def remember_players(db, players, min_rank):
+    for tag, rank in players:
+        if rank >= min_rank:
+            db.execute(
+                "INSERT INTO players(tag, rank) VALUES (?, ?) "
+                "ON CONFLICT(tag) DO UPDATE SET rank = MAX(rank, excluded.rank)",
+                (tag, rank),
+            )
+
+
+def seed(db, api, min_rank):
+    top = (api.get("/rankings/global/players?limit=200") or {}).get("items", [])
+    for p in top:
+        db.execute("INSERT OR IGNORE INTO players(tag, rank) VALUES (?, ?)", (p["tag"], min_rank))
+    if os.path.exists(MY_DB):
+        my = sqlite3.connect(MY_DB)
+        for (raw,) in my.execute("SELECT raw FROM battles"):
+            item = json.loads(raw)
+            for team in item.get("battle", {}).get("teams") or []:
+                for p in team:
+                    db.execute("INSERT OR IGNORE INTO players(tag, rank) VALUES (?, ?)",
+                               (p["tag"], (p.get("brawler") or {}).get("trophies") or 0))
+        my.close()
+
+
+def refresh_brawlers(db, api):
+    data = api.get("/brawlers")
+    for b in (data or {}).get("items", []):
+        db.execute("INSERT OR REPLACE INTO brawlers VALUES (?, ?)", (b["name"], b["id"]))
+
+
+def crawl(db, api, n_players, min_rank):
+    # Never-crawled players first (highest rank first), then the least recently crawled.
+    queue = [t for (t,) in db.execute(
+        "SELECT tag FROM players ORDER BY last_crawled IS NOT NULL, COALESCE(last_crawled, ''), rank DESC LIMIT ?",
+        (n_players,),
+    )]
+    new = 0
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    for i, tag in enumerate(queue, 1):
+        log = api.get(f"/players/{urllib.parse.quote(tag)}/battlelog")
+        db.execute("UPDATE players SET last_crawled=? WHERE tag=?", (now, tag))
+        for item in (log or {}).get("items", []):
+            row = battle_row(item, tag)
+            if row is None:
+                continue
+            remember_players(db, row["players"], min_rank)
+            if row["avg_rank"] >= min_rank:
+                new += store(db, row)
+        if i % 50 == 0:
+            db.commit()
+            print(f"  crawled {i}/{len(queue)} players, {new} new battles")
+    db.commit()
+    return len(queue), new
+
+
+def prune(db, days):
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y%m%dT%H%M%S")
+    removed = db.execute("DELETE FROM battles WHERE battle_time < ?", (cutoff,)).rowcount
+    db.commit()
+    return removed
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--players", type=int, default=400, help="battle logs to fetch this run")
+    ap.add_argument("--min-rank", type=int, default=16,
+                    help="minimum average rank tier of a battle to keep (16 = Legendary I)")
+    ap.add_argument("--days", type=int, default=28, help="drop battles older than this")
+    args = ap.parse_args()
+
+    key = os.environ.get("BRAWLSTARS_API_KEY")
+    if not key:
+        sys.exit("Set BRAWLSTARS_API_KEY first.")
+    api = Api(key)
+    db = open_meta()
+    refresh_brawlers(db, api)
+    seed(db, api, args.min_rank)
+    db.commit()
+    crawled, new = crawl(db, api, args.players, args.min_rank)
+    removed = prune(db, args.days)
+    total = db.execute("SELECT COUNT(*) FROM battles").fetchone()[0]
+    print(f"Crawled {crawled} players ({api.calls} API calls): {new} new battles, "
+          f"{removed} expired, {total} stored.")
+    db.execute("VACUUM")
+
+
+if __name__ == "__main__":
+    main()

@@ -91,7 +91,8 @@ def sync(db, tag, items):
 
 
 def is_ranked(battle_type):
-    return bool(battle_type) and "ranked" in battle_type.lower()
+    # "soloRanked" is the Ranked (draft) mode; "ranked" is the trophy ladder.
+    return battle_type == "soloRanked"
 
 
 RESULTS = ("victory", "defeat", "draw")

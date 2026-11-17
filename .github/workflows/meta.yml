@@ -1,0 +1,60 @@
+name: Collect meta
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      players:
+        description: "Battle logs to fetch"
+        default: "400"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meta
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # meta.db lives on the single-commit "meta-data" branch so main's history doesn't grow with it.
+      - name: Restore previous meta.db
+        run: |
+          if git fetch -q --depth=1 origin meta-data; then
+            git show FETCH_HEAD:meta.db > meta.db
+            echo "Restored meta.db ($(stat -c %s meta.db) bytes)"
+          else
+            echo "No meta-data branch yet; starting fresh."
+          fi
+
+      - name: Crawl high-rank Ranked battles
+        env:
+          BRAWLSTARS_API_KEY: ${{ secrets.BRAWLSTARS_API_KEY }}
+          BRAWLSTARS_API_BASE: https://bsproxy.royaleapi.dev/v1
+        run: |
+          if [ -z "$BRAWLSTARS_API_KEY" ]; then
+            echo "::warning::BRAWLSTARS_API_KEY secret is not set; skipping."
+            exit 0
+          fi
+          python meta_collect.py --players "${{ github.event.inputs.players || '400' }}" --days 14
+
+      - name: Publish meta.db to meta-data branch
+        run: |
+          [ -f meta.db ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan meta-data-tmp
+          git rm -rq --cached .
+          git add -f meta.db
+          git commit -qm "Meta snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf origin HEAD:meta-data
