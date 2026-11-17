@@ -1,7 +1,11 @@
 import copy
 import sqlite3
+import json
+import tempfile
+from pathlib import Path
+from draft import Meta
 import unittest
-from meta_collect import battle_row, eligible, load_season, open_meta, store
+from meta_collect import battle_row, eligible, load_season, open_meta, store, crawl
 
 
 class CollectionTest(unittest.TestCase):
@@ -19,9 +23,13 @@ class CollectionTest(unittest.TestCase):
 
     def test_strict_rank_bounds_not_average(self):
         self.assertTrue(eligible(self.row(), self.season))
-        for rank in [0, 15, 22]:
+        for rank in [0, 15, 23]:
             self.item['battle']['teams'][0][0]['brawler']['trophies'] = rank
             self.assertFalse(eligible(self.row(), self.season))
+
+    def test_pro_included(self):
+        self.item['battle']['teams'][0][0]['brawler']['trophies'] = 22
+        self.assertTrue(eligible(self.row(), self.season))
 
     def test_season_and_rotation(self):
         for timestamp in ['20261014T235959.000Z', self.season['end']]:
@@ -46,6 +54,18 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(store(db, opponent, self.season), 0)
         self.assertEqual(db.execute('SELECT COUNT(*) FROM battle_evidence').fetchone()[0], 1)
         db.close()
+
+    def test_parallel_crawl_keeps_dedup_and_strict_filters(self):
+        item = self.item
+        class FakeApi:
+            def get(self, path):
+                return {"items": [item]}
+        db = open_meta(':memory:')
+        db.executemany('INSERT INTO players VALUES (?,?,NULL)', [('#0', 16), ('#1', 18)])
+        self.assertEqual(crawl(db, FakeApi(), 2, 16, self.season), (2, 1))
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM battle_evidence').fetchone()[0], 1)
+        db.close()
+
 
 
 if __name__ == '__main__':
