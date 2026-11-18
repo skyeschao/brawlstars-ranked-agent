@@ -282,7 +282,7 @@ flowchart LR
     FRIEND <-->|"HTTPS"| APP
 ```
 
-The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart, which doesn't matter here because the data is downloaded fresh at startup. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync commits don't trigger a redeploy.
+The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data is downloaded fresh at startup; `player_data.db` stores player-keyed favorites and therefore needs persistent storage to survive a restart. Set `PLAYER_DATA_DB` to a mounted persistent path or use a durable database for hosted persistence. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync commits don't trigger a redeploy.
 
 ## Files
 
@@ -325,10 +325,14 @@ The header user icon opens account switching and a `/favorites` management page.
 The same HTML document serves `/` and `/favorites`; History API navigation keeps
 the active draft in memory, while direct GET routes and browser navigation work.
 The page renders a searchable, scrollable Power 11+ roster catalog with pressed-state
-star buttons. Favorites are keyed by account in browser local storage and are
-separate from personal match history and the season database.
+star buttons. Favorites are stored in `player_data.db`, keyed by the selected
+player tag, and shared by clients of the same app. The database path defaults to
+the repository directory and can be overridden with `PLAYER_DATA_DB`. It is
+separate from personal match history and the season database. Browser-local
+favorites from the previous version are imported once when available.
 
-`POST /api/draft` accepts a `favorites` name list. `Meta.favorite_ratings()` validates
+`GET /api/favorites` reads the selected player's saved list; `POST /api/favorites`
+validates and replaces it. `POST /api/draft` scores the server-stored favorites. `Meta.favorite_ratings()` validates
 and deduplicates known names, then scores explicit favorites with the same model
 while bypassing map-evidence gates while enforcing confirmed Power 11+ roster eligibility. Returned rows include
 score, evidence, lane hints, playability, power and draft availability. Taken/banned

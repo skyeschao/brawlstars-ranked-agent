@@ -12,7 +12,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
 
 ## Accounts
 
-[`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`), **bipedalseal** (`#2LLPU8LLRQ`), and `#9Q22YG8R`. Each uses its most-played Ranked brawler as its main.
+[`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`) and **bipedalseal** (`#2LLPU8LLRQ`). Each uses its most-played Ranked brawler as its main.
 
 - Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account; additional reports use `REPORT-<TAG>.md`.
 - The **user icon** at the top right opens a player menu with an account switcher and **Favorite brawlers**. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
@@ -57,6 +57,7 @@ With hosting, anyone can open True IGL from a link (e.g. `https://true-igl.onren
 
 Good to know:
 - **Free servers sleep** after 15 minutes with no visitors. The next visit takes about a minute to wake it up (Render shows a loading page). Open the link in the lobby, before the draft starts. To keep it always awake, add a free [UptimeRobot](https://uptimerobot.com) HTTP monitor on the URL every 5 minutes. Render's 750 free hours/month cover one service running 24/7.
+- The free Render service has temporary disk. Favorites are shared across browsers through the app while it is running, but its SQLite preferences file is lost on a service restart. Persistent hosted favorites require a durable disk or database configured with `PLAYER_DATA_DB`.
 - Pushing code changes (`*.py`, `web/`, `knowledge/`, `accounts.json`) redeploys automatically. Data-only commits (`battles.db`, `meta.db`, `REPORT*.md`) don't trigger a redeploy, because the app re-downloads that data itself.
 - If the repo is ever made public, `DATA_TOKEN` can be left empty; the app then downloads from `raw.githubusercontent.com`.
 - To try hosted mode locally: `DATA_TOKEN=… python3 app.py --source github --refresh 30`.
@@ -216,8 +217,7 @@ message is shown. A negative spotlight rating remains visible as a diagnostic.
 
 Open the **user icon → Favorite brawlers** to visit `/favorites`. Search or scroll
 through the selected account’s Power 11+ brawler list, then click a brawler to add/remove its star.
-Selections save immediately per player account in this browser's local storage;
-they do not sync across devices. The top-left **back arrow** returns without clearing the
+Selections save to the app's SQLite player-data store keyed by player tag, so they are shared across browsers and devices using the same app. The local app keeps them in `player_data.db`. The hosted free Render service has temporary storage; see the hosting note above for restart behavior. The top-left **back arrow** returns without clearing the
 current draft. The page also supports direct links, refresh, and browser Back.
 
 A **Favorites** panel below Recommended Picks shows the selected favorites using

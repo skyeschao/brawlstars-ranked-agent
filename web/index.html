@@ -377,6 +377,10 @@ async function loadMeta() {
   $('userButton').disabled = false;
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
+  try { await loadPlayerFavorites(ACCOUNT); }
+  catch { $('favoritesError').textContent = 'Could not load this player’s favorites from the app.'; }
+  if (version !== metaSeq) return false;
+  $('favoritesError').textContent = '';
   renderWinRates();
   renderFavoritesPage();
   render();
@@ -655,7 +659,7 @@ async function refresh() {
   const ours = quick ? [] : state.picks.filter((p, i) => p && sideOf(i) === "us");
   const theirs = quick ? state.enemies : state.picks.filter((p, i) => p && sideOf(i) === "them");
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, favorites: favoriteNames(), quick, map: state.map, ours, theirs, bans: state.bans, we_first: state.myTurn ? weFirst() : true }) });
+    body: JSON.stringify({ account: ACCOUNT, quick, map: state.map, ours, theirs, bans: state.bans, we_first: state.myTurn ? weFirst() : true }) });
   const r = await res.json();
   if (my !== seq) return;
   $("usIssues").replaceChildren(...(ours.length ? issuesEl(r.analysis.us) : []));
@@ -749,30 +753,54 @@ addEventListener('resize', sizeMapThumb);
 $('newDraft').onclick=()=>{ $('reset').click(); };
 $('advanced').addEventListener('toggle',()=>{ render(); refresh(); });
 const favoriteCache = new Map();
-function favoriteNames() {
-  if (!favoriteCache.has(ACCOUNT)) {
+let favoriteLoadSeq = 0;
+async function loadPlayerFavorites(account) {
+  const version = ++favoriteLoadSeq;
+  const response = await fetch('/api/favorites?account=' + encodeURIComponent(account));
+  if (!response.ok) throw new Error('Could not load favorites');
+  const data = await response.json();
+  let names = [...new Set((data.favorites || []).filter(name => typeof name === 'string'))];
+  // Import favorites from the earlier browser-local version once, if this player has none saved server-side.
+  const legacyKey = 'favorites:' + account;
+  let migrationFinished = names.length > 0;
+  if (!names.length) {
     try {
-      const saved = JSON.parse(localStorage.getItem('favorites:' + ACCOUNT) || '[]');
-      favoriteCache.set(ACCOUNT, Array.isArray(saved) ? [...new Set(saved.filter(name => typeof name === 'string'))] : []);
-    } catch { favoriteCache.set(ACCOUNT, []); }
+      const old = JSON.parse(localStorage.getItem(legacyKey) || '[]');
+      if (Array.isArray(old) && old.length) {
+        const migrated = await fetch('/api/favorites', {method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({account, favorites:old.filter(name => typeof name === 'string')})});
+        if (migrated.ok) { names = (await migrated.json()).favorites || []; migrationFinished = true; }
+      } else migrationFinished = true;
+    } catch {}
   }
-  return favoriteCache.get(ACCOUNT).filter(name => BRAWLERS[name]?.favorite_eligible === true);
+  if (migrationFinished) try { localStorage.removeItem(legacyKey); } catch {}
+  if (version !== favoriteLoadSeq || account !== ACCOUNT) return;
+  favoriteCache.set(account, names);
 }
-function toggleFavorite(name) {
-  if (BRAWLERS[name]?.favorite_eligible !== true) return;
+function favoriteNames() {
+  return (favoriteCache.get(ACCOUNT) || []).filter(name => BRAWLERS[name]?.favorite_eligible === true);
+}
+async function toggleFavorite(name) {
+  if (BRAWLERS[name]?.favorite_eligible !== true || !favoriteCache.has(ACCOUNT)) return;
+  const account = ACCOUNT;
   const current = favoriteNames();
   const next = current.includes(name) ? current.filter(n => n !== name) : [...current, name];
-  try { localStorage.setItem('favorites:' + ACCOUNT, JSON.stringify(next)); }
-  catch { $('favoritesError').textContent = 'Unable to save favorites in this browser.'; return; }
-  favoriteCache.set(ACCOUNT, next);
-  $('favoritesError').textContent = '';
-  renderFavoritesPage(); renderFavoriteRatings(lastDraft); refresh();
+  try {
+    const response = await fetch('/api/favorites', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account, favorites:next})});
+    if (!response.ok) throw new Error('Could not save favorites');
+    const data = await response.json();
+    if (ACCOUNT !== account) return;
+    favoriteCache.set(account, data.favorites || next);
+    $('favoritesError').textContent = '';
+    renderFavoritesPage(); renderFavoriteRatings(lastDraft); refresh();
+  } catch { $('favoritesError').textContent = 'Unable to save this player’s favorites on the app.'; }
 }
 function renderFavoritesPage() {
   if (!META) return;
   const current = new Set(favoriteNames());
   const player = META.accounts.find(a => a.tag === ACCOUNT);
-  $('favoritesOwner').textContent = `${player?.name || ACCOUNT} · Power 11+ brawlers · saved in this browser`;
+  $('favoritesOwner').textContent = `${player?.name || ACCOUNT} · Power 11+ brawlers · saved for this player on this app`;
   $('favoritesCount').textContent = `${current.size} selected`;
   const q = norm($('favoriteSearch').value);
   const choices = META.brawlers.filter(b => b.favorite_eligible === true && (!q || norm(b.label).includes(q)));
