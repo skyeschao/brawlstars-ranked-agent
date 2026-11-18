@@ -168,9 +168,11 @@
   .quick-row img { width:28px; height:28px; }
   summary { cursor:pointer; font-weight:600; padding:14px; }
   details { border:1px solid var(--line); border-radius:12px; }
-  .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; }
+  .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; position:relative; }
   .quick-top > section { flex:1; min-width:0; }
   .map-thumb { flex:none; width:auto; border-radius:12px; background:var(--panel); object-fit:contain; }
+  /* Wide screens: the picture sits in the empty left margin, top-aligned with the Map/Enemy panel. */
+  @media(min-width:1760px) { .map-thumb { position:absolute; right:calc(100% + 16px); top:0; } }
   #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .quick-field { min-width:0; }
   #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }

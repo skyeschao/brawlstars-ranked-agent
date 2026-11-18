@@ -329,7 +329,7 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(modes["heist"]["record"], {"games": 3, "wins": 1, "losses": 1, "draws": 1})
         maps = {row["name"]: row["record"] for row in modes["heist"]["maps"]}
         self.assertEqual(maps["Safe Zone"], {"games": 2, "wins": 1, "losses": 1, "draws": 0})
-        self.assertEqual(maps["Other map"]["draws"], 1)
+        self.assertNotIn("Other map", maps)  # map rows are limited to this rotation
         self.m.my_tag = "#EMPTY"; self.m.reload()
         empty = self.m.personal_records()
         self.assertTrue(empty)
