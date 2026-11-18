@@ -72,7 +72,7 @@ Fang data from brawl-up.com (2,222 ranked and high-trophy games, Nov 16 2026). T
 
 | Need | Best answers right now |
 |---|---|
-| Dive counter (vs Edgar, Mortis, Nori, Melodie) | Lou, Gale, Chester, Vince, Lumi, Moe, Cosmo, Glowy, Buster |
+| Dive counter (vs Edgar, Mortis, Nori, Melodie) | Lou, Gale, Chester, Vince, Moe, Cosmo, R-T, Doug, Gus |
 | Tank counter (vs Bolt, Bibi, El Primo, Damian) | Lou, Gale, Chester, Mandy, Colette, Vince, 8-Bit, Rico, Maisie |
 | Thrower counter (vs Sprout, Barley, Sirius) | Ash, Hank, 8-Bit, Vince, Cosmo; divers vs Tick/Sprout-type throwers only |
 

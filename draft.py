@@ -576,8 +576,13 @@ class Meta:
             if answer not in tags or have[answer]:
                 continue
             if enemy_tags[threat]:
-                score += 0.03
                 who = ", ".join(pretty(e) for e in enemy if threat in self.tags(e))
+                # The answer only pays if x can reach the target: teammates that counter x protect it.
+                guards = [e for e in enemy if threat not in self.tags(e) and self.matchup_edge(x, e, map_) <= -0.025]
+                if guards:
+                    reasons.append(f"no {label} bonus: {', '.join(pretty(e) for e in guards)} protect{'s' if len(guards) == 1 else ''} their {who}")
+                    continue
+                score += 0.03
                 reasons.append(f"{label} for their {who}")
             elif enemy_left and last_word:
                 # They pick after our last pick: expect them to exploit the hole, so cover it now -

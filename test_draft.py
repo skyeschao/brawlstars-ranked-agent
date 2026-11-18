@@ -55,6 +55,21 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         self.m.reload()
 
+    def test_protected_threat_gives_no_counter_bonus(self):
+        m = self.m
+        m.roles["DIVER"]["tags"] = ["assassin", "anti_thrower"]
+        m.roles["F3"]["tags"] = ["thrower"]
+        m.counter = lambda *args: 0.0
+        def score(enemies):
+            return m.score_pick("DIVER", "Safe Zone", [], enemies, [], 3, 3 - len(enemies), safe_pick=True)
+        open_score, open_reasons = score(["F3", "BLANK"])
+        guarded_score, guarded_reasons = score(["F3", "GUARD"])
+        self.assertIn("thrower counter for their F3", open_reasons)
+        self.assertNotIn("thrower counter for their F3", guarded_reasons)
+        self.assertTrue(any("Guard protects their F3" in r for r in guarded_reasons))
+        # -5 for diving into an anti-dive guard, -3 for the lost thrower-answer bonus, and no "they have no dive counter".
+        self.assertLess(guarded_score - open_score, -0.08)
+
     def test_blind_diver_safety_accounts_for_multiple_common_answers(self):
         m = self.m
         m.roles["DIVER"]["tags"] = ["assassin"]

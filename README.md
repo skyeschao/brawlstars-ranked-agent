@@ -114,6 +114,7 @@ Scoring uses:
    - Hot Zone: control and tank.
 4. **Vulnerabilities.**
    - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
+   - **Protected targets don't count.** If another enemy counters our pick, the answer bonus is dropped. For example, Edgar gets no "thrower counter" bonus vs Tick when R-T and Doug are there to peel for him ("no thrower counter bonus: R-T, Doug protect their Tick").
    - **If the enemy picks after our last pick** (we're first pick and on picks 4–5, so they have pick 6), expect them to exploit any hole. Picks that cover an open threat get a bonus ("they pick last: covers assassin/dive (Edgar, Mortis still open; on 62% of teams here)").
    - **How much each threat matters depends on the map.** It's the share of high-rank teams that field one there, times how well those teams win. Tanks barely show up on Bounty and most Heist and Knockout maps, and throwers are rare in Gem Grab and Heist, so those holes are ignored there. Tanks matter more in Brawl Ball and Hot Zone. Divers are on 35–67% of teams on every map, so they always count.
    - If we still pick after them, there's no hedge. We counter the threat once they actually show it.
