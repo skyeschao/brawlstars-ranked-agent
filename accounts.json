@@ -1,7 +1,17 @@
 {
   "_about": "Accounts synced every hour and shown in True IGL's account selector. spotlight = that player's main: never suggested, gets the right-hand panel. Use \"auto\" for their most-played Ranked brawler or \"\" for no panel. Display names come from the game.",
   "accounts": [
-    {"tag": "#G0229CR0", "spotlight": "auto"},
-    {"tag": "#2LLPU8LLRQ", "spotlight": "auto"}
+    {
+      "tag": "#G0229CR0",
+      "spotlight": "auto"
+    },
+    {
+      "tag": "#2LLPU8LLRQ",
+      "spotlight": "auto"
+    },
+    {
+      "tag": "#9Q22YG8R",
+      "spotlight": "auto"
+    }
   ]
 }

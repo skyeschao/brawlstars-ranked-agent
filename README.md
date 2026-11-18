@@ -12,9 +12,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
 
 ## Accounts
 
-[`accounts.json`](accounts.json) lists the accounts: currently **the nuke** (`#G0229CR0`, main = most-played Ranked brawler) and **bipedalseal** (`#2LLPU8LLRQ`, main = most-played Ranked brawler).
+[`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`), **bipedalseal** (`#2LLPU8LLRQ`), and `#9Q22YG8R`. Each uses its most-played Ranked brawler as its main.
 
-- Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account, [`REPORT-2LLPU8LLRQ.md`](REPORT-2LLPU8LLRQ.md) for the second.
+- Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account; additional reports use `REPORT-<TAG>.md`.
 - The **user icon** at the top right opens a player menu with an account switcher and **Favorite brawlers**. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
 - To add an account, add `{"tag": "#TAG", "spotlight": "auto"}` and push. `spotlight` is a brawler name, `"auto"`, or `""` for no panel.
 
@@ -237,7 +237,7 @@ including previously saved favorites. Its rating appears in the spotlight header
 badge; the separate In this draft section is removed. Limited-data qualification
 is available in the badge tooltip.
 
-Both accounts use automatic spotlight selection: the most-played brawler in the
+All configured accounts use automatic spotlight selection: the most-played brawler in the
 selected account’s saved Ranked history, recalculated when data reloads. Fang
 currently leads the first account with nine saved Ranked games.
 
