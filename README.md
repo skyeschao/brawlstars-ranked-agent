@@ -12,7 +12,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
 
 ## Accounts
 
-[`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`) and **bipedalseal** (`#2LLPU8LLRQ`). Each uses its most-played Ranked brawler as its main.
+[`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`), **bipedalseal** (`#2LLPU8LLRQ`), and **terra** (`#JR0982Q2`). Each uses its most-played Ranked brawler as its main.
 
 - Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account; additional reports use `REPORT-<TAG>.md`.
 - The **user icon** at the top right opens a player menu with an account switcher and **Favorite brawlers**. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
