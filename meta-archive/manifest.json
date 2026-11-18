@@ -1,22 +1,27 @@
 {
   "format": "sqlite-chunks-v1",
-  "bytes": 85594112,
-  "sha256": "c6f5c88c35a5d35560bee2202f5b90ac632b1c92a17fc25ab0a7e3161cf29059",
+  "bytes": 103153664,
+  "sha256": "a7ba31a4b280f99569ad4203dcb191e501a6bc6b25f811dc2c8bb86b1508b4cd",
   "parts": [
     {
       "file": "meta-00000.part",
       "bytes": 33554432,
-      "sha256": "2d73ccf39f49b921277765c60d11dc5e456434ae18b46d1e6da3da1bce0fd0e3"
+      "sha256": "c0eee3905d4bb002c5a3646176553e423deb5b128c3e19c174d029210d046756"
     },
     {
       "file": "meta-00001.part",
       "bytes": 33554432,
-      "sha256": "e6d571f26df62b979bcf42aecb062763e55ab3d68be34505fd53018e0a542dbf"
+      "sha256": "62e1c927c4cc00c4c2cf16e899855a63b6b1fc0e8702ca0229741e5745a8924e"
     },
     {
       "file": "meta-00002.part",
-      "bytes": 18485248,
-      "sha256": "ff25eb2c3beb08ef448bf8b59e7eb06ebd6b110d52ee30c069fd376687aef83f"
+      "bytes": 33554432,
+      "sha256": "0806b1ab98b1bc29c6b07be056b193f0e186108780ee2c149e72e13f79722d0a"
+    },
+    {
+      "file": "meta-00003.part",
+      "bytes": 2490368,
+      "sha256": "c0682020c787402259b5dcc6fb201c88600d9c275af37b63486e959ba70cfe8f"
     }
   ]
 }
