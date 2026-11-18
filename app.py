@@ -104,21 +104,31 @@ def meta_payload(tag=None):
 def draft_payload(req):
     m = meta_for(req.get("account"))
     r = m.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
-                bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)))
-    if req.get("quick"):
-        r["ours"] = m.suggest_picks(req.get("map", ""), [], req.get("theirs", []), req.get("bans", []),
-                                    True, limit=8, exclude={m.spotlight_name} | m.unplayable(), order_known=False)
+                bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)),
+                order_known=not bool(req.get("quick")))
     if req.get("quick") and m.spotlight_name:
-        r["spotlight"] = m.spotlight(req.get("map", ""), [], req.get("theirs", []), req.get("bans", []), True, order_known=False)
+        r["spotlight"] = m.spotlight(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []), True, order_known=False)
+    lookup = req.get("lookup")
+    if isinstance(lookup, str) and lookup and req.get("map"):
+        r["lookup"] = m.rate_brawler(lookup, req.get("map", ""),
+                                     req.get("ours", []),
+                                     req.get("theirs", []), req.get("bans", []),
+                                     bool(req.get("we_first", True)),
+                                     use_mine=bool(req.get("use_mine", True)),
+                                     order_known=not bool(req.get("quick")))
     favorites = PLAYER_SETTINGS.get_favorites(m.my_tag)
-    r["favorites"] = m.favorite_ratings(req.get("map", ""), [] if req.get("quick") else req.get("ours", []),
+    r["favorites"] = m.favorite_ratings(req.get("map", ""), req.get("ours", []),
                                          req.get("theirs", []), req.get("bans", []),
                                          bool(req.get("we_first", True)), favorites,
                                          order_known=not bool(req.get("quick")))
     sp = r["spotlight"]
     rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
+    if r.get("lookup"):
+        rows.append(r["lookup"])
     for key in ("bans", "ours", "theirs", "map_table", "favorites"):
         rows += r[key]
+    rows += r.get("role_picks", {}).get("aggro", [])
+    rows += r.get("role_picks", {}).get("anti_dive", [])
     for row in rows:
         row["label"] = pretty(row["brawler"])
         row["icon"] = brawler_icon(m, row["brawler"])
@@ -143,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ("/", "/index.html", "/favorites", "/favorites/"):
             with open(os.path.join(HERE, "web", "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
+        if url.path == "/assets/masters-rank.png":
+            with open(os.path.join(HERE, "web", "assets", "masters-rank.png"), "rb") as f:
+                return self.send(200, f.read(), "image/png")
         if url.path == "/api/meta":
             tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
             with LOCK:

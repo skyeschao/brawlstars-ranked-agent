@@ -64,27 +64,13 @@ Good to know:
 
 Using it during a draft:
 
-The default quick view only needs a **map**. Type a map and press Enter to see eight picks from your account's eligible roster. Optionally type an enemy brawler and press Enter to adjust Recommended Picks for counters. With zero enemies entered, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known, saving narrow counterpicks for later. With all three enemies entered, recommendations focus on the known matchup without a future counter-pick penalty. Tap an entered enemy to remove it. Picks already taken in-game can simply be skipped. **New draft** clears the current match.
+The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. **New draft** clears the current match.
+
+The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro / Dive and two Anti-Dive options, ranked within each role group.
 
 The right sidebar shows **Win Rates** above your main brawler. It summarizes saved account history by mode and lists only maps in the current Ranked rotation. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand the current-rotation maps manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
 
-Expand **Advanced draft** for the full pick-order and team workflow below. Quick-view enemy selections stay separate from the advanced draft; the map and bans are shared.
-
-1. Type the **map** and press Enter.
-2. Click **my pick #** (1–6). This sets which team picks first: picks 1, 4 and 5 go to the first-pick team, and 2, 3 and 6 to the other team (the 1‑2‑2‑1‑1‑2 snake).
-3. Optional: type the **bans** as you see them, so banned brawlers aren't suggested.
-4. The player picking now is highlighted. Type each brawler as it's locked in and press Enter. Its icon and name fill that box, and the next player is highlighted. Click a filled box, or press **Undo**, to fix a mistake.
-5. The **suggestion boxes at the bottom** show the best brawlers for **our team's next pick**, with reasons: the top eligible picks plus ties at the displayed score, subject to the evidence threshold. They update after every pick. Click a recommendation to mark it banned/unavailable; use the restore chip to undo. Enter locked picks in the draft input.
-   - Warnings under each team show threats it has no answer for, like "No tank counter vs Hank", and roles the mode needs that it's missing.
-   - *Italic* warnings are risks: a threat the enemy hasn't picked yet but could. If we still pick after them, it reads "Weak to assassin/dive — Edgar, Mortis still available — on 62% of teams here (answer it if they pick one)". If they pick last, it reads "They pick last — expect assassin/dive (Edgar, Mortis) — on 62% of teams here. Cover it now".
-   - Under the map name, **Threats here** shows how often high-rank teams bring a tank, a diver or a thrower on that map, e.g. "tank 4% (rare) · assassin/dive 62% · thrower 12%" on Hideout. Rare threats get no warnings.
-6. The **⭐ main panel** on the right (Fang for the nuke) is for the selected account's main. That brawler is never put in the suggestion boxes; the panel shows instead:
-   - your Ranked record on him overall, in this mode and on this map;
-   - his draft score right now and where he would rank among all picks;
-   - **vs their picks**: your own record against each enemy brawler, plus the high-rank matchup edge;
-   - his counters that are still available.
-
-   Mains are set per account in `accounts.json`. `ready up --spotlight EDGAR` overrides them for one session, and `--spotlight ""` turns the panel off.
+Click a recommendation to mark that brawler unavailable; use its restore chip to undo. The ⭐ main panel on the right shows the selected account's spotlighted brawler, records and current rating. Mains are set per account in `accounts.json`. `ready up --spotlight EDGAR` overrides the main for one session, and `--spotlight ""` turns the panel off.
 
 Options: `ready up --min-rank 19` uses Masters+ games only, `--min-power 0` also suggests brawlers you haven't maxed, `--no-pull` stays offline, `--port 9000` changes the port.
 
@@ -271,7 +257,7 @@ Hovering or keyboard-focusing a recommendation turns it red with a **BANNED**
 stamp. Clicking/pressing Enter marks it unavailable for the current draft and
 refreshes recommendations, Favorites and the spotlight. Small name chips restore
 removed choices; **New draft** clears them. This changes app draft state only.
-In Advanced draft, recommendation clicks mark unavailable choices rather than
+In the draft form, recommendation clicks mark unavailable choices rather than
 locking a pick; use the typed pick input to record selections.
 
 Blind-pick safety evaluates both the strongest available counter and the breadth

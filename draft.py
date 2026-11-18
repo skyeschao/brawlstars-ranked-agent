@@ -683,6 +683,47 @@ class Meta:
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
 
+    def role_suggestions(self, rows, limit=2):
+        """Best available candidates for the two role groups shown beside the main list."""
+        aggressive = [row for row in rows if {"aggro", "assassin"} & self.tags(row["brawler"])]
+        aggro_picks = aggressive[:limit]
+        used = {row["brawler"] for row in aggro_picks}
+        anti_dive = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
+                     and row["brawler"] not in used]
+        return {"aggro": aggro_picks, "anti_dive": anti_dive[:limit]}
+
+    def rate_brawler(self, brawler, map_, team, enemy, bans, team_is_first,
+                     use_mine=True, order_known=True):
+        """Return a contextual diagnostic rating for one searched brawler."""
+        x = brawler.upper()
+        if x not in self.all_brawlers() or map_ not in self.map_mode:
+            return None
+        team = [name.upper() for name in team if name]
+        enemy = [name.upper() for name in enemy if name]
+        bans = [name.upper() for name in bans if name]
+        unavailable = set(team) | set(enemy) | set(bans)
+        own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
+        picks_left_team = len(own_slots) - len(team)
+        enemy_left = 3 - len(enemy)
+        pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
+        last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
+        score, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team,
+                                         enemy_left, use_mine, last_word, safe_pick=not order_known)
+        personal = [game for game in self.my_games if game["brawler"] == x]
+        mode = self.map_mode.get(map_)
+        return {"brawler": x, "score": score, "reasons": reasons,
+                "record": {"overall": self.record(personal),
+                           "mode": self.record([game for game in personal if game["mode"] == mode]) if mode else None,
+                           "map": self.record([game for game in personal if game["map"] == map_])},
+                "strong_into": self.favorable_matchups(x, enemy, map_),
+                "opening_prior": self.opening_bonus(x, team, enemy),
+                "meta_pressure": self.meta_pressure(x, map_),
+                "meta_adjustment": self.meta_bonus(x, map_, team, enemy),
+                "map_win_rate": self.wr_map(x, map_),
+                "evidence": self.pick_evidence(x, map_),
+                "status": "banned" if x in bans else "ours" if x in team else "theirs" if x in enemy else "available",
+                "playable": self.ranked_playable(x), "power": self.roster.get(x) if self.roster else None}
+
     def ranked_playable(self, name):
         """Favorites require a confirmed Power 11+ roster entry, even in debug mode."""
         return self.roster.get(name, 0) >= MIN_POWER
@@ -712,7 +753,7 @@ class Meta:
             return set()
         return {x for x in self.all_brawlers() if self.roster.get(x, 0) < self.min_power}
 
-    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True):
+    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
         bans = [b.upper() for b in bans if b]
@@ -727,12 +768,15 @@ class Meta:
             now = i - n
         unavailable = set(bans) | set(ours) | set(theirs)
         pool = self.likely_pool(map_, unavailable)
+        our_candidates = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None, use_mine=use_mine,
+                                            order_known=order_known,
+                                            exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else []
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
-            "ours": self.suggest_picks(map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
-                                       exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else [],
+            "ours": our_candidates[:20],
+            "role_picks": self.role_suggestions(our_candidates),
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
