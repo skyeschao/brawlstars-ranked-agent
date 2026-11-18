@@ -125,7 +125,8 @@
   .threats { color:var(--muted); font-size:12px; margin-top:2px; }
   .winrates { padding:12px; }
   .winrates h2 { margin-bottom:2px; }
-  .winrate-list { max-height:240px; overflow-y:auto; margin-top:8px; scrollbar-width:thin; }
+  .winrate-list { max-height:240px; overflow-y:auto; margin-top:8px; scrollbar-width:none; }
+  .winrate-list::-webkit-scrollbar { display:none; }
   .winrate-mode { border:0; border-radius:0; border-top:1px solid var(--line); }
   .winrate-mode summary { display:grid; grid-template-columns:minmax(0,1fr) 42px 56px; gap:6px; align-items:center; padding:8px 2px; font-size:12px; }
   .winrate-mode summary .mode-name { display:flex; align-items:center; gap:6px; min-width:0; }
