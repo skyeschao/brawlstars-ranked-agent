@@ -403,6 +403,7 @@ function setMap(text) {
   $("mapMsg").replaceChildren(el("span", { class: "muted" }, `${m.mode_name} · ${m.games} games of data`), threatsEl(m));
   render(); refresh();
   if ($('advanced').open) (state.myTurn ? $("banInput") : $("turnBtns").firstChild)?.focus();
+  else $("enemySearch").focus();
 }
 
 function setTurn(n) {
