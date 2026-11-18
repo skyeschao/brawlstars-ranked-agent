@@ -11,7 +11,7 @@
   body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
   header { display:flex; align-items:center; gap:16px; padding:12px 22px; background:var(--panel); border-bottom:1px solid #2a3050; }
   header h1 { font-size:18px; margin:0; }
-  header .muted { margin-left:auto; }
+  #newDraft { margin-left:auto; }
   .muted { color:var(--muted); font-size:12px; }
   main { padding:18px 22px; display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:16px; max-width:1560px; margin:0 auto; align-items:start; }
   .col { display:grid; gap:16px; min-width:0; }
@@ -171,14 +171,14 @@
   .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; position:relative; }
   .quick-top > section { flex:1; min-width:0; }
   .map-thumb { flex:none; width:auto; border-radius:12px; background:var(--panel); object-fit:contain; }
-  /* Wide screens: the picture sits in the empty left margin, top-aligned with the Map/Enemy panel. */
+  /* Wide screens: the picture fills the empty left margin, top-aligned with the Map/Enemy panel (width set in JS). */
   @media(min-width:1760px) { .map-thumb { position:absolute; right:calc(100% + 16px); top:0; } }
   #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .quick-field { min-width:0; }
   #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }
   #quickPanel .quick-row { margin:8px 0 0; gap:5px; }
   #quickPanel .quick-row button { padding:4px 7px; font-size:12px; }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } .map-thumb { display:none; } header { flex-wrap:wrap; gap:8px; } header .muted { margin-left:0; flex-basis:100%; } main { padding:12px; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } .map-thumb { display:none; } header { flex-wrap:wrap; gap:8px; } main { padding:12px; } }
   @media(min-width:651px) and (max-width:900px) { .sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:650px) { .sugs { grid-template-columns:1fr; } .top { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
@@ -187,7 +187,6 @@
 <body>
 <header>
   <h1>🏆 True IGL</h1>
-  <span class="muted" id="stats">loading…</span>
   <button id="newDraft">New draft</button>
   <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
   <div class="user-controls" id="userControls">
@@ -209,7 +208,7 @@
   <section id="quickPanel">
     <div class="quick-field">
       <label class="lbl" for="quickMap">Map</label>
-      <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" placeholder="Type the map…" autocomplete="off"></div>
+      <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" placeholder="Type the map…" autocomplete="off" autofocus></div>
       <div class="err" id="quickMapMsg"></div>
     </div>
     <div class="quick-field">
@@ -354,8 +353,9 @@ function resolve(text, items, key) {
 }
 
 // Typed entries are committed only with Enter; no suggestion menus.
+// An Enter pressed while the first data load is still in flight waits for it.
 function onCommit(input, fn) {
-  input.addEventListener("keydown", e => { if (e.key === "Enter") fn(input.value); });
+  input.addEventListener("keydown", async e => { if (e.key === "Enter") { if (!META) await firstLoad; fn(input.value); } });
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";
@@ -377,8 +377,6 @@ async function loadMeta() {
   $('userButton').disabled = false;
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
-  $("stats").textContent = `${META.battles.toLocaleString()} ${META.season ? "verified season Ranked battles · Legendary+" : `high-rank Ranked battles (rank ${META.min_rank}+)`}` +
-    (META.playable != null ? ` · roster: ${META.playable} power ${META.min_power}+ brawlers` : "");
   renderWinRates();
   renderFavoritesPage();
   render();
@@ -733,8 +731,21 @@ function renderQuickControls() {
   for(const [id, names] of [['enemySelected',state.enemies]]) $(id).replaceChildren(...names.map(n=>el('button', {title:'Remove '+BRAWLERS[n]?.label, onclick:()=>{names.splice(names.indexOf(n),1);render();refresh();}},img(BRAWLERS[n]?.icon), (BRAWLERS[n]?.label||n)+' ×')));
 }
 onCommit($('quickMap'), setMap); onCommit($('enemySearch'), addEnemy);
-// Keep the map picture exactly as tall as the Map/Enemy panel, even when chips make it grow.
-new ResizeObserver(() => { $('quickMapImage').style.height = $('quickPanel').offsetHeight + 'px'; }).observe($('quickPanel'));
+// Wide screens: the map picture fills the left margin (16px gap on each side).
+// Narrower screens: it sits inline, exactly as tall as the Map/Enemy panel.
+const marginMode = matchMedia('(min-width:1760px)');
+function sizeMapThumb() {
+  const thumb = $('quickMapImage');
+  if (marginMode.matches) {
+    thumb.style.height = 'auto';
+    thumb.style.width = Math.max(0, $('quickTop').getBoundingClientRect().left - 32) + 'px';
+  } else {
+    thumb.style.width = 'auto';
+    thumb.style.height = $('quickPanel').offsetHeight + 'px';
+  }
+}
+new ResizeObserver(sizeMapThumb).observe($('quickPanel'));
+addEventListener('resize', sizeMapThumb);
 $('newDraft').onclick=()=>{ $('reset').click(); };
 $('advanced').addEventListener('toggle',()=>{ render(); refresh(); });
 const favoriteCache = new Map();
@@ -825,7 +836,11 @@ document.addEventListener('keydown', e => {
 window.addEventListener('popstate', () => showPage(location.pathname, false));
 $('favoriteSearch').addEventListener('input', renderFavoritesPage);
 showPage(location.pathname, false);
-loadMeta().then(() => (location.pathname.startsWith('/favorites') ? $('favoriteSearch') : $('quickMap')).focus());
+const firstLoad = loadMeta();
+firstLoad.then(() => {
+  if (location.pathname.startsWith('/favorites')) $('favoriteSearch').focus();
+  else if (document.activeElement === document.body) $('quickMap').focus();
+});
 </script>
 </body>
 </html>
