@@ -5,9 +5,11 @@
   "type: smartdraftassistant.com (Oct 16 2026); unknown = null",
   "picks 'ranked': brawltime.ninja/tier-list/ranked top-3 per map (Ranked-only, 7.2M battles, Nov 16)",
   "picks 'mix': brawltime.ninja map pages (ladder+ranked mix, ladder-heavy picks like Damian/Starr Nova/Trunk removed) - lower confidence",
-  "most_banned: brawltime.ninja 'most banned in Ranked' per map"
+  "most_banned: brawltime.ninja 'most banned in Ranked' per map",
+  "id: Supercell event.id from this season's soloRanked battle logs (map images: cdn.brawlify.com/maps/regular/<id>.png)"
  ],
  "Double Swoosh": {
+  "id": 15000115,
   "mode": "gemGrab",
   "type": "closed",
   "break_walls": true,
@@ -20,6 +22,7 @@
   "most_banned": "MR. P 49%"
  },
  "Gem Fort": {
+  "id": 15000010,
   "mode": "gemGrab",
   "type": "mixed",
   "break_walls": false,
@@ -32,6 +35,7 @@
   "most_banned": "MR. P 50%"
  },
  "Hard Rock Mine": {
+  "id": 15000007,
   "mode": "gemGrab",
   "type": "mixed",
   "break_walls": false,
@@ -44,6 +48,7 @@
   "most_banned": "MR. P 52%"
  },
  "Undermine": {
+  "id": 15000011,
   "mode": "gemGrab",
   "type": "closed",
   "break_walls": true,
@@ -54,6 +59,7 @@
   "most_banned": "MR. P 52%"
  },
  "Bridge Too Far": {
+  "id": 15000072,
   "mode": "heist",
   "type": "open",
   "break_walls": false,
@@ -66,6 +72,7 @@
   "most_banned": "MANDY 47%"
  },
  "Hot Potato": {
+  "id": 15000053,
   "mode": "heist",
   "type": "closed",
   "break_walls": true,
@@ -78,6 +85,7 @@
   "most_banned": "RICO 42%"
  },
  "Kaboom Canyon": {
+  "id": 15000018,
   "mode": "heist",
   "type": "mixed",
   "break_walls": false,
@@ -90,6 +98,7 @@
   "most_banned": "MELODIE 47%"
  },
  "Safe Zone": {
+  "id": 15000019,
   "mode": "heist",
   "type": "open",
   "break_walls": false,
@@ -102,6 +111,7 @@
   "most_banned": "CHUCK 45%"
  },
  "Dry Season": {
+  "id": 15000083,
   "mode": "bounty",
   "type": "open",
   "break_walls": false,
@@ -114,6 +124,7 @@
   "most_banned": "MR. P 62%"
  },
  "Hideout": {
+  "id": 15000022,
   "mode": "bounty",
   "type": "open",
   "break_walls": false,
@@ -126,6 +137,7 @@
   "most_banned": "MR. P 59%"
  },
  "Layer Cake": {
+  "id": 15000082,
   "mode": "bounty",
   "type": "closed",
   "break_walls": true,
@@ -138,6 +150,7 @@
   "most_banned": "MR. P 63%"
  },
  "Shooting Star": {
+  "id": 15000005,
   "mode": "bounty",
   "type": "open",
   "break_walls": false,
@@ -150,6 +163,7 @@
   "most_banned": "MANDY 60%"
  },
  "Center Stage": {
+  "id": 15000132,
   "mode": "brawlBall",
   "type": "closed",
   "break_walls": true,
@@ -162,6 +176,7 @@
   "most_banned": "RICO 63%"
  },
  "Pinball Dreams": {
+  "id": 15000118,
   "mode": "brawlBall",
   "type": "mixed",
   "break_walls": false,
@@ -174,6 +189,7 @@
   "most_banned": "LOU 45%"
  },
  "Sneaky Fields": {
+  "id": 15000050,
   "mode": "brawlBall",
   "type": "closed",
   "break_walls": true,
@@ -186,6 +202,7 @@
   "most_banned": "LOU 41%"
  },
  "Triple Dribble": {
+  "id": 15000025,
   "mode": "brawlBall",
   "type": "closed",
   "break_walls": true,
@@ -197,6 +214,7 @@
   "most_banned": "LOU 42%"
  },
  "Dueling Beetles": {
+  "id": 15000306,
   "mode": "hotZone",
   "type": "mixed",
   "break_walls": false,
@@ -209,6 +227,7 @@
   "most_banned": "LOU 63%"
  },
  "Open Business": {
+  "id": 15000292,
   "mode": "hotZone",
   "type": "closed",
   "break_walls": true,
@@ -221,6 +240,7 @@
   "most_banned": "LOU 64%"
  },
  "Parallel Plays": {
+  "id": 15000293,
   "mode": "hotZone",
   "type": "mixed",
   "break_walls": false,
@@ -233,6 +253,7 @@
   "most_banned": "SHADE 47%"
  },
  "Ring of Fire": {
+  "id": 15000300,
   "mode": "hotZone",
   "type": "open",
   "break_walls": false,
@@ -245,6 +266,7 @@
   "most_banned": "LOU 66%"
  },
  "Belle's Rock": {
+  "id": 15000368,
   "mode": "knockout",
   "type": "mixed",
   "break_walls": false,
@@ -257,6 +279,7 @@
   "most_banned": "MR. P 60%"
  },
  "Flaring Phoenix": {
+  "id": 15000440,
   "mode": "knockout",
   "type": "closed",
   "break_walls": true,
@@ -269,6 +292,7 @@
   "most_banned": "MR. P 62%"
  },
  "Flowing Springs": {
+  "id": 15000502,
   "mode": "knockout",
   "type": null,
   "break_walls": false,
@@ -281,6 +305,7 @@
   "most_banned": "MANDY 56%"
  },
  "Goldarm Gulch": {
+  "id": 15000367,
   "mode": "knockout",
   "type": null,
   "break_walls": false,
@@ -293,6 +318,7 @@
   "most_banned": "MR. P 59%"
  },
  "New Horizons": {
+  "id": 15000703,
   "mode": "knockout",
   "type": "open",
   "break_walls": false,
@@ -305,6 +331,7 @@
   "most_banned": "MR. P 61%"
  },
  "Out in the Open": {
+  "id": 15000548,
   "mode": "knockout",
   "type": "open",
   "break_walls": false,

@@ -415,7 +415,8 @@ class Meta:
     def maps(self):
         names = set(self.map_games) | {m for m in self.map_info if self.map_mode.get(m)}
         return sorted(
-            ({"name": m, "mode": self.map_mode[m], "games": self.map_games.get(m, 0)} for m in names),
+            ({"name": m, "mode": self.map_mode[m], "games": self.map_games.get(m, 0),
+              "id": self.map_info.get(m, {}).get("id")} for m in names),
             key=lambda d: (d["mode"], d["name"]),
         )
 

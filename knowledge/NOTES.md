@@ -9,7 +9,7 @@ The researched knowledge behind True IGL's draft engine (`draft.py`). Everything
 | `roles.json` | Class and draft tags for every brawler: aggro, tank, assassin, anti_tank, anti_dive, thrower, anti_thrower, wall_break, long_range, control, support, high_dps, burst | Mode needs ("Brawl Ball needs an aggro"), threats ("they have a tank, we have no tank counter"), hedges, map-type fit |
 | `meta_tiers.json` | Masters+ tier and win rate overall and per mode, plus recent nerfs and buffs | Starting point for each brawler's strength (S +2.5%, A +1.2%, published win rate when known; nerfed −1%) |
 | `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `fetch_counters.py` covering every brawler on brawl-up.com | Enabled kit-based priors contribute draft points. Automatic mixed-source entries are retained as research only; disabled entries are ignored. Live contextual adjustments use selected-map opposing-team results, never isolated duels. |
-| `maps.json` | The 26 Ranked maps: mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
+| `maps.json` | The 26 Ranked maps: id (for the map picture), mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
 
 ## How knowledge and live data combine
 
@@ -115,7 +115,7 @@ Where sources disagree:
 ## Refreshing for a new season
 
 1. **Tiers:** update `meta_tiers.json` from a current Masters+ tier list (Brawlzone or BrawlMetrics). Clear `nerfs`/`buffs` once the tier data already reflects the patch.
-2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (mode, type, picks). Maps missing here still work from `meta.db` data alone.
+2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (id, mode, type, picks). The id is the battle log's `event.id` (15000xxx) and drives the map picture next to the Map box. Maps missing here still work from `meta.db` data alone, just without a picture.
 3. **New brawlers:** add them to `roles.json`. Untagged brawlers can't fill needs or answer threats, and the UI lists them as unknown roles.
 4. **Counters:** run `python fetch_counters.py` (about 2 minutes, 1 page per second; `--dry-run` to preview). It rebuilds only the `"auto"` pairs. Hand-written pairs are never touched, so add or edit those freely. Selected-map team-result associations are bounded to ±1 draft point and cannot overturn stronger mechanical priors. Not covered yet: Ruby, Rey and Thunder Frogs (no brawl-up pages), and Finx, Jae-Yong, Lola, Pam and Sam (too few games for a counter to clear the bar).
 

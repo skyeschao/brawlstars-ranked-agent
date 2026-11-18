@@ -168,12 +168,15 @@
   .quick-row img { width:28px; height:28px; }
   summary { cursor:pointer; font-weight:600; padding:14px; }
   details { border:1px solid var(--line); border-radius:12px; }
+  .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; }
+  .quick-top > section { flex:1; min-width:0; }
+  .map-thumb { flex:none; width:auto; border-radius:12px; background:var(--panel); object-fit:contain; }
   #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .quick-field { min-width:0; }
   #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }
   #quickPanel .quick-row { margin:8px 0 0; gap:5px; }
   #quickPanel .quick-row button { padding:4px 7px; font-size:12px; }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } header .muted { margin-left:0; flex-basis:100%; } main { padding:12px; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } .map-thumb { display:none; } header { flex-wrap:wrap; gap:8px; } header .muted { margin-left:0; flex-basis:100%; } main { padding:12px; } }
   @media(min-width:651px) and (max-width:900px) { .sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:650px) { .sugs { grid-template-columns:1fr; } .top { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
@@ -199,6 +202,8 @@
 </header>
 <main id="draftPage">
  <div class="col">
+  <div class="quick-top" id="quickTop">
+  <img id="quickMapImage" class="map-thumb hidden" alt="" referrerpolicy="no-referrer">
   <section id="quickPanel">
     <div class="quick-field">
       <label class="lbl" for="quickMap">Map</label>
@@ -212,6 +217,7 @@
       <div class="err" id="enemyMsg"></div>
     </div>
   </section>
+  </div>
   <details id="advanced"><summary>Advanced draft · pick order and full teams</summary>
   <section class="draft-panel" id="setupPanel" tabindex="0" aria-labelledby="setupHeading">
     <div class="panel-heading"><h2 id="setupHeading">1 · Map &amp; bans</h2><span class="panel-status" id="setupStatus"></span></div>
@@ -397,6 +403,9 @@ function setMap(text) {
   $('quickMapIcon').alt = m.mode_name || '';
   $('quickMapIcon').title = m.mode_name || '';
   $('quickMapIcon').classList.toggle('hidden', !m.icon);
+  $('quickMapImage').src = m.image || '';
+  $('quickMapImage').alt = $('quickMapImage').title = m.name;
+  $('quickMapImage').classList.toggle('hidden', !m.image);
   $("mapInput").value = m.name;
   $("mapMsg").textContent = "";
   $("mapIcon").src = m.icon || ""; $("mapIcon").classList.toggle("hidden", !m.icon);
@@ -670,7 +679,7 @@ $("undo").onclick = () => {
 $("reset").onclick = e => {
   e.stopPropagation();
   Object.assign(state, { map: null, myTurn: null, picks: Array(6).fill(""), bans: [], enemies: [] });
-  $("quickMapIcon").classList.add("hidden");
+  $("quickMapIcon").classList.add("hidden"); $("quickMapImage").classList.add("hidden");
   $("quickMap").value = ""; $("quickMapMsg").textContent = "";
   $("mapInput").value = ""; $("mapIcon").classList.add("hidden");
   ["enemySearch"].forEach(id => $(id).value = "");
@@ -718,10 +727,12 @@ function addEnemy(text) {
   state.enemies.push(b.name); $('enemySearch').value=''; render(); refresh();
 }
 function renderQuickControls() {
-  $('quickPanel').classList.toggle('hidden', $('advanced').open);
+  $('quickTop').classList.toggle('hidden', $('advanced').open);
   for(const [id, names] of [['enemySelected',state.enemies]]) $(id).replaceChildren(...names.map(n=>el('button', {title:'Remove '+BRAWLERS[n]?.label, onclick:()=>{names.splice(names.indexOf(n),1);render();refresh();}},img(BRAWLERS[n]?.icon), (BRAWLERS[n]?.label||n)+' ×')));
 }
 onCommit($('quickMap'), setMap); onCommit($('enemySearch'), addEnemy);
+// Keep the map picture exactly as tall as the Map/Enemy panel, even when chips make it grow.
+new ResizeObserver(() => { $('quickMapImage').style.height = $('quickPanel').offsetHeight + 'px'; }).observe($('quickPanel'));
 $('newDraft').onclick=()=>{ $('reset').click(); };
 $('advanced').addEventListener('toggle',()=>{ render(); refresh(); });
 const favoriteCache = new Map();
