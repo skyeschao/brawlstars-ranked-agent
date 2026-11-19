@@ -1,8 +1,8 @@
 # Draft knowledge base
 
-The researched knowledge behind True IGL's draft engine (`draft.py`). Everything here is plain JSON or Markdown: edit it, then press **↻ Reload data** in the UI.
+The researched knowledge behind True IGL's draft engine (`draft.py`). Everything here is plain JSON or Markdown: edit it, then restart the app (`ready up`).
 
-**Researched:** Nov 16 2026, Season 50. Season 51 starts around Nov 19, so refresh this after the first balance patch (see below).
+**Researched:** Nov 16 2026, Season 50. Season 51 started Nov 19 and keeps using Season 50 match data (`carry_over` in `ranked_season.json`); refresh this after the first balance patch (see below).
 
 | File | What it holds | How the engine uses it |
 |---|---|---|

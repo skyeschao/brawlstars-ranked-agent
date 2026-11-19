@@ -131,7 +131,17 @@ def load_season(path=None):
     end = datetime.strptime(config["end"], "%Y%m%dT%H%M%S.%fZ")
     if start >= end or not config["maps"] or config["min_rank"] > config["max_rank"]:
         raise ValueError("Invalid season dates, map pool or rank range")
+    for prior in config.get("carry_over", []):
+        if (prior["id"] == config["id"] or datetime.strptime(prior["start"], "%Y%m%dT%H%M%S.%fZ")
+                >= datetime.strptime(prior["end"], "%Y%m%dT%H%M%S.%fZ")):
+            raise ValueError(f"Invalid carry-over season {prior['id']}")
     return config
+
+
+def data_branches(season):
+    """Configured data branch, then carry-over branches that seed it before its first snapshot exists."""
+    return list(dict.fromkeys([season["data_branch"]] + [
+        prior["data_branch"] for prior in season.get("carry_over", []) if prior.get("data_branch")]))
 
 
 def eligible(row, season):

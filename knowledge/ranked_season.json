@@ -1,14 +1,14 @@
 {
-  "id": "ranked-50",
-  "start": "20261015T000000.000Z",
-  "end": "20261119T000000.000Z",
-  "date_status": "Provisional UTC date boundaries; next start inferred, confirm in-game before rollover. Fail closed at end.",
+  "id": "ranked-51",
+  "start": "20261119T000000.000Z",
+  "end": "20261217T000000.000Z",
+  "date_status": "Season 51 start (Nov 19, 2026) is published on the Brawl Stars Wiki trial-brawler table. End is derived from the wiki rule (seasons end the day before the 3rd Thursday); confirm in-game before rollover. Fail closed at end.",
   "min_rank": 16,
   "max_rank": 22,
   "rank_mapping": "API tier indices: Legendary I\u2013III 16\u201318, Masters I\u2013III 19\u201321, Pro 22.",
-  "data_branch": "ranked-season-50",
+  "data_branch": "ranked-season-51",
   "source": "Supercell battlelog API (existing RoyaleAPI transport proxy)",
-  "rotation_source": "Published season-50 table cross-checked against this season's official soloRanked records. Flowing Springs and Goldarm Gulch retained based on API records despite their omission from the published table.",
+  "rotation_source": "Brawl Stars Wiki 'Active maps (Ranked Season 51)' table, checked 2026-11-19 and matching BrawlZone's 24-map pool. Not yet cross-checked against season-51 soloRanked API records.",
   "maps": {
     "Double Swoosh": "gemGrab",
     "Gem Fort": "gemGrab",
@@ -33,16 +33,23 @@
     "Belle's Rock": "knockout",
     "Flaring Phoenix": "knockout",
     "New Horizons": "knockout",
-    "Out in the Open": "knockout",
-    "Beach Ball": "brawlBall",
-    "Spiraling Out": "brawlBall",
-    "Flowing Springs": "knockout",
-    "Goldarm Gulch": "knockout"
+    "Out in the Open": "knockout"
   },
-  "rotation_evidence": {
-    "Flowing Springs": "Present in saved raw soloRanked records in battles.db this season",
-    "Goldarm Gulch": "Present in normalized soloRanked collector records this season",
-    "Beach Ball": "Published season pool; not observed in existing local sample",
-    "Spiraling Out": "Published season pool; not observed in existing local sample"
+  "carry_over": [
+    {
+      "id": "ranked-50",
+      "start": "20261015T000000.000Z",
+      "end": "20261119T000000.000Z",
+      "data_branch": "ranked-season-50",
+      "note": "Verified season-50 matches keep counting toward recommendations on maps still in this pool. Removed from the pool: Beach Ball, Spiraling Out, Flowing Springs, Goldarm Gulch."
+    }
+  ],
+  "pro_pass": {
+    "season": 6,
+    "name": "Starr Patrol Pass",
+    "start": "20261119T000000.000Z",
+    "end": "20270220T000000.000Z",
+    "months": 3,
+    "source": "Brawl Stars Wiki Pro Pass page (checked 2026-11-19): Pro Pass seasons span 3 monthly Ranked seasons, starting on the third Thursday."
   }
 }

@@ -21,18 +21,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Restore season archive (legacy fallback on first run)
+      - name: Restore season archive (carry-over season, then legacy fallback on first run)
         run: |
           DATA_BRANCH=$(python -c "from meta_collect import load_season; print(load_season()['data_branch'])")
           echo "DATA_BRANCH=$DATA_BRANCH" >> "$GITHUB_ENV"
-          if git fetch -q origin "$DATA_BRANCH"; then
-            if git cat-file -e FETCH_HEAD:meta-archive/manifest.json 2>/dev/null; then
-              git archive FETCH_HEAD meta-archive | tar -x
-              python meta_archive.py unpack
-            else
-              git show "FETCH_HEAD:meta.db" > meta.db
+          restored=
+          for branch in $(python -c "from meta_collect import data_branches, load_season; print(' '.join(data_branches(load_season())))"); do
+            if git fetch -q origin "$branch"; then
+              echo "Restoring meta.db from $branch"
+              if git cat-file -e FETCH_HEAD:meta-archive/manifest.json 2>/dev/null; then
+                git archive FETCH_HEAD meta-archive | tar -x
+                python meta_archive.py unpack
+              else
+                git show "FETCH_HEAD:meta.db" > meta.db
+              fi
+              restored=1
+              break
             fi
-          elif git fetch -q origin meta-data; then
+          done
+          if [ -z "$restored" ] && git fetch -q origin meta-data; then
             git show FETCH_HEAD:meta.db > meta.db
           fi
       - name: Collect verified season matches

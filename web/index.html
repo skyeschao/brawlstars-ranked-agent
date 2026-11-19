@@ -13,7 +13,9 @@
   header h1 { font-size:18px; margin:0; }
   .brand-title { display:flex; align-items:center; gap:8px; }
   .brand-icon { width:30px; height:32px; object-fit:contain; }
-  #newDraft { margin-left:auto; }
+  .season-info { display:flex; flex-direction:column; gap:1px; padding-left:16px; border-left:1px solid var(--line); line-height:1.3; }
+  .season-info .season-name { font-size:13px; font-weight:600; }
+  .season-info .expired { color:var(--bad); }
   .muted { color:var(--muted); font-size:12px; }
   main { padding:12px; display:grid; gap:12px; align-items:start; }
   main#draftPage { width:100%; max-width:none; margin:0; grid-template-columns:minmax(220px,.8fr) minmax(600px,2.4fr) minmax(280px,1fr); }
@@ -63,7 +65,6 @@
   .section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
   .section-heading h2 { margin:0; }
   .section-heading a { font-size:12px; color:var(--us); }
-  body.favorites-view #newDraft { display:none; }
   .account { display:flex; align-items:center; gap:6px; }
   .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
@@ -213,8 +214,7 @@
 <body>
 <header>
   <h1 class="brand-title"><img class="brand-icon" src="/assets/masters-rank.png" alt="Masters rank"> True IGL</h1>
-  <button id="newDraft">New draft</button>
-  <button id="reload" title="Re-read meta.db / battles.db / roles.json">↻ Reload data</button>
+  <div class="season-info" id="seasonInfo"></div>
   <div class="user-controls" id="userControls">
     <span class="player-name" id="playerName"></span>
     <button id="userButton" aria-label="Player menu" aria-expanded="false" aria-controls="userMenu" disabled>
@@ -349,6 +349,34 @@ function onCommit(input, fn) {
   input.addEventListener("keydown", async e => { if (e.key === "Enter") { if (!META) await firstLoad; fn(input.value); } });
 }
 
+// Season config timestamps look like 20261119T000000.000Z (UTC).
+function seasonDate(s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(9, 11), +s.slice(11, 13))); }
+function renderSeason() {
+  const s = META?.season;
+  if (!s) return $('seasonInfo').replaceChildren();
+  const start = seasonDate(s.start), end = seasonDate(s.end), day = 864e5;
+  const fmt = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const number = s.id.replace(/^ranked-/, '');
+  const daysLeft = Math.ceil((end - Date.now()) / day);
+  const status = META.season_active === false
+    ? el('span', { class: 'expired' }, 'Season ended')
+    : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
+  const lines = [
+    el('div', { class: 'season-name' }, `Ranked Season ${number}`),
+    el('div', { class: 'muted' }, `${fmt(start)} – ${fmt(new Date(end - day))} · `, status),
+  ];
+  const pp = s.pro_pass;
+  if (pp) {
+    const ppStart = seasonDate(pp.start);
+    const month = (start.getUTCFullYear() - ppStart.getUTCFullYear()) * 12 + start.getUTCMonth() - ppStart.getUTCMonth() + 1;
+    if (month >= 1 && month <= pp.months)
+      lines.push(el('div', { class: 'muted' }, `Pro Pass: ${pp.name} · month ${month} of ${pp.months}`));
+  }
+  $('seasonInfo').title = 'Ranked seasons last about a month (third Thursday to the day before the next). '
+    + 'A Pro Pass season spans several Ranked seasons.';
+  $('seasonInfo').replaceChildren(...lines);
+}
+
 let ACCOUNT = localStorage.getItem("account") || "";
 let metaSeq = 0;
 async function loadMeta() {
@@ -375,6 +403,7 @@ async function loadMeta() {
   catch { $('favoritesError').textContent = 'Could not load this player’s favorites from the app.'; }
   if (version !== metaSeq) return false;
   $('favoritesError').textContent = '';
+  renderSeason();
   renderWinRates();
   renderFavoritesPage();
   render();
@@ -608,15 +637,6 @@ function addDraftBrawler(text, side) {
   if (!b) return;
   list.push(b.name); input.value = ""; render(); refresh(); input.focus();
 }
-function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[]});
-  $("quickMapIcon").classList.add("hidden"); $("quickMapImage").classList.add("hidden");
-  $("mapPreviewPlaceholder").classList.remove("hidden");
-  $("quickMap").value = ""; $("quickMapMsg").textContent = "";
-  $("enemySearch").value = ""; $("ourSearch").value = "";
-  $("enemyMsg").textContent = ""; $("ourMsg").textContent = "";
-  ++seq; render(); renderSpot(null); $("quickMap").focus();
-}
 onCommit($("enemySearch"), text => addDraftBrawler(text, "enemies"));
 onCommit($("ourSearch"), text => addDraftBrawler(text, "ours"));
 onCommit($("quickMap"), async text => {
@@ -637,8 +657,6 @@ for (const [id, other] of [['enemySearch', 'ourSearch'], ['ourSearch', 'enemySea
   });
 }
 onCommit($("lookupInput"), chooseLookup);
-$("newDraft").onclick = resetDraft;
-$("reload").onclick = async () => { await fetch("/api/reload", { method: "POST" }); await loadMeta(); refresh(); };
 $("account").onchange = async e => {
   ++seq; lastDraft = null;
   closeUserMenu();

@@ -64,7 +64,9 @@ Good to know:
 
 Using it during a draft:
 
-The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. **New draft** clears the current match.
+The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. Refresh the page to clear the current match.
+
+The header shows the current Ranked season, its dates and days left, and which month of the multi-month Pro Pass season it is (from `knowledge/ranked_season.json`).
 
 The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro / Dive and two Anti-Dive options, ranked within each role group.
 
@@ -111,7 +113,7 @@ Scoring uses:
    - This counts fully when they pick last ("(they pick last)"), because their final pick sees our whole comp and we can't answer it. So volatile picks with hard counters still open (e.g. Edgar into Brock and Max, with Mandy, Mr. P and 8-Bit available) drop down the list.
 6. **Your comfort.** Your own Ranked record on that brawler is factored in.
 
-Edit anything in `knowledge/` and press **Reload data**. [`knowledge/NOTES.md`](knowledge/NOTES.md) explains each file and how to refresh it for a new season.
+Edit anything in `knowledge/` and restart the app (`ready up`). [`knowledge/NOTES.md`](knowledge/NOTES.md) explains each file and how to refresh it for a new season.
 
 ## Report and data
 
@@ -136,23 +138,37 @@ bounds. Raw evidence is gzip-compressed JSON (`gzip.decompress(raw)`); older
 text evidence is compressed on the next collection run. Existing rows without this evidence remain stored but do not contribute
 to season recommendations until independently verified from a raw API record.
 No rolling age deletion runs; old seasons remain archived and are excluded by
-season ID/date/map filters. App data fetches use the configured season branch.
+season ID/date/map filters unless listed under `carry_over`. App data fetches use the configured season branch.
+
+**Carry-over:** `carry_over` lists earlier seasons whose verified matches keep
+counting toward recommendations, at full weight, on maps still in the current
+pool. Season 51 carries over Season 50, so suggestions stay data-backed from the
+first day of the new season. Until the new season's data branch has its first
+snapshot, the collector and the app restore `meta.db` from the carry-over
+season's branch; the collector then publishes the combined archive to the new branch.
 
 The collector checks up to 1,000 player logs every two hours from the default
 branch workflow. Manual runs default to 2,500. This is a request
 budget, not a promise of that many new matches. Sampling recent logs cannot
 recover an entire season retrospectively; repeated collection builds coverage.
 
+**Season 51 (configured 2026-11-19):** starts Nov 19, 2026 (published on the
+Brawl Stars Wiki) and is configured to end at the Dec 17 rollover, derived from
+the wiki rule that seasons end the day before the third Thursday. Confirm the
+in-game timer before rollover. The 24-map pool follows the wiki's "Active maps
+(Ranked Season 51)" table: Season 50's pool minus Beach Ball, Spiraling Out,
+Flowing Springs and Goldarm Gulch. It has not yet been cross-checked against
+Season 51 soloRanked API records. The collector refuses to run outside
+the window rather than silently blending seasons. A new season requires a new
+configuration and data branch. Existing matches are not deleted on rollover.
+
 **Research caveat (2026-11-17):** Season 50's Oct 15 start and Nov 19 rollover are
 provisional UTC date boundaries derived from published season information, not
-an official exact reset timestamp. Confirm the in-game timer and map pool before
-rollover. The allowlist combines the published season-50 pool with maps confirmed by
+an official exact reset timestamp. The allowlist combines the published season-50 pool with maps confirmed by
 this season's official soloRanked records. Flowing Springs and Goldarm Gulch
 remain included because the API records contradict their omission from the
 published list. Beach Ball and Spiraling Out are listed but not yet observed
-in the initial local sample. No mixed-queue aggregate statistics are imported. The collector refuses to run outside
-the window rather than silently blending seasons. A new season requires a new
-configuration and data branch. Existing matches are not deleted on rollover.
+in the initial local sample. No mixed-queue aggregate statistics are imported.
 
 Research: [official Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html),
 [November changes](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/),
@@ -168,8 +184,8 @@ part downloads. Older single-file snapshots remain readable.
 
 Application code, collection workflows, tests, documentation, and
 `knowledge/ranked_season.json` belong on `main`. The match archive is already
-published separately on the configured season data branch (`ranked-season-50`
-for the current configuration). Local `meta.db` and generated `meta-archive/`
+published separately on the configured season data branch (`ranked-season-51`
+for the current configuration; `ranked-season-50` holds Season 50 and seeds it). Local `meta.db` and generated `meta-archive/`
 files are ignored on the source branch. Pushing `main` activates the updated
 collection schedule and supplies the app with the reader for the season archive.
 
@@ -256,7 +272,7 @@ on matchup mechanics, not popularity.
 Hovering or keyboard-focusing a recommendation turns it red with a **BANNED**
 stamp. Clicking/pressing Enter marks it unavailable for the current draft and
 refreshes recommendations, Favorites and the spotlight. Small name chips restore
-removed choices; **New draft** clears them. This changes app draft state only.
+removed choices; refreshing the page clears them. This changes app draft state only.
 In the draft form, recommendation clicks mark unavailable choices rather than
 locking a pick; use the typed pick input to record selections.
 

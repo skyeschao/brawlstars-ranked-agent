@@ -98,6 +98,9 @@ configured UTC date boundaries are provisional and must be confirmed at rollover
 and gzip-compressed raw API JSON. Legacy rows without evidence stay archived
 but are excluded from recommendation statistics. No rolling age deletion runs.
 Season changes use a new configuration and data branch, preserving earlier data.
+Seasons listed under `carry_over` keep contributing verified matches on maps still
+in the current pool, and their data branch seeds the new branch until its first
+snapshot is published (collector restore, local Git fetch and hosted download).
 The collector stops outside its configured date window, and the quick UI blocks
 recommendations when its season configuration has expired.
 
@@ -187,7 +190,7 @@ erDiagram
 | `meta_tiers.json` | this season's Masters+ tiers and win rates, overall and per mode, plus recent nerfs and buffs |
 | `counters.json` | known matchups: "X beats Y because …" (hand-written + `fetch_counters.py`) |
 | `maps.json` | map id (map picture), type and recommended or most-banned picks per map |
-| `ranked_season.json` | season dates, map/mode allowlist, rank bounds and archive branch |
+| `ranked_season.json` | season dates, map/mode allowlist, rank bounds, archive branch and carry-over seasons |
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
@@ -381,7 +384,7 @@ rows retain signal details for inspection without adding card bullets.
 Recommendation cards are native buttons with a red hover/focus BANNED stamp.
 Activation adds the brawler to the current UI's unavailable/bans list, refreshes
 the API request and offers a restore chip. The list is local draft state and
-resets on New draft; it never modifies collected match records.
+resets when the page is reloaded; it never modifies collected match records.
 
 `matchup_edge()` shares anti-tank/anti-dive disadvantages between known enemies
 and available future counters. `counter_coverage()` divides the conditional-pick

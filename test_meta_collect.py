@@ -3,16 +3,17 @@ import gzip
 import sqlite3
 import json
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
 from draft import Meta
 import unittest
-from meta_collect import battle_row, eligible, load_season, open_meta, store, crawl
+from meta_collect import battle_row, data_branches, eligible, load_season, open_meta, store, crawl
 
 
 class CollectionTest(unittest.TestCase):
     def setUp(self):
         self.season = load_season()
-        self.item = {'battleTime': '20261116T120000.000Z',
+        self.item = {'battleTime': self.season['start'][:8] + 'T120000.000Z',
                      'event': {'map': 'Sneaky Fields', 'mode': 'brawlBall'},
                      'battle': {'type': 'soloRanked', 'result': 'victory', 'teams': [
                          [{'tag': f'#{i}', 'brawler': {'name': f'B{i}', 'trophies': rank}}
@@ -33,7 +34,9 @@ class CollectionTest(unittest.TestCase):
         self.assertTrue(eligible(self.row(), self.season))
 
     def test_season_and_rotation(self):
-        for timestamp in ['20261014T235959.000Z', self.season['end']]:
+        before_start = (datetime.strptime(self.season['start'], '%Y%m%dT%H%M%S.%fZ')
+                        - timedelta(seconds=1)).strftime('%Y%m%dT%H%M%S.000Z')
+        for timestamp in [before_start, self.season['end']]:
             row = self.row(); row['battle_time'] = timestamp
             self.assertFalse(eligible(row, self.season))
         for field, value in [('map', 'Off Rotation'), ('mode', 'heist')]:
@@ -88,6 +91,27 @@ class CollectionTest(unittest.TestCase):
             db = sqlite3.connect(root / "meta.db")
             self.assertEqual(db.execute("SELECT COUNT(*) FROM battles").fetchone()[0], 3)
             db.close()
+
+    def test_carry_over_season_still_counts_on_current_maps(self):
+        prior = {"id": "prior", "start": "20261015T000000.000Z", "end": self.season["start"], "data_branch": "prior-branch"}
+        season = dict(self.season, carry_over=[prior])
+        self.assertEqual(data_branches(season), [season["data_branch"], "prior-branch"])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "ranked_season.json").write_text(json.dumps(season))
+            db = open_meta(str(root / "meta.db"))
+            store(db, self.row(), season)
+            last = dict(self.row(), id="last-season", battle_time="20261116T120000.000Z")
+            store(db, last, prior)
+            dropped = dict(last, id="dropped-map", map="Flowing Springs", mode="knockout")
+            store(db, dropped, prior)
+            outside = dict(last, id="outside-window", battle_time="20261001T120000.000Z")
+            store(db, outside, prior)
+            db.commit(); db.close()
+            meta = Meta(meta_db=str(root / "meta.db"), my_db=str(root / "none.db"),
+                        knowledge_dir=temp, roles_path=str(root / "roles.json"))
+            self.assertEqual(meta.battles, 2)
+            self.assertNotIn("Flowing Springs", {m["name"] for m in meta.maps()})
 
 
 if __name__ == '__main__':

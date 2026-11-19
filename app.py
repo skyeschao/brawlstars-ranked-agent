@@ -21,15 +21,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, norm_tag, pretty_mode
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
-from meta_collect import load_season
+from meta_collect import data_branches, load_season
 from meta_archive import install as install_meta_archive
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
 PLAYER_DATA_DB = os.environ.get("PLAYER_DATA_DB", os.path.join(HERE, "player_data.db"))
-# (file, branch) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
-DATA_FILES = (("battles.db", "main"), ("meta.db", load_season()["data_branch"]))
+# (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
+# Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
+DATA_FILES = (("battles.db", ["main"]), ("meta.db", data_branches(load_season())))
 
 
 class PlayerSettings:
@@ -202,8 +203,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def fetch_meta_db():
-    """Fetch the append-only snapshot from the configured season data branch."""
-    if subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", load_season()["data_branch"]]).returncode:
+    """Fetch the append-only snapshot from the configured season data branch (or its carry-over fallback)."""
+    if not any(subprocess.run(["git", "-C", HERE, "fetch", "--quiet", "origin", branch],
+                              stderr=subprocess.DEVNULL).returncode == 0
+               for branch in data_branches(load_season())):
         print("  couldn't fetch season data branch - using local meta.db.")
         return
     manifest = subprocess.run(["git", "-C", HERE, "show", "FETCH_HEAD:meta-archive/manifest.json"], capture_output=True)
@@ -239,26 +242,32 @@ def download_data():
             return response.read()
 
     ok = True
-    for name, branch in DATA_FILES:
-        try:
-            if name == "meta.db":
-                try:
-                    manifest = json.loads(read_file("meta-archive/manifest.json", branch))
-                except urllib.error.HTTPError as e:
-                    if e.code != 404:
-                        raise
-                else:
-                    install_meta_archive(manifest, lambda part: read_file("meta-archive/" + part, branch),
-                                         os.path.join(HERE, name))
+    for name, branches in DATA_FILES:
+        for i, branch in enumerate(branches):
+            try:
+                if name == "meta.db":
+                    try:
+                        manifest = json.loads(read_file("meta-archive/manifest.json", branch))
+                    except urllib.error.HTTPError as e:
+                        if e.code != 404:
+                            raise
+                    else:
+                        install_meta_archive(manifest, lambda part: read_file("meta-archive/" + part, branch),
+                                             os.path.join(HERE, name))
+                        break
+                data = read_file(name, branch)
+                tmp = os.path.join(HERE, name + ".tmp")
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, os.path.join(HERE, name))
+                break
+            except (urllib.error.URLError, OSError, ValueError) as e:
+                # A missing branch falls through to the next (carry-over) branch; other failures stop here.
+                if isinstance(e, urllib.error.HTTPError) and e.code == 404 and i + 1 < len(branches):
                     continue
-            data = read_file(name, branch)
-            tmp = os.path.join(HERE, name + ".tmp")
-            with open(tmp, "wb") as f:
-                f.write(data)
-            os.replace(tmp, os.path.join(HERE, name))
-        except (urllib.error.URLError, OSError, ValueError) as e:
-            print(f"  couldn't download {name} from {DATA_REPO}@{branch}: {e}")
-            ok = False
+                print(f"  couldn't download {name} from {DATA_REPO}@{branch}: {e}")
+                ok = False
+                break
     return ok
 
 

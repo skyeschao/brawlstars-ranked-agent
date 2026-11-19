@@ -4,7 +4,7 @@ Data (refreshed automatically):
   meta.db      high-rank Ranked battles collected by meta_collect.py (map win rates, matchups, synergy)
   battles.db   your own battles (comfort bonus) and roster (only brawlers at MIN_POWER are suggested for you)
 
-Knowledge (researched, in knowledge/ - edit freely, then "Reload data" in the UI):
+Knowledge (researched, in knowledge/ - edit freely, then restart the app):
   roles.json        class + draft tags per brawler (aggro, tank, anti_dive, ...)
   meta_tiers.json   this season's Masters+ tier lists / win rates, overall and per mode, recent balance changes
   counters.json     known counter matchups ("X beats Y because ...")
@@ -175,13 +175,15 @@ class Meta:
             self.brawler_ids = dict(db.execute("SELECT name, id FROM brawlers"))
             if self.season:
                 has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
+                # Carry-over seasons keep counting; rows are still limited to the current map pool below.
+                windows = [self.season] + self.season.get("carry_over", [])
                 rows = db.execute(
                     "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner "
                     "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
-                    "WHERE e.season=? AND e.min_rank>=? AND e.max_rank<=? "
-                    "AND battle_time>=? AND battle_time<?",
-                    (self.season["id"], max(self.min_rank, self.season["min_rank"]),
-                     self.season["max_rank"], self.season["start"], self.season["end"]),
+                    "WHERE e.min_rank>=? AND e.max_rank<=? AND ("
+                    + " OR ".join(["(e.season=? AND battle_time>=? AND battle_time<?)"] * len(windows)) + ")",
+                    (max(self.min_rank, self.season["min_rank"]), self.season["max_rank"],
+                     *(v for w in windows for v in (w["id"], w["start"], w["end"]))),
                 ).fetchall() if has_evidence else []
                 rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
             else:
@@ -501,7 +503,8 @@ class Meta:
 
     def opening_bonus(self, x, team, enemy):
         """Season-scoped expert opener prior, before either team is known."""
-        if team or enemy or not self.season or self.opening_priors.get("season") != self.season["id"]:
+        if team or enemy or not self.season or self.opening_priors.get("season") not in (
+                self.season["id"], *(s["id"] for s in self.season.get("carry_over", []))):
             return 0.0
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
