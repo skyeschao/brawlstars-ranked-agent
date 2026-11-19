@@ -216,7 +216,7 @@ flowchart TD
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
         S3d["No hedge: we can answer<br/>after they show it"]
         S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)"]
-        S5["5. Your comfort<br/>your record on that brawler"]
+        S5["5. Experience<br/>best winning record on that brawler across the stack"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
         S3b -- no --> S3d --> S4
@@ -286,7 +286,7 @@ flowchart LR
     FRIEND <-->|"HTTPS"| APP
 ```
 
-The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data is downloaded fresh at startup; `player_data.db` stores player-keyed favorites and therefore needs persistent storage to survive a restart. Set `PLAYER_DATA_DB` to a mounted persistent path or use a durable database for hosted persistence. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync commits don't trigger a redeploy.
+The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data is downloaded fresh at startup, so nothing needs persistent storage. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync commits don't trigger a redeploy.
 
 ## Files
 
@@ -325,34 +325,19 @@ The UI labels the resulting score as a heuristic, not a win probability.
 
 ### Account menu and favorites
 
-The header user icon opens account switching and a `/favorites` management page.
-The same HTML document serves `/` and `/favorites`; History API navigation keeps
-the active draft in memory, while direct GET routes and browser navigation work.
-The page renders a searchable, scrollable Power 11+ roster catalog with pressed-state
-star buttons. Favorites are stored in `player_data.db`, keyed by the selected
-player tag, and shared by clients of the same app. The database path defaults to
-the repository directory and can be overridden with `PLAYER_DATA_DB`. It is
-separate from personal match history and the season database. Browser-local
-favorites from the previous version are imported once when available.
+The header user icon opens account switching. Favorites are not editable:
+`Meta.most_played()` picks the account's Power 11+ brawlers with the most Ranked games
+(at least `FAVORITE_MIN_GAMES` = 5, up to `FAVORITE_LIMIT` = 8, spotlight excluded).
+`/api/meta` returns that list as `favorites` and `POST /api/draft` scores it with
+`Meta.favorite_ratings()`, using the same model as recommendations but bypassing
+map-evidence gates. Rows include score, evidence, lane hints, playability, power,
+draft availability and `negative` (Ranked win rate under 50%, draws as half a win).
+Taken/banned favorites and full teams have status in place of a score. The regular
+recommended pool remains filtered. Account changes invalidate pending draft requests
+and metadata responses are guarded against arriving out of order.
 
-`GET /api/favorites` reads the selected player's saved list; `POST /api/favorites`
-validates and replaces it. `POST /api/draft` scores the server-stored favorites. `Meta.favorite_ratings()` validates
-and deduplicates known names, then scores explicit favorites with the same model
-while bypassing map-evidence gates while enforcing confirmed Power 11+ roster eligibility. Returned rows include
-score, evidence, lane hints, playability, power and draft availability. Taken/banned
-favorites and full teams have status in place of a score. The regular recommended
-pool remains filtered. Account changes invalidate pending draft requests and
-metadata responses are guarded against arriving out of order.
-
-Favorites selection and ratings require confirmed Power 11+ brawlers in the
-selected account’s synced roster. Saved favorites that no longer qualify are
-hidden, and the server rejects unowned/underleveled favorites even if submitted
-directly or the app runs with a lower debug power threshold.
-
-The account’s spotlight brawler is excluded from favorite selection and ratings,
-including previously saved favorites. Its rating appears in the spotlight header
-badge; the separate In this draft section is removed. Limited-data qualification
-is available in the badge tooltip.
+The account’s spotlight brawler appears in the spotlight header badge instead;
+limited-data qualification is available in the badge tooltip.
 
 ### Season-scoped opener priors
 

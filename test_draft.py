@@ -417,8 +417,16 @@ class DraftTest(unittest.TestCase):
         self.assertLess(guard_edge(["F1", "F2"], ["F3"]), guard_edge(["F1"], ["F3"]))
         # Their draft is finished without a dive: no need for one.
         self.assertLess(guard_edge(["PLAIN"], ["F3", "F4", "PLAIN"]), -0.015)
-        # Two dives against our one counter: a second counter is not penalized.
-        self.assertAlmostEqual(guard_edge(["F1"], ["DIVER", "DIVER2"]), 0.0)
+        # Two dives against our one counter: a second counter is needed, so it rates higher than a neutral pick.
+        two_dives_edge = guard_edge(["F1"], ["DIVER", "DIVER2"])
+        self.assertAlmostEqual(two_dives_edge, 0.03)
+        self.assertTrue(any(r.startswith("another dive counter") for r in score("GUARD", ["F1"], ["DIVER", "DIVER2"])[1]))
+        # Role groups beside the main list drop out once our team covers that role.
+        rows = [{"brawler": b} for b in ("TANKY", "DIVER", "GUARD", "F2")]
+        self.assertEqual(set(m.role_suggestions(rows, ["PLAIN"])), {"aggro", "anti_dive"})
+        self.assertEqual(set(m.role_suggestions(rows, ["DIVER2"])), {"anti_dive"})
+        self.assertEqual(set(m.role_suggestions(rows, ["F1"])), {"aggro"})
+        self.assertEqual(m.role_suggestions(rows, ["TANKY", "F1"]), {})
         # A team without aggro (aggro or assassin) favors one, but only by a few points.
         no_aggro, no_aggro_reasons = score("TANKY", ["PLAIN"], [])
         with_aggro = score("TANKY", ["DIVER"], [])[0]
@@ -527,6 +535,55 @@ class DraftTest(unittest.TestCase):
         self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})  # the enemy can still pick anything
         m.min_power = 0
         self.assertIn("COUNTER", {p["brawler"] for p in m.draft("Safe Zone", [], ["TANKY"], [], False)["ours"]})
+
+    def test_stack_widens_pool_and_credits_best_teammate_experience(self):
+        from bs_ranked import open_db, sync_roster
+        my_db = os.path.join(self.tmp.name, "mine.db")
+        db = open_db(my_db)
+        sync_roster(db, "#ME", {"brawlers": [{"name": "GUARD", "power": 11}, {"name": "PLAIN", "power": 11}]})
+        sync_roster(db, "#MATE", {"brawlers": [{"name": "COUNTER", "power": 11}]})
+        # #MATE: 8-2 on COUNTER; #ME: 2-4 on GUARD (losing records give no bonus).
+        games = [("#MATE", "COUNTER", "victory")] * 8 + [("#MATE", "COUNTER", "defeat")] * 2 + \
+                [("#ME", "GUARD", "victory")] * 2 + [("#ME", "GUARD", "defeat")] * 4
+        for i, (tag, brawler, res) in enumerate(games):
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?)",
+                       (tag, str(i), "soloRanked", "heist", "Safe Zone", brawler, res, "{}"))
+        db.commit(); db.close()
+        kw = dict(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, knowledge_dir=self.tmp.name,
+                  spotlight="", min_pick_games=0, min_pick_rate=0)
+        me, mate = Meta(my_tag="#ME", **kw), Meta(my_tag="#MATE", **kw)
+        solo = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
+        self.assertNotIn("COUNTER", solo)
+        self.assertIsNone(solo["GUARD"]["experience"])
+        me.stack = [mate]
+        stacked = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
+        self.assertIn("COUNTER", stacked)
+        exp = stacked["COUNTER"]["experience"]
+        self.assertEqual((exp["tag"], exp["wins"], exp["losses"]), ("#MATE", 8, 2))
+        self.assertTrue(0.005 < exp["bonus"] <= 0.03)
+        self.assertTrue(any("(experience)" in r for r in stacked["COUNTER"]["reasons"]))
+
+    def test_favorites_are_most_played_with_losing_records_flagged(self):
+        from bs_ranked import open_db, sync_roster
+        my_db = os.path.join(self.tmp.name, "fav.db")
+        db = open_db(my_db)
+        sync_roster(db, "#ME", {"brawlers": [{"name": n, "power": 11} for n in ("PLAIN", "LUCKY", "GUARD", "F1")]
+                                 + [{"name": "F2", "power": 9}]})
+        games = [("PLAIN", "victory")] * 4 + [("PLAIN", "defeat")] * 4 + [("PLAIN", "draw")] + \
+                [("LUCKY", "defeat")] * 4 + [("LUCKY", "victory")] * 2 + \
+                [("GUARD", "victory")] * 12 + [("F1", "victory")] * 4 + [("F2", "victory")] * 6
+        for i, (brawler, res) in enumerate(games):
+            db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?)",
+                       ("#ME", str(i), "soloRanked", "heist", "Safe Zone", brawler, res, "{}"))
+        db.commit(); db.close()
+        m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
+                 knowledge_dir=self.tmp.name, spotlight="auto", min_pick_games=0, min_pick_rate=0)
+        # GUARD is the auto main, F1 has too few games, F2 is below Power 11.
+        self.assertEqual(m.spotlight_name, "GUARD")
+        self.assertEqual(m.most_played(), ["PLAIN", "LUCKY"])
+        rows = {r["brawler"]: r for r in m.favorite_ratings("Safe Zone", [], [], [], True, m.most_played())}
+        self.assertFalse(rows["PLAIN"]["negative"])  # 4-4-1 is even, not negative
+        self.assertTrue(rows["LUCKY"]["negative"])
 
     def test_snake_pick_order_and_unavailable(self):
         r = self.m.draft("Safe Zone", ["PLAIN"], [], ["TANKY"], we_first=True)

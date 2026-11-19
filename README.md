@@ -15,7 +15,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams of how it all fits together.
 [`accounts.json`](accounts.json) lists the configured accounts: **the nuke** (`#G0229CR0`), **bipedalseal** (`#2LLPU8LLRQ`), and **terra** (`#JR0982Q2`). Each uses its most-played Ranked brawler as its main.
 
 - Each account's battles, roster and report are stored separately by tag: [`REPORT.md`](REPORT.md) for the first account; additional reports use `REPORT-<TAG>.md`.
-- The **user icon** at the top right opens a player menu with an account switcher and **Favorite brawlers**. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
+- The **user icon** at the top right opens a player menu with an account switcher. Switching accounts changes the roster, history, main and favorites. Your account choice is remembered.
 - To add an account, add `{"tag": "#TAG", "spotlight": "auto"}` and push. `spotlight` is a brawler name, `"auto"`, or `""` for no panel.
 
 ## True IGL (draft UI) on your Mac (or Windows)
@@ -57,7 +57,6 @@ With hosting, anyone can open True IGL from a link (e.g. `https://true-igl.onren
 
 Good to know:
 - **Free servers sleep** after 15 minutes with no visitors. The next visit takes about a minute to wake it up (Render shows a loading page). Open the link in the lobby, before the draft starts. To keep it always awake, add a free [UptimeRobot](https://uptimerobot.com) HTTP monitor on the URL every 5 minutes. Render's 750 free hours/month cover one service running 24/7.
-- The free Render service has temporary disk. Favorites are shared across browsers through the app while it is running, but its SQLite preferences file is lost on a service restart. Persistent hosted favorites require a durable disk or database configured with `PLAYER_DATA_DB`.
 - Pushing code changes (`*.py`, `web/`, `knowledge/`, `accounts.json`) redeploys automatically. Data-only commits (`battles.db`, `meta.db`, `REPORT*.md`) don't trigger a redeploy, because the app re-downloads that data itself.
 - If the repo is ever made public, `DATA_TOKEN` can be left empty; the app then downloads from `raw.githubusercontent.com`.
 - To try hosted mode locally: `DATA_TOKEN=… python3 app.py --source github --refresh 30`.
@@ -68,7 +67,9 @@ The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **
 
 The header shows the current Ranked season and how many days are left in it (from `knowledge/ranked_season.json`).
 
-The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro and two Anti-Dive options, ranked within each role group. The top right of Draft Picks shows a **net rating**: a signed number like the brawler ratings (+6 green, −4 red, 0 even) for how favored the picks entered so far are. It adds up each side's map strength, head-to-head matchups (averaged over the three lanes), teammate synergy, and threats a team leaves unanswered (e.g. a dive with no dive counter). Hover it for the breakdown. It's hidden until a map and at least one pick are entered.
+Next to it, **Stack:** shows one circle per account in `accounts.json` (initials, one color each). Toggle the circles of the players queued with you; the selected account is always on. Recommendations then include any brawler at least one stack member has at Power 11+, and the experience bonus uses whichever member has the best winning record on each brawler (their initials appear on the card when someone else is in the stack). The stack choice is remembered in the browser.
+
+The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro and two Anti-Dive options, ranked within each role group. A group disappears once our team has that role (an aggro or assassin for Aggro, a dive counter for Anti-Dive); those brawlers then compete in the main list like everyone else, and if another one is really needed (e.g. they field two dives against our one counter) its rating is raised there. With both groups gone, the main list takes the full width. The top right of Draft Picks shows a **net rating**: a signed number like the brawler ratings (+6 green, −4 red, 0 even) for how favored the picks entered so far are. It adds up each side's map strength, head-to-head matchups (averaged over the three lanes), teammate synergy, and threats a team leaves unanswered (e.g. a dive with no dive counter). Hover it for the breakdown. It's hidden until a map and at least one pick are entered.
 
 The right sidebar shows **Win Rates** above your main brawler. It summarizes saved account history by mode and lists only maps in the current Ranked rotation. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand the current-rotation maps manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
 
@@ -105,6 +106,7 @@ Scoring uses:
      - No aggro yet (aggro or assassin): aggro picks get a bonus, larger in modes that need one and as our picks run out.
      - No dive counter yet and the enemy can still pick a dive: dive counters get a small insurance bonus, larger on maps where dives are common.
      - We already have a dive counter (and they don't field more dives than we can answer): more dive counters are marked down (−1.5 for one, −3 for two, e.g. Gale + Surge).
+     - They field more dives than our dive counters can answer (e.g. Mortis + Edgar vs our one Gale): another dive counter gets the full +3 answer bonus ("another dive counter for their Mortis, Edgar"). The same goes for tank and thrower counters.
      - Their draft is finished without an assassin/dive: dive counters are marked down (−2).
 4. **Vulnerabilities.**
    - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
@@ -116,7 +118,7 @@ Scoring uses:
    - Throwers and assassins are penalized while the enemy still has picks to counter them.
    - So is anything the best remaining brawlers counter hard ("counterable by Mandy, Mortis").
    - This counts fully when they pick last ("(they pick last)"), because their final pick sees our whole comp and we can't answer it. So volatile picks with hard counters still open (e.g. Edgar into Brock and Max, with Mandy, Mr. P and 8-Bit available) drop down the list.
-6. **Your comfort.** Your own Ranked record on that brawler is factored in.
+6. **Experience.** A small bonus (up to +3) for brawlers someone in the stack has played at least 5 Ranked games on with a winning record. It grows with games played and win rate (shrunk toward 50%), and uses whichever stack member has the best record. Losing records don't subtract. In a stack, the card shows that player's initials in their Stack color; hover for the record.
 
 Edit anything in `knowledge/` and restart the app (`ready up`). [`knowledge/NOTES.md`](knowledge/NOTES.md) explains each file and how to refresh it for a new season.
 
@@ -222,25 +224,16 @@ message is shown. A negative spotlight rating remains visible as a diagnostic.
 
 ### Favorites
 
-Open the **user icon → Favorite brawlers** to visit `/favorites`. Search or scroll
-through the selected account’s Power 11+ brawler list, then click a brawler to add/remove its star.
-Selections save to the app's SQLite player-data store keyed by player tag, so they are shared across browsers and devices using the same app. The local app keeps them in `player_data.db`. The hosted free Render service has temporary storage; see the hosting note above for restart behavior. The top-left **back arrow** returns without clearing the
-current draft. The page also supports direct links, refresh, and browser Back.
+A **Favorites** panel below Recommended Picks lists the selected account's most-played
+Ranked brawlers: up to 8 with at least 5 Ranked games, most games first, Power 11+ only.
+It isn't editable; it updates as new games are synced. Brawlers with a losing record
+(under 50%, draws counting as half a win) show a small red **negative** under the name.
+Each shows the same signed rating and concise lane hints as recommendations, responding
+to the map and enemy picks. Favorites bypass recommendation evidence gates and retain
+negative ratings. Picked/banned brawlers and completed teams show availability status
+rather than a rating. Favorites never bypass filtering in Recommended Picks.
 
-A **Favorites** panel below Recommended Picks shows the selected favorites using
-the same signed rating and concise lane hints. Ratings respond to the map and
-enemy picks. Explicit favorites bypass recommendation evidence gates, retain
-negative ratings, and show limited-data notes where needed.
-Picked/banned brawlers and completed teams show availability status rather than
-a selectable rating. Favorites never bypass filtering in Recommended Picks.
-
-Favorites selection and ratings require confirmed Power 11+ brawlers in the
-selected account’s synced roster. Saved favorites that no longer qualify are
-hidden, and the server rejects unowned/underleveled favorites even if submitted
-directly or the app runs with a lower debug power threshold.
-
-The account’s spotlight brawler is excluded from favorite selection and ratings,
-including previously saved favorites. Its rating appears in the spotlight header
+The account’s spotlight brawler is excluded from Favorites. Its rating appears in the spotlight header
 badge; the separate In this draft section is removed. Limited-data qualification
 is available in the badge tooltip.
 

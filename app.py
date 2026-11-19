@@ -8,7 +8,6 @@
 import argparse
 import json
 import os
-import sqlite3
 import socket
 import subprocess
 import threading
@@ -19,7 +18,7 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, norm_tag, pretty_mode
+from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, pretty_mode
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 from meta_collect import data_branches, load_season
 from meta_archive import install as install_meta_archive
@@ -27,40 +26,9 @@ from meta_archive import install as install_meta_archive
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
-PLAYER_DATA_DB = os.environ.get("PLAYER_DATA_DB", os.path.join(HERE, "player_data.db"))
 # (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
 # Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
 DATA_FILES = (("battles.db", ["main"]), ("meta.db", data_branches(load_season())))
-
-
-class PlayerSettings:
-    """App-wide preferences keyed to the selected Brawl Stars player tag."""
-
-    def __init__(self, path):
-        self.path = path
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with self.connect() as db:
-            db.execute("CREATE TABLE IF NOT EXISTS favorites (player_tag TEXT NOT NULL, brawler TEXT NOT NULL, PRIMARY KEY(player_tag, brawler))")
-
-    def connect(self):
-        db = sqlite3.connect(self.path, timeout=10)
-        db.execute("PRAGMA busy_timeout=10000")
-        return db
-
-    def get_favorites(self, tag):
-        with self.connect() as db:
-            return [row[0] for row in db.execute(
-                "SELECT brawler FROM favorites WHERE player_tag=? ORDER BY brawler", (norm_tag(tag),))]
-
-    def set_favorites(self, tag, names):
-        tag = norm_tag(tag)
-        with self.connect() as db:
-            db.execute("DELETE FROM favorites WHERE player_tag=?", (tag,))
-            db.executemany("INSERT INTO favorites(player_tag, brawler) VALUES (?, ?)",
-                           [(tag, name) for name in sorted(set(names))])
-
-
-PLAYER_SETTINGS = PlayerSettings(PLAYER_DATA_DB)
 
 
 def meta_for(tag):
@@ -85,7 +53,6 @@ def meta_payload(tag=None):
         {"name": b, "label": pretty(b), "icon": brawler_icon(m, b),
          "class": m.roles.get(b, {}).get("class", "?"),
          "power": m.roster.get(b), "ranked_playable": m.ranked_playable(b),
-         "favorite_eligible": m.ranked_playable(b) and b != m.spotlight_name,
          "tags": [TAG_LABELS.get(t, t) for t in m.roles.get(b, {}).get("tags", [])]}
         for b in m.all_brawlers()
     ]
@@ -99,11 +66,21 @@ def meta_payload(tag=None):
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
-            "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
+            "favorites": m.most_played(), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
     m = meta_for(req.get("account"))
+    # Requests run one at a time under LOCK, so the stack can live on the Meta for the duration of this one.
+    stack = req.get("stack") if isinstance(req.get("stack"), list) else []
+    m.stack = [METAS[t] for t in dict.fromkeys(str(t).upper() for t in stack) if t in METAS and METAS[t] is not m]
+    try:
+        return _draft_payload(m, req)
+    finally:
+        m.stack = []
+
+
+def _draft_payload(m, req):
     r = m.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
                 bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)),
                 order_known=not bool(req.get("quick")))
@@ -117,7 +94,7 @@ def draft_payload(req):
                                      bool(req.get("we_first", True)),
                                      use_mine=bool(req.get("use_mine", True)),
                                      order_known=not bool(req.get("quick")))
-    favorites = PLAYER_SETTINGS.get_favorites(m.my_tag)
+    favorites = m.most_played()
     r["favorites"] = m.favorite_ratings(req.get("map", ""), req.get("ours", []),
                                          req.get("theirs", []), req.get("bans", []),
                                          bool(req.get("we_first", True)), favorites,
@@ -151,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urllib.parse.urlsplit(self.path)
-        if url.path in ("/", "/index.html", "/favorites", "/favorites/"):
+        if url.path in ("/", "/index.html"):
             with open(os.path.join(HERE, "web", "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if url.path == "/assets/masters-rank.png":
@@ -161,16 +138,6 @@ class Handler(BaseHTTPRequestHandler):
             tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
             with LOCK:
                 return self.send(200, meta_payload(tag))
-        if url.path == "/api/favorites":
-            tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
-            tag = norm_tag(tag) if tag else ""
-            with LOCK:
-                if tag not in METAS:
-                    return self.send(404, {"error": "unknown player"})
-                m = METAS[tag]
-                names = [name for name in PLAYER_SETTINGS.get_favorites(tag)
-                         if m.ranked_playable(name) and name != m.spotlight_name]
-                return self.send(200, {"favorites": names})
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -181,20 +148,6 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             if self.path == "/api/draft":
                 return self.send(200, draft_payload(req))
-            if self.path == "/api/favorites":
-                tag = req.get("account", "")
-                tag = norm_tag(tag) if isinstance(tag, str) and tag else ""
-                if tag not in METAS:
-                    return self.send(404, {"error": "unknown player"})
-                names = req.get("favorites")
-                if not isinstance(names, list) or any(not isinstance(name, str) for name in names):
-                    return self.send(400, {"error": "favorites must be a list of brawler names"})
-                m = METAS[tag]
-                eligible = sorted({name.upper() for name in names
-                                   if name.upper() in m.roles and m.ranked_playable(name)
-                                   and name.upper() != m.spotlight_name})
-                PLAYER_SETTINGS.set_favorites(tag, eligible)
-                return self.send(200, {"favorites": eligible})
             if self.path == "/api/reload":
                 for m in METAS.values():
                     m.reload()

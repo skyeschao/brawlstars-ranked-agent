@@ -9,13 +9,20 @@
   :root { --bg:#080f1c; --panel:#14243a; --panel2:#1c3149; --line:#35516d; --text:#edf6ff; --muted:#a0b4c9; --us:#65baff; --them:#ff7188; --good:#55dfb0; --warn:#ffd166; --bad:#ff737d; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; gap:16px; padding:12px 22px; background:#101e31; border-bottom:1px solid var(--line); }
+  header { position:relative; display:flex; align-items:center; gap:16px; padding:12px 22px; background:#101e31; border-bottom:1px solid var(--line); }
   header h1 { font-size:18px; margin:0; }
   .brand-title { display:flex; align-items:center; gap:8px; }
   .brand-icon { width:30px; height:32px; object-fit:contain; }
   .season-info { display:flex; flex-direction:column; gap:1px; padding-left:16px; border-left:1px solid var(--line); line-height:1.3; }
   .season-info .season-name { font-size:13px; font-weight:600; }
   .season-info .expired { color:var(--bad); }
+  .stack-bar { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; }
+  .stack-bar .stack-k { font-size:13px; font-weight:600; margin-right:2px; }
+  .stack-dot { width:32px; height:32px; padding:0; border-radius:50%; border:2px solid var(--c); background:transparent; color:var(--c); font-size:11px; font-weight:800; opacity:.5; }
+  .stack-dot:hover { border-color:var(--c); opacity:.85; }
+  .stack-dot[aria-pressed=true] { background:var(--c); color:#08101c; opacity:1; }
+  .stack-dot[aria-disabled=true] { cursor:default; }
+  .exp-dot { flex:0 0 auto; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--c); color:#08101c; font-size:9px; font-weight:800; }
   .muted { color:var(--muted); font-size:12px; }
   main { padding:12px; display:grid; gap:12px; align-items:start; }
   main#draftPage { width:100%; max-width:none; margin:0; grid-template-columns:minmax(220px,.8fr) minmax(600px,2.4fr) minmax(280px,1fr); }
@@ -49,25 +56,11 @@
   .user-menu .account { display:grid; gap:6px; margin:10px 0; }
   .user-menu select { width:100%; min-width:0; }
   .user-menu a { display:block; padding:9px 10px; border-radius:6px; color:var(--text); text-decoration:none; background:var(--panel2); }
-  .favorites-page { display:block; max-width:1100px; }
-  .favorites-page .page-head { display:flex; align-items:center; justify-content:flex-start; gap:12px; margin-bottom:16px; }
-  .back-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border:1px solid var(--line); border-radius:8px; }
-  .back-icon:hover { background:var(--panel2); }
-  .back-icon svg { width:20px; height:20px; }
-  .favorites-page h2 { font-size:20px; margin:0; }
-  .favorites-page input[type=search] { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font:inherit; margin:14px 0; }
-  .favorites-page a { color:var(--us); }
-  .brawler-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-  .favorite-choice { display:flex; align-items:center; gap:8px; text-align:left; padding:8px; min-width:0; }
-  .favorite-choice img { width:36px; height:36px; object-fit:contain; }
-  .favorite-choice .choice-name { overflow:hidden; text-overflow:ellipsis; }
-  .favorite-choice .star { margin-left:auto; color:var(--muted); }
-  .favorite-choice[aria-pressed=true] { border-color:var(--warn); background:#ffb02015; }
-  .favorite-choice[aria-pressed=true] .star { color:var(--warn); }
   .favorite-hint { color:var(--muted); font-size:10px; margin-top:4px; }
+  .fav-neg { color:var(--bad); font-size:10px; line-height:1.2; }
   .section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
   .section-heading h2 { margin:0; }
-  .section-heading a { font-size:12px; color:var(--us); }
+  .section-heading .muted { font-size:12px; }
   .account { display:flex; align-items:center; gap:6px; }
   .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
@@ -122,6 +115,8 @@
   .recommend-layout { display:grid; grid-template-columns:minmax(0,7fr) minmax(180px,3fr); gap:12px; align-items:start; }
   .recommend-main { min-width:0; }
   #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .recommend-layout.solo { grid-template-columns:minmax(0,1fr); }
+  .recommend-layout.solo #sugs { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .role-picks { display:grid; gap:10px; min-width:0; }
   .role-group { border:1px solid var(--line); border-radius:8px; padding:8px; min-width:0; }
   .role-group h3 { margin:0 0 6px; font-size:12px; color:var(--muted); }
@@ -209,8 +204,8 @@
   #quickPanel .quick-row button { padding:4px 7px; font-size:12px; }
   @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
   @media(max-width:850px) { main#draftPage { grid-template-columns:1fr; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .recommend-layout { grid-template-columns:1fr; } .role-picks { grid-template-columns:1fr 1fr; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
-  @media(max-width:420px) { .role-picks { grid-template-columns:1fr; } #sugs { grid-template-columns:1fr; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .stack-bar { position:static; transform:none; } .recommend-layout { grid-template-columns:1fr; } .role-picks { grid-template-columns:1fr 1fr; } #sugs, .recommend-layout.solo #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
+  @media(max-width:420px) { .role-picks { grid-template-columns:1fr; } #sugs, .recommend-layout.solo #sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
 </head>
@@ -218,6 +213,7 @@
 <header>
   <h1 class="brand-title"><img class="brand-icon" src="/assets/masters-rank.png" alt="Masters rank"> True IGL</h1>
   <div class="season-info" id="seasonInfo"></div>
+  <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
   <div class="user-controls" id="userControls">
     <span class="player-name" id="playerName"></span>
     <button id="userButton" aria-label="Player menu" aria-expanded="false" aria-controls="userMenu" disabled>
@@ -226,7 +222,6 @@
     <div class="user-menu hidden" id="userMenu">
       <div id="currentPlayer" style="font-weight:600"></div>
       <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
-      <a href="/favorites" data-page="/favorites">★ Favorite brawlers</a>
     </div>
   </div>
 </header>
@@ -268,13 +263,13 @@
         <div class="sugs" id="sugs"></div>
       </div>
       <aside class="role-picks hidden" id="roleRecommendations" aria-label="Role-specific picks">
-        <section class="role-group"><h3>Aggro</h3><div class="role-list" id="aggroPicks"></div></section>
-        <section class="role-group"><h3>Anti-Dive</h3><div class="role-list" id="antiDivePicks"></div></section>
+        <section class="role-group" id="aggroGroup"><h3>Aggro</h3><div class="role-list" id="aggroPicks"></div></section>
+        <section class="role-group" id="antiDiveGroup"><h3>Anti-Dive</h3><div class="role-list" id="antiDivePicks"></div></section>
       </aside>
     </div>
   </section>
   <section aria-labelledby="favoritesTitle">
-    <div class="section-heading"><h2 id="favoritesTitle">Favorites</h2><a href="/favorites" data-page="/favorites">Edit favorites</a></div>
+    <div class="section-heading"><h2 id="favoritesTitle">Favorites</h2><span class="muted">Most played in Ranked</span></div>
     <div class="sugs" id="favoriteRatings" aria-live="polite"></div>
   </section>
  </div>
@@ -289,16 +284,6 @@
       <div id="spotContent"></div>
     </section>
   </aside>
-</main>
-<main id="favoritesPage" class="favorites-page hidden">
-  <section>
-    <div class="page-head"><a class="back-icon" href="/" data-page="/" aria-label="Back to draft" title="Back to draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg></a><h2>Favorite brawlers</h2></div>
-    <div class="muted" id="favoritesOwner"></div>
-    <input type="search" id="favoriteSearch" placeholder="Search brawlers…" aria-label="Search favorite brawlers" autocomplete="off">
-    <div class="muted" id="favoritesCount" aria-live="polite"></div>
-    <div class="err" id="favoritesError"></div>
-    <div class="brawler-picker" id="brawlerPicker"></div>
-  </section>
 </main>
 
 
@@ -371,6 +356,44 @@ function renderSeason() {
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";
+// Teammates queued with the selected account; the selected account is always in the stack.
+const STACK_COLORS = ['#65baff', '#ffd166', '#c792ff', '#55dfb0', '#ff9f6b'];
+let STACK = new Set((() => { try { return JSON.parse(localStorage.getItem('stack') || '[]'); } catch { return []; } })());
+function playerInitials(name) {
+  const words = String(name).replace(/^#/, '').trim().split(/\s+/);
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+function playerColor(tag) {
+  const i = Math.max(0, (META?.accounts || []).findIndex(a => a.tag === tag));
+  return STACK_COLORS[i % STACK_COLORS.length];
+}
+function stackTags() { return (META?.accounts || []).map(a => a.tag).filter(t => t === ACCOUNT || STACK.has(t)); }
+function renderStack() {
+  const bar = $('stackBar');
+  bar.classList.toggle('hidden', !(META?.accounts?.length > 1));
+  bar.replaceChildren(el('span', {class:'stack-k'}, 'Stack:'), ...(META?.accounts || []).map(a => {
+    const self = a.tag === ACCOUNT, on = self || STACK.has(a.tag), name = a.name || a.tag;
+    return el('button', {class:'stack-dot', type:'button', style:`--c:${playerColor(a.tag)}`, 'aria-pressed':String(on),
+      'aria-disabled':String(self), 'aria-label':`${name}${self ? ' (you)' : ''}`,
+      title: self ? `${name}: you're always in the stack (switch player from the menu)` : `${name}: ${on ? 'in' : 'not in'} the stack, click to toggle`,
+      onclick: () => {
+        if (!self) {
+          if (!STACK.delete(a.tag)) STACK.add(a.tag);
+          localStorage.setItem('stack', JSON.stringify([...STACK]));
+          renderStack(); refresh();
+        }
+        $(lastDraftInput).focus();
+      }}, playerInitials(name));
+  }));
+}
+function expBadge(s) {
+  const x = s.experience;
+  // Solo, the experience is always yours; the tag only matters when the stack has teammates.
+  if (!x || stackTags().length < 2) return null;
+  const label = BRAWLERS[s.brawler]?.label || s.brawler;
+  return el('span', {class:'exp-dot', style:`--c:${playerColor(x.tag)}`,
+    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name));
+}
 let metaSeq = 0;
 async function loadMeta() {
   const version = ++metaSeq;
@@ -392,13 +415,10 @@ async function loadMeta() {
   lookupBrawler = META.spotlight?.brawler || null;
   $('lookupInput').value = '';
   $('lookupMsg').textContent = '';
-  try { await loadPlayerFavorites(ACCOUNT); }
-  catch { $('favoritesError').textContent = 'Could not load this player’s favorites from the app.'; }
   if (version !== metaSeq) return false;
-  $('favoritesError').textContent = '';
   renderSeason();
+  renderStack();
   renderWinRates();
-  renderFavoritesPage();
   render();
   return true;
 }
@@ -456,10 +476,15 @@ function reasonClass(r) {
 }
 
 function renderRolePicks(r, visible) {
-  const panel = $('roleRecommendations');
-  panel.classList.toggle('hidden', !visible);
-  for (const [key, id] of [['aggro', 'aggroPicks'], ['anti_dive', 'antiDivePicks']]) {
+  // The server leaves out a group once our team already has that role.
+  const groups = [['aggro', 'aggroPicks', 'aggroGroup'], ['anti_dive', 'antiDivePicks', 'antiDiveGroup']]
+    .filter(([key]) => !r || r.role_picks?.[key]);
+  visible = visible && groups.length > 0;
+  $('roleRecommendations').classList.toggle('hidden', !visible);
+  $('roleRecommendations').closest('.recommend-layout').classList.toggle('solo', !visible);
+  for (const [key, id, group] of [['aggro', 'aggroPicks', 'aggroGroup'], ['anti_dive', 'antiDivePicks', 'antiDiveGroup']]) {
     const picks = r?.role_picks?.[key] || [];
+    $(group).classList.toggle('hidden', !groups.some(g => g[0] === key));
     $(id).replaceChildren(...picks.map((row, index) => quickCard(row, index, true)));
     if (visible && !picks.length) $(id).append(el('div', {class:'muted'}, 'No eligible picks'));
   }
@@ -626,7 +651,7 @@ async function refresh() {
   if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
+    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -700,7 +725,7 @@ function quickCard(s, i, compact = false) {
   return el('button', {class:'sug removable' + (compact ? ' role-card' : ''), type:'button', 'aria-label':`Mark ${b?.label || s.brawler} banned`,
     onclick:()=>banRecommendation(s.brawler)},
     el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, compact ? null : el('div', {class:'rank'}, `#${i+1}`), el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler)),
-      draftScore(s.score, 'score', s.opening_prior)),
+      expBadge(s), draftScore(s.score, 'score', s.opening_prior)),
     compact ? null : laneNote(s));
 }
 function renderDraftPicks() {
@@ -710,71 +735,13 @@ function renderDraftPicks() {
       img(BRAWLERS[name]?.icon), (BRAWLERS[name]?.label || name)+' ×')));
   }
 }
-const favoriteCache = new Map();
-let favoriteLoadSeq = 0;
-async function loadPlayerFavorites(account) {
-  const version = ++favoriteLoadSeq;
-  const response = await fetch('/api/favorites?account=' + encodeURIComponent(account));
-  if (!response.ok) throw new Error('Could not load favorites');
-  const data = await response.json();
-  let names = [...new Set((data.favorites || []).filter(name => typeof name === 'string'))];
-  // Import favorites from the earlier browser-local version once, if this player has none saved server-side.
-  const legacyKey = 'favorites:' + account;
-  let migrationFinished = names.length > 0;
-  if (!names.length) {
-    try {
-      const old = JSON.parse(localStorage.getItem(legacyKey) || '[]');
-      if (Array.isArray(old) && old.length) {
-        const migrated = await fetch('/api/favorites', {method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({account, favorites:old.filter(name => typeof name === 'string')})});
-        if (migrated.ok) { names = (await migrated.json()).favorites || []; migrationFinished = true; }
-      } else migrationFinished = true;
-    } catch {}
-  }
-  if (migrationFinished) try { localStorage.removeItem(legacyKey); } catch {}
-  if (version !== favoriteLoadSeq || account !== ACCOUNT) return;
-  favoriteCache.set(account, names);
-}
 function favoriteNames() {
-  return (favoriteCache.get(ACCOUNT) || []).filter(name => BRAWLERS[name]?.favorite_eligible === true);
-}
-async function toggleFavorite(name) {
-  if (BRAWLERS[name]?.favorite_eligible !== true || !favoriteCache.has(ACCOUNT)) return;
-  const account = ACCOUNT;
-  const current = favoriteNames();
-  const next = current.includes(name) ? current.filter(n => n !== name) : [...current, name];
-  try {
-    const response = await fetch('/api/favorites', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({account, favorites:next})});
-    if (!response.ok) throw new Error('Could not save favorites');
-    const data = await response.json();
-    if (ACCOUNT !== account) return;
-    favoriteCache.set(account, data.favorites || next);
-    $('favoritesError').textContent = '';
-    renderFavoritesPage(); renderFavoriteRatings(lastDraft); refresh();
-  } catch { $('favoritesError').textContent = 'Unable to save this player’s favorites on the app.'; }
-}
-function renderFavoritesPage() {
-  if (!META) return;
-  const current = new Set(favoriteNames());
-  const player = META.accounts.find(a => a.tag === ACCOUNT);
-  $('favoritesOwner').textContent = `${player?.name || ACCOUNT} · Power 11+ brawlers · saved for this player on this app`;
-  $('favoritesCount').textContent = `${current.size} selected`;
-  const q = norm($('favoriteSearch').value);
-  const choices = META.brawlers.filter(b => b.favorite_eligible === true && (!q || norm(b.label).includes(q)));
-  const focusedName = document.activeElement?.dataset.favorite;
-  $('brawlerPicker').replaceChildren(...choices.map(b => el('button', {
-    class:'favorite-choice', type:'button', 'data-favorite':b.name, 'aria-pressed':String(current.has(b.name)),
-    title:`${current.has(b.name) ? 'Remove' : 'Add'} ${b.label} ${current.has(b.name) ? 'from' : 'to'} favorites`,
-    onclick:()=>toggleFavorite(b.name)}, img(b.icon), el('span', {class:'choice-name'}, b.label),
-    el('span', {class:'star', 'aria-hidden':'true'}, current.has(b.name) ? '★' : '☆'))));
-  if (!choices.length) $('brawlerPicker').append(el('div', {class:'placeholder'}, 'No matching Power 11+ brawlers outside your spotlight.'));
-  if (focusedName) [...$('brawlerPicker').children].find(e => e.dataset.favorite === focusedName)?.focus();
+  return (META?.favorites || []).filter(name => BRAWLERS[name]);
 }
 function renderFavoriteRatings(r) {
   if (!META) return;
-  const names = favoriteNames().filter(name => BRAWLERS[name]);
-  const message = !names.length ? 'Choose favorite brawlers from the player menu.'
+  const names = favoriteNames();
+  const message = !names.length ? 'No brawlers with 5+ Ranked games yet (besides your main).'
     : META.season_active === false ? 'Update the season configuration to rate favorites.'
     : !state.map ? 'Choose a map to see your favorites’ ratings.' : null;
   const box = $('favoriteRatings');
@@ -785,10 +752,10 @@ function renderFavoriteRatings(r) {
     const status = {banned:'Banned', ours:'Our team', theirs:'Enemy picked', complete:'Team complete'}[row?.status];
     const rated = row && row.score != null && !status;
     const hints = [];
-    if (rated && !row.evidence?.eligible) hints.push('Limited data');
     if (rated && row.playable === false) hints.push(row.power ? `Power ${row.power}` : 'Not in roster');
     return el('div', {class:'sug'}, el('div', {class:'head'}, img(b.icon, b.label),
-      el('div', {}, el('div', {class:'name', title:b.label}, b.label)),
+      el('div', {}, el('div', {class:'name', title:b.label}, b.label),
+        row?.negative ? el('div', {class:'fav-neg', title:'Losing Ranked record on this brawler'}, 'negative') : null),
       rated ? draftScore(row.score, 'score', row.opening_prior) : el('span', {class:'muted'}, status || 'Loading…')),
       rated ? laneNote(row) : null,
       hints.length ? el('div', {class:'favorite-hint'}, hints.join(' · ')) : null);
@@ -797,35 +764,19 @@ function renderFavoriteRatings(r) {
 function closeUserMenu() {
   $('userMenu').classList.add('hidden'); $('userButton').setAttribute('aria-expanded','false');
 }
-function showPage(path, push = true) {
-  const favorites = path.replace(/\/$/, '') === '/favorites';
-  if (push) history.pushState(null, '', favorites ? '/favorites' : '/');
-  $('draftPage').classList.toggle('hidden', favorites);
-  $('favoritesPage').classList.toggle('hidden', !favorites);
-  document.body.classList.toggle('favorites-view', favorites);
-  document.title = favorites ? 'Favorites · True IGL' : 'True IGL';
-  closeUserMenu();
-  if (favorites) { renderFavoritesPage(); $('favoriteSearch').focus(); }
-}
 $('userButton').onclick = () => {
   const open = $('userMenu').classList.toggle('hidden') === false;
   $('userButton').setAttribute('aria-expanded', String(open));
 };
 document.addEventListener('click', e => {
-  const link = e.target.closest('a[data-page]');
-  if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); showPage(link.dataset.page); return; }
   if (!$('userControls').contains(e.target)) closeUserMenu();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
 });
-window.addEventListener('popstate', () => showPage(location.pathname, false));
-$('favoriteSearch').addEventListener('input', renderFavoritesPage);
-showPage(location.pathname, false);
 const firstLoad = loadMeta();
 firstLoad.then(() => {
-  if (location.pathname.startsWith('/favorites')) $('favoriteSearch').focus();
-  else if (document.activeElement === document.body) $('quickMap').focus();
+  if (document.activeElement === document.body) $('quickMap').focus();
 });
 </script>
 </body>

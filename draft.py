@@ -77,6 +77,14 @@ AGGRO_TAGS = {"aggro", "assassin"}
 # and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
 NET_HOLE = 0.015
 NET_SLOPE = 4
+# Experience: a player's Ranked record on a brawler adds a small bonus once they've played it a few times and win
+# more than they lose. Shrunk toward 50% and capped so it nudges picks rather than overriding map and matchups.
+EXP_MIN_GAMES = 5
+EXP_WEIGHT = 0.25
+EXP_CAP = 0.03
+# Favorites panel: the account's most-played Ranked brawlers (main excluded; it has its own panel).
+FAVORITE_MIN_GAMES = 5
+FAVORITE_LIMIT = 8
 K_THREAT = 150  # pseudo-teams: map numbers lean on the mode's numbers until a map has a few hundred teams
 THREAT_PRIOR = 0.25  # assumed share of teams with each threat before any data
 
@@ -128,6 +136,8 @@ class Meta:
         self.min_pick_games = min_pick_games
         self.min_pick_rate = min_pick_rate
         self.spotlight_setting = (spotlight or "").upper()
+        # Other accounts queued with this one for the current request (set by the app per draft request).
+        self.stack = []
         self.reload()
 
     # ---------- loading ----------
@@ -590,7 +600,8 @@ class Meta:
                            f"({mode_needs.get('aggro', 'team has no aggro yet')})")
         hedged_dive = False
         for threat, answer, label in THREATS:
-            if answer not in tags or have[answer]:
+            # One answer covers one threat; a second is only worth it when they field more than we can answer.
+            if answer not in tags or have[answer] >= max(1, enemy_tags[threat]):
                 continue
             if enemy_tags[threat]:
                 who = ", ".join(pretty(e) for e in enemy if threat in self.tags(e))
@@ -600,7 +611,7 @@ class Meta:
                     reasons.append(f"no {label} bonus: {', '.join(pretty(e) for e in guards)} protect{'s' if len(guards) == 1 else ''} their {who}")
                     continue
                 score += 0.03
-                reasons.append(f"{label} for their {who}")
+                reasons.append(f"{'another ' if have[answer] else ''}{label} for their {who}")
             elif enemy_left and last_word:
                 # They pick after our last pick: expect them to exploit the hole, so cover it now -
                 # scaled by how much that threat is actually picked and wins on this map.
@@ -667,12 +678,31 @@ class Meta:
                 reasons.append(f"-{breadth_penalty * 100:.1f} draft pts: multiple available answers "
                                f"({coverage:.0%} of frequency-weighted enemy pool)")
 
-        # 5. Your own comfort on x.
-        if use_mine and x in self.my:
-            g, wins = self.my[x]
-            score += 0.05 * ((wins + 2.5) / (g + 5) - 0.5)
-            reasons.append(f"you: {int(wins)}-{g - int(wins)} on {pretty(x)}")
+        # 5. Experience: the stack member with the best winning record on x could take it.
+        exp = self.experience(x) if use_mine else None
+        if exp:
+            who = "you" if exp["tag"] == self.my_tag else exp["name"]
+            score += exp["bonus"]
+            reasons.append(f"+{exp['bonus'] * 100:.1f} draft pts: {who} {exp['wins']}-{exp['losses']} on {pretty(x)} (experience)")
         return score, reasons
+
+    def players(self):
+        return [self, *(p for p in self.stack if p is not self)]
+
+    def experience(self, x):
+        """Best experience bonus on x among the stack: enough Ranked games and a winning record."""
+        best = None
+        for p in self.players():
+            games, wins = p.my.get(x, (0, 0.0))
+            if games < EXP_MIN_GAMES or wins / games <= 0.5:
+                continue
+            smoothed = (wins + 3) / (games + 6)
+            bonus = min(EXP_CAP, EXP_WEIGHT * (smoothed - 0.5) * games / (games + 10))
+            if not best or bonus > best["bonus"]:
+                losses = sum(g["score"] == 0.0 for g in p.my_games if g["brawler"] == x)
+                best = {"tag": p.my_tag, "name": p.player_name or p.my_tag, "bonus": bonus,
+                        "games": games, "wins": int(wins), "losses": losses}
+        return best
 
     def favorable_matchups(self, x, enemy, map_):
         """Lane hints from enabled matchup knowledge and shared kit mechanics.
@@ -714,18 +744,23 @@ class Meta:
             if x in unavailable or x in exclude or (require_evidence and not self.pick_evidence(x, map_)["eligible"]):
                 continue
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known)
-            out.append({"brawler": x, "score": s, "reasons": reasons, "strong_into": self.favorable_matchups(x, enemy, map_), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_)})
+            out.append({"brawler": x, "score": s, "reasons": reasons, "strong_into": self.favorable_matchups(x, enemy, map_), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_),
+                        "experience": self.experience(x) if use_mine else None})
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
 
-    def role_suggestions(self, rows, limit=2):
-        """Best available candidates for the two role groups shown beside the main list."""
-        aggressive = [row for row in rows if AGGRO_TAGS.intersection(self.tags(row["brawler"]))]
-        aggro_picks = aggressive[:limit]
-        used = {row["brawler"] for row in aggro_picks}
-        anti_dive = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
-                     and row["brawler"] not in used]
-        return {"aggro": aggro_picks, "anti_dive": anti_dive[:limit]}
+    def role_suggestions(self, rows, team=(), limit=2):
+        """Best available candidates for the role groups shown beside the main list.
+        A group is left out once our team has that role; extra ones compete in the main list."""
+        team_tags = set().union(*(self.tags(a) for a in team)) if team else set()
+        out, used = {}, set()
+        if not AGGRO_TAGS.intersection(team_tags):
+            out["aggro"] = [row for row in rows if AGGRO_TAGS.intersection(self.tags(row["brawler"]))][:limit]
+            used = {row["brawler"] for row in out["aggro"]}
+        if "anti_dive" not in team_tags:
+            out["anti_dive"] = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
+                                and row["brawler"] not in used][:limit]
+        return out
 
     def rate_brawler(self, brawler, map_, team, enemy, bans, team_is_first,
                      use_mine=True, order_known=True):
@@ -756,12 +791,20 @@ class Meta:
                 "meta_adjustment": self.meta_bonus(x, map_, team, enemy),
                 "map_win_rate": self.wr_map(x, map_),
                 "evidence": self.pick_evidence(x, map_),
+                "experience": self.experience(x) if use_mine else None,
                 "status": "banned" if x in bans else "ours" if x in team else "theirs" if x in enemy else "available",
                 "playable": self.ranked_playable(x), "power": self.roster.get(x) if self.roster else None}
 
     def ranked_playable(self, name):
         """Favorites require a confirmed Power 11+ roster entry, even in debug mode."""
         return self.roster.get(name, 0) >= MIN_POWER
+
+    def most_played(self):
+        """Favorites: Power 11+ brawlers with the most Ranked games (at least FAVORITE_MIN_GAMES), main excluded."""
+        played = [(b, g) for b, (g, _) in self.my.items()
+                  if g >= FAVORITE_MIN_GAMES and b != self.spotlight_name and self.ranked_playable(b)]
+        played.sort(key=lambda bg: (-bg[1], -self.my[bg[0]][1], bg[0]))
+        return [b for b, _ in played[:FAVORITE_LIMIT]]
 
     def favorite_ratings(self, map_, team, enemy, bans, we_first, favorites, order_known=True):
         """Power 11+ favorites get diagnostic ratings without map-evidence gates."""
@@ -779,14 +822,19 @@ class Meta:
                                           "evidence": self.pick_evidence(name, map_)}))
             row.update(status=status, playable=name not in unavailable,
                        power=self.roster.get(name) if self.roster else None)
+            games, points = self.my.get(name, (0, 0.0))
+            # Draws count as half a win, so exactly even is not negative.
+            row["negative"] = bool(games) and points / games < 0.5
             result.append(row)
         return result
 
     def unplayable(self):
-        """Brawlers you can't take into Ranked (not owned or below MIN_POWER). Empty until the roster is synced."""
-        if not self.roster or not self.min_power:
+        """Brawlers nobody in the stack can take into Ranked (not owned or below MIN_POWER).
+        Empty while any member's roster is unsynced."""
+        if not self.min_power or any(not p.roster for p in self.players()):
             return set()
-        return {x for x in self.all_brawlers() if self.roster.get(x, 0) < self.min_power}
+        return {x for x in self.all_brawlers()
+                if all(p.roster.get(x, 0) < self.min_power for p in self.players())}
 
     def net_rating(self, map_, ours, theirs):
         """Rough chance our known picks beat theirs on this map. Partial drafts rate only the picks made so far."""
@@ -840,7 +888,7 @@ class Meta:
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
             "ours": our_candidates[:20],
-            "role_picks": self.role_suggestions(our_candidates),
+            "role_picks": self.role_suggestions(our_candidates, ours),
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
