@@ -67,8 +67,9 @@ class DraftTest(unittest.TestCase):
         self.assertIn("thrower counter for their F3", open_reasons)
         self.assertNotIn("thrower counter for their F3", guarded_reasons)
         self.assertTrue(any("Guard protects their F3" in r for r in guarded_reasons))
-        # -5 for diving into an anti-dive guard, -3 for the lost thrower-answer bonus, and no "they have no dive counter".
-        self.assertLess(guarded_score - open_score, -0.08)
+        # -5 for diving into an anti-dive guard, -3 for the lost thrower-answer bonus, and no "they have no dive counter";
+        # +2 back because Guard was the only dive counter, so their last pick can't bring another one.
+        self.assertLess(guarded_score - open_score, -0.065)
 
     def test_blind_diver_safety_accounts_for_multiple_common_answers(self):
         m = self.m
@@ -432,6 +433,33 @@ class DraftTest(unittest.TestCase):
         with_aggro = score("TANKY", ["DIVER"], [])[0]
         self.assertTrue(0.01 < no_aggro - with_aggro <= 0.025)
         self.assertTrue(any("fills aggro" in r for r in no_aggro_reasons))
+
+    def test_bans_remove_threats_and_answers(self):
+        m = self.m
+        m.wr_map = lambda x, map_: 0.5
+        m.counter = lambda *args, **kwargs: 0.0
+        m.synergy = lambda *args: 0.0
+        def rows(bans, ours=("PLAIN",), theirs=("F3",)):
+            return {r["brawler"]: r for r in m.suggest_picks("Safe Zone", list(ours), list(theirs), bans, True,
+                                                              limit=None, use_mine=False)}
+        def guard_edge(bans):
+            r = rows(bans)
+            return r["GUARD"]["score"] - r["BLANK"]["score"]
+        # With every dive banned there is nothing to insure against: the dive counter loses its edge.
+        self.assertGreater(guard_edge([]), 0.005)
+        self.assertLess(guard_edge(["DIVER", "DIVER2"]), -0.015)
+        self.assertTrue(any("little dive threat left" in r for r in rows(["DIVER", "DIVER2"])["GUARD"]["reasons"]))
+        # Banning half the dive weight lands in between.
+        self.assertTrue(guard_edge(["DIVER", "DIVER2"]) < guard_edge(["DIVER"]) < guard_edge([]))
+        # Banning the only dive counter makes a dive safer to pick into their remaining picks.
+        open_dive, banned_guard = rows([])["DIVER"], rows(["GUARD"])["DIVER"]
+        self.assertGreater(banned_guard["score"], open_dive["score"])
+        self.assertTrue(any(r.startswith("risky") for r in open_dive["reasons"]))
+        self.assertFalse(any(r.startswith("risky") for r in banned_guard["reasons"]))
+        # The Anti-Dive group only shows while a dive threat remains.
+        self.assertIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["F3"], [], True)["role_picks"])
+        self.assertNotIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["F3"], ["DIVER", "DIVER2"], True)["role_picks"])
+        self.assertIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["DIVER"], ["DIVER2"], True)["role_picks"])
 
     def test_net_rating_reflects_matchups_and_is_symmetric(self):
         m = self.m

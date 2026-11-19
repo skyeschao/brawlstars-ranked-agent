@@ -134,8 +134,6 @@
   .sug.removable:hover, .sug.removable:focus-visible { border-color:var(--bad); box-shadow:inset 0 0 0 1000px #ff4d6a15; }
   .sug.removable:hover::after, .sug.removable:focus-visible::after { opacity:1; }
   .sug.removable:hover .head, .sug.removable:hover .lane-note, .sug.removable:focus-visible .head, .sug.removable:focus-visible .lane-note { opacity:.25; }
-  #removedPicks { margin:0 0 8px; }
-  #removedPicks:empty { display:none; }
   .sug.clickable { cursor:pointer; } .sug.clickable:hover { border-color:var(--us); }
   .sug .head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
   .sug .head > div:not(.score) { min-width:0; flex:1; }
@@ -197,7 +195,7 @@
   details { border:1px solid var(--line); border-radius:12px; }
   .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; }
   .quick-top > section { flex:1; min-width:0; }
-  #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #quickPanel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
   .quick-field { min-width:0; }
   #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }
   #quickPanel .quick-row { margin:8px 0 0; gap:5px; }
@@ -253,13 +251,18 @@
       <div class="quick-row" id="enemySelected"></div>
       <div class="err" id="enemyMsg"></div>
     </div>
+    <div class="quick-field">
+      <label class="lbl" for="banSearch">Bans</label>
+      <input type="text" id="banSearch" placeholder="Add a banned brawler…" aria-label="Bans" autocomplete="off">
+      <div class="quick-row" id="banSelected"></div>
+      <div class="err" id="banMsg"></div>
+    </div>
    </div>
   </section>
   <section aria-labelledby="sugTitle">
     <div class="recommend-layout">
       <div class="recommend-main">
         <h2 id="sugTitle" aria-live="polite">Recommended Picks</h2>
-        <div class="chips" id="removedPicks" aria-label="Banned brawlers; select to restore"></div>
         <div class="sugs" id="sugs"></div>
       </div>
       <aside class="role-picks hidden" id="roleRecommendations" aria-label="Role-specific picks">
@@ -359,7 +362,9 @@ let ACCOUNT = localStorage.getItem("account") || "";
 // Teammates queued with the selected account; the selected account is always in the stack.
 const STACK_COLORS = ['#65baff', '#ffd166', '#c792ff', '#55dfb0', '#ff9f6b'];
 let STACK = new Set((() => { try { return JSON.parse(localStorage.getItem('stack') || '[]'); } catch { return []; } })());
-function playerInitials(name) {
+function playerInitials(name, tag) {
+  const custom = (META?.accounts || []).find(a => a.tag === tag)?.initials;
+  if (custom) return custom;
   const words = String(name).replace(/^#/, '').trim().split(/\s+/);
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
 }
@@ -383,7 +388,7 @@ function renderStack() {
           renderStack(); refresh();
         }
         $(lastDraftInput).focus();
-      }}, playerInitials(name));
+      }}, playerInitials(name, a.tag));
   }));
 }
 function expBadge(s) {
@@ -392,7 +397,7 @@ function expBadge(s) {
   if (!x || stackTags().length < 2) return null;
   const label = BRAWLERS[s.brawler]?.label || s.brawler;
   return el('span', {class:'exp-dot', style:`--c:${playerColor(x.tag)}`,
-    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name));
+    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name, x.tag));
 }
 let metaSeq = 0;
 async function loadMeta() {
@@ -503,7 +508,6 @@ function chooseLookup(text) {
 }
 
 function renderSugs(r) {
-  renderBannedPicks();
   renderFavoriteRatings(r);
   const showRolePicks = !!r && !!state.map && META?.season_active !== false;
   renderRolePicks(r, showRolePicks);
@@ -659,17 +663,23 @@ async function refresh() {
   renderSpot(r);
   renderNet(r);
 }
+// Draft entry boxes in Tab order: [state list, input, message, max entries, "full" message].
+const DRAFT_FIELDS = [
+  ['ours', 'ourSearch', 'ourMsg', 3, 'All three of our picks entered.'],
+  ['enemies', 'enemySearch', 'enemyMsg', 3, 'All three enemy picks entered.'],
+  ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
+];
 function addDraftBrawler(text, side) {
-  const input = $(side === "enemies" ? "enemySearch" : "ourSearch");
-  const msg = $(side === "enemies" ? "enemyMsg" : "ourMsg");
+  const [, inputId, msgId, max, full] = DRAFT_FIELDS.find(f => f[0] === side);
+  const input = $(inputId), msg = $(msgId);
   const list = state[side];
-  if (list.length >= 3) { msg.textContent = `All three ${side === "enemies" ? "enemy" : "our"} picks entered.`; return; }
+  if (list.length >= max) { msg.textContent = full; return false; }
   const b = brawlerFrom(text, msg);
-  if (!b) return;
+  if (!b) return false;
   list.push(b.name); input.value = ""; render(); refresh(); input.focus();
+  return true;
 }
-onCommit($("enemySearch"), text => addDraftBrawler(text, "enemies"));
-onCommit($("ourSearch"), text => addDraftBrawler(text, "ours"));
+for (const [side, id] of DRAFT_FIELDS) onCommit($(id), text => addDraftBrawler(text, side));
 onCommit($("quickMap"), async text => {
   if (!META) await firstLoad;
   if (setMap(text)) $("enemySearch").focus();
@@ -680,17 +690,23 @@ $("quickMap").addEventListener("keydown", async e => {
   if (!META) await firstLoad;
   if (setMap($("quickMap").value)) $("enemySearch").focus();
 });
-for (const [id, other] of [['enemySearch', 'ourSearch'], ['ourSearch', 'enemySearch']]) {
-  $(id).addEventListener('keydown', e => {
+DRAFT_FIELDS.forEach(([side, id], i) => {
+  $(id).addEventListener('keydown', async e => {
     if (e.key !== 'Tab') return;
     e.preventDefault();
-    $(other).focus();
+    const next = DRAFT_FIELDS[(i + (e.shiftKey ? -1 : 1) + DRAFT_FIELDS.length) % DRAFT_FIELDS.length][1];
+    // Tab commits whatever is typed (like Enter), then cycles boxes; a bad entry stays put to show its error.
+    if ($(id).value.trim()) {
+      if (!META) await firstLoad;
+      if (!addDraftBrawler($(id).value, side)) return;
+    }
+    $(next).focus();
   });
-}
+});
 onCommit($("lookupInput"), chooseLookup);
 // Clicks in the draft workspace (ban cards, chips, panels) hand focus back to the last-used pick box.
 let lastDraftInput = "enemySearch";
-for (const id of ["enemySearch", "ourSearch"]) $(id).addEventListener("focus", () => { lastDraftInput = id; });
+for (const [, id] of DRAFT_FIELDS) $(id).addEventListener("focus", () => { lastDraftInput = id; });
 $("draftPage").addEventListener("click", e => {
   if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed) return;
   $(lastDraftInput).focus();
@@ -712,14 +728,6 @@ function banRecommendation(name) {
   state.bans.push(name);
   render(); refresh();
 }
-function renderBannedPicks() {
-  $('removedPicks').replaceChildren(...state.bans.map(name => {
-    const label = BRAWLERS[name]?.label || name;
-    return el('button', {class:'chip', type:'button', title:`Restore ${label}`, 'aria-label':`Restore ${label}`,
-      onclick:()=>{ state.bans = state.bans.filter(b => b !== name); render(); refresh(); }},
-      img(BRAWLERS[name]?.icon), `${label} ×`);
-  }));
-}
 function quickCard(s, i, compact = false) {
   const b = BRAWLERS[s.brawler];
   return el('button', {class:'sug removable' + (compact ? ' role-card' : ''), type:'button', 'aria-label':`Mark ${b?.label || s.brawler} banned`,
@@ -729,7 +737,7 @@ function quickCard(s, i, compact = false) {
     compact ? null : laneNote(s));
 }
 function renderDraftPicks() {
-  for (const [id, names] of [['enemySelected', state.enemies], ['ourSelected', state.ours]]) {
+  for (const [id, names] of [['enemySelected', state.enemies], ['ourSelected', state.ours], ['banSelected', state.bans]]) {
     $(id).replaceChildren(...names.map((name, index) => el('button', {class:'chip', type:'button',
       title:'Remove '+(BRAWLERS[name]?.label || name), onclick:()=>{ names.splice(index, 1); render(); refresh(); }},
       img(BRAWLERS[name]?.icon), (BRAWLERS[name]?.label || name)+' ×')));

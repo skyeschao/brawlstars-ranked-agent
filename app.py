@@ -66,7 +66,7 @@ def meta_payload(tag=None):
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
-            "favorites": m.most_played(), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name} for t, a in METAS.items()]}
+            "favorites": m.most_played(), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name, "initials": getattr(a, "initials", "")} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
@@ -242,6 +242,7 @@ def load_metas(args):
     for a in load_accounts():
         spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "auto")
         metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
+        metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]
     return metas
 
 

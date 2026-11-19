@@ -196,7 +196,7 @@ erDiagram
 
 `Meta.personal_records()` groups the selected account's saved `soloRanked` games by mode and map across all brawlers. `/api/meta` returns these records with mode labels/icons for the compact sidebar above the main-brawler panel. Personal history remains separate from season-filtered meta statistics. Maps in the current pool with no saved account games show empty records; maps outside the current rotation are not listed.
 
-`accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none).
+`accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none). Optional `initials` override the Stack bar and experience-badge label, which otherwise comes from the in-game name.
 
 ## Draft engine (`draft.py`)
 
@@ -213,9 +213,9 @@ flowchart TD
         S2["2. Matchups<br/>counter vs each enemy (enabled mechanical priors<br/>+ capped same-map team associations)<br/>synergy with our picks"]
         S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>composition: aggro + one dive counter<br/>answer threats they already picked"]
         S3b{"Enemy picks after<br/>our last pick?"}
-        S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
+        S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map × open_roles()"]
         S3d["No hedge: we can answer<br/>after they show it"]
-        S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)"]
+        S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)<br/>role risks × open share of their answers"]
         S5["5. Experience<br/>best winning record on that brawler across the stack"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
@@ -230,6 +230,17 @@ flowchart TD
     M --> NET["net_rating(): signed draft rating<br/>from map strength, matchups, synergy, unanswered threats"]
     TOP & AN & SP & BANS & NET --> RESP["JSON response → UI"]
 ```
+
+`open_roles(map, unavailable)` gives, for each threat (tank, assassin, thrower) and
+its answer tag, the share of that role's map pick weight (pick rate when available,
+plus a small floor) the enemy can still pick once bans and both teams' picks are
+removed. `score_pick()` multiplies the dive-counter insurance, the "they pick last"
+cover bonus, the blind-pick role risks (by the open share of the role's answer) and
+the "they have no …" bonus by it; the dive insurance becomes a markdown of up to
+−2 as the open dive share reaches zero. `draft()` drops the Anti-Dive role group when
+the enemy has no dive and either their draft is done or less than
+`DIVE_GROUP_MIN_OPEN` (25%) of dive weight is open. Counter exposure and coverage
+already exclude bans because they use the remaining pool.
 
 The quick view requires only a map, with optional enemy picks. It uses a stronger
 penalty for available hard counters while any enemy picks remain unknown. With
@@ -368,8 +379,9 @@ reduced to 0.5 points each and capped at one point in the engine. API candidate
 rows retain signal details for inspection without adding card bullets.
 
 Recommendation cards are native buttons with a red hover/focus BANNED stamp.
-Activation adds the brawler to the current UI's unavailable/bans list, refreshes
-the API request and offers a restore chip. The list is local draft state and
+Activation adds the brawler to the current UI's bans list (also editable via the
+typed **Bans** field next to Enemy drafts), refreshes the API request and shows it
+as a removable chip under Bans. The list is local draft state and
 resets when the page is reloaded; it never modifies collected match records.
 
 `matchup_edge()` shares anti-tank/anti-dive disadvantages between known enemies

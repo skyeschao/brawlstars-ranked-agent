@@ -71,6 +71,13 @@ THREATS = [
 # How much a threat matters on a map = share of high-rank teams that field one there x how well those teams do.
 # Below THREAT_MIN it's rare here (e.g. tanks on Bounty): no warnings, no cover bonus. At THREAT_FULL+ it gets full weight.
 THREAT_MIN, THREAT_FULL = 0.10, 0.30
+THREAT_ANSWER = {threat: answer for threat, answer, _ in THREATS}
+# Bans (and brawlers already picked) take threats and their answers out of the enemy's reach. A role's "open share"
+# is the part of its map pick weight still available to them; role-based hedges and risks scale with it.
+# Every brawler gets a small floor weight so maps without data fall back to counting brawlers.
+OPEN_WEIGHT_FLOOR = 0.002
+# Below this open share (and with no dive already on their team) the Anti-Dive group is left out: no real dive threat.
+DIVE_GROUP_MIN_OPEN = 0.25
 # Brawlers that count as the team's aggro (matches the UI's Aggro group).
 AGGRO_TAGS = {"aggro", "assassin"}
 # Net rating: each threat a team leaves unanswered (they have a tank, we have no tank counter) costs this much,
@@ -452,6 +459,21 @@ class Meta:
         pool.sort(key=lambda y: -(self.wr_map(y, map_) + 0.15 * self.meta_pressure(y, map_)["pick_rate_when_available"]))
         return pool[:n]
 
+    def open_roles(self, map_, unavailable):
+        """Per threat/answer tag: share of its map pick weight the enemy can still pick (1.0 = nothing banned/taken)."""
+        roles = set(THREAT_ANSWER) | set(THREAT_ANSWER.values())
+        total, left = Counter(), Counter()
+        for y in self.all_brawlers():
+            tags = set(self.tags(y)) & roles
+            if not tags:
+                continue
+            w = self.meta_pressure(y, map_)["pick_rate_when_available"] + OPEN_WEIGHT_FLOOR
+            for t in tags:
+                total[t] += w
+                if y not in unavailable:
+                    left[t] += w
+        return {t: left[t] / total[t] if total[t] else 1.0 for t in roles}
+
     def threat_level(self, threat, map_):
         """How dangerous a threat type is on this map, from how often high-rank teams field it and how they do."""
         key = ("t", threat, map_)
@@ -526,10 +548,17 @@ class Meta:
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
 
-    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False):
+    def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
+                   open_roles=None):
         mode = self.map_mode.get(map_)
         tags = self.tags(x)
         reasons = []
+        if open_roles is None:
+            open_roles = self.open_roles(map_, set(team) | set(enemy))
+
+        def gone(tag):
+            share = 1 - open_roles[tag]
+            return f"; {share:.0%} of {TAG_LABELS[tag]} picks here banned/taken" if share >= 0.005 else ""
 
         # 1. How strong x is on this map this season.
         base = self.wr_map(x, map_)
@@ -617,10 +646,11 @@ class Meta:
                 # scaled by how much that threat is actually picked and wins on this map.
                 lvl = self.threat_level(threat, map_)
                 hits = [y for y in pool if threat in self.tags(y) and y != x][:2]
-                if hits and lvl["scale"]:
-                    score += lvl["scale"] * (0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits))
+                scale = lvl["scale"] * open_roles[threat]
+                if hits and scale:
+                    score += scale * (0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits))
                     reasons.append(f"they pick last: covers {TAG_LABELS[threat]} "
-                                   f"({', '.join(pretty(y) for y in hits)} still open; on {lvl['share']:.0%} of teams here)")
+                                   f"({', '.join(pretty(y) for y in hits)} still open; on {lvl['share']:.0%} of teams here{gone(threat)})")
                     hedged_dive = hedged_dive or threat == "assassin"
         # Composition: one dive counter is enough unless they field more dives than we can answer.
         if "anti_dive" in tags:
@@ -635,15 +665,21 @@ class Meta:
                 score -= cut
                 reasons.append(f"-{cut * 100:.1f} draft pts: {why}")
             elif not counters and not dives and enemy_left and not hedged_dive:
-                # Insurance in case they pick a dive later, weighted by how often dives show up on this map.
-                hedge = urgency * (0.015 + 0.015 * self.threat_level("assassin", map_)["scale"])
+                # Insurance in case they pick a dive later, weighted by how often dives show up on this map and how
+                # many of them are still open. With the dives banned/taken it fades toward the "no dive" cut.
+                open_ = open_roles["assassin"]
+                hedge = urgency * (0.015 + 0.015 * self.threat_level("assassin", map_)["scale"]) * open_ - 0.02 * (1 - open_) ** 2
                 score += hedge
-                reasons.append(f"+{hedge * 100:.1f} draft pts: no dive counter yet in case they pick a dive")
+                if hedge >= 0:
+                    reasons.append(f"+{hedge * 100:.1f} draft pts: no dive counter yet in case they pick a dive{gone('assassin')}")
+                else:
+                    reasons.append(f"{hedge * 100:.1f} draft pts: little dive threat left ({1 - open_:.0%} of dive picks here banned/taken)")
         if len(enemy) >= 2:
             for threat, answer, _label in THREATS:
                 if threat in tags and not enemy_tags[answer]:
-                    score += 0.015 * (1 - enemy_left / 3)
-                    reasons.append(f"they have no {TAG_LABELS[answer]}")
+                    # Their remaining picks could still bring an answer, unless the answers are banned/taken.
+                    score += 0.015 * (1 - enemy_left / 3 * open_roles[answer])
+                    reasons.append(f"they have no {TAG_LABELS[answer]}" + (gone(answer) if enemy_left else ""))
         for t in ("tank", "thrower", "assassin"):
             if t in tags and have[t]:
                 score -= 0.01
@@ -652,9 +688,11 @@ class Meta:
         # 4. Counter-pick risk while the enemy still has picks to answer x.
         if enemy_left > 0:
             for t, w in (("thrower", 0.015), ("assassin", 0.02), ("tank", 0.012 if safe_pick else 0.0)):
-                if t in tags and w:
+                # The risk is their answer to this role; banned/taken answers can't punish it.
+                w *= open_roles[THREAT_ANSWER[t]]
+                if t in tags and w >= 0.0005:
                     score -= w * enemy_left
-                    reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]})")
+                    reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]}{gone(THREAT_ANSWER[t])})")
             def exposure(y):
                 # Unknown future picks matter in proportion to their map frequency.
                 weight = min(1.0, self.meta_pressure(y, map_)["pick_rate_when_available"] / 0.10) if safe_pick and self.map_games[map_] else 1.0
@@ -739,25 +777,28 @@ class Meta:
         enemy_left = 3 - len(enemy)
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
+        open_roles = self.open_roles(map_, unavailable)
         out = []
         for x in self.all_brawlers():
             if x in unavailable or x in exclude or (require_evidence and not self.pick_evidence(x, map_)["eligible"]):
                 continue
-            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known)
+            s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known,
+                                         open_roles=open_roles)
             out.append({"brawler": x, "score": s, "reasons": reasons, "strong_into": self.favorable_matchups(x, enemy, map_), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_),
                         "experience": self.experience(x) if use_mine else None})
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
 
-    def role_suggestions(self, rows, team=(), limit=2):
+    def role_suggestions(self, rows, team=(), limit=2, dive_threat=True):
         """Best available candidates for the role groups shown beside the main list.
-        A group is left out once our team has that role; extra ones compete in the main list."""
+        A group is left out once our team has that role; extra ones compete in the main list.
+        Anti-Dive is also left out when no real dive threat remains (dive_threat=False)."""
         team_tags = set().union(*(self.tags(a) for a in team)) if team else set()
         out, used = {}, set()
         if not AGGRO_TAGS.intersection(team_tags):
             out["aggro"] = [row for row in rows if AGGRO_TAGS.intersection(self.tags(row["brawler"]))][:limit]
             used = {row["brawler"] for row in out["aggro"]}
-        if "anti_dive" not in team_tags:
+        if "anti_dive" not in team_tags and dive_threat:
             out["anti_dive"] = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
                                 and row["brawler"] not in used][:limit]
         return out
@@ -778,7 +819,8 @@ class Meta:
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         score, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team,
-                                         enemy_left, use_mine, last_word, safe_pick=not order_known)
+                                         enemy_left, use_mine, last_word, safe_pick=not order_known,
+                                         open_roles=self.open_roles(map_, unavailable))
         personal = [game for game in self.my_games if game["brawler"] == x]
         mode = self.map_mode.get(map_)
         return {"brawler": x, "score": score, "reasons": reasons,
@@ -880,6 +922,9 @@ class Meta:
             now = i - n
         unavailable = set(bans) | set(ours) | set(theirs)
         pool = self.likely_pool(map_, unavailable)
+        # A dive is on their team, or they still have picks and enough of the dives are open to them.
+        dive_threat = (any("assassin" in self.tags(y) for y in theirs)
+                       or (len(theirs) < 3 and self.open_roles(map_, unavailable)["assassin"] >= DIVE_GROUP_MIN_OPEN))
         our_candidates = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None, use_mine=use_mine,
                                             order_known=order_known,
                                             exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else []
@@ -888,7 +933,7 @@ class Meta:
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
             "ours": our_candidates[:20],
-            "role_picks": self.role_suggestions(our_candidates, ours),
+            "role_picks": self.role_suggestions(our_candidates, ours, dive_threat=dive_threat),
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
