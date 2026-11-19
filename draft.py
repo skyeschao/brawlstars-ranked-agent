@@ -18,6 +18,7 @@ Small samples shrink toward the prior, so a 3-0 on 3 games doesn't look like 100
 """
 
 import json
+import math
 import os
 import sqlite3
 from collections import Counter, defaultdict
@@ -72,6 +73,10 @@ THREATS = [
 THREAT_MIN, THREAT_FULL = 0.10, 0.30
 # Brawlers that count as the team's aggro (matches the UI's Aggro group).
 AGGRO_TAGS = {"aggro", "assassin"}
+# Net rating: each threat a team leaves unanswered (they have a tank, we have no tank counter) costs this much,
+# and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
+NET_HOLE = 0.015
+NET_SLOPE = 4
 K_THREAT = 150  # pseudo-teams: map numbers lean on the mode's numbers until a map has a few hundred teams
 THREAT_PRIOR = 0.25  # assumed share of teams with each threat before any data
 
@@ -783,6 +788,35 @@ class Meta:
             return set()
         return {x for x in self.all_brawlers() if self.roster.get(x, 0) < self.min_power}
 
+    def net_rating(self, map_, ours, theirs):
+        """Rough chance our known picks beat theirs on this map. Partial drafts rate only the picks made so far."""
+        if map_ not in self.map_mode or not (ours or theirs):
+            return None
+        def strength(team):
+            return sum((self.wr_map(x, map_) - 0.5) * self.g_map[(map_, x)] / (self.g_map[(map_, x)] + MIN_PICK_GAMES)
+                       for x in team)
+        def synergy(team):
+            return sum(0.5 * self.synergy(a, b) for i, a in enumerate(team) for b in team[i + 1:])
+        def holes(team, enemy):
+            # A threat is answered by a brawler with the answer tag or one that strongly counters every such pick.
+            count = 0
+            for threat, answer, _ in THREATS:
+                targets = [y for y in enemy if threat in self.tags(y)]
+                if targets and not any(answer in self.tags(x) or all(self.matchup_edge(x, y, map_) >= 0.025 for y in targets)
+                                       for x in team):
+                    count += 1
+            return count
+        parts = {
+            "map": strength(ours) - strength(theirs),
+            # Each pair counts from both sides, averaged over the three lanes.
+            "matchups": sum(self.matchup_edge(x, y, map_) - self.matchup_edge(y, x, map_)
+                            for x in ours for y in theirs) / 6,
+            "synergy": synergy(ours) - synergy(theirs),
+            "composition": NET_HOLE * (holes(theirs, ours) - holes(ours, theirs)),
+        }
+        return {"win_prob": 1 / (1 + math.exp(-NET_SLOPE * sum(parts.values()))), "parts": parts,
+                "ours": len(ours), "theirs": len(theirs)}
+
     def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
@@ -811,6 +845,7 @@ class Meta:
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},
             "threats": self.threat_levels(map_),
+            "net_rating": self.net_rating(map_, ours, theirs),
             "map_table": self.map_table(map_),
             "spotlight": self.spotlight(map_, ours, theirs, bans, we_first) if self.spotlight_name else None,
         }

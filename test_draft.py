@@ -425,6 +425,18 @@ class DraftTest(unittest.TestCase):
         self.assertTrue(0.01 < no_aggro - with_aggro <= 0.025)
         self.assertTrue(any("fills aggro" in r for r in no_aggro_reasons))
 
+    def test_net_rating_reflects_matchups_and_is_symmetric(self):
+        m = self.m
+        self.assertIsNone(m.net_rating("Safe Zone", [], []))
+        m.wr_map = lambda x, map_: 0.5  # isolate the matchup
+        r = m.net_rating("Safe Zone", ["PLAIN"], ["TANKY"])
+        self.assertGreater(r["parts"]["matchups"], 0)
+        self.assertGreater(r["win_prob"], 0.5)
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["TANKY"], ["PLAIN"])["win_prob"], 1 - r["win_prob"])
+        # A dive with no dive counter on our side counts against us.
+        self.assertLess(m.net_rating("Safe Zone", ["BLANK"], ["DIVER"])["parts"]["composition"], 0)
+        self.assertAlmostEqual(m.draft("Safe Zone", ["PLAIN"], ["TANKY"], [], True)["net_rating"]["win_prob"], r["win_prob"])
+
     def test_counterable_pick_avoided_when_they_pick_last(self):
         # RISKY is a bit stronger than SAFE but has a hard counter (HUNTER) the enemy can still take.
         self.add_battles("r", 40, "heist", "Safe Zone", ("RISKY", "SAFE", "HUNTER"), ("F1", "F2", "F3"))

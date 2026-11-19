@@ -227,7 +227,8 @@ flowchart TD
     M --> AN["analyze(): team holes / risks<br/>for both teams"]
     M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks"]
     M --> BANS["suggest_bans / enemy predictions<br/>(enemy may use any brawler)"]
-    TOP & AN & SP & BANS --> RESP["JSON response → UI"]
+    M --> NET["net_rating(): signed draft rating<br/>from map strength, matchups, synergy, unanswered threats"]
+    TOP & AN & SP & BANS & NET --> RESP["JSON response → UI"]
 ```
 
 The quick view requires only a map, with optional enemy picks. It uses a stronger

@@ -31,6 +31,9 @@
   .map-panel input[type=text] { border-color:#568bb3; font-weight:600; }
   .map-preview-placeholder { font-size:64px; line-height:1; font-weight:700; color:#7198b7; }
   .draft-entry-heading { margin-bottom:10px; }
+  .net-rating { text-align:right; line-height:1.15; cursor:help; }
+  .net-rating .net-k { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .net-rating .net-v { font-size:20px; font-weight:800; }
   section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
   label.lbl { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
   input[type=text] { background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font-size:15px; width:100%; outline:none; }
@@ -238,7 +241,10 @@
  </aside>
  <div class="col middle-col">
   <section aria-label="Draft picks">
-   <h2 class="draft-entry-heading">Draft Picks</h2>
+   <div class="section-heading draft-entry-heading">
+    <h2>Draft Picks</h2>
+    <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
+   </div>
    <div id="quickPanel">
     <div class="quick-field">
       <label class="lbl" for="ourSearch">Our drafts</label>
@@ -601,10 +607,23 @@ function renderSpot(r) {
   content.replaceChildren(...kids);
 }
 
+function renderNet(r) {
+  const box = $('netRating'), net = r?.net_rating;
+  box.classList.toggle('hidden', !net);
+  if (!net) return box.replaceChildren();
+  const pts = Math.round((net.win_prob - 0.5) * 100);
+  const color = pts > 0 ? 'wr-g' : pts < 0 ? 'wr-r' : 'muted';
+  const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1);
+  const p = net.parts;
+  box.title = `Rates the picks so far (${net.ours} vs ${net.theirs}):\n` +
+    `Map strength ${signed(p.map)} · Matchups ${signed(p.matchups)} · Synergy ${signed(p.synergy)} · Composition ${signed(p.composition)}`;
+  box.replaceChildren(el('div', {class:'net-k'}, 'Net rating'),
+    el('div', {class:'net-v ' + color}, pts > 0 ? `+${pts}` : pts < 0 ? `−${Math.abs(pts)}` : '0'));
+}
 let seq = 0;
 async function refresh() {
   const my = ++seq;
-  if (!state.map) { renderSugs(null); renderSpot(null); return; }
+  if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
@@ -613,6 +632,7 @@ async function refresh() {
   lastDraft = r;
   renderSugs(r);
   renderSpot(r);
+  renderNet(r);
 }
 function addDraftBrawler(text, side) {
   const input = $(side === "enemies" ? "enemySearch" : "ourSearch");
