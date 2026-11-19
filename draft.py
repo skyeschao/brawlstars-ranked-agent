@@ -70,6 +70,8 @@ THREATS = [
 # How much a threat matters on a map = share of high-rank teams that field one there x how well those teams do.
 # Below THREAT_MIN it's rare here (e.g. tanks on Bounty): no warnings, no cover bonus. At THREAT_FULL+ it gets full weight.
 THREAT_MIN, THREAT_FULL = 0.10, 0.30
+# Brawlers that count as the team's aggro (matches the UI's Aggro group).
+AGGRO_TAGS = {"aggro", "assassin"}
 K_THREAT = 150  # pseudo-teams: map numbers lean on the mode's numbers until a map has a few hundred teams
 THREAT_PRIOR = 0.25  # assumed share of teams with each threat before any data
 
@@ -571,10 +573,17 @@ class Meta:
         have = Counter(t for a in team for t in self.tags(a))
         enemy_tags = Counter(t for e in enemy for t in self.tags(e))
         urgency = 1.0 if picks_left_team <= 1 else 0.6 if picks_left_team == 2 else 0.35
-        for need, why in MODE_NEEDS.get(mode, []):
-            if need in tags and not have[need]:
+        mode_needs = dict(MODE_NEEDS.get(mode, []))
+        for need, why in mode_needs.items():
+            if need != "aggro" and need in tags and not have[need]:
                 score += 0.025 * urgency
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
+        if AGGRO_TAGS.intersection(tags) and not any(AGGRO_TAGS.intersection(self.tags(a)) for a in team):
+            bonus = (0.025 if "aggro" in mode_needs else 0.015) * urgency
+            score += bonus
+            reasons.append(f"+{bonus * 100:.1f} draft pts: fills aggro "
+                           f"({mode_needs.get('aggro', 'team has no aggro yet')})")
+        hedged_dive = False
         for threat, answer, label in THREATS:
             if answer not in tags or have[answer]:
                 continue
@@ -596,6 +605,24 @@ class Meta:
                     score += lvl["scale"] * (0.03 + 0.5 * sum(self.counter(x, y) for y in hits) / len(hits))
                     reasons.append(f"they pick last: covers {TAG_LABELS[threat]} "
                                    f"({', '.join(pretty(y) for y in hits)} still open; on {lvl['share']:.0%} of teams here)")
+                    hedged_dive = hedged_dive or threat == "assassin"
+        # Composition: one dive counter is enough unless they field more dives than we can answer.
+        if "anti_dive" in tags:
+            counters = [a for a in team if "anti_dive" in self.tags(a)]
+            dives = enemy_tags["assassin"]
+            cut, why = 0.0, ""
+            if counters and len(counters) >= dives:
+                cut, why = 0.015 * min(len(counters), 2), f"already have a dive counter ({', '.join(pretty(a) for a in counters)})"
+            if not enemy_left and not dives and 0.02 > cut:
+                cut, why = 0.02, "their draft is done with no assassin/dive"
+            if cut:
+                score -= cut
+                reasons.append(f"-{cut * 100:.1f} draft pts: {why}")
+            elif not counters and not dives and enemy_left and not hedged_dive:
+                # Insurance in case they pick a dive later, weighted by how often dives show up on this map.
+                hedge = urgency * (0.015 + 0.015 * self.threat_level("assassin", map_)["scale"])
+                score += hedge
+                reasons.append(f"+{hedge * 100:.1f} draft pts: no dive counter yet in case they pick a dive")
         if len(enemy) >= 2:
             for threat, answer, _label in THREATS:
                 if threat in tags and not enemy_tags[answer]:
@@ -688,7 +715,7 @@ class Meta:
 
     def role_suggestions(self, rows, limit=2):
         """Best available candidates for the two role groups shown beside the main list."""
-        aggressive = [row for row in rows if {"aggro", "assassin"} & self.tags(row["brawler"])]
+        aggressive = [row for row in rows if AGGRO_TAGS.intersection(self.tags(row["brawler"]))]
         aggro_picks = aggressive[:limit]
         used = {row["brawler"] for row in aggro_picks}
         anti_dive = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
@@ -847,17 +874,12 @@ class Meta:
                     "wr": self.wr_vs(x, y), "edge": self.counter(x, y, map_), "games": self.g_vs_map[(map_, x, y)], "why": why}
 
         vs = [matchup(y) for y in theirs if y != x]
-        threats = []
-        if len(theirs) < 3 and status != "theirs":
-            pool = self.likely_pool(map_, set(bans) | set(ours) | set(theirs) | {x}, n=25)
-            worst = sorted(pool, key=lambda y: self.counter(x, y))[:3]
-            threats = [matchup(y) for y in worst if self.counter(x, y) < -0.005]
         return {
             "brawler": x, "status": status,
             "record": {"overall": self.record(mine),
                        "mode": self.record([g for g in mine if g["mode"] == mode]) if mode else None,
                        "map": self.record([g for g in mine if g["map"] == map_]) if map_ else None},
-            "mode": mode, "fit": fit, "team_complete": len(ours) >= 3, "evidence": self.pick_evidence(x, map_), "vs": vs, "threats": threats,
+            "mode": mode, "fit": fit, "team_complete": len(ours) >= 3, "evidence": self.pick_evidence(x, map_), "vs": vs,
         }
 
 

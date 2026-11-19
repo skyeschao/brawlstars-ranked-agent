@@ -211,7 +211,7 @@ flowchart TD
     subgraph SCORE["score_pick (per candidate)"]
         S1["1. Map strength<br/>win-rate estimate: knowledge prior,<br/>updated by meta.db (shrunk on small samples)"]
         S2["2. Matchups<br/>counter vs each enemy (enabled mechanical priors<br/>+ capped same-map team associations)<br/>synergy with our picks"]
-        S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>answer threats they already picked"]
+        S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>composition: aggro + one dive counter<br/>answer threats they already picked"]
         S3b{"Enemy picks after<br/>our last pick?"}
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map"]
         S3d["No hedge: we can answer<br/>after they show it"]
@@ -225,7 +225,7 @@ flowchart TD
 
     S5 --> TOP["Quick view: top 8 eligible picks<br/>Advanced: top 3 + ties with #1"]
     M --> AN["analyze(): team holes / risks<br/>for both teams"]
-    M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks,<br/>open counters"]
+    M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks"]
     M --> BANS["suggest_bans / enemy predictions<br/>(enemy may use any brawler)"]
     TOP & AN & SP & BANS --> RESP["JSON response → UI"]
 ```

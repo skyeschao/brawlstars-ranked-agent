@@ -399,6 +399,32 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(len(covers), 3)
         self.assertGreater(picks["WALLBREAK"]["score"], picks["GUARD"]["score"])
 
+    def test_team_composition_nudges_dive_counters_and_aggro(self):
+        m = self.m
+        m.wr_map = lambda x, map_: 0.5
+        m.counter = lambda *args, **kwargs: 0.0
+        m.synergy = lambda *args: 0.0
+        m.roles["F1"]["tags"] = ["anti_dive"]
+        m.roles["F2"]["tags"] = ["anti_dive"]
+        def score(x, team, enemy):
+            return m.score_pick(x, "Safe Zone", team, enemy, [], 3 - len(team), 3 - len(enemy), use_mine=False)
+        def guard_edge(team, enemy):
+            return score("GUARD", team, enemy)[0] - score("BLANK", team, enemy)[0]
+        # No dive counter yet and they can still pick a dive: insure against it.
+        self.assertGreater(guard_edge(["PLAIN"], ["F3"]), 0.005)
+        # One counter is enough; two makes a third even less useful.
+        self.assertLess(guard_edge(["F1"], ["F3"]), -0.01)
+        self.assertLess(guard_edge(["F1", "F2"], ["F3"]), guard_edge(["F1"], ["F3"]))
+        # Their draft is finished without a dive: no need for one.
+        self.assertLess(guard_edge(["PLAIN"], ["F3", "F4", "PLAIN"]), -0.015)
+        # Two dives against our one counter: a second counter is not penalized.
+        self.assertAlmostEqual(guard_edge(["F1"], ["DIVER", "DIVER2"]), 0.0)
+        # A team without aggro (aggro or assassin) favors one, but only by a few points.
+        no_aggro, no_aggro_reasons = score("TANKY", ["PLAIN"], [])
+        with_aggro = score("TANKY", ["DIVER"], [])[0]
+        self.assertTrue(0.01 < no_aggro - with_aggro <= 0.025)
+        self.assertTrue(any("fills aggro" in r for r in no_aggro_reasons))
+
     def test_counterable_pick_avoided_when_they_pick_last(self):
         # RISKY is a bit stronger than SAFE but has a hard counter (HUNTER) the enemy can still take.
         self.add_battles("r", 40, "heist", "Safe Zone", ("RISKY", "SAFE", "HUNTER"), ("F1", "F2", "F3"))

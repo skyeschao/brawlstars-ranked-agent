@@ -64,11 +64,11 @@ Good to know:
 
 Using it during a draft:
 
-The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. Refresh the page to clear the current match.
+The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. After any click in the draft workspace (banning a recommendation, removing or restoring a chip), focus returns to whichever pick input (Enemy or Our drafts) you used last, so you can keep typing. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. Refresh the page to clear the current match.
 
 The header shows the current Ranked season and how many days are left in it (from `knowledge/ranked_season.json`).
 
-The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro / Dive and two Anti-Dive options, ranked within each role group.
+The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro and two Anti-Dive options, ranked within each role group.
 
 The right sidebar shows **Win Rates** above your main brawler. It summarizes saved account history by mode and lists only maps in the current Ranked rotation. Modes start collapsed; selecting a map reveals only that map's row under its mode. Click a mode heading to expand the current-rotation maps manually. Each row shows wins divided by all saved games (including draws), plus the win/loss/draw record. Unplayed maps show a dash. The current map is highlighted, and switching accounts or reloading data refreshes the records. These personal records use `battles.db`, not the high-rank meta sample.
 
@@ -101,12 +101,17 @@ Scoring uses:
    - Bounty: long range.
    - Knockout: long range and a thrower counter.
    - Hot Zone: control and tank.
+   - **Team composition** (each ±1.5–3 draft points, about one matchup's worth, so map strength and counters still decide most picks):
+     - No aggro yet (aggro or assassin): aggro picks get a bonus, larger in modes that need one and as our picks run out.
+     - No dive counter yet and the enemy can still pick a dive: dive counters get a small insurance bonus, larger on maps where dives are common.
+     - We already have a dive counter (and they don't field more dives than we can answer): more dive counters are marked down (−1.5 for one, −3 for two, e.g. Gale + Surge).
+     - Their draft is finished without an assassin/dive: dive counters are marked down (−2).
 4. **Vulnerabilities.**
    - A tank counter vs tanks, a dive counter vs assassins, a thrower counter vs throwers.
    - **Protected targets don't count.** If another enemy counters our pick, the answer bonus is dropped. For example, Edgar gets no "thrower counter" bonus vs Tick when R-T and Doug are there to peel for him ("no thrower counter bonus: R-T, Doug protect their Tick").
    - **If the enemy picks after our last pick** (we're first pick and on picks 4–5, so they have pick 6), expect them to exploit any hole. Picks that cover an open threat get a bonus ("they pick last: covers assassin/dive (Edgar, Mortis still open; on 62% of teams here)").
    - **How much each threat matters depends on the map.** It's the share of high-rank teams that field one there, times how well those teams win. Tanks barely show up on Bounty and most Heist and Knockout maps, and throwers are rare in Gem Grab and Heist, so those holes are ignored there. Tanks matter more in Brawl Ball and Hot Zone. Divers are on 35–67% of teams on every map, so they always count.
-   - If we still pick after them, there's no hedge. We counter the threat once they actually show it.
+   - If we still pick after them, the "they pick last" bonus doesn't apply; dive counters only get the smaller insurance bonus above, and we counter the threat once they actually show it.
 5. **Blind-pick risk.**
    - Throwers and assassins are penalized while the enemy still has picks to counter them.
    - So is anything the best remaining brawlers counter hard ("counterable by Mandy, Mortis").

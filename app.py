@@ -123,7 +123,7 @@ def draft_payload(req):
                                          bool(req.get("we_first", True)), favorites,
                                          order_known=not bool(req.get("quick")))
     sp = r["spotlight"]
-    rows = [sp, *sp["vs"], *sp["threats"]] if sp else []
+    rows = [sp, *sp["vs"]] if sp else []
     if r.get("lookup"):
         rows.append(r["lookup"])
     for key in ("bans", "ours", "theirs", "map_table", "favorites"):

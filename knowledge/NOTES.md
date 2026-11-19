@@ -72,7 +72,7 @@ Fang data from brawl-up.com (2,222 ranked and high-trophy games, Nov 16 2026). T
 
 | Need | Best answers right now |
 |---|---|
-| Dive counter (vs Edgar, Mortis, Nori, Melodie) | Lou, Gale, Chester, Vince, Moe, Cosmo, R-T, Doug, Gus |
+| Dive counter (vs Edgar, Mortis, Nori, Melodie) | Lou, Gale, Surge, Chester, Vince, Moe, Cosmo, R-T, Doug, Gus |
 | Tank counter (vs Bolt, Bibi, El Primo, Damian) | Lou, Gale, Chester, Mandy, Colette, Vince, 8-Bit, Rico, Maisie |
 | Thrower counter (vs Sprout, Barley, Sirius) | Ash, Hank, 8-Bit, Vince, Cosmo; divers vs Tick/Sprout-type throwers only |
 
@@ -90,7 +90,8 @@ Notes:
   - Bounty: long range.
   - Knockout: long range and thrower pressure.
   - Hot Zone: control and a brawler that can sit in the zone.
-- Cover dive with your last picks if the enemy picks after you (pick 6) and strong divers are still open. The engine shows this as an italic "They pick last" warning and gives "they pick last: covers …" bonuses. If you still pick after them, wait and counter the diver once they show it.
+- Cover dive with your last picks if the enemy picks after you (pick 6) and strong divers are still open. The engine shows this as an italic "They pick last" warning and gives "they pick last: covers …" bonuses. If you still pick after them, the engine only gives dive counters a small insurance bonus; counter the diver once they show it.
+- One dive counter is usually enough: once we have one, more get marked down, unless they field more dives than we can answer. If their draft finishes without a dive, dive counters are marked down too. A team without an aggro (aggro or assassin) gets a nudge toward one. These composition nudges are kept to about one matchup's worth so they never override map strength and counters.
 - The same goes for tanks and throwers, weighted by how often high-rank teams actually bring them on that map (`threat_level()` in `draft.py`, computed from `meta.db`). Tanks are rare on Bounty, Heist and most Knockout maps but common in Brawl Ball and Hot Zone. Throwers are rare in Gem Grab and Heist.
 - Class-loop starting assumptions (not matchup guarantees; kits and the whole draft take precedence):
   - Assassins beat marksmen.

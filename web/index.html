@@ -262,7 +262,7 @@
         <div class="sugs" id="sugs"></div>
       </div>
       <aside class="role-picks hidden" id="roleRecommendations" aria-label="Role-specific picks">
-        <section class="role-group"><h3>Aggro / Dive</h3><div class="role-list" id="aggroPicks"></div></section>
+        <section class="role-group"><h3>Aggro</h3><div class="role-list" id="aggroPicks"></div></section>
         <section class="role-group"><h3>Anti-Dive</h3><div class="role-list" id="antiDivePicks"></div></section>
       </aside>
     </div>
@@ -597,7 +597,6 @@ function renderSpot(r) {
   if (showingMain && status !== "theirs") {
     kids.push(el("h4", {}, "Vs their picks"));
     kids.push(...(sp.vs.length ? sp.vs.map(matchupEl) : [el("div", { class: "muted" }, "No enemy picks yet.")]));
-    if (sp.threats.length) kids.push(el("h4", {}, `${selected.label}'s counters still open`), ...sp.threats.map(matchupEl));
   }
   content.replaceChildren(...kids);
 }
@@ -644,6 +643,13 @@ for (const [id, other] of [['enemySearch', 'ourSearch'], ['ourSearch', 'enemySea
   });
 }
 onCommit($("lookupInput"), chooseLookup);
+// Clicks in the draft workspace (ban cards, chips, panels) hand focus back to the last-used pick box.
+let lastDraftInput = "enemySearch";
+for (const id of ["enemySearch", "ourSearch"]) $(id).addEventListener("focus", () => { lastDraftInput = id; });
+$("draftPage").addEventListener("click", e => {
+  if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed) return;
+  $(lastDraftInput).focus();
+});
 $("account").onchange = async e => {
   ++seq; lastDraft = null;
   closeUserMenu();
