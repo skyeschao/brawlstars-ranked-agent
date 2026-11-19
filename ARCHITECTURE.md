@@ -380,7 +380,7 @@ rows retain signal details for inspection without adding card bullets.
 
 Recommendation cards are native buttons with a red hover/focus BANNED stamp.
 Activation adds the brawler to the current UI's bans list (also editable via the
-typed **Bans** field next to Enemy drafts), refreshes the API request and shows it
+typed **Bans** field below the map), refreshes the API request and shows it
 as a removable chip under Bans. The list is local draft state and
 resets when the page is reloaded; it never modifies collected match records.
 

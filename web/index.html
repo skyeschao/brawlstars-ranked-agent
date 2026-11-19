@@ -195,11 +195,11 @@
   details { border:1px solid var(--line); border-radius:12px; }
   .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; }
   .quick-top > section { flex:1; min-width:0; }
-  #quickPanel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .quick-field { min-width:0; }
-  #quickPanel .err:empty, #quickPanel .quick-row:empty { display:none; }
-  #quickPanel .quick-row { margin:8px 0 0; gap:5px; }
-  #quickPanel .quick-row button { padding:4px 7px; font-size:12px; }
+  .quick-field .err:empty, .quick-field .quick-row:empty { display:none; }
+  .quick-field .quick-row { margin:8px 0 0; gap:5px; }
+  .quick-field .quick-row button { padding:4px 7px; font-size:12px; }
   @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
   @media(max-width:850px) { main#draftPage { grid-template-columns:1fr; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
   @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .stack-bar { position:static; transform:none; } .recommend-layout { grid-template-columns:1fr; } .role-picks { grid-template-columns:1fr 1fr; } #sugs, .recommend-layout.solo #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
@@ -224,12 +224,18 @@
   </div>
 </header>
 <main id="draftPage">
- <aside class="col left-col" aria-label="Map">
+ <aside class="col left-col" aria-label="Map and bans">
   <section class="map-panel">
     <label class="lbl" for="quickMap">Map</label>
     <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" placeholder="Type the map…" autocomplete="off" autofocus></div>
     <div class="err" id="quickMapMsg"></div>
     <div class="map-preview" id="mapPreview"><img id="quickMapImage" class="hidden" alt="" referrerpolicy="no-referrer"><span class="map-preview-placeholder" id="mapPreviewPlaceholder">?</span></div>
+  </section>
+  <section class="quick-field" aria-label="Bans">
+    <label class="lbl" for="banSearch">Bans</label>
+    <input type="text" id="banSearch" placeholder="Add a banned brawler…" aria-label="Bans" autocomplete="off">
+    <div class="quick-row" id="banSelected"></div>
+    <div class="err" id="banMsg"></div>
   </section>
  </aside>
  <div class="col middle-col">
@@ -250,12 +256,6 @@
       <input type="text" id="enemySearch" placeholder="Add an enemy brawler…" aria-label="Enemy drafts" autocomplete="off">
       <div class="quick-row" id="enemySelected"></div>
       <div class="err" id="enemyMsg"></div>
-    </div>
-    <div class="quick-field">
-      <label class="lbl" for="banSearch">Bans</label>
-      <input type="text" id="banSearch" placeholder="Add a banned brawler…" aria-label="Bans" autocomplete="off">
-      <div class="quick-row" id="banSelected"></div>
-      <div class="err" id="banMsg"></div>
     </div>
    </div>
   </section>
@@ -663,7 +663,7 @@ async function refresh() {
   renderSpot(r);
   renderNet(r);
 }
-// Draft entry boxes in Tab order: [state list, input, message, max entries, "full" message].
+// Draft entry boxes: [state list, input, message, max entries, "full" message].
 const DRAFT_FIELDS = [
   ['ours', 'ourSearch', 'ourMsg', 3, 'All three of our picks entered.'],
   ['enemies', 'enemySearch', 'enemyMsg', 3, 'All three enemy picks entered.'],
@@ -682,27 +682,29 @@ function addDraftBrawler(text, side) {
 for (const [side, id] of DRAFT_FIELDS) onCommit($(id), text => addDraftBrawler(text, side));
 onCommit($("quickMap"), async text => {
   if (!META) await firstLoad;
-  if (setMap(text)) $("enemySearch").focus();
+  if (setMap(text)) $("banSearch").focus();
 });
 $("quickMap").addEventListener("keydown", async e => {
   if (e.key !== "Tab" || e.shiftKey) return;
   e.preventDefault();
   if (!META) await firstLoad;
-  if (setMap($("quickMap").value)) $("enemySearch").focus();
+  if (setMap($("quickMap").value)) $("banSearch").focus();
 });
-DRAFT_FIELDS.forEach(([side, id], i) => {
+// Map → Bans → Our drafts; after that Tab toggles between Our and Enemy drafts.
+const TAB_NEXT = { bans: 'ourSearch', ours: 'enemySearch', enemies: 'ourSearch' };
+for (const [side, id] of DRAFT_FIELDS) {
   $(id).addEventListener('keydown', async e => {
-    if (e.key !== 'Tab') return;
+    // Shift+Tab out of Bans goes back to the map as usual.
+    if (e.key !== 'Tab' || (side === 'bans' && e.shiftKey)) return;
     e.preventDefault();
-    const next = DRAFT_FIELDS[(i + (e.shiftKey ? -1 : 1) + DRAFT_FIELDS.length) % DRAFT_FIELDS.length][1];
-    // Tab commits whatever is typed (like Enter), then cycles boxes; a bad entry stays put to show its error.
+    // Tab commits whatever is typed (like Enter), then moves on; a bad entry stays put to show its error.
     if ($(id).value.trim()) {
       if (!META) await firstLoad;
       if (!addDraftBrawler($(id).value, side)) return;
     }
-    $(next).focus();
+    $(TAB_NEXT[side]).focus();
   });
-});
+}
 onCommit($("lookupInput"), chooseLookup);
 // Clicks in the draft workspace (ban cards, chips, panels) hand focus back to the last-used pick box.
 let lastDraftInput = "enemySearch";
