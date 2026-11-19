@@ -43,13 +43,5 @@
       "data_branch": "ranked-season-50",
       "note": "Verified season-50 matches keep counting toward recommendations on maps still in this pool. Removed from the pool: Beach Ball, Spiraling Out, Flowing Springs, Goldarm Gulch."
     }
-  ],
-  "pro_pass": {
-    "season": 6,
-    "name": "Starr Patrol Pass",
-    "start": "20261119T000000.000Z",
-    "end": "20270220T000000.000Z",
-    "months": 3,
-    "source": "Brawl Stars Wiki Pro Pass page (checked 2026-11-19): Pro Pass seasons span 3 monthly Ranked seasons, starting on the third Thursday."
-  }
+  ]
 }

@@ -354,27 +354,14 @@ function seasonDate(s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6)
 function renderSeason() {
   const s = META?.season;
   if (!s) return $('seasonInfo').replaceChildren();
-  const start = seasonDate(s.start), end = seasonDate(s.end), day = 864e5;
-  const fmt = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const number = s.id.replace(/^ranked-/, '');
-  const daysLeft = Math.ceil((end - Date.now()) / day);
+  const daysLeft = Math.ceil((seasonDate(s.end) - Date.now()) / 864e5);
   const status = META.season_active === false
     ? el('span', { class: 'expired' }, 'Season ended')
     : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
-  const lines = [
-    el('div', { class: 'season-name' }, `Ranked Season ${number}`),
-    el('div', { class: 'muted' }, `${fmt(start)} – ${fmt(new Date(end - day))} · `, status),
-  ];
-  const pp = s.pro_pass;
-  if (pp) {
-    const ppStart = seasonDate(pp.start);
-    const month = (start.getUTCFullYear() - ppStart.getUTCFullYear()) * 12 + start.getUTCMonth() - ppStart.getUTCMonth() + 1;
-    if (month >= 1 && month <= pp.months)
-      lines.push(el('div', { class: 'muted' }, `Pro Pass: ${pp.name} · month ${month} of ${pp.months}`));
-  }
-  $('seasonInfo').title = 'Ranked seasons last about a month (third Thursday to the day before the next). '
-    + 'A Pro Pass season spans several Ranked seasons.';
-  $('seasonInfo').replaceChildren(...lines);
+  $('seasonInfo').title = 'Ranked seasons last about a month (third Thursday to the day before the next).';
+  $('seasonInfo').replaceChildren(
+    el('div', { class: 'season-name' }, `Ranked Season ${s.id.replace(/^ranked-/, '')}`),
+    el('div', { class: 'muted' }, status));
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";

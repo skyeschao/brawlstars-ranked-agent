@@ -66,7 +66,7 @@ Using it during a draft:
 
 The draft form has three optional text inputs: **Map**, **Enemy drafts**, and **Our drafts**. Type a map and press Enter or Tab to move to Enemy drafts. Enter on either pick input adds that brawler, clears the field, and leaves focus ready for another; Tab switches between the two pick inputs. Click a selected brawler chip to remove it. Recommendations update from both teams' entered picks. With no enemy picks, recommendations favor safe first picks. With enemies still unknown, candidates with several common answers or fragile assassin/thrower profiles lose more rating; that risk fades as enemy picks become known. Refresh the page to clear the current match.
 
-The header shows the current Ranked season, its dates and days left, and which month of the multi-month Pro Pass season it is (from `knowledge/ranked_season.json`).
+The header shows the current Ranked season and how many days are left in it (from `knowledge/ranked_season.json`).
 
 The draft workspace uses three full-width columns: Map preview on the left, draft inputs and recommendations in the middle, and personal win rates plus your main brawler on the right. The map preview stays reserved below the map field. A brawler search field sits inside the spotlight panel above its brawler details and starts with your spotlight brawler selected; enter another name to replace the displayed rating and personal win rates for the current map and draft. Reloading resets the target to your account's most-played brawler. Recommended Picks also shows up to two Aggro / Dive and two Anti-Dive options, ranked within each role group.
 
