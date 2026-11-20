@@ -62,7 +62,16 @@
   .user-menu { position:absolute; z-index:20; right:0; top:46px; width:260px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 12px 32px #0006; }
   .user-menu .account { display:grid; gap:6px; margin:10px 0; }
   .user-menu select { width:100%; min-width:0; }
+  .user-menu .menu-action { display:block; width:100%; text-align:left; margin-top:8px; }
   .user-menu a { display:block; padding:9px 10px; border-radius:6px; color:var(--text); text-decoration:none; background:var(--panel2); }
+  .spotlight-page { display:block; max-width:980px; margin:22px auto; }
+  .spotlight-page .picker-heading { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .spotlight-page .picker-heading h2 { margin:0; }
+  .spotlight-back { width:38px; height:38px; padding:0; font-size:22px; line-height:1; }
+  .spotlight-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; max-height:70vh; overflow:auto; margin-top:14px; }
+  .spotlight-option { display:flex; align-items:center; gap:9px; min-width:0; width:100%; text-align:left; }
+  .spotlight-option img { width:38px; height:38px; object-fit:contain; }
+  .spotlight-option.selected { border-color:var(--us); box-shadow:inset 0 0 0 1px var(--us); }
   .favorite-hint { color:var(--muted); font-size:10px; margin-top:4px; }
   .fav-neg { color:var(--bad); font-size:10px; line-height:1.2; }
   .section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
@@ -220,6 +229,7 @@
       <div class="user-menu hidden" id="userMenu">
         <div id="currentPlayer" style="font-weight:600"></div>
         <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
+        <button class="menu-action" id="chooseSpotlight">Choose spotlight brawler</button>
       </div>
     </div>
   </div>
@@ -282,6 +292,17 @@
       <div id="spotContent"></div>
     </section>
   </aside>
+</main>
+<main id="spotlightPage" class="spotlight-page hidden">
+  <section aria-labelledby="spotlightTitle">
+    <div class="picker-heading">
+      <button class="spotlight-back" id="spotlightBack" aria-label="Back to draft">←</button>
+      <h2 id="spotlightTitle">Choose spotlight brawler</h2>
+    </div>
+    <p class="muted">Choose one of your Power 11 brawlers to show in the spotlight panel.</p>
+    <input type="text" id="spotlightSearch" placeholder="Search your playable brawlers…" aria-label="Search playable brawlers" autocomplete="off">
+    <div class="spotlight-list" id="spotlightList"></div>
+  </section>
 </main>
 
 
@@ -354,6 +375,10 @@ function renderSeason() {
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";
+const spotlightStorageKey = tag => `trueigl:spotlight:${String(tag || '').toUpperCase()}`;
+function savedSpotlight(tag=ACCOUNT) {
+  try { return localStorage.getItem(spotlightStorageKey(tag)) || ''; } catch { return ''; }
+}
 let rankRequestSeq = 0;
 // Teammates queued with the selected account; the selected account is always in the stack.
 const STACK_COLORS = ['#65baff', '#ffd166', '#c792ff', '#55dfb0', '#ff9f6b'];
@@ -449,7 +474,8 @@ function expBadge(s) {
 let metaSeq = 0;
 async function loadMeta(refreshRank=false) {
   const version = ++metaSeq;
-  const metadata = await (await fetch("/api/meta?account=" + encodeURIComponent(ACCOUNT))).json();
+  const metadataUrl = "/api/meta?account=" + encodeURIComponent(ACCOUNT) + "&spotlight=" + encodeURIComponent(savedSpotlight(ACCOUNT));
+  const metadata = await (await fetch(metadataUrl)).json();
   if (version !== metaSeq) return false;
   META = metadata;
   ACCOUNT = META.account;
@@ -465,6 +491,7 @@ async function loadMeta(refreshRank=false) {
   loadPlayerRank(refreshRank);
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
+  if (!$('spotlightPage').classList.contains('hidden')) renderSpotlightChoices();
   lookupBrawler = META.spotlight?.brawler || null;
   $('lookupInput').value = '';
   $('lookupMsg').textContent = '';
@@ -627,7 +654,7 @@ function renderSpot(r) {
   const box = $("spot"), content = $("spotContent");
   box.classList.remove("hidden");
   if (!selected) {
-    content.replaceChildren(el("div", {class:"muted"}, "Search for a brawler to see its rating."));
+    content.replaceChildren(el("div", {class:"muted"}, "Choose a spotlight brawler from the player menu, or search for a brawler above."));
     return;
   }
   const showingMain = selected.name === main?.brawler || selected.brawler === main?.brawler;
@@ -691,7 +718,7 @@ async function refresh() {
   if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
+    body: JSON.stringify({ account: ACCOUNT, spotlight: savedSpotlight(), stack: stackTags(), quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -861,6 +888,50 @@ function renderFavoriteRatings(r) {
       hints.length ? el('div', {class:'favorite-hint'}, hints.join(' · ')) : null);
   }));
 }
+function renderSpotlightChoices() {
+  if (!META) return;
+  const query = norm($('spotlightSearch').value);
+  const playable = META.brawlers.filter(b => b.ranked_playable)
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .filter(b => !query || norm(b.label).includes(query));
+  const current = savedSpotlight();
+  const list = $('spotlightList');
+  if (!META.brawlers.some(b => b.ranked_playable)) {
+    list.replaceChildren(el('div', {class:'placeholder'}, 'No Power 11 brawlers found. Sync this player’s data, then try again.'));
+    return;
+  }
+  const options = playable.map(b => el('button', {type:'button', class:`spotlight-option${b.name === current ? ' selected' : ''}`,
+      'aria-pressed':String(b.name === current), onclick:async () => {
+        try { localStorage.setItem(spotlightStorageKey(ACCOUNT), b.name); } catch {}
+        lookupBrawler = b.name;
+        await loadMeta();
+        $('spotlightPage').classList.add('hidden');
+        $('draftPage').classList.remove('hidden');
+        refresh();
+      }}, img(b.icon, b.label), el('span', {}, b.label)));
+  if (current) options.unshift(el('button', {type:'button', class:'spotlight-option', onclick:async () => {
+      try { localStorage.removeItem(spotlightStorageKey(ACCOUNT)); } catch {}
+      lookupBrawler = null;
+      await loadMeta();
+      $('spotlightPage').classList.add('hidden');
+      $('draftPage').classList.remove('hidden');
+      refresh();
+    }}, el('span', {style:'font-size:22px;width:38px;text-align:center'}, '×'), el('span', {}, 'Clear spotlight')));
+  list.replaceChildren(...(options.length ? options : [el('div', {class:'placeholder'}, 'No matching playable brawlers.') ]));
+}
+function openSpotlightPage() {
+  closeUserMenu();
+  $('draftPage').classList.add('hidden');
+  $('spotlightPage').classList.remove('hidden');
+  $('spotlightSearch').value = '';
+  renderSpotlightChoices();
+  $('spotlightSearch').focus();
+}
+function closeSpotlightPage() {
+  $('spotlightPage').classList.add('hidden');
+  $('draftPage').classList.remove('hidden');
+  $('quickMap').focus();
+}
 function closeUserMenu() {
   $('userMenu').classList.add('hidden'); $('userButton').setAttribute('aria-expanded','false');
 }
@@ -868,6 +939,9 @@ $('userButton').onclick = () => {
   const open = $('userMenu').classList.toggle('hidden') === false;
   $('userButton').setAttribute('aria-expanded', String(open));
 };
+$('chooseSpotlight').onclick = openSpotlightPage;
+$('spotlightBack').onclick = closeSpotlightPage;
+$('spotlightSearch').addEventListener('input', renderSpotlightChoices);
 document.addEventListener('click', e => {
   if (!$('userControls').contains(e.target)) closeUserMenu();
 });

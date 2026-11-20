@@ -1,18 +1,18 @@
 {
-  "_about": "Accounts synced every hour and shown in True IGL's account selector. spotlight = that player's main: never suggested, gets the right-hand panel. Use \"auto\" for their most-played Ranked brawler or \"\" for no panel. Display names come from the game. initials = optional 2-3 letter label for the Stack bar (default: from the display name).",
+  "_about": "Accounts synced every hour and shown in True IGL's account selector. Spotlight choices are saved per player account in the browser. Display names come from the game. initials = optional 2-3 letter label for the Stack bar (default: from the display name).",
   "accounts": [
     {
       "tag": "#G0229CR0",
-      "spotlight": "auto"
+      "spotlight": ""
     },
     {
       "tag": "#2LLPU8LLRQ",
-      "spotlight": "auto",
+      "spotlight": "",
       "initials": "BS"
     },
     {
       "tag": "#JR0982Q2",
-      "spotlight": "auto",
+      "spotlight": "",
       "initials": "CP"
     }
   ]

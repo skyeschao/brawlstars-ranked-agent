@@ -6,6 +6,7 @@
 """
 
 import argparse
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -46,6 +47,19 @@ DATA_FILES = (("battles.db", ["main"]), ("meta.db", data_branches(load_season())
 
 def meta_for(tag):
     return METAS.get((tag or "").upper()) or next(iter(METAS.values()))
+
+
+@contextmanager
+def spotlight_override(meta, requested):
+    """Apply the browser's account-specific spotlight choice for one locked request."""
+    previous = meta.spotlight_name
+    if requested is not None:
+        name = requested.upper() if isinstance(requested, str) else ""
+        meta.spotlight_name = name if name in meta.all_brawlers() and meta.ranked_playable(name) else ""
+    try:
+        yield
+    finally:
+        meta.spotlight_name = previous
 
 
 def brawler_icon(m, name):
@@ -170,10 +184,11 @@ def draft_payload(req):
     # Requests run one at a time under LOCK, so the stack can live on the Meta for the duration of this one.
     stack = req.get("stack") if isinstance(req.get("stack"), list) else []
     m.stack = [METAS[t] for t in dict.fromkeys(str(t).upper() for t in stack) if t in METAS and METAS[t] is not m]
-    try:
-        return _draft_payload(m, req)
-    finally:
-        m.stack = []
+    with spotlight_override(m, req.get("spotlight")):
+        try:
+            return _draft_payload(m, req)
+        finally:
+            m.stack = []
 
 
 def _draft_payload(m, req):
@@ -242,9 +257,11 @@ class Handler(BaseHTTPRequestHandler):
             force = urllib.parse.parse_qs(url.query).get("refresh", [""])[0] == "1"
             return self.send(200, player_rank_payload(tag, force=force))
         if url.path == "/api/meta":
-            tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
+            params = urllib.parse.parse_qs(url.query, keep_blank_values=True)
+            tag = params.get("account", [""])[0]
             with LOCK:
-                return self.send(200, meta_payload(tag))
+                with spotlight_override(meta_for(tag), params.get("spotlight", [None])[0]):
+                    return self.send(200, meta_payload(tag))
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -380,7 +397,7 @@ def load_metas(args):
     metas = {}
     # accounts.json is read after the pull so a newly added account shows up right away.
     for a in load_accounts():
-        spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "auto")
+        spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "")
         metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
         metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]
     return metas
@@ -420,8 +437,7 @@ def main():
     ap.add_argument("--min-rank", type=int, default=16, help="only use meta battles at/above this rank tier (16 = Legendary I)")
     ap.add_argument("--pull", action="store_true", help="git pull the latest code and data before starting")
     ap.add_argument("--no-browser", action="store_true")
-    ap.add_argument("--spotlight", help="override every account's main from accounts.json "
-                                        "(never suggested, gets its own panel; 'auto' = most played, '' = none)")
+    ap.add_argument("--spotlight", help="override every account's spotlight brawler from accounts.json")
     ap.add_argument("--min-power", type=int, default=0,
                     help=f"only recommend brawlers someone in the stack has at this power level or higher "
                          f"(default 0 = recommend everything; {MIN_POWER} = Ranked's requirement)")

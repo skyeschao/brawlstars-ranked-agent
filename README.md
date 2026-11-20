@@ -35,6 +35,8 @@ The key and API base are not stored in the repository. Reloading the page resets
 
 Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler is shown separately and excluded from that list.
 
+Choose the spotlight Brawler from the profile menu. The picker only lists that account's Power 11 Brawlers. The choice is saved per player tag in the browser.
+
 Eligibility requires at least **100 high-rank appearances on the map** and at least **1% of available teams** picking the Brawler. Pick rate alone cannot promote a Brawler past the evidence gate. In a full 3-player stack, Brawlers no one can play at Power 11 are excluded. `ready up --min-power 11` applies that Power 11 filter for any stack size.
 
 The base rating estimates map and mode strength from researched tiers, map fit, balance changes, and high-rank match results. Small map samples are pulled toward an even 50% estimate. Draft adjustments then change the score.
