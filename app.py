@@ -105,8 +105,6 @@ def _draft_payload(m, req):
         rows.append(r["lookup"])
     for key in ("bans", "ours", "theirs", "map_table", "favorites"):
         rows += r[key]
-    rows += r.get("role_picks", {}).get("aggro", [])
-    rows += r.get("role_picks", {}).get("anti_dive", [])
     for row in rows:
         row["label"] = pretty(row["brawler"])
         row["icon"] = brawler_icon(m, row["brawler"])
@@ -281,8 +279,9 @@ def main():
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--spotlight", help="override every account's main from accounts.json "
                                         "(never suggested, gets its own panel; 'auto' = most played, '' = none)")
-    ap.add_argument("--min-power", type=int, default=MIN_POWER,
-                    help="only suggest your brawlers at this power level or higher (0 = suggest everything)")
+    ap.add_argument("--min-power", type=int, default=0,
+                    help=f"only recommend brawlers someone in the stack has at this power level or higher "
+                         f"(default 0 = recommend everything; {MIN_POWER} = Ranked's requirement)")
     ap.add_argument("--source", choices=("git", "github"), default="git",
                     help="where to get fresh data: 'git' pull (local clone) or 'github' API download (hosted)")
     ap.add_argument("--refresh", type=int, default=0, metavar="MINUTES",

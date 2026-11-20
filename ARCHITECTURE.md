@@ -205,7 +205,7 @@ One `Meta` instance per account. They share `meta.db` and `knowledge/`, but each
 ```mermaid
 flowchart TD
     REQ["/api/draft<br/>account, map, our picks, their picks, bans, who picks first"] --> M["Meta for that account"]
-    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>minus your main (spotlight)<br/>minus brawlers below power 11<br/>minimum 100 map appearances + 1% of teams"]
+    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>minus your main (spotlight)<br/>(--min-power N, or Power 11 in a 3-stack: minus brawlers nobody in the stack has at that power)<br/>minimum 100 map appearances + 1% of teams"]
     POOL --> S1
 
     subgraph SCORE["score_pick (per candidate)"]
@@ -237,10 +237,12 @@ plus a small floor) the enemy can still pick once bans and both teams' picks are
 removed. `score_pick()` multiplies the dive-counter insurance, the "they pick last"
 cover bonus, the blind-pick role risks (by the open share of the role's answer) and
 the "they have no …" bonus by it; the dive insurance becomes a markdown of up to
-−2 as the open dive share reaches zero. `draft()` drops the Anti-Dive role group when
-the enemy has no dive and either their draft is done or less than
-`DIVE_GROUP_MIN_OPEN` (25%) of dive weight is open. Counter exposure and coverage
+−2 as the open dive share reaches zero. The aggro risk uses the open share of dive
+counters. Counter exposure and coverage
 already exclude bans because they use the remaining pool.
+`aggro_need(mode, team)` returns `AGGRO_NEED[mode]` (1 Brawl Ball,
+0.5 Gem Grab / Hot Zone / Heist / Bounty, 0 Knockout) until our team has an aggro; aggros get
+that times `AGGRO_BOOST[picks left]` and `draft()` flags them `aggro_needed` at full need.
 
 The quick view requires only a map, with optional enemy picks. It uses a stronger
 penalty for available hard counters while any enemy picks remain unknown. With
@@ -261,7 +263,7 @@ sequenceDiagram
     participant Git as GitHub
     participant UI as Browser (True IGL)
 
-    You->>Ready: ready up [--min-rank 19 --min-power 0 --spotlight X ...]
+    You->>Ready: ready up [--min-rank 19 --min-power 11 --spotlight X ...]
     Ready->>App: app.main(args)
     App->>Git: git pull --ff-only (battles.db, knowledge, accounts.json)
     App->>Git: git fetch configured season branch → verify parts → meta.db

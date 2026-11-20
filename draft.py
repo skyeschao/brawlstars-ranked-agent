@@ -2,7 +2,8 @@
 
 Data (refreshed automatically):
   meta.db      high-rank Ranked battles collected by meta_collect.py (map win rates, matchups, synergy)
-  battles.db   your own battles (comfort bonus) and roster (only brawlers at MIN_POWER are suggested for you)
+  battles.db   your own battles (comfort bonus) and roster (favorites need MIN_POWER; recommendations
+               consider every brawler unless min_power is set, since teammates can be asked to pick them)
 
 Knowledge (researched, in knowledge/ - edit freely, then restart the app):
   roles.json        class + draft tags per brawler (aggro, tank, anti_dive, ...)
@@ -76,10 +77,18 @@ THREAT_ANSWER = {threat: answer for threat, answer, _ in THREATS}
 # is the part of its map pick weight still available to them; role-based hedges and risks scale with it.
 # Every brawler gets a small floor weight so maps without data fall back to counting brawlers.
 OPEN_WEIGHT_FLOOR = 0.002
-# Below this open share (and with no dive already on their team) the Anti-Dive group is left out: no real dive threat.
-DIVE_GROUP_MIN_OPEN = 0.25
-# Brawlers that count as the team's aggro (matches the UI's Aggro group).
+# Brawlers that count as the team's aggro.
 AGGRO_TAGS = {"aggro", "assassin"}
+# How much each mode needs an aggro: Brawl Ball needs one, Gem Grab / Hot Zone / Heist / Bounty use one to recover
+# from a disadvantage, Knockout doesn't need one. Without an aggro, every aggro gets AGGRO_BOOST (by our picks left)
+# x this weight; at full weight the cards say AGGRO NEEDED.
+AGGRO_NEED = {"brawlBall": 1.0, "gemGrab": 0.5, "hotZone": 0.5, "heist": 0.5, "bounty": 0.5, "knockout": 0.0}
+AGGRO_NEED_DEFAULT = 0.5
+AGGRO_BOOST = {3: 0.01, 2: 0.03, 1: 0.06}
+# Dive counters also counter aggro: each one on their team caps an aggro's matchup at this, and each enemy pick left
+# costs AGGRO_RISK while dive counters are still open to them. Dives keep their own, larger numbers.
+AGGRO_COUNTER = -0.025
+AGGRO_RISK = 0.007
 # Net rating: each threat a team leaves unanswered (they have a tank, we have no tank counter) costs this much,
 # and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
 NET_HOLE = 0.015
@@ -131,7 +140,7 @@ def _clamp(x, lo=0.44, hi=0.58):
 
 class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
-                 knowledge_dir=None, spotlight=SPOTLIGHT, min_power=MIN_POWER,
+                 knowledge_dir=None, spotlight=SPOTLIGHT, min_power=0,
                  min_pick_games=MIN_PICK_GAMES, min_pick_rate=MIN_PICK_RATE):
         self.meta_db = meta_db or os.path.join(HERE, "meta.db")
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
@@ -548,6 +557,12 @@ class Meta:
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
 
+    def aggro_need(self, mode, team):
+        """How much our team still needs an aggro in this mode (0 once we have one)."""
+        if any(AGGRO_TAGS.intersection(self.tags(a)) for a in team):
+            return 0.0
+        return AGGRO_NEED.get(mode, AGGRO_NEED_DEFAULT)
+
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
                    open_roles=None):
         mode = self.map_mode.get(map_)
@@ -593,6 +608,9 @@ class Meta:
             c = self.matchup_edge(x, e, map_)
             enemy_tags = self.tags(e)
             disadvantage = None
+            if AGGRO_TAGS.intersection(tags) and "assassin" not in tags and "anti_dive" in enemy_tags:
+                c = min(c, AGGRO_COUNTER)
+                disadvantage = f"{pretty(e)} counters aggro"
             if "tank" in tags and "anti_tank" in enemy_tags:
                 c = min(c, -0.04)
                 disadvantage = f"{pretty(e)} has anti-tank tools"
@@ -622,11 +640,12 @@ class Meta:
             if need != "aggro" and need in tags and not have[need]:
                 score += 0.025 * urgency
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
-        if AGGRO_TAGS.intersection(tags) and not any(AGGRO_TAGS.intersection(self.tags(a)) for a in team):
-            bonus = (0.025 if "aggro" in mode_needs else 0.015) * urgency
+        need = self.aggro_need(mode, team) if AGGRO_TAGS.intersection(tags) else 0.0
+        bonus = need * AGGRO_BOOST.get(picks_left_team, 0.0)
+        if bonus:
             score += bonus
-            reasons.append(f"+{bonus * 100:.1f} draft pts: fills aggro "
-                           f"({mode_needs.get('aggro', 'team has no aggro yet')})")
+            reasons.append(f"+{bonus * 100:.1f} draft pts: {'aggro needed' if need >= 1 else 'aggro helps'} "
+                           f"({mode_needs.get('aggro', 'team has no aggro yet')}; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left)")
         hedged_dive = False
         for threat, answer, label in THREATS:
             # One answer covers one threat; a second is only worth it when they field more than we can answer.
@@ -693,6 +712,11 @@ class Meta:
                 if t in tags and w >= 0.0005:
                     score -= w * enemy_left
                     reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]}{gone(THREAT_ANSWER[t])})")
+            if AGGRO_TAGS.intersection(tags) and "assassin" not in tags:
+                w = AGGRO_RISK * open_roles["anti_dive"]
+                if w >= 0.0005:
+                    score -= w * enemy_left
+                    reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left (aggro{gone('anti_dive')})")
             def exposure(y):
                 # Unknown future picks matter in proportion to their map frequency.
                 weight = min(1.0, self.meta_pressure(y, map_)["pick_rate_when_available"] / 0.10) if safe_pick and self.map_games[map_] else 1.0
@@ -789,20 +813,6 @@ class Meta:
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
 
-    def role_suggestions(self, rows, team=(), limit=2, dive_threat=True):
-        """Best available candidates for the role groups shown beside the main list.
-        A group is left out once our team has that role; extra ones compete in the main list.
-        Anti-Dive is also left out when no real dive threat remains (dive_threat=False)."""
-        team_tags = set().union(*(self.tags(a) for a in team)) if team else set()
-        out, used = {}, set()
-        if not AGGRO_TAGS.intersection(team_tags):
-            out["aggro"] = [row for row in rows if AGGRO_TAGS.intersection(self.tags(row["brawler"]))][:limit]
-            used = {row["brawler"] for row in out["aggro"]}
-        if "anti_dive" not in team_tags and dive_threat:
-            out["anti_dive"] = [row for row in rows if "anti_dive" in self.tags(row["brawler"])
-                                and row["brawler"] not in used][:limit]
-        return out
-
     def rate_brawler(self, brawler, map_, team, enemy, bans, team_is_first,
                      use_mine=True, order_known=True):
         """Return a contextual diagnostic rating for one searched brawler."""
@@ -835,11 +845,19 @@ class Meta:
                 "evidence": self.pick_evidence(x, map_),
                 "experience": self.experience(x) if use_mine else None,
                 "status": "banned" if x in bans else "ours" if x in team else "theirs" if x in enemy else "available",
-                "playable": self.ranked_playable(x), "power": self.roster.get(x) if self.roster else None}
+                "playable": self.ranked_playable(x), "power": self.roster.get(x) if self.roster else None,
+                # Recommendations skip brawlers nobody in the stack has at stack_min_power().
+                "stack_playable": x not in self.unplayable(), "min_power": self.stack_min_power(),
+                "stack_power": max((p.roster.get(x, 0) for p in self.players() if p.roster), default=None)}
 
     def ranked_playable(self, name):
         """Favorites require a confirmed Power 11+ roster entry, even in debug mode."""
         return self.roster.get(name, 0) >= MIN_POWER
+
+    def ownership(self, name):
+        """Your power on a brawler (None while your roster is unsynced) and which stack members have it at Power 11+."""
+        return {"power": self.roster.get(name, 0) if self.roster else None,
+                "owners": [p.my_tag for p in self.players() if p.ranked_playable(name)]}
 
     def most_played(self):
         """Favorites: Power 11+ brawlers with the most Ranked games (at least FAVORITE_MIN_GAMES), main excluded."""
@@ -870,13 +888,19 @@ class Meta:
             result.append(row)
         return result
 
+    def stack_min_power(self):
+        """Power a recommendation needs on someone in the stack: min_power if set, else Power 11 in a full
+        3-stack (no one else could pick it), else 0 (a random teammate might have it)."""
+        return self.min_power or (MIN_POWER if len(self.players()) >= 3 else 0)
+
     def unplayable(self):
-        """Brawlers nobody in the stack can take into Ranked (not owned or below MIN_POWER).
+        """Brawlers nobody in the stack can take into Ranked (not owned or below stack_min_power).
         Empty while any member's roster is unsynced."""
-        if not self.min_power or any(not p.roster for p in self.players()):
+        need = self.stack_min_power()
+        if not need or any(not p.roster for p in self.players()):
             return set()
         return {x for x in self.all_brawlers()
-                if all(p.roster.get(x, 0) < self.min_power for p in self.players())}
+                if all(p.roster.get(x, 0) < need for p in self.players())}
 
     def net_rating(self, map_, ours, theirs):
         """Rough chance our known picks beat theirs on this map. Partial drafts rate only the picks made so far."""
@@ -922,18 +946,24 @@ class Meta:
             now = i - n
         unavailable = set(bans) | set(ours) | set(theirs)
         pool = self.likely_pool(map_, unavailable)
-        # A dive is on their team, or they still have picks and enough of the dives are open to them.
-        dive_threat = (any("assassin" in self.tags(y) for y in theirs)
-                       or (len(theirs) < 3 and self.open_roles(map_, unavailable)["assassin"] >= DIVE_GROUP_MIN_OPEN))
         our_candidates = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None, use_mine=use_mine,
                                             order_known=order_known,
                                             exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else []
+        needs_aggro = self.aggro_need(mode, ours) >= 1
+        # They field more dives than our dive counters can answer.
+        needs_anti_dive = (sum("assassin" in self.tags(e) for e in theirs)
+                           > sum("anti_dive" in self.tags(a) for a in ours))
+        our_candidates = our_candidates[:20]
+        for row in our_candidates:
+            tags = self.tags(row["brawler"])
+            row["ownership"] = self.ownership(row["brawler"])
+            row["aggro_needed"] = needs_aggro and bool(AGGRO_TAGS.intersection(tags))
+            row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
-            "ours": our_candidates[:20],
-            "role_picks": self.role_suggestions(our_candidates, ours, dive_threat=dive_threat),
+            "ours": our_candidates,
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},

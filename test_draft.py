@@ -180,6 +180,14 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(rows[0]["power"], 11)
         self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
 
+    def test_lookup_flags_brawlers_nobody_in_stack_can_play(self):
+        m = self.m
+        m.roster, m.min_power = {"LUCKY": 5, "PLAIN": 11}, 11
+        lucky = m.rate_brawler("lucky", "Safe Zone", [], [], [], True)
+        self.assertFalse(lucky["stack_playable"])
+        self.assertEqual((lucky["stack_power"], lucky["min_power"]), (5, 11))
+        self.assertTrue(m.rate_brawler("PLAIN", "Safe Zone", [], [], [], True)["stack_playable"])
+
     def test_spotlight_cannot_be_favorited_even_when_power_11(self):
         self.m.spotlight_name = "PLAIN"
         self.m.roster = {"PLAIN": 11, "LUCKY": 11}
@@ -422,17 +430,20 @@ class DraftTest(unittest.TestCase):
         two_dives_edge = guard_edge(["F1"], ["DIVER", "DIVER2"])
         self.assertAlmostEqual(two_dives_edge, 0.03)
         self.assertTrue(any(r.startswith("another dive counter") for r in score("GUARD", ["F1"], ["DIVER", "DIVER2"])[1]))
-        # Role groups beside the main list drop out once our team covers that role.
-        rows = [{"brawler": b} for b in ("TANKY", "DIVER", "GUARD", "F2")]
-        self.assertEqual(set(m.role_suggestions(rows, ["PLAIN"])), {"aggro", "anti_dive"})
-        self.assertEqual(set(m.role_suggestions(rows, ["DIVER2"])), {"anti_dive"})
-        self.assertEqual(set(m.role_suggestions(rows, ["F1"])), {"aggro"})
-        self.assertEqual(m.role_suggestions(rows, ["TANKY", "F1"]), {})
-        # A team without aggro (aggro or assassin) favors one, but only by a few points.
+        # Without an aggro, aggros get a boost scaled by the mode's need (Heist: half) and our picks left.
+        self.assertEqual((m.aggro_need("brawlBall", []), m.aggro_need("knockout", []), m.aggro_need("heist", [])), (1.0, 0.0, 0.5))
+        self.assertEqual(m.aggro_need("brawlBall", ["TANKY"]), 0.0)
         no_aggro, no_aggro_reasons = score("TANKY", ["PLAIN"], [])
         with_aggro = score("TANKY", ["DIVER"], [])[0]
-        self.assertTrue(0.01 < no_aggro - with_aggro <= 0.025)
-        self.assertTrue(any("fills aggro" in r for r in no_aggro_reasons))
+        self.assertAlmostEqual(no_aggro - with_aggro, 0.5 * 0.03)
+        self.assertTrue(any("aggro helps" in r for r in no_aggro_reasons))
+        self.assertAlmostEqual(score("TANKY", ["PLAIN", "BLANK"], [])[0] - no_aggro, 0.5 * (0.06 - 0.03))
+        # Dive counters also counter aggro: once picked, and as a risk while they're still open.
+        countered, countered_reasons = score("TANKY", [], ["F1"])
+        # (Picking F1 also takes a dive counter out of their pool, so the remaining risk shrinks a little.)
+        self.assertLess(countered - score("TANKY", [], ["F3"])[0], -0.015)
+        self.assertTrue(any("counters aggro" in r for r in countered_reasons))
+        self.assertTrue(any(r.startswith("risky") and "(aggro" in r for r in score("TANKY", [], [])[1]))
 
     def test_bans_remove_threats_and_answers(self):
         m = self.m
@@ -456,10 +467,14 @@ class DraftTest(unittest.TestCase):
         self.assertGreater(banned_guard["score"], open_dive["score"])
         self.assertTrue(any(r.startswith("risky") for r in open_dive["reasons"]))
         self.assertFalse(any(r.startswith("risky") for r in banned_guard["reasons"]))
-        # The Anti-Dive group only shows while a dive threat remains.
-        self.assertIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["F3"], [], True)["role_picks"])
-        self.assertNotIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["F3"], ["DIVER", "DIVER2"], True)["role_picks"])
-        self.assertIn("anti_dive", m.draft("Safe Zone", ["PLAIN"], ["DIVER"], ["DIVER2"], True)["role_picks"])
+        # Dive counters are flagged as needed while they field more dives than we can answer.
+        flag = lambda ours, theirs: {r["brawler"]: r["anti_dive_needed"]
+                                     for r in m.draft("Safe Zone", ours, theirs, [], True)["ours"]}.get("GUARD")
+        self.assertIs(flag(["PLAIN"], ["F3"]), False)
+        self.assertTrue(flag(["PLAIN"], ["DIVER"]))
+        m.roles["F1"]["tags"] = ["anti_dive"]
+        self.assertIs(flag(["F1"], ["DIVER"]), False)
+        self.assertTrue(flag(["F1"], ["DIVER", "DIVER2"]))
 
     def test_net_rating_reflects_matchups_and_is_symmetric(self):
         m = self.m
@@ -549,7 +564,7 @@ class DraftTest(unittest.TestCase):
                     knowledge_dir=self.tmp.name, spotlight="auto")
         self.assertEqual(auto.spotlight_name, "PLAIN")  # most played
 
-    def test_only_playable_brawlers_suggested_for_us(self):
+    def test_power_filter_is_opt_in(self):
         from bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "mine.db")
         db = open_db(my_db)
@@ -558,11 +573,34 @@ class DraftTest(unittest.TestCase):
         db.close()
         m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
                  knowledge_dir=self.tmp.name, spotlight="", min_pick_games=0, min_pick_rate=0)
+        # Teammates can be asked to pick brawlers we don't have maxed; the card says so.
+        ours = {p["brawler"]: p for p in m.draft("Safe Zone", [], ["TANKY"], [], False)["ours"]}
+        self.assertEqual(ours["COUNTER"]["ownership"], {"power": 1, "owners": []})
+        self.assertEqual(ours["GUARD"]["ownership"], {"power": 11, "owners": ["#ME"]})
+        m.min_power = 11
         r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
         self.assertEqual({p["brawler"] for p in r["ours"]}, {"GUARD", "PLAIN"})
         self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})  # the enemy can still pick anything
-        m.min_power = 0
-        self.assertIn("COUNTER", {p["brawler"] for p in m.draft("Safe Zone", [], ["TANKY"], [], False)["ours"]})
+
+    def test_full_stack_only_recommends_brawlers_one_of_us_can_play(self):
+        from bs_ranked import open_db, sync_roster
+        my_db = os.path.join(self.tmp.name, "stack3.db")
+        db = open_db(my_db)
+        sync_roster(db, "#ME", {"brawlers": [{"name": "GUARD", "power": 11}, {"name": "COUNTER", "power": 1}]})
+        sync_roster(db, "#MATE", {"brawlers": [{"name": "PLAIN", "power": 11}]})
+        sync_roster(db, "#MATE2", {"brawlers": [{"name": "BLANK", "power": 11}]})
+        db.close()
+        kw = dict(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, knowledge_dir=self.tmp.name,
+                  spotlight="", min_pick_games=0, min_pick_rate=0)
+        me, mate, mate2 = (Meta(my_tag=t, **kw) for t in ("#ME", "#MATE", "#MATE2"))
+        names = lambda: {p["brawler"] for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
+        # Two of us: the third (random) teammate might have it, so nothing is dropped.
+        me.stack = [mate]
+        self.assertIn("COUNTER", names())
+        # All three of us: drop what none of us has at Power 11.
+        me.stack = [mate, mate2]
+        self.assertEqual(names(), {"GUARD", "PLAIN", "BLANK"})
+        self.assertFalse(me.rate_brawler("COUNTER", "Safe Zone", [], [], [], True)["stack_playable"])
 
     def test_stack_widens_pool_and_credits_best_teammate_experience(self):
         from bs_ranked import open_db, sync_roster
@@ -578,7 +616,7 @@ class DraftTest(unittest.TestCase):
                        (tag, str(i), "soloRanked", "heist", "Safe Zone", brawler, res, "{}"))
         db.commit(); db.close()
         kw = dict(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, knowledge_dir=self.tmp.name,
-                  spotlight="", min_pick_games=0, min_pick_rate=0)
+                  spotlight="", min_pick_games=0, min_pick_rate=0, min_power=11)
         me, mate = Meta(my_tag="#ME", **kw), Meta(my_tag="#MATE", **kw)
         solo = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
         self.assertNotIn("COUNTER", solo)

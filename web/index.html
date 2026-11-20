@@ -112,24 +112,9 @@
   /* compact recommendation cards */
   h2 { font-size:14px; margin:0 0 12px; }
   .sugs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; align-items:start; }
-  .recommend-layout { display:grid; grid-template-columns:minmax(0,7fr) minmax(180px,3fr); gap:12px; align-items:start; }
   .recommend-main { min-width:0; }
-  #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .recommend-layout.solo { grid-template-columns:minmax(0,1fr); }
-  .recommend-layout.solo #sugs { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .role-picks { display:grid; gap:10px; min-width:0; }
-  .role-group { border:1px solid var(--line); border-radius:8px; padding:8px; min-width:0; }
-  .role-group h3 { margin:0 0 6px; font-size:12px; color:var(--muted); }
-  .role-list { display:grid; gap:6px; }
   .sug { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:9px; }
   .sug.removable { display:block; position:relative; text-align:left; white-space:normal; width:100%; }
-  .sug.role-card { padding:6px; }
-  .role-card .head { margin:0; gap:5px; }
-  .role-card .head img { width:30px; height:30px; }
-  .role-card .rank { display:none; }
-  .role-card .name { font-size:12px; }
-  .role-card .score { font-size:15px; }
-  .role-card .lane-note { display:none; }
   .sug.removable::after { content:'BANNED'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-8deg); border:2px solid var(--bad); border-radius:4px; padding:3px 8px; font-size:14px; font-weight:800; letter-spacing:.08em; color:var(--bad); background:var(--panel2); opacity:0; pointer-events:none; }
   .sug.removable:hover, .sug.removable:focus-visible { border-color:var(--bad); box-shadow:inset 0 0 0 1000px #ff4d6a15; }
   .sug.removable:hover::after, .sug.removable:focus-visible::after { opacity:1; }
@@ -138,12 +123,16 @@
   .sug .head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
   .sug .head > div:not(.score) { min-width:0; flex:1; }
   .sug .head img { width:36px; height:36px; object-fit:contain; flex-shrink:0; }
-  .sug .rank { font-size:10px; color:var(--muted); }
   .sug .name { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sug .score { margin-left:auto; font-size:18px; font-weight:700; }
   .score small { display:block; font-size:10px; color:var(--muted); font-weight:400; }
   .sug .head:last-child { margin-bottom:0; }
   .lane-note { margin:0; font-size:11px; color:var(--good); }
+  .need-note { margin-top:1px; font-size:8px; font-weight:800; letter-spacing:.05em; color:var(--bad); white-space:nowrap; }
+  .sug.not-owned { border-color:rgba(255,60,80,.9); box-shadow:0 0 6px 1px rgba(255,60,80,.7); }
+  .sug.mate-owned { border-color:color-mix(in srgb, var(--c) 90%, transparent); box-shadow:0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent); }
+  .owner-badges { position:absolute; top:-7px; right:-7px; display:flex; gap:2px; z-index:1; }
+  .owner-badge { width:20px; height:20px; border-radius:50%; background:var(--c); color:#08101c; font-size:8px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--panel); }
   .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
@@ -171,6 +160,7 @@
   .spot-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
   .spot-head img { width:64px; height:64px; object-fit:contain; }
   .spot-head .name { font-size:22px; font-weight:800; }
+  .spot-note { color:var(--muted); font-size:12px; margin:-4px 0 12px; }
   .pill { margin-left:auto; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
   .pill.banned, .pill.theirs { color:var(--bad); border-color:var(--bad); } .pill.ours { color:var(--us); border-color:var(--us); }
   .spotlight-rating { font-size:22px; font-weight:800; line-height:1.1; padding:6px 10px; }
@@ -202,8 +192,8 @@
   .quick-field .quick-row button { padding:4px 7px; font-size:12px; }
   @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
   @media(max-width:850px) { main#draftPage { grid-template-columns:1fr; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .stack-bar { position:static; transform:none; } .recommend-layout { grid-template-columns:1fr; } .role-picks { grid-template-columns:1fr 1fr; } #sugs, .recommend-layout.solo #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
-  @media(max-width:420px) { .role-picks { grid-template-columns:1fr; } #sugs, .recommend-layout.solo #sugs { grid-template-columns:1fr; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .stack-bar { position:static; transform:none; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
+  @media(max-width:420px) { #sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
 </head>
@@ -260,15 +250,9 @@
    </div>
   </section>
   <section aria-labelledby="sugTitle">
-    <div class="recommend-layout">
-      <div class="recommend-main">
-        <h2 id="sugTitle" aria-live="polite">Recommended Picks</h2>
-        <div class="sugs" id="sugs"></div>
-      </div>
-      <aside class="role-picks hidden" id="roleRecommendations" aria-label="Role-specific picks">
-        <section class="role-group" id="aggroGroup"><h3>Aggro</h3><div class="role-list" id="aggroPicks"></div></section>
-        <section class="role-group" id="antiDiveGroup"><h3>Anti-Dive</h3><div class="role-list" id="antiDivePicks"></div></section>
-      </aside>
+    <div class="recommend-main">
+      <h2 id="sugTitle" aria-live="polite">Recommended Picks</h2>
+      <div class="sugs" id="sugs"></div>
     </div>
   </section>
   <section aria-labelledby="favoritesTitle">
@@ -480,21 +464,6 @@ function reasonClass(r) {
   return "";
 }
 
-function renderRolePicks(r, visible) {
-  // The server leaves out a group once our team already has that role.
-  const groups = [['aggro', 'aggroPicks', 'aggroGroup'], ['anti_dive', 'antiDivePicks', 'antiDiveGroup']]
-    .filter(([key]) => !r || r.role_picks?.[key]);
-  visible = visible && groups.length > 0;
-  $('roleRecommendations').classList.toggle('hidden', !visible);
-  $('roleRecommendations').closest('.recommend-layout').classList.toggle('solo', !visible);
-  for (const [key, id, group] of [['aggro', 'aggroPicks', 'aggroGroup'], ['anti_dive', 'antiDivePicks', 'antiDiveGroup']]) {
-    const picks = r?.role_picks?.[key] || [];
-    $(group).classList.toggle('hidden', !groups.some(g => g[0] === key));
-    $(id).replaceChildren(...picks.map((row, index) => quickCard(row, index, true)));
-    if (visible && !picks.length) $(id).append(el('div', {class:'muted'}, 'No eligible picks'));
-  }
-}
-
 function chooseLookup(text) {
   const b = resolve(text, META.brawlers, x => x.label);
   if (!b) { $('lookupMsg').textContent = text.trim() ? `Unknown brawler "${text}"` : 'Type a brawler name.'; return; }
@@ -509,10 +478,7 @@ function chooseLookup(text) {
 
 function renderSugs(r) {
   renderFavoriteRatings(r);
-  const showRolePicks = !!r && !!state.map && META?.season_active !== false;
-  renderRolePicks(r, showRolePicks);
-  const roleNames = new Set(Object.values(r?.role_picks || {}).flat().map(pick => pick.brawler));
-  const picks = (r?.ours || []).filter(pick => pick.score >= 0.5 && (!showRolePicks || !roleNames.has(pick.brawler)));
+  const picks = (r?.ours || []).filter(pick => pick.score >= 0.5);
   const emptyMessage = () => r?.ours?.length
     ? 'No evidence-qualified picks reach the neutral draft rating for this draft.' : evidenceMessage();
   if (META?.season_active === false) {
@@ -613,10 +579,16 @@ function renderSpot(r) {
   if (showingMain && sp?.fit?.rank == null && sp?.fit) badge.title += ` Provisional: limited map data (${sp.evidence?.games ?? 0} appearances).`;
   if (!state.map) badge.title = 'Choose a map to get a draft rating.';
   const record = sp?.record || row?.record || (showingMain ? {overall:main.record} : {});
+  const ev = row?.evidence;
+  const skipped = !row || status !== 'available' ? null
+    : row.stack_playable === false ? `Not in Recommended Picks: nobody in your stack has ${selected.label} at Power ${row.min_power}+` + (row.stack_power ? ` (best: Power ${row.stack_power}).` : '.')
+    : ev && !ev.eligible ? `Not in Recommended Picks: too little data on this map (` + (ev.games < ev.min_games ? `${ev.games} appearances, needs ${ev.min_games}).` : `on under ${Math.round(ev.min_pick_rate * 100)}% of teams).`)
+    : null;
   const kids = [
     el("div", { class: "spot-head" }, img(selected.icon, selected.label),
       el("div", {}, el("div", { class: "muted" }, showingMain ? "⭐ Your main" : "Brawler rating"), el("div", { class: "name" }, selected.label)),
       badge),
+    ...(skipped ? [el("div", { class: "spot-note" }, skipped)] : []),
     el("h4", {}, "Your Ranked record"),
     el("div", { class: "stats" }, statEl("Overall", record.overall),
       statEl(mode ? mode.mode_name : "Mode", record.mode), statEl(state.map || "Map", record.map)),
@@ -730,13 +702,32 @@ function banRecommendation(name) {
   state.bans.push(name);
   render(); refresh();
 }
-function quickCard(s, i, compact = false) {
-  const b = BRAWLERS[s.brawler];
-  return el('button', {class:'sug removable' + (compact ? ' role-card' : ''), type:'button', 'aria-label':`Mark ${b?.label || s.brawler} banned`,
+function ownerMark(s) {
+  // Picks you can't take into Ranked yourself (not owned or under Power 11). In a stack, a teammate who can play it
+  // colors the shadow and gets an initials badge; otherwise the shadow is red.
+  const o = s.ownership;
+  if (!o || o.power == null || o.owners.includes(ACCOUNT)) return null;
+  const label = BRAWLERS[s.brawler]?.label || s.brawler;
+  const mates = stackTags().length > 1 ? o.owners.filter(t => t !== ACCOUNT).map(tag => {
+    const a = (META?.accounts || []).find(x => x.tag === tag);
+    return {tag, initials: playerInitials(a?.name || tag, tag), color: playerColor(tag)};
+  }) : [];
+  const text = (o.power ? `You have ${label} at Power ${o.power}` : `You don't own ${label}`) +
+    ' (Ranked needs Power 11)' + (mates.length ? `; ${mates.map(m => m.initials).join(', ')} can play it` : '; a teammate would need to pick it');
+  return {mates, text};
+}
+function quickCard(s, i) {
+  const b = BRAWLERS[s.brawler], mark = ownerMark(s), mate = mark?.mates[0];
+  return el('button', {class:'sug removable' + (mark ? (mate ? ' mate-owned' : ' not-owned') : ''), type:'button',
+    style: mate ? `--c:${mate.color}` : '',
+    'aria-label':`Mark ${b?.label || s.brawler} banned` + (mark ? `. ${mark.text}` : ''), title: mark?.text || '',
     onclick:()=>banRecommendation(s.brawler)},
-    el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, compact ? null : el('div', {class:'rank'}, `#${i+1}`), el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler)),
+    ...(mark?.mates.length ? [el('div', {class:'owner-badges'}, ...mark.mates.map(m =>
+      el('span', {class:'owner-badge', style:`--c:${m.color}`}, m.initials)))] : []),
+    el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler),
+        ...[s.aggro_needed && 'AGGRO NEEDED', s.anti_dive_needed && 'ANTI-DIVE NEEDED'].filter(Boolean).map(t => el('div', {class:'need-note'}, t))),
       expBadge(s), draftScore(s.score, 'score', s.opening_prior)),
-    compact ? null : laneNote(s));
+    laneNote(s));
 }
 function renderDraftPicks() {
   for (const [id, names] of [['enemySelected', state.enemies], ['ourSelected', state.ours], ['banSelected', state.bans]]) {
