@@ -49,7 +49,7 @@ The base rating estimates map and mode strength from researched tiers, map fit, 
 - Answering an enemy tank, dive, or thrower. The bonus depends on how many threats still need answers; protected targets do not count.
 - Covering a likely threat when the enemy could pick after us. Its weight depends on how common and successful that threat is on the map and how many of its picks remain available.
 - Map pick/ban pressure after 100 map matches, and a season-reviewed opening bonus when no picks have been entered.
-- **Experience:** at least **7 Ranked games** by anyone in the selected stack gives a positive familiarity bonus. It depends only on games played, grows with experience, and is capped at **+3 points**. Wins and losses do not affect it.
+- **Your record:** your own Ranked games count much more than meta games. Each one weighs like 10 high-rank meta games in the same confidence formula as map strength. Wins raise the rating and losses lower it; the win rate is lightly smoothed toward 50% and the result is capped at **±10 points** (13-6 → +10, 7-3 → +7, 1-4 → −6). In a stack, the best record among members who played the Brawler counts, and their initials show on the card. The personal Fang profile below replaces this factor for that account's Fang, so those games aren't counted twice.
 - **Personal Fang profile:** the first player account gets **+3 points** on Fang, treats him as an anti-dive option, and bypasses the map evidence gate. His map and matchup performance adjustments use only that account's Ranked Fang games in `battles.db`; shared meta win rates, map appearances, pick/ban rates, and matchup results do not affect his base map or matchup score. Map results adjust the rating by `(map win rate − 50%) × games / (games + 10)`, capped at **±5 points**. Matchup results compare the win rate in games against that opponent with the account's overall Fang win rate; the difference is shrunk by `games / (games + 5)`, capped at **±4 points**, and added to the personal matchup assessment below. The combined matchup cannot be worse than the profile's strongest configured counter. Every single matchup is capped at **−5 points**; quick mode multiplies the worst potential matchup by **1.25** for every Brawler. Same-map Fang matchup results are used when there are at least two; otherwise all-map results are used. Map results carry the map-specific signal, so the system does not infer cover quality from map labels. Personal matchup assessments remain the starting point: **+3** vs Emz, Jessie, Gene, Sandy, Squeak, Berry, Mortis, Tick, Griff, Shade, Bibi, Bo, Dynamike, Poco, Leon, Mandy, and Melodie; **+4** vs Maisie; **+2** vs Shelly and Edgar; **+1** vs Chester and Rico; **−5** vs Lou; **−4** vs Gale, Otis, and Surge; **−3** vs Mr. P, Buzz, Colette, and 8-Bit; **−2** vs Nita, Charlie, Moe, and Spike; **−1** vs Gus, R-T, Pearl, and Bull; **0** vs Amber, Kenji, Brock, Cosmo, and Tara. This profile affects only that account's recommendations.
 
 ### What decreases a rating
@@ -61,6 +61,15 @@ The base rating estimates map and mode strength from researched tiers, map fit, 
 
 Bans and entered picks change which counters remain available, so they can reduce counter-risk or reduce the value of covering a threat. Recommendations use these changes along with the current map and team composition.
 
+Click a recommendation or rated favorite to see **how its rating was calculated**: a popup lists each factor with its +/− points, and the factors add up to the rating. Clicking a card no longer bans it. Typing a Brawler that's already picked or banned just clears the field.
+
+The **net rating** at the top right of Draft Picks shows how favored the entered picks are: map strength, matchups, synergy, unanswered threats, and your stack's record on our picks. Hover it for the breakdown.
+
+### AI game plan (optional)
+
+Once the map and all six picks are in, a **Game Plan** popup shows the net rating, a build (gadget, star power, two gears) for each of our Brawlers, lane assignments, and 3–5 short plan points. Claude on Microsoft Foundry writes the plan from what the app knows, and it can only choose items from the build stats. Each finished draft makes one model call, billed to your Azure subscription and not by Render. Results are cached per draft, and `GAMEPLAN_MAX_PER_HOUR` (default 60) caps calls. Without a key, the popup shows stats-only builds.
+
+Build stats come from [brawltime.ninja](https://brawltime.ninja). `build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
 ## Player accounts and data
 
 [`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, win rates, and spotlight Brawler in `battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
@@ -69,7 +78,7 @@ Bans and entered picks change which counters remain available, so they can reduc
 
 ## Deploy on Render
 
-The Render service downloads `battles.db` and `meta.db` from GitHub at startup and every 30 minutes. Add `DATA_TOKEN` and `BRAWLSTARS_API_KEY` in the service's **Environment** settings; `BRAWLSTARS_API_BASE` is set in `render.yaml`. A browser reload syncs the selected player's latest data into the running service without waiting for a commit. The free service filesystem is temporary, so GitHub Actions remains the durable source for shared database updates.
+The Render service downloads `battles.db` and `meta.db` from GitHub at startup and every 30 minutes. Add `DATA_TOKEN` and `BRAWLSTARS_API_KEY` in the service's **Environment** settings; `BRAWLSTARS_API_BASE` is set in `render.yaml`. For the AI game plan, also set `FOUNDRY_ENDPOINT` (`https://<resource>.services.ai.azure.com/anthropic`), `FOUNDRY_API_KEY`, and `FOUNDRY_MODEL` (deployment name, default `claude-sonnet-4-6`). A browser reload syncs the selected player's latest data into the running service without waiting for a commit. The free service filesystem is temporary, so GitHub Actions remains the durable source for shared database updates.
 
 To keep a free Render service awake, add an [UptimeRobot](https://uptimerobot.com) HTTP monitor on its URL every 5 minutes. The monitor does not run the app's JavaScript and will not reset the draft or trigger a player sync.
 

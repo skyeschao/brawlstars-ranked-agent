@@ -3,7 +3,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
-
+import unittest.mock
 from draft import Meta, enemy_answers_last
 from meta_collect import open_meta
 
@@ -54,6 +54,26 @@ class DraftTest(unittest.TestCase):
                        (f"{prefix}{i}", "t", mode, map_, *a, *b, "", "", "a" if i % 2 else "b", 20))
         db.commit(); db.close()
         self.m.reload()
+
+    def test_rating_factors_add_up_to_the_score(self):
+        r = self.m.draft("Safe Zone", ["F1"], ["TANKY", "DIVER"], ["F4"], we_first=True)
+        for row in r["ours"]:
+            self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
+        row = next(row for row in r["ours"] if row["brawler"] == "PLAIN")
+        self.assertIn("test reason", next(f for f in row["factors"] if f["label"] == "vs Tanky")["detail"])
+
+    def test_personal_pick_profile_rates_pick_and_net_from_the_same_inputs(self):
+        self.m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
+                                        "matchups": {"TANKY": 0.04}}
+        row = self.m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True)
+        labels = [f["label"] for f in row["factors"]]
+        self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
+        self.assertIn("Comfort pick", labels)
+        self.assertNotIn("Map strength", labels)
+        parts = self.m.net_rating("Safe Zone", ["PLAIN"], [])["parts"]
+        self.assertEqual(parts["map"], 0.0)
+        self.assertEqual(parts["record"], 0.03)
+        self.assertAlmostEqual(self.m.net_rating("Safe Zone", ["PLAIN"], ["TANKY"])["parts"]["matchups"], 2 * 0.04 / 6)
 
     def test_protected_threat_gives_no_counter_bonus(self):
         m = self.m
@@ -608,7 +628,7 @@ class DraftTest(unittest.TestCase):
         db = open_db(my_db)
         sync_roster(db, "#ME", {"brawlers": [{"name": "GUARD", "power": 11}, {"name": "PLAIN", "power": 11}]})
         sync_roster(db, "#MATE", {"brawlers": [{"name": "COUNTER", "power": 11}]})
-        # #MATE: 8-2 on COUNTER; #ME: 2-4 on GUARD (losing records give no bonus).
+        # #MATE: 8-2 on COUNTER; #ME: 2-4 on GUARD (losing records subtract).
         games = [("#MATE", "COUNTER", "victory")] * 8 + [("#MATE", "COUNTER", "defeat")] * 2 + \
                 [("#ME", "GUARD", "victory")] * 2 + [("#ME", "GUARD", "defeat")] * 4
         for i, (tag, brawler, res) in enumerate(games):
@@ -620,14 +640,19 @@ class DraftTest(unittest.TestCase):
         me, mate = Meta(my_tag="#ME", **kw), Meta(my_tag="#MATE", **kw)
         solo = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
         self.assertNotIn("COUNTER", solo)
-        self.assertIsNone(solo["GUARD"]["experience"])
+        self.assertLess(solo["GUARD"]["experience"]["bonus"], -0.02)
+        self.assertIsNone(solo["PLAIN"]["experience"])
         me.stack = [mate]
         stacked = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
         self.assertIn("COUNTER", stacked)
         exp = stacked["COUNTER"]["experience"]
         self.assertEqual((exp["tag"], exp["wins"], exp["losses"]), ("#MATE", 8, 2))
-        self.assertTrue(0.005 < exp["bonus"] <= 0.03)
+        # 10 personal games outweigh a 100-game meta sample: well above the old +3 cap.
+        self.assertTrue(0.05 < exp["bonus"] <= 0.10)
         self.assertTrue(any("(experience)" in r for r in stacked["COUNTER"]["reasons"]))
+        # The net rating counts the same records, so a record-boosted pick raises it.
+        net = me.net_rating("Safe Zone", ["COUNTER", "GUARD"], [])
+        self.assertAlmostEqual(net["parts"]["record"], exp["bonus"] + solo["GUARD"]["experience"]["bonus"])
 
     def test_favorites_are_most_played_with_losing_records_flagged(self):
         from bs_ranked import open_db, sync_roster
@@ -660,6 +685,76 @@ class DraftTest(unittest.TestCase):
         self.assertEqual((r["next"], r["picks_now"]), ("us", 2))
         r = self.m.draft("Safe Zone", ["PLAIN", "F3", "F4"], ["F1", "F2"], [], we_first=True)
         self.assertEqual((r["next"], r["picks_now"], r["ours"]), ("them", 1, []))
+
+
+class GameplanTest(unittest.TestCase):
+    setUp, tearDown = DraftTest.setUp, DraftTest.tearDown
+    BUILDS = {"brawlers": {"PLAIN": {
+        "gadgets": [{"id": "1", "name": "GOOD GADGET", "wr": 0.55, "adv": 0.05}, {"id": "2", "name": "OK GADGET", "wr": 0.52, "adv": 0.02}],
+        "star_powers": [{"id": "3", "name": "BEST SP", "wr": 0.56, "adv": 0.06}],
+        "gears": [{"id": "4", "name": "SHIELD", "wr": 0.54, "adv": 0.03}, {"id": "5", "name": "DAMAGE", "wr": 0.53, "adv": 0.02},
+                  {"id": "6", "name": "SPEED", "wr": 0.51, "adv": 0.01}]}}, "maps": {}}
+
+    def prep(self):
+        import gameplan
+        path = os.path.join(self.tmp.name, "builds.json")
+        with open(path, "w") as f:
+            json.dump(self.BUILDS, f)
+        self.addCleanup(setattr, gameplan, "BUILDS_PATH", gameplan.BUILDS_PATH)
+        gameplan.BUILDS_PATH = path
+        gameplan._cache.clear(); gameplan._calls.clear()
+        return gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN", "F1", "F2"], "theirs": ["TANKY", "F3", "F4"]})
+
+    def test_ai_reply_keeps_only_listed_items_and_picks(self):
+        import gameplan
+        base, prep = self.prep()
+        self.assertEqual(base["builds"][0]["gadget"]["name"], "Good Gadget")   # stats-only build: best edge
+        reply = json.dumps({"builds": [{"brawler": "plain", "gadget": "Ok Gadget", "star_power": "Invented",
+                                        "gears": ["speed", "made up"], "why": "x"}],
+                            "lanes": [{"ours": "PLAIN", "theirs": "TANKY"}, {"ours": "PLAIN", "theirs": "NOBODY"}],
+                            "gameplan": ["Hold mid.", 3]})
+        r = gameplan.finish(base, prep, ai=lambda ctx: "Sure! " + reply)
+        b = r["builds"][0]
+        self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Best Sp"))
+        self.assertEqual([g["name"] for g in b["gears"]], ["Speed", "Shield"])   # invented gear refilled from stats
+        self.assertEqual([(l["ours"], l["theirs"]) for l in r["lanes"]], [("PLAIN", "TANKY")])
+        self.assertEqual(r["gameplan"], ["Hold mid."])
+
+    def test_without_key_or_over_limit_falls_back_to_stats(self):
+        import gameplan
+        base, prep = self.prep()
+        with unittest.mock.patch.dict(os.environ, {"FOUNDRY_ENDPOINT": "", "FOUNDRY_API_KEY": ""}):
+            self.assertIn("isn't set up", gameplan.finish(base, prep)["note"])
+        with unittest.mock.patch.dict(os.environ, {"GAMEPLAN_MAX_PER_HOUR": "0"}):
+            self.assertIn("limit", gameplan.finish(base, prep, ai=lambda ctx: "{}")["note"])
+        self.assertIn("error", gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN"], "theirs": []})[0])
+
+    def test_foundry_request_uses_anthropic_messages_api(self):
+        import gameplan
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        seen = {}
+
+        class Fake(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                seen.update(path=self.path, key=self.headers["x-api-key"], version=self.headers["anthropic-version"],
+                            body=json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                data = json.dumps({"content": [{"type": "text", "text": "{\"gameplan\": []}"}]}).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(data))); self.end_headers()
+                self.wfile.write(data)
+
+        server = HTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=server.handle_request, daemon=True).start()
+        self.addCleanup(server.server_close)
+        env = {"FOUNDRY_ENDPOINT": f"http://127.0.0.1:{server.server_port}/", "FOUNDRY_API_KEY": "k", "FOUNDRY_MODEL": "my-claude"}
+        with unittest.mock.patch.dict(os.environ, env):
+            self.assertEqual(gameplan.call_foundry({"map": "x"}), "{\"gameplan\": []}")
+        self.assertEqual((seen["path"], seen["key"], seen["version"]), ("/anthropic/v1/messages", "k", "2023-06-01"))
+        self.assertEqual(seen["body"]["model"], "my-claude")
+        self.assertEqual(json.loads(seen["body"]["messages"][0]["content"]), {"map": "x"})
 
 
 class FetchCountersTest(unittest.TestCase):

@@ -1,0 +1,39 @@
+name: Collect builds
+
+on:
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: builds
+  cancel-in-progress: false
+
+jobs:
+  builds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect gadget / star power / gear stats from brawltime.ninja
+        run: python build_collect.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add knowledge/builds.json
+          if git diff --cached --quiet; then
+            echo "No build changes."
+          else
+            git commit -m "Update build stats"
+            # The hourly battle sync may have pushed meanwhile.
+            for i in 1 2 3; do git pull --rebase --quiet && git push && break; sleep 10; done
+          fi

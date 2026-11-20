@@ -130,12 +130,8 @@
   .sugs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; align-items:start; }
   .recommend-main { min-width:0; }
   .sug { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:9px; }
-  .sug.removable { display:block; position:relative; text-align:left; white-space:normal; width:100%; }
-  .sug.removable::after { content:'BANNED'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-8deg); border:2px solid var(--bad); border-radius:4px; padding:3px 8px; font-size:14px; font-weight:800; letter-spacing:.08em; color:var(--bad); background:var(--panel2); opacity:0; pointer-events:none; }
-  .sug.removable:hover, .sug.removable:focus-visible { border-color:var(--bad); box-shadow:inset 0 0 0 1000px #ff4d6a15; }
-  .sug.removable:hover::after, .sug.removable:focus-visible::after { opacity:1; }
-  .sug.removable:hover .head, .sug.removable:hover .lane-note, .sug.removable:focus-visible .head, .sug.removable:focus-visible .lane-note { opacity:.25; }
-  .sug.clickable { cursor:pointer; } .sug.clickable:hover { border-color:var(--us); }
+  .sug.clickable { display:block; position:relative; text-align:left; white-space:normal; width:100%; color:inherit; font:inherit; cursor:pointer; }
+  .sug.clickable:hover, .sug.clickable:focus-visible { border-color:var(--us); background:#1a2b44; }
   .sug .head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
   .sug .head > div:not(.score) { min-width:0; flex:1; }
   .sug .head img { width:36px; height:36px; object-fit:contain; flex-shrink:0; }
@@ -212,6 +208,45 @@
   @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
   @media(max-width:420px) { #sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
+
+  /* post-draft game plan popup */
+  .net-box { display:flex; align-items:center; gap:10px; }
+  #planButton { padding:6px 10px; font-size:12px; font-weight:600; border-color:var(--us); color:var(--us); }
+  .gp-overlay { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:#030812cc; }
+  .gp-modal { width:min(860px,100%); max-height:calc(100vh - 32px); overflow-y:auto; background:var(--panel); border:1px solid #64b9ed; border-radius:14px; padding:18px 20px; box-shadow:0 20px 50px #000a; }
+  .gp-head { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .gp-head h2 { margin:0; font-size:18px; }
+  .gp-head .muted { font-size:12px; }
+  .gp-net { margin-left:auto; text-align:right; line-height:1.1; }
+  .gp-net .net-v { font-size:28px; font-weight:800; }
+  .gp-net .net-k { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .gp-close { width:34px; height:34px; padding:0; font-size:18px; line-height:1; }
+  .gp-modal h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
+  .gp-builds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .gp-build { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .gp-build .head { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; font-size:15px; }
+  .gp-build .head img { width:40px; height:40px; object-fit:contain; }
+  .gp-item { display:flex; align-items:center; gap:7px; margin-top:5px; font-size:12px; }
+  .gp-item img { width:26px; height:26px; object-fit:contain; flex-shrink:0; }
+  .gp-item .k { width:66px; flex-shrink:0; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.04em; }
+  .gp-item .v { min-width:0; }
+  .gp-why { margin-top:8px; font-size:11px; color:var(--good); }
+  .gp-lanes { display:grid; gap:6px; }
+  .gp-lane { display:flex; align-items:baseline; gap:8px; font-size:13px; }
+  .gp-lane .us { color:var(--us); font-weight:700; } .gp-lane .them { color:var(--them); font-weight:700; }
+  .gp-plan { margin:0; padding-left:18px; font-size:14px; line-height:1.5; }
+  .gp-plan li { margin-bottom:4px; }
+  /* rating breakdown popup */
+  .fx-modal { width:min(480px,100%); }
+  .fx-head img { width:44px; height:44px; object-fit:contain; }
+  .fx-head .gp-net .net-v { font-size:26px; }
+  .fx-row { display:flex; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+  .fx-row .l { flex:1; min-width:0; }
+  .fx-row .d { display:block; font-size:11px; color:var(--muted); margin-top:1px; }
+  .fx-row .p { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .fx-row.base { color:var(--muted); }
+  .gp-note { margin-top:14px; font-size:12px; color:var(--muted); }
+  @media(max-width:700px) { .gp-builds { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -253,7 +288,10 @@
   <section aria-label="Draft picks">
    <div class="section-heading draft-entry-heading">
     <h2>Draft Picks</h2>
-    <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
+    <div class="net-box">
+     <button type="button" id="planButton" class="hidden" title="Builds and game plan for this draft">Game plan</button>
+     <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
+    </div>
    </div>
    <div id="quickPanel">
     <div class="quick-field">
@@ -304,6 +342,12 @@
     <div class="spotlight-list" id="spotlightList"></div>
   </section>
 </main>
+<div class="gp-overlay hidden" id="planOverlay">
+  <div class="gp-modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle" tabindex="-1"></div>
+</div>
+<div class="gp-overlay hidden" id="factorOverlay">
+  <div class="gp-modal fx-modal" id="factorModal" role="dialog" aria-modal="true" aria-labelledby="factorTitle" tabindex="-1"></div>
+</div>
 
 
 <script>
@@ -469,7 +513,7 @@ function expBadge(s) {
   if (!x || stackTags().length < 2) return null;
   const label = BRAWLERS[s.brawler]?.label || s.brawler;
   return el('span', {class:'exp-dot', style:`--c:${playerColor(x.tag)}`,
-    title:`${x.name}: ${x.games} Ranked games on ${label} (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name, x.tag));
+    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (${x.bonus >= 0 ? '+' : '−'}${Math.abs(x.bonus * 100).toFixed(1)} record)`}, playerInitials(x.name, x.tag));
 }
 let metaSeq = 0;
 async function loadMeta(refreshRank=false) {
@@ -535,7 +579,6 @@ function brawlerFrom(text, msgEl) {
   const b = resolve(text, META.brawlers, x => x.label);
   if (!b) { msgEl.textContent = `Unknown brawler "${text}"`; return null; }
   if (b.ambiguous) { msgEl.textContent = `Did you mean: ${b.ambiguous.join(", ")}?`; return null; }
-  if (taken().has(b.name)) { msgEl.textContent = `${b.label} is already picked or banned.`; return null; }
   msgEl.textContent = "";
   return b;
 }
@@ -708,14 +751,94 @@ function renderNet(r) {
   const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1);
   const p = net.parts;
   box.title = `Rates the picks so far (${net.ours} vs ${net.theirs}):\n` +
-    `Map strength ${signed(p.map)} · Matchups ${signed(p.matchups)} · Synergy ${signed(p.synergy)} · Composition ${signed(p.composition)}`;
+    `Map strength ${signed(p.map)} · Matchups ${signed(p.matchups)} · Synergy ${signed(p.synergy)} · Composition ${signed(p.composition)}` +
+    (p.record ? ` · Your record ${signed(p.record)}` : '');
   box.replaceChildren(el('div', {class:'net-k'}, 'Net rating'),
     el('div', {class:'net-v ' + color}, pts > 0 ? `+${pts}` : pts < 0 ? `−${Math.abs(pts)}` : '0'));
 }
 let seq = 0;
+// Game plan popup: opens by itself once per completed draft (map + 3 v 3); the button reopens it.
+const PLANS = {};
+let planShownFor = null, planOpenKey = null;
+const draftComplete = () => state.map && state.ours.length === 3 && state.enemies.length === 3;
+const planKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort(), [...state.bans].sort()]);
+// Bans edited after the picks refresh the plan on reopen but don't pop it up again.
+const pickKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort()]);
+function netValue(net, cls) {
+  const pts = Math.round((net.win_prob - 0.5) * 100);
+  return el('div', {class:`net-v ${cls || ''} ${pts > 0 ? 'wr-g' : pts < 0 ? 'wr-r' : 'muted'}`},
+    pts > 0 ? `+${pts}` : pts < 0 ? `−${Math.abs(pts)}` : '0');
+}
+function closePlan() {
+  planOpenKey = null;
+  $('planOverlay').classList.add('hidden');
+}
+function planItem(label, item) {
+  return el('div', {class:'gp-item'}, el('span', {class:'k'}, label), img(item?.icon, item?.name || ''),
+    el('span', {class:'v', title: item?.wr != null ? `${pct(item.wr)} win rate with it` +
+      (item.adv != null ? `, ${item.adv >= 0 ? '+' : '−'}${Math.abs(item.adv * 100).toFixed(1)} vs. none` : '') +
+      (item.map_wr != null ? `, ${pct(item.map_wr)} on this map` : '') : ''}, item?.name || '—'));
+}
+function renderPlan(key) {
+  const plan = PLANS[key], label = name => BRAWLERS[name]?.label || name;
+  const map = MAPS.find(m => m.name === state.map), net = plan?.net_rating || lastDraft?.net_rating;
+  const kids = [el('div', {class:'gp-head'},
+    el('div', {}, el('h2', {id:'planTitle'}, 'Game Plan'), el('div', {class:'muted'}, `${state.map} · ${map?.mode_name || ''}`)),
+    net ? el('div', {class:'gp-net', title:'Rough chance this draft wins (heuristic)'},
+      netValue(net), el('div', {class:'net-k'}, 'Net rating')) : null,
+    el('button', {type:'button', class:'gp-close', 'aria-label':'Close', onclick: closePlan}, '×'))];
+  if (!plan || plan.loading) {
+    kids.push(el('div', {class:'muted', style:'padding:20px 0'}, 'Writing builds and game plan…'));
+  } else if (plan.error) {
+    kids.push(el('div', {class:'err'}, plan.error));
+  } else {
+    kids.push(el('h3', {}, 'Builds'), el('div', {class:'gp-builds'}, ...plan.builds.map(b =>
+      el('div', {class:'gp-build'},
+        el('div', {class:'head'}, img(b.icon, b.label), b.label),
+        b.has_data ? null : el('div', {class:'muted'}, 'No build stats yet.'),
+        b.has_data ? planItem('Gadget', b.gadget) : null,
+        b.has_data ? planItem('Star power', b.star_power) : null,
+        ...(b.has_data ? b.gears.map((g, i) => planItem(i ? '' : 'Gears', g)) : []),
+        b.why ? el('div', {class:'gp-why'}, b.why) : null))));
+    if (plan.lanes?.length) kids.push(el('h3', {}, 'Lanes'), el('div', {class:'gp-lanes'}, ...plan.lanes.map(l =>
+      el('div', {class:'gp-lane'}, el('span', {class:'us'}, label(l.ours)), 'vs', el('span', {class:'them'}, label(l.theirs)),
+        l.why ? el('span', {class:'muted'}, '· ' + l.why) : null))));
+    if (plan.gameplan?.length) kids.push(el('h3', {}, 'Game plan'), el('ul', {class:'gp-plan'}, ...plan.gameplan.map(p => el('li', {}, p))));
+    if (plan.note) kids.push(el('div', {class:'gp-note'}, plan.note));
+  }
+  $('planModal').replaceChildren(...kids);
+}
+async function openPlan() {
+  if (!draftComplete()) return;
+  const key = planKey();
+  planOpenKey = key;
+  $('planOverlay').classList.remove('hidden');
+  renderPlan(key);
+  $('planModal').focus();
+  if (PLANS[key] && !PLANS[key].error) return;
+  PLANS[key] = { loading: true };
+  try {
+    const res = await fetch('/api/gameplan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies, bans: state.bans }) });
+    const r = await res.json();
+    PLANS[key] = res.ok ? r : { error: r.error || `Request failed (${res.status}).` };
+  } catch (e) {
+    PLANS[key] = { error: 'Couldn\'t reach the server.' };
+  }
+  if (planOpenKey === key) renderPlan(key);
+}
+function syncPlan() {
+  $('planButton').classList.toggle('hidden', !draftComplete());
+  if (!draftComplete()) return closePlan();
+  if (planShownFor !== pickKey()) { planShownFor = pickKey(); openPlan(); }
+  else if (planOpenKey) renderPlan(planOpenKey);
+}
+$('planButton').addEventListener('click', openPlan);
+$('planOverlay').addEventListener('click', e => { if (e.target === $('planOverlay')) closePlan(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && planOpenKey) closePlan(); });
 async function refresh() {
   const my = ++seq;
-  if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); return; }
+  if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); syncPlan(); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, spotlight: savedSpotlight(), stack: stackTags(), quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
@@ -725,6 +848,7 @@ async function refresh() {
   renderSugs(r);
   renderSpot(r);
   renderNet(r);
+  syncPlan();
 }
 // Draft entry boxes: [state list, input, message, max entries, "full" message].
 const DRAFT_FIELDS = [
@@ -771,6 +895,9 @@ function addDraftBrawler(text, side) {
   const [, inputId, msgId, max, full] = DRAFT_FIELDS.find(f => f[0] === side);
   const input = $(inputId), msg = $(msgId);
   const list = state[side];
+  // Already picked or banned: nothing to add, just clear the box for the next name.
+  const known = resolve(text, META.brawlers, x => x.label);
+  if (known && !known.ambiguous && taken().has(known.name)) { input.value = ""; msg.textContent = ""; input.focus(); return true; }
   if (list.length >= max) { msg.textContent = full; return false; }
   const b = brawlerFrom(text, msg);
   if (!b) return false;
@@ -809,7 +936,8 @@ let lastDraftInput = "quickMap";
 $("quickMap").addEventListener("focus", () => { lastDraftInput = "quickMap"; });
 for (const [, id] of DRAFT_FIELDS) $(id).addEventListener("focus", () => { lastDraftInput = id; });
 $("draftPage").addEventListener("click", e => {
-  if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed) return;
+  if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed
+      || document.querySelector('.gp-overlay:not(.hidden)')) return;
   $(lastDraftInput).focus();
 });
 $("account").onchange = async e => {
@@ -824,11 +952,30 @@ function laneNote(s) {
   if (!names.length) return null;
   return el('p', {class:'lane-note'}, names.length === 3 ? 'Strong into all 3' : `Strong into ${names.join(', ')}`);
 }
-function banRecommendation(name) {
-  if (!BRAWLERS[name] || taken().has(name)) return;
-  state.bans.push(name);
-  render(); refresh();
+// Rating breakdown: each factor's change in rating points; they add up to the card's rating.
+const signedPts = (v, digits) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
+function openFactors(s) {
+  const b = BRAWLERS[s.brawler], label = b?.label || s.brawler;
+  const big = (s.factors || []).filter(f => Math.abs(f.pts * 100) >= 0.05);
+  const small = (s.factors || []).filter(f => Math.abs(f.pts * 100) < 0.05).reduce((t, f) => t + f.pts, 0);
+  const row = (name, detail, pts) => el('div', {class:'fx-row'},
+    el('span', {class:'l'}, name, detail ? el('span', {class:'d'}, detail) : null),
+    el('span', {class:`p ${pts > 0 ? 'wr-g' : pts < 0 ? 'wr-r' : 'muted'}`}, signedPts(pts * 100, 1)));
+  $('factorModal').replaceChildren(
+    el('div', {class:'gp-head fx-head'}, img(b?.icon, label),
+      el('div', {}, el('h2', {id:'factorTitle'}, label), el('div', {class:'muted'}, `Rating breakdown · ${state.map}`)),
+      el('div', {class:'gp-net'}, draftScore(s.score, 'net-v', s.opening_prior), el('div', {class:'net-k'}, 'Rating')),
+      el('button', {type:'button', class:'gp-close', 'aria-label':'Close', onclick: closeFactors}, '×')),
+    ...(big.length ? big.map(f => row(f.label, f.detail, f.pts)) : [el('div', {class:'fx-row base'}, 'No adjustments: neutral rating.')]),
+    ...(Math.abs(small * 100) >= 0.05 || (small && !big.length) ? [row('Other small effects', '', small)] : []));
+  $('factorOverlay').classList.remove('hidden');
+  $('factorModal').focus();
 }
+function closeFactors() {
+  $('factorOverlay').classList.add('hidden');
+}
+$('factorOverlay').addEventListener('click', e => { if (e.target === $('factorOverlay')) closeFactors(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('factorOverlay').classList.contains('hidden')) closeFactors(); });
 function ownerMark(s) {
   // Picks you can't take into Ranked yourself (not owned or under Power 11). In a stack, a teammate who can play it
   // colors the shadow and gets an initials badge; otherwise the shadow is red.
@@ -845,10 +992,10 @@ function ownerMark(s) {
 }
 function quickCard(s, i) {
   const b = BRAWLERS[s.brawler], mark = ownerMark(s), mate = mark?.mates[0];
-  return el('button', {class:'sug removable' + (mark ? (mate ? ' mate-owned' : ' not-owned') : ''), type:'button',
+  return el('button', {class:'sug clickable' + (mark ? (mate ? ' mate-owned' : ' not-owned') : ''), type:'button',
     style: mate ? `--c:${mate.color}` : '',
-    'aria-label':`Mark ${b?.label || s.brawler} banned` + (mark ? `. ${mark.text}` : ''), title: mark?.text || '',
-    onclick:()=>banRecommendation(s.brawler)},
+    'aria-label':`How ${b?.label || s.brawler}'s rating was calculated` + (mark ? `. ${mark.text}` : ''), title: mark?.text || '',
+    onclick:()=>openFactors(s)},
     ...(mark?.mates.length ? [el('div', {class:'owner-badges'}, ...mark.mates.map(m =>
       el('span', {class:'owner-badge', style:`--c:${m.color}`}, m.initials)))] : []),
     el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler),
@@ -881,7 +1028,9 @@ function renderFavoriteRatings(r) {
     const rated = row && row.score != null && !status;
     const hints = [];
     if (rated && row.playable === false) hints.push(row.power ? `Power ${row.power}` : 'Not in roster');
-    return el('div', {class:'sug'}, el('div', {class:'head'}, img(b.icon, b.label),
+    return el(rated ? 'button' : 'div', rated ? {class:'sug clickable', type:'button',
+      'aria-label':`How ${b.label}'s rating was calculated`, onclick:()=>openFactors(row)} : {class:'sug'},
+      el('div', {class:'head'}, img(b.icon, b.label),
       el('div', {}, el('div', {class:'name', title:b.label}, b.label),
         row?.negative ? el('div', {class:'fav-neg', title:'Losing Ranked record on this brawler'}, 'negative') : null),
       rated ? draftScore(row.score, 'score', row.opening_prior) : el('span', {class:'muted'}, status || 'Loading…')),

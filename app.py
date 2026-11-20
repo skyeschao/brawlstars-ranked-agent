@@ -24,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
                        load_accounts, norm_tag, open_db, pretty_mode, sync, sync_roster)
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
+import gameplan
 from meta_collect import data_branches, load_season
 from meta_archive import install as install_meta_archive
 
@@ -40,9 +41,9 @@ PLAYER_PROFILE_INFLIGHT = {}
 PLAYER_PROFILE_EXECUTOR = ThreadPoolExecutor(max_workers=4)
 PLAYER_RANK_CACHE_TTL = 600
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
-# (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
-# Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
-DATA_FILES = (("battles.db", ["main"]), ("meta.db", data_branches(load_season())))
+# (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch,
+# builds.json on main (daily). Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
+DATA_FILES = (("battles.db", ["main"]), ("meta.db", data_branches(load_season())), ("knowledge/builds.json", ["main"]))
 
 
 def meta_for(tag):
@@ -269,6 +270,16 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
             return self.send(400, {"error": "bad json"})
+        if self.path == "/api/gameplan":
+            # The model call takes seconds, so only the prep holds LOCK; drafting stays responsive meanwhile.
+            with LOCK:
+                m = meta_for(req.get("account"))
+                base, prep = gameplan.prepare(m, req)
+                for b in base.get("builds", []):
+                    b["icon"] = brawler_icon(m, b["brawler"])
+            if prep is None:
+                return self.send(400, base)
+            return self.send(200, gameplan.finish(base, prep))
         with LOCK:
             if self.path == "/api/draft":
                 return self.send(200, draft_payload(req))
