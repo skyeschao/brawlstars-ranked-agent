@@ -320,11 +320,19 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 
 ### Recommendation confidence policy
 
-The recommendation gate requires 100 verified map appearances and a 1% available-team pick
-rate before scoring. It applies to quick/advanced suggestions and main-brawler
-ranking, with no low-sample fallback. The explicitly selected spotlight still
-receives a diagnostic score, labelled provisional and without a recommendation
-rank when evidence is insufficient. Enemy predictions remain unrestricted:
+The normal recommendation gate requires 100 verified map appearances and a 1% available-team pick
+rate before scoring, with no low-sample fallback. The first account's personalized Fang is an
+explicit exception: he bypasses the map evidence gate and does not use shared meta map or matchup
+results, map appearances, or pick/ban rates in his rating. Instead, map and matchup evidence is
+computed from that account's own Ranked Fang games in `battles.db`. Map performance is shrunk toward
+50% by `games/(games+10)` and capped at ±5 points. Matchup performance measures the matchup win rate
+against the account's overall Fang win rate, is shrunk by `games/(games+5)`, and is capped at ±4
+points; same-map samples are used at two or more games, otherwise all-map samples are used. These
+observed adjustments are added to the account's configured matchup assessments, but cannot make a
+matchup worse than its strongest configured counter. In quick mode, Fang's personal matchup edge
+uses the same generic worst-counter multiplier as every other Brawler. Every individual matchup
+edge is floored at −5 points before the quick-mode 1.25 multiplier. Other explicitly
+selected spotlight Brawlers receive diagnostic scores, labelled provisional and without a recommendation rank when evidence is insufficient. Enemy predictions remain unrestricted:
 an enemy can pick a brawler our recommendation filter would reject. Evidence
 is returned in recommendation rows and the policy in `/api/meta`.
 

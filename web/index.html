@@ -743,7 +743,7 @@ function resetDraft() {
   for (const [, inputId, msgId] of DRAFT_FIELDS) { $(inputId).value = ''; $(msgId).textContent = ''; }
   $('lookupInput').value = '';
   $('lookupMsg').textContent = '';
-  lastDraftInput = 'enemySearch';
+  lastDraftInput = 'quickMap';
   ++seq;
   render();
   refresh();
@@ -804,8 +804,9 @@ for (const [side, id] of DRAFT_FIELDS) {
   });
 }
 onCommit($("lookupInput"), chooseLookup);
-// Clicks in the draft workspace (ban cards, chips, panels) hand focus back to the last-used pick box.
-let lastDraftInput = "enemySearch";
+// Clicks in the draft workspace return focus to the last draft field the user used.
+let lastDraftInput = "quickMap";
+$("quickMap").addEventListener("focus", () => { lastDraftInput = "quickMap"; });
 for (const [, id] of DRAFT_FIELDS) $(id).addEventListener("focus", () => { lastDraftInput = id; });
 $("draftPage").addEventListener("click", e => {
   if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed) return;

@@ -399,6 +399,7 @@ def load_metas(args):
     for a in load_accounts():
         spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "")
         metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
+        metas[a["tag"]].personal_pick_profile = a.get("personal_pick_profile", {})
         metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]
     return metas
 
