@@ -1,14 +1,16 @@
 """True IGL: Ranked draft UI.
 
-    python3 app.py            # git pull latest data, start http://127.0.0.1:8765 (also reachable from your network) and open the browser
-    python3 app.py --no-pull  # skip git pull
+    python3 app.py            # use local data, start http://127.0.0.1:8765 (also reachable from your network) and open the browser
+    python3 app.py --pull     # git pull latest code and data before starting
     python3 app.py --source github --refresh 30 --no-browser   # hosted (Render): download data from GitHub, refresh every 30 min
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import socket
+import sqlite3
 import subprocess
 import threading
 import time
@@ -18,13 +20,24 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from bs_ranked import ICON_CDN, MODE_ICON_IDS, load_accounts, pretty_mode
+from bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
+                       load_accounts, norm_tag, open_db, pretty_mode, sync, sync_roster)
 from draft import HERE, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 from meta_collect import data_branches, load_season
 from meta_archive import install as install_meta_archive
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
+DATA_REFRESH_LOCK = threading.Lock()
+PLAYER_SYNC_LOCK = threading.Lock()
+PLAYER_SYNC_STATE = {"running": False, "finished": None, "error": None}
+PLAYER_SYNC_LAST_START = 0.0
+PLAYER_SYNC_COOLDOWN = 60
+PLAYER_RANK_LOCK = threading.Lock()
+PLAYER_RANK_CACHE = {}
+PLAYER_PROFILE_INFLIGHT = {}
+PLAYER_PROFILE_EXECUTOR = ThreadPoolExecutor(max_workers=4)
+PLAYER_RANK_CACHE_TTL = 600
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
 # (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch.
 # Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
@@ -38,6 +51,89 @@ def meta_for(tag):
 def brawler_icon(m, name):
     bid = m.brawler_ids.get(name)
     return f"{ICON_CDN}/brawlers/borderless/{bid}.png" if bid else None
+
+
+def player_sync_worker(tag):
+    try:
+        key = os.environ.get("BRAWLSTARS_API_KEY")
+        if not key:
+            raise RuntimeError("Player sync is not configured on Render.")
+        with DATA_REFRESH_LOCK:
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                battlelog_future = executor.submit(fetch_battlelog, tag, key)
+                player_future = executor.submit(get_player_profile, tag)
+                items = battlelog_future.result()
+                player = player_future.result()
+            with LOCK:
+                db = open_db()
+                try:
+                    sync_roster(db, tag, player)
+                    sync(db, tag, items)
+                finally:
+                    db.close()
+                meta_for(tag).reload_personal()
+        with PLAYER_SYNC_LOCK:
+            PLAYER_SYNC_STATE.update(running=False, finished=time.time(), error=None)
+    except BaseException as exc:
+        with PLAYER_SYNC_LOCK:
+            PLAYER_SYNC_STATE.update(running=False, finished=time.time(), error=str(exc) or "Player sync failed.")
+
+
+def get_player_profile(tag, force=False):
+    key = os.environ.get("BRAWLSTARS_API_KEY")
+    if not key:
+        raise RuntimeError("Player sync is not configured on Render.")
+    with PLAYER_RANK_LOCK:
+        cached = PLAYER_RANK_CACHE.get(tag)
+        if not force and cached and cached.get("player") is not None and time.time() - cached["fetched"] < PLAYER_RANK_CACHE_TTL:
+            return cached["player"]
+        future = PLAYER_PROFILE_INFLIGHT.get(tag)
+        if future is None:
+            future = PLAYER_PROFILE_EXECUTOR.submit(fetch_player, tag, key)
+            PLAYER_PROFILE_INFLIGHT[tag] = future
+    try:
+        player = future.result()
+    except BaseException:
+        with PLAYER_RANK_LOCK:
+            if PLAYER_PROFILE_INFLIGHT.get(tag) is future:
+                PLAYER_PROFILE_INFLIGHT.pop(tag, None)
+        raise
+    with PLAYER_RANK_LOCK:
+        if PLAYER_PROFILE_INFLIGHT.get(tag) is future:
+            PLAYER_PROFILE_INFLIGHT.pop(tag, None)
+        PLAYER_RANK_CACHE[tag] = {
+            "rank": player.get("rankedRankName"),
+            "elo": player.get("rankedElo"),
+            "player": player,
+            "fetched": time.time(),
+        }
+    return player
+
+
+def player_rank_payload(tag, force=False):
+    try:
+        player = get_player_profile(tag, force=force)
+    except (Exception, SystemExit) as exc:
+        return {"rank": None, "elo": None, "error": str(exc)}
+    return {"rank": player.get("rankedRankName"), "elo": player.get("rankedElo")}
+
+
+def start_player_sync(tag):
+    global PLAYER_SYNC_LAST_START
+    if not os.environ.get("BRAWLSTARS_API_KEY"):
+        return 503, {"running": False, "error": "Player sync is not configured on Render. Add BRAWLSTARS_API_KEY to the service environment."}
+    if tag not in METAS:
+        return 404, {"running": False, "error": "Unknown player account."}
+    with PLAYER_SYNC_LOCK:
+        if PLAYER_SYNC_STATE["running"]:
+            return 200, dict(PLAYER_SYNC_STATE)
+        remaining = PLAYER_SYNC_COOLDOWN - (time.time() - PLAYER_SYNC_LAST_START)
+        if remaining > 0:
+            return 429, {"running": False, "error": f"Player data was just synced. Try again in {int(remaining) + 1} seconds."}
+        PLAYER_SYNC_LAST_START = time.time()
+        PLAYER_SYNC_STATE.update(running=True, finished=None, error=None)
+        threading.Thread(target=player_sync_worker, args=(tag,), daemon=True).start()
+        return 202, dict(PLAYER_SYNC_STATE)
 
 
 def meta_payload(tag=None):
@@ -132,6 +228,19 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/assets/masters-rank.png":
             with open(os.path.join(HERE, "web", "assets", "masters-rank.png"), "rb") as f:
                 return self.send(200, f.read(), "image/png")
+        if url.path == "/assets/ranks/58000015.png":
+            with open(os.path.join(HERE, "web", "assets", "ranks", "58000015.png"), "rb") as f:
+                return self.send(200, f.read(), "image/png")
+        if url.path == "/api/sync/status":
+            with PLAYER_SYNC_LOCK:
+                return self.send(200, dict(PLAYER_SYNC_STATE))
+        if url.path == "/api/rank":
+            tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
+            tag = norm_tag(tag) if tag else meta_for(None).my_tag
+            if tag not in METAS:
+                return self.send(404, {"error": "Unknown player account."})
+            force = urllib.parse.parse_qs(url.query).get("refresh", [""])[0] == "1"
+            return self.send(200, player_rank_payload(tag, force=force))
         if url.path == "/api/meta":
             tag = urllib.parse.parse_qs(url.query).get("account", [""])[0]
             with LOCK:
@@ -146,6 +255,12 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             if self.path == "/api/draft":
                 return self.send(200, draft_payload(req))
+            if self.path == "/api/sync":
+                tag = req.get("account") or meta_for(None).my_tag
+                if not isinstance(tag, str):
+                    return self.send(400, {"running": False, "error": "Invalid player account."})
+                code, body = start_player_sync(norm_tag(tag))
+                return self.send(code, body)
             if self.path == "/api/reload":
                 for m in METAS.values():
                     m.reload()
@@ -210,6 +325,8 @@ def download_data():
                 tmp = os.path.join(HERE, name + ".tmp")
                 with open(tmp, "wb") as f:
                     f.write(data)
+                if name == "battles.db":
+                    merge_local_player_data(tmp, os.path.join(HERE, name))
                 os.replace(tmp, os.path.join(HERE, name))
                 break
             except (urllib.error.URLError, OSError, ValueError) as e:
@@ -220,6 +337,31 @@ def download_data():
                 ok = False
                 break
     return ok
+
+
+def merge_local_player_data(incoming_path, current_path):
+    """Keep direct Render syncs when replacing the hourly GitHub database snapshot."""
+    if not os.path.exists(current_path):
+        return
+    db = sqlite3.connect(incoming_path)
+    try:
+        db.execute("ATTACH DATABASE ? AS local_data", (current_path,))
+        for table, mode in (("battles", "IGNORE"), ("roster", "REPLACE"), ("players", "REPLACE")):
+            local_exists = db.execute(
+                "SELECT 1 FROM local_data.sqlite_master WHERE type='table' AND name=?", (table,)
+            ).fetchone()
+            incoming_exists = db.execute(
+                "SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=?", (table,)
+            ).fetchone()
+            if not local_exists or not incoming_exists:
+                continue
+            db.execute(f"INSERT OR {mode} INTO main.{table} SELECT * FROM local_data.{table}")
+        db.commit()
+    finally:
+        try:
+            db.execute("DETACH DATABASE local_data")
+        finally:
+            db.close()
 
 
 def pull_latest(source):
@@ -249,11 +391,12 @@ def refresh_loop(args):
     while True:
         time.sleep(args.refresh * 60)
         try:
-            if pull_latest(args.source):
-                metas = load_metas(args)
-                with LOCK:
-                    METAS.clear(); METAS.update(metas)
-                print(f"Refreshed data: {meta_for(None).battles} meta battles.")
+            with DATA_REFRESH_LOCK:
+                if pull_latest(args.source):
+                    metas = load_metas(args)
+                    with LOCK:
+                        METAS.clear(); METAS.update(metas)
+                    print(f"Refreshed data: {meta_for(None).battles} meta battles.")
         except Exception as e:  # keep serving the old data
             print(f"  refresh failed: {e}")
 
@@ -275,7 +418,7 @@ def main():
                     help="address to listen on (default: all, so other devices on your network can open it; "
                          "127.0.0.1 = this computer only)")
     ap.add_argument("--min-rank", type=int, default=16, help="only use meta battles at/above this rank tier (16 = Legendary I)")
-    ap.add_argument("--no-pull", action="store_true", help="don't git pull the latest data first")
+    ap.add_argument("--pull", action="store_true", help="git pull the latest code and data before starting")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--spotlight", help="override every account's main from accounts.json "
                                         "(never suggested, gets its own panel; 'auto' = most played, '' = none)")
@@ -288,7 +431,7 @@ def main():
                     help="re-download the data every N minutes while running (0 = only at startup)")
     args = ap.parse_args()
 
-    if not args.no_pull:
+    if args.pull:
         pull_latest(args.source)
     METAS.update(load_metas(args))
     for m in METAS.values():

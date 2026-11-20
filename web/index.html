@@ -16,7 +16,14 @@
   .season-info { display:flex; flex-direction:column; gap:1px; padding-left:16px; border-left:1px solid var(--line); line-height:1.3; }
   .season-info .season-name { font-size:13px; font-weight:600; }
   .season-info .expired { color:var(--bad); }
-  .stack-bar { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; }
+  .rank-progress { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:7px; white-space:nowrap; }
+  .rank-icon { width:25px; height:27px; object-fit:contain; }
+  .rank-elo { display:flex; align-items:baseline; gap:4px; font-variant-numeric:tabular-nums; }
+  .rank-current { color:var(--text); font-size:14px; font-weight:750; }
+  .rank-target { color:var(--muted); font-size:11px; }
+  .header-player { margin-left:auto; display:flex; align-items:center; gap:16px; }
+  .header-player:not(.has-stack) .user-controls { padding-left:0; border-left:0; }
+  .stack-bar { display:flex; align-items:center; gap:8px; }
   .stack-bar .stack-k { font-size:13px; font-weight:600; margin-right:2px; }
   .stack-dot { width:32px; height:32px; padding:0; border-radius:50%; border:2px solid var(--c); background:transparent; color:var(--c); font-size:11px; font-weight:800; opacity:.5; }
   .stack-dot:hover { border-color:var(--c); opacity:.85; }
@@ -25,7 +32,7 @@
   .exp-dot { flex:0 0 auto; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--c); color:#08101c; font-size:9px; font-weight:800; }
   .muted { color:var(--muted); font-size:12px; }
   main { padding:12px; display:grid; gap:12px; align-items:start; }
-  main#draftPage { width:100%; max-width:none; margin:0; grid-template-columns:minmax(220px,.8fr) minmax(600px,2.4fr) minmax(280px,1fr); }
+  main#draftPage { width:100%; max-width:none; margin:0; grid-template-columns:minmax(200px,.55fr) minmax(600px,2.6fr) minmax(280px,1fr); }
   .col { display:grid; gap:16px; min-width:0; }
   .spot-search { margin-bottom:12px; }
   .spot-search .err:empty { display:none; }
@@ -48,7 +55,7 @@
   input:disabled { opacity:.5; }
   button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px; white-space:nowrap; }
   button:hover { border-color:#65baff; }
-  .user-controls { position:relative; margin-left:auto; display:flex; align-items:center; gap:8px; }
+  .user-controls { position:relative; display:flex; align-items:center; gap:8px; padding-left:16px; border-left:1px solid var(--line); }
   .player-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; }
   #userButton { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; padding:0; }
   #userButton svg { width:22px; height:22px; }
@@ -190,9 +197,10 @@
   .quick-field .err:empty, .quick-field .quick-row:empty { display:none; }
   .quick-field .quick-row { margin:8px 0 0; gap:5px; }
   .quick-field .quick-row button { padding:4px 7px; font-size:12px; }
-  @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
+  @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.6fr) minmax(0,2.4fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
   @media(max-width:850px) { main#draftPage { grid-template-columns:1fr; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .stack-bar { position:static; transform:none; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
+  @media(max-width:1000px) { .rank-progress { position:static; transform:none; order:4; width:100%; margin:0 auto; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
   @media(max-width:420px) { #sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 </style>
@@ -201,15 +209,18 @@
 <header>
   <h1 class="brand-title"><img class="brand-icon" src="/assets/masters-rank.png" alt="Masters rank"> True IGL</h1>
   <div class="season-info" id="seasonInfo"></div>
-  <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
-  <div class="user-controls" id="userControls">
-    <span class="player-name" id="playerName"></span>
-    <button id="userButton" aria-label="Player menu" aria-expanded="false" aria-controls="userMenu" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
-    </button>
-    <div class="user-menu hidden" id="userMenu">
-      <div id="currentPlayer" style="font-weight:600"></div>
-      <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
+  <div class="rank-progress hidden" id="rankProgress" aria-label="Rank progress"></div>
+  <div class="header-player" id="headerPlayer">
+    <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
+    <div class="user-controls" id="userControls">
+      <span class="player-name" id="playerName"></span>
+      <button id="userButton" aria-label="Player menu" aria-expanded="false" aria-controls="userMenu" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+      </button>
+      <div class="user-menu hidden" id="userMenu">
+        <div id="currentPlayer" style="font-weight:600"></div>
+        <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
+      </div>
     </div>
   </div>
 </header>
@@ -343,6 +354,7 @@ function renderSeason() {
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";
+let rankRequestSeq = 0;
 // Teammates queued with the selected account; the selected account is always in the stack.
 const STACK_COLORS = ['#65baff', '#ffd166', '#c792ff', '#55dfb0', '#ff9f6b'];
 let STACK = new Set((() => { try { return JSON.parse(localStorage.getItem('stack') || '[]'); } catch { return []; } })());
@@ -359,7 +371,9 @@ function playerColor(tag) {
 function stackTags() { return (META?.accounts || []).map(a => a.tag).filter(t => t === ACCOUNT || STACK.has(t)); }
 function renderStack() {
   const bar = $('stackBar');
-  bar.classList.toggle('hidden', !(META?.accounts?.length > 1));
+  const hasStack = META?.accounts?.length > 1;
+  bar.classList.toggle('hidden', !hasStack);
+  $('headerPlayer').classList.toggle('has-stack', hasStack);
   bar.replaceChildren(el('span', {class:'stack-k'}, 'Stack:'), ...(META?.accounts || []).map(a => {
     const self = a.tag === ACCOUNT, on = self || STACK.has(a.tag), name = a.name || a.tag;
     return el('button', {class:'stack-dot', type:'button', style:`--c:${playerColor(a.tag)}`, 'aria-pressed':String(on),
@@ -375,16 +389,65 @@ function renderStack() {
       }}, playerInitials(name, a.tag));
   }));
 }
+const RANK_BRACKETS = [
+  {name:'Bronze', min:0}, {name:'Silver', min:1000}, {name:'Gold', min:2000},
+  {name:'Diamond', min:3000}, {name:'Mythic', min:4500}, {name:'Legendary', min:6000},
+  {name:'Masters', min:8250}, {name:'Pro', min:11250},
+];
+function rankIconId(rankName, leagueIndex) {
+  if (leagueIndex === RANK_BRACKETS.length - 1) return 58000021;
+  const divisionText = String(rankName).match(/\b(III|II|I|3|2|1)\b/i)?.[1]?.toUpperCase();
+  const division = ({I:1, II:2, III:3, '1':1, '2':2, '3':3})[divisionText] || 1;
+  return 58000000 + leagueIndex * 3 + division - 1;
+}
+function renderRank(profile) {
+  const box = $('rankProgress');
+  box.replaceChildren();
+  const elo = Number(profile?.elo);
+  if (!profile?.rank || !Number.isFinite(elo)) {
+    box.classList.add('hidden');
+    return;
+  }
+  const rankName = String(profile.rank);
+  const lower = rankName.toLowerCase();
+  let index = RANK_BRACKETS.findIndex(bracket => lower.includes(bracket.name.toLowerCase()));
+  if (index < 0) index = RANK_BRACKETS.findIndex((bracket, i) => elo >= bracket.min && (i === RANK_BRACKETS.length - 1 || elo < RANK_BRACKETS[i + 1].min));
+  if (index < 0) { box.classList.add('hidden'); return; }
+  const mastersElo = RANK_BRACKETS.find(bracket => bracket.name === 'Masters').min;
+  const currentIconId = rankIconId(rankName, index);
+  const currentIcon = currentIconId === 58000015
+    ? '/assets/ranks/58000015.png'
+    : `https://cdn.brawlify.com/ranked/tiered/${currentIconId}.png`;
+  box.append(
+    el('img', {class:'rank-icon', src:currentIcon, alt:rankName, title:rankName}),
+    el('span', {class:'rank-elo', title:`${rankName} · Masters at ${mastersElo.toLocaleString()} Elo`},
+      el('strong', {class:'rank-current'}, elo.toLocaleString()),
+      el('span', {class:'rank-target'}, `/ ${mastersElo.toLocaleString()} Elo`)),
+  );
+  box.classList.remove('hidden');
+}
+async function loadPlayerRank(force=false) {
+  const request = ++rankRequestSeq;
+  const account = ACCOUNT;
+  try {
+    const url = `/api/rank?account=${encodeURIComponent(account)}${force ? '&refresh=1' : ''}`;
+    const response = await fetch(url);
+    const profile = await response.json();
+    if (request === rankRequestSeq && ACCOUNT === account) renderRank(profile);
+  } catch {
+    if (request === rankRequestSeq) renderRank(null);
+  }
+}
 function expBadge(s) {
   const x = s.experience;
   // Solo, the experience is always yours; the tag only matters when the stack has teammates.
   if (!x || stackTags().length < 2) return null;
   const label = BRAWLERS[s.brawler]?.label || s.brawler;
   return el('span', {class:'exp-dot', style:`--c:${playerColor(x.tag)}`,
-    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name, x.tag));
+    title:`${x.name}: ${x.games} Ranked games on ${label} (+${(x.bonus * 100).toFixed(1)} experience)`}, playerInitials(x.name, x.tag));
 }
 let metaSeq = 0;
-async function loadMeta() {
+async function loadMeta(refreshRank=false) {
   const version = ++metaSeq;
   const metadata = await (await fetch("/api/meta?account=" + encodeURIComponent(ACCOUNT))).json();
   if (version !== metaSeq) return false;
@@ -399,6 +462,7 @@ async function loadMeta() {
   $('playerName').title = ACCOUNT;
   $('userButton').title = `Player: ${player?.name || ACCOUNT}`;
   $('userButton').disabled = false;
+  loadPlayerRank(refreshRank);
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
   lookupBrawler = META.spotlight?.brawler || null;
@@ -586,7 +650,7 @@ function renderSpot(r) {
     : null;
   const kids = [
     el("div", { class: "spot-head" }, img(selected.icon, selected.label),
-      el("div", {}, el("div", { class: "muted" }, showingMain ? "⭐ Your main" : "Brawler rating"), el("div", { class: "name" }, selected.label)),
+      el("div", {}, el("div", { class: "muted" }, "Brawler rating"), el("div", { class: "name" }, selected.label)),
       badge),
     ...(skipped ? [el("div", { class: "spot-note" }, skipped)] : []),
     el("h4", {}, "Your Ranked record"),
@@ -641,6 +705,41 @@ const DRAFT_FIELDS = [
   ['enemies', 'enemySearch', 'enemyMsg', 3, 'All three enemy picks entered.'],
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
+function resetDraft() {
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[]});
+  lookupBrawler = META?.spotlight?.brawler || null;
+  $('quickMap').value = '';
+  $('quickMapMsg').textContent = '';
+  $('quickMapIcon').classList.add('hidden');
+  $('quickMapImage').classList.add('hidden');
+  $('mapPreviewPlaceholder').classList.remove('hidden');
+  for (const [, inputId, msgId] of DRAFT_FIELDS) { $(inputId).value = ''; $(msgId).textContent = ''; }
+  $('lookupInput').value = '';
+  $('lookupMsg').textContent = '';
+  lastDraftInput = 'enemySearch';
+  ++seq;
+  render();
+  refresh();
+  $('quickMap').focus();
+  syncPlayerData();
+}
+async function syncPlayerData() {
+  try {
+    const started = await fetch('/api/sync', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:ACCOUNT})});
+    const result = await started.json();
+    if (!started.ok) return;
+    for (let attempt=0; attempt<120; attempt++) {
+      if (!result.running) break;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('/api/sync/status');
+      Object.assign(result, await response.json());
+    }
+    if (result.running || result.error) return;
+    await loadMeta();
+    await refresh();
+  } catch {}
+}
 function addDraftBrawler(text, side) {
   const [, inputId, msgId, max, full] = DRAFT_FIELDS.find(f => f[0] === side);
   const input = $(inputId), msg = $(msgId);
@@ -774,10 +873,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
-});
-const firstLoad = loadMeta();
+}, true);
+const pageWasReloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+const firstLoad = loadMeta(pageWasReloaded);
 firstLoad.then(() => {
-  if (document.activeElement === document.body) $('quickMap').focus();
+  if (pageWasReloaded) resetDraft();
+  else if (document.activeElement === document.body) $('quickMap').focus();
 });
 </script>
 </body>

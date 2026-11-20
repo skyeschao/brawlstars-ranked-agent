@@ -93,11 +93,11 @@ AGGRO_RISK = 0.007
 # and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
 NET_HOLE = 0.015
 NET_SLOPE = 4
-# Experience: a player's Ranked record on a brawler adds a small bonus once they've played it a few times and win
-# more than they lose. Shrunk toward 50% and capped so it nudges picks rather than overriding map and matchups.
-EXP_MIN_GAMES = 5
-EXP_WEIGHT = 0.25
+# Experience: a small familiarity bonus based only on Ranked games played, capped so it nudges picks
+# rather than overriding map and matchup ratings.
+EXP_MIN_GAMES = 7
 EXP_CAP = 0.03
+EXP_SATURATION_GAMES = 20
 # Favorites panel: the account's most-played Ranked brawlers (main excluded; it has its own panel).
 FAVORITE_MIN_GAMES = 5
 FAVORITE_LIMIT = 8
@@ -231,6 +231,11 @@ class Meta:
             if info.get("mode"):
                 self.map_mode.setdefault(name, info["mode"])
 
+        self.reload_personal()
+        self._cache = {}
+
+    def reload_personal(self):
+        """Refresh only this account's battles, roster and main from battles.db."""
         self.my = defaultdict(lambda: [0, 0.0])
         self.my_games = []
         self.roster = {}
@@ -259,7 +264,6 @@ class Meta:
         if self.spotlight_name == "AUTO":  # the account's most-played Ranked brawler
             played = Counter(g["brawler"] for g in self.my_games).most_common(1)
             self.spotlight_name = played[0][0] if played else ""
-        self._cache = {}
 
     def _enemies(self, raw):
         try:
@@ -740,30 +744,28 @@ class Meta:
                 reasons.append(f"-{breadth_penalty * 100:.1f} draft pts: multiple available answers "
                                f"({coverage:.0%} of frequency-weighted enemy pool)")
 
-        # 5. Experience: the stack member with the best winning record on x could take it.
+        # 5. Experience: the stack member with the most Ranked games on x could take it.
         exp = self.experience(x) if use_mine else None
         if exp:
             who = "you" if exp["tag"] == self.my_tag else exp["name"]
             score += exp["bonus"]
-            reasons.append(f"+{exp['bonus'] * 100:.1f} draft pts: {who} {exp['wins']}-{exp['losses']} on {pretty(x)} (experience)")
+            reasons.append(f"+{exp['bonus'] * 100:.1f} draft pts: {who} has {exp['games']} Ranked games on {pretty(x)} (experience)")
         return score, reasons
 
     def players(self):
         return [self, *(p for p in self.stack if p is not self)]
 
     def experience(self, x):
-        """Best experience bonus on x among the stack: enough Ranked games and a winning record."""
+        """Familiarity bonus for the stack member with the most Ranked games on x."""
         best = None
-        for p in self.players():
-            games, wins = p.my.get(x, (0, 0.0))
-            if games < EXP_MIN_GAMES or wins / games <= 0.5:
+        for player in self.players():
+            games = player.my.get(x, (0, 0.0))[0]
+            if games < EXP_MIN_GAMES:
                 continue
-            smoothed = (wins + 3) / (games + 6)
-            bonus = min(EXP_CAP, EXP_WEIGHT * (smoothed - 0.5) * games / (games + 10))
+            bonus = EXP_CAP * games / (games + EXP_SATURATION_GAMES)
             if not best or bonus > best["bonus"]:
-                losses = sum(g["score"] == 0.0 for g in p.my_games if g["brawler"] == x)
-                best = {"tag": p.my_tag, "name": p.player_name or p.my_tag, "bonus": bonus,
-                        "games": games, "wins": int(wins), "losses": losses}
+                best = {"tag": player.my_tag, "name": player.player_name or player.my_tag,
+                        "bonus": bonus, "games": games}
         return best
 
     def favorable_matchups(self, x, enemy, map_):

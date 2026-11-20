@@ -5,8 +5,10 @@ One-time install (adds a `ready` command, then open a new terminal):
     Windows:  python ready.py install
 
 Then, from anywhere:
-    ready up                   start True IGL (pulls the latest data, opens the browser)
-    ready up --no-pull         any app.py option works (--min-rank 19, --spotlight EDGAR, --port 9000, ...)
+    ready up                   start True IGL from local code and data, opens the browser
+    ready up --pull            pull latest code and data before starting
+    ready up --no-reload       disable automatic restart when local source files change
+    ready up --min-rank 19     any app.py option works (--spotlight EDGAR, --port 9000, ...)
     ready uninstall            remove the `ready` command
 """
 
@@ -14,7 +16,10 @@ import os
 import random
 import shlex
 import shutil
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "ready.py")
@@ -47,10 +52,63 @@ def say(msg):
 
 def up(args):
     say(random.choice(HYPE))
-    sys.argv = [os.path.join(HERE, "app.py"), *args]
-    sys.path.insert(0, HERE)
-    import app
-    app.main()
+    no_reload = "--no-reload" in args
+    app_args = [arg for arg in args if arg != "--no-reload"]
+    app_script = os.path.join(HERE, "app.py")
+    if no_reload:
+        return subprocess.call([sys.executable, app_script, *app_args], cwd=HERE)
+
+    def source_snapshot():
+        paths = list(Path(HERE).glob("*.py"))
+        paths.extend(path for path in (Path(HERE) / "accounts.json",) if path.exists())
+        for folder in ("web", "knowledge"):
+            root = Path(HERE) / folder
+            if root.exists():
+                paths.extend(path for path in root.rglob("*") if path.is_file() and "__pycache__" not in path.parts)
+        snapshot = {}
+        for path in paths:
+            try:
+                stat = path.stat()
+            except FileNotFoundError:
+                continue  # an editor may replace a file while we take the snapshot
+            snapshot[str(path)] = (stat.st_mtime_ns, stat.st_size)
+        return snapshot
+
+    def start_app(restarted=False):
+        command = [sys.executable, app_script, *app_args]
+        if restarted and "--no-browser" not in command:
+            command.append("--no-browser")
+        return subprocess.Popen(command, cwd=HERE)
+
+    snapshot = source_snapshot()
+    process = start_app()
+    say("Watching local Python, web, and knowledge files. Changes restart the app automatically.")
+    try:
+        while True:
+            code = process.poll()
+            if code is not None:
+                return code
+            time.sleep(0.5)
+            current = source_snapshot()
+            if current != snapshot:
+                say("Local code changed; restarting True IGL...")
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                snapshot = source_snapshot()
+                process = start_app(restarted=True)
+    except KeyboardInterrupt:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        return 0
 
 
 # ---------- install / uninstall ----------

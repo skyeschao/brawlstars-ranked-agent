@@ -6,7 +6,7 @@ services:
     runtime: python
     plan: free
     buildCommand: echo "stdlib only - nothing to install"
-    # Downloads battles.db / meta.db from GitHub at startup, then every 30 min (port comes from Render's $PORT).
+    # Downloads shared data from GitHub at startup, then refreshes periodically. Player data can also sync directly on draft reset.
     startCommand: python app.py --source github --refresh 30 --no-browser
     healthCheckPath: /
     envVars:
@@ -16,7 +16,11 @@ services:
         value: "1"
       - key: DATA_TOKEN # read-only GitHub token for this private repo (leave blank if the repo is public)
         sync: false
-    # The hourly / 6-hourly data commits don't need a redeploy - the app re-downloads that data itself.
+      - key: BRAWLSTARS_API_KEY # required for on-demand in-app player sync
+        sync: false
+      - key: BRAWLSTARS_API_BASE
+        value: https://bsproxy.royaleapi.dev/v1
+    # The hourly / 6-hourly shared-data commits don't need a redeploy - the app re-downloads that data itself.
     buildFilter:
       ignoredPaths:
         - battles.db

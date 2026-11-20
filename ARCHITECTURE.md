@@ -216,7 +216,7 @@ flowchart TD
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map × open_roles()"]
         S3d["No hedge: we can answer<br/>after they show it"]
         S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)<br/>role risks × open share of their answers"]
-        S5["5. Experience<br/>best winning record on that brawler across the stack"]
+        S5["5. Experience<br/>7+ Ranked games; count-based bonus<br/>up to +3, win rate independent"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
         S3b -- no --> S3d --> S4
