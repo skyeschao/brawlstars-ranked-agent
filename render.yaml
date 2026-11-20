@@ -7,7 +7,7 @@ services:
     plan: free
     buildCommand: echo "stdlib only - nothing to install"
     # Downloads shared data from GitHub at startup, then refreshes periodically. Player data can also sync directly on draft reset.
-    startCommand: python app.py --source github --refresh 30 --no-browser
+    startCommand: python app.py --source github --pull --refresh 30 --no-browser
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
