@@ -1,7 +1,8 @@
 """Post-draft game plan: builds for our three picks plus a short plan, written by Claude on Microsoft Foundry.
 
-The model only sees what the app already knows (map, both teams' roles, matchup edges, known counter notes, the
-net rating, and brawltime build stats from knowledge/builds.json). It must pick builds from the listed items; anything
+The model only sees what the app already knows (map, both teams' roles, matchup edges and head-to-head records on
+this map, known counter notes, the net rating, and brawltime build stats from knowledge/builds.json) plus the map
+image, so it can place each brawler in a lane that suits it. It must pick builds from the listed items; anything
 else is replaced by the best item from the stats. With no Foundry key configured, the popup shows those
 data-only builds and no plan.
 
@@ -12,6 +13,8 @@ Environment (Render: set in the dashboard, never commit the key):
   GAMEPLAN_MAX_PER_HOUR   AI calls allowed per hour across all users (default 60; cached drafts don't count)
 """
 
+from itertools import permutations
+import base64
 import json
 import os
 import re
@@ -26,21 +29,36 @@ from draft import HERE, pretty
 BUILDS_PATH = os.path.join(HERE, "knowledge", "builds.json")
 DEFAULT_MODEL = "claude-sonnet-4-6"
 TIMEOUT = 60
-MAX_TOKENS = 1500
+# Short replies are what make the plan fast: generation time grows with the reply length.
+MAX_TOKENS = 600
 ICONS = {"gadgets": "gadgets/borderless", "star_powers": "star-powers/borderless", "gears": "gears/regular"}
 SYSTEM = (
-    "You are a Masters-level Brawl Stars Ranked coach. The draft is locked: give our team builds and a short, concrete "
-    "game plan for this exact map and these six brawlers. Use plain words a player can act on mid-match "
-    "(who lanes whom, who to focus or ignore, when to push or hold, objective-specific tips). No generic advice. "
+    "You are a Masters-level Brawl Stars Ranked coach. The draft is locked. Give our team builds, who each of our "
+    "brawlers lanes against, and our win condition for this exact map and these six brawlers. The win condition is "
+    "1 or 2 points, each at most 12 words, readable in one second: how this draft wins the objective, not who lanes "
+    "whom (lanes are shown separately). Examples: 'Ignore Pam on our safe, all-in their safe', 'Hold mid, score only "
+    "after Gale's super is down'. No generic advice, no explanations. "
+    "The image is the map from above: our team spawns at the bottom (blue), theirs at the top (red). Read its lanes "
+    "(left, mid, right from our side): walls, bushes, water and open sightlines. Put each of our brawlers in the "
+    "lane that suits its range and kit, against the enemy it beats or can hold there; matchup edges and records "
+    "are for this map. "
     "Pick every build item only from the options listed for that brawler; prefer items with a higher win rate edge "
-    "(adv) unless the enemy team or map gives a clear reason. Reply with JSON only, no prose, in this shape:\n"
-    '{"builds":[{"brawler":"NAME","gadget":"ITEM","star_power":"ITEM","gears":["ITEM","ITEM"],'
-    '"why":"<= 14 words"}],"lanes":[{"ours":"NAME","theirs":"NAME","why":"<= 10 words"}],'
-    '"gameplan":["3 to 5 points, each <= 22 words"]}'
+    "(adv) unless the enemy team or map gives a clear reason. Each of our brawlers lanes a different enemy. "
+    "Read each gadget's and star power's desc and choose for this mode and matchup, using win rate only to break "
+    "ties: e.g. in Heist, extra damage to non-Brawlers hits the safe. Only state abilities the data gives: only the "
+    "brawlers in wall_breakers can break walls; never say anyone else breaks or opens walls. "
+    "Reply with JSON only, no prose, in this shape:\n"
+    '{"builds":[{"brawler":"NAME","gadget":"ITEM","star_power":"ITEM","gears":["ITEM","ITEM"]}],'
+    '"lanes":[{"ours":"NAME","theirs":"NAME","where":"left|mid|right"}],"gameplan":["win condition point"]}'
 )
 
+# Items that always win in a mode, found by what they do: in Heist, extra damage to non-Brawlers hits the safe.
+MODE_ITEMS = {"heist": re.compile(r"non[- ]?brawlers?", re.I)}
+
+LANES = ("left", "mid", "right")
+
 _builds = {"mtime": None, "data": {}}
-_cache, _calls = {}, []
+_cache, _calls, _images = {}, [], {}
 _state_lock = threading.Lock()
 
 
@@ -64,8 +82,9 @@ def load_builds():
     return _builds["data"]
 
 
-def brawler_options(builds, brawler, map_):
-    """Each item kind's options for a brawler, best edge first, with this map's win rate where brawltime has it."""
+def brawler_options(builds, brawler, map_, mode=""):
+    """Each item kind's options for a brawler, best edge first (this mode's must-have items before that), with this
+    map's win rate where brawltime has it."""
     by_key = {key(k): v for k, v in builds.get("brawlers", {}).items()}
     items = by_key.get(key(brawler), {})
     on_map = builds.get("maps", {}).get(map_, {})
@@ -79,6 +98,11 @@ def brawler_options(builds, brawler, map_):
                 row["map_wr"] = hit["wr"]
             rows.append(row)
         out[kind] = sorted(rows, key=lambda r: -(r["adv"] if r.get("adv") is not None else r["wr"] - 0.5))
+    must = MODE_ITEMS.get(mode)
+    for kind in ("gadgets", "star_powers"):
+        for row in out[kind]:
+            row["mode_pick"] = bool(must and must.search(row.get("desc", "")))
+        out[kind].sort(key=lambda r: not r["mode_pick"])
     return out
 
 
@@ -91,7 +115,7 @@ def item_view(row, kind):
 
 def data_build(brawler, options):
     """Best-edge item of each kind (the build shown without AI, and the fill-in for anything the AI got wrong)."""
-    return {"brawler": brawler, "label": pretty(brawler), "why": None, "has_data": any(options.values()),
+    return {"brawler": brawler, "label": pretty(brawler), "lane": None, "has_data": any(options.values()),
             "gadget": item_view((options["gadgets"] or [None])[0], "gadgets"),
             "star_power": item_view((options["star_powers"] or [None])[0], "star_powers"),
             "gears": [item_view(g, "gears") for g in options["gears"][:2]]}
@@ -110,37 +134,45 @@ def prepare(m, req):
     mode = m.map_mode[map_]
     builds = load_builds()
     net = m.net_rating(map_, ours, theirs)
-    options = {x: brawler_options(builds, x, map_) for x in ours}
+    options = {x: brawler_options(builds, x, map_, mode) for x in ours}
 
     def team(xs):
         return [{"brawler": x, "class": m.roles.get(x, {}).get("class", "?"), "tags": sorted(m.tags(x)),
+                 "breaks_walls": "wall_break" in m.tags(x),
                  "map_wr": round(m.wr_map(x, map_), 3), "map_games": m.g_map[(map_, x)]} for x in xs]
 
-    matchups = []
+    matchups, edges = [], {}
     for x in ours:
         for y in theirs:
-            edge = m.matchup_edge(x, y, map_) - m.matchup_edge(y, x, map_)
+            edge = edges[(x, y)] = m.matchup_edge(x, y, map_) - m.matchup_edge(y, x, map_)
             note = m.counter_explanation(x, y, edge)
+            games, wins = m.g_vs_map[(map_, x, y)], m.w_vs_map[(map_, x, y)]
             matchups.append({"ours": x, "theirs": y, "edge": round(edge, 3),
+                             **({"map_record": f"{int(wins)}-{int(games - wins)}"} if games else {}),
                              **({"note": note} if not note.startswith("small") else {})})
     info = m.map_info.get(map_, {})
     context = {
         "map": map_, "mode": pretty_mode(mode),
         "map_info": {k: info[k] for k in ("type", "break_walls", "notes") if k in info},
         "bans": bans, "ours": team(ours), "theirs": team(theirs),
-        "matchups (edge > 0 favors ours)": matchups,
+        "wall_breakers": [x for x in ours + theirs if "wall_break" in m.tags(x)] or "none",
+        "matchups (edge > 0 favors ours; map_record = our wins-losses on this map with both in the game)": matchups,
         "net_rating": {"our_win_chance": round(net["win_prob"], 3),
                        "parts": {k: round(v, 3) for k, v in net["parts"].items()}} if net else None,
-        "build_options (wr = win rate with item, adv = edge over owning none, map_wr = on this map)": {
-            x: {kind: [{k: r[k] for k in ("name", "wr", "adv", "map_wr") if r.get(k) is not None} for r in rows[:8]]
+        "map_image": f"{ICON_CDN}/maps/regular/{info['id']}.png" if info.get("id") else None,
+        "build_options (desc = what it does, wr = win rate with item (all modes), adv = edge over owning none, map_wr = on this map)": {
+            x: {kind: [{k: r[k] for k in ("name", "desc", "wr", "adv", "map_wr") if r.get(k) is not None} for r in rows[:5]]
                 for kind, rows in options[x].items()} for x in ours},
     }
+    # Without AI, lane assignments maximize our total matchup edge.
+    lanes = max(permutations(theirs), key=lambda ys: sum(edges[(x, y)] for x, y in zip(ours, ys)))
     base = {
         "map": map_, "mode": mode, "net_rating": net,
-        "builds": [data_build(x, options[x]) for x in ours],
-        "lanes": [], "gameplan": [], "ai": False,
+        "builds": [dict(data_build(x, options[x]), lane=y) for x, y in zip(ours, lanes)],
+        "gameplan": [], "ai": False,
     }
     return base, {"context": context, "options": options, "ours": ours, "theirs": theirs,
+                  "wall_breakers": [x for x in ours + theirs if "wall_break" in m.tags(x)],
                   "cache_key": (map_, tuple(sorted(ours)), tuple(sorted(theirs)), tuple(sorted(bans)))}
 
 
@@ -152,11 +184,31 @@ def config():
     return endpoint, os.environ.get("FOUNDRY_API_KEY", "").strip(), os.environ.get("FOUNDRY_MODEL", "").strip() or DEFAULT_MODEL
 
 
+def map_image(url):
+    """The map as a base64 PNG for the model (cached; None if it can't be fetched)."""
+    if url not in _images:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "true-igl"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                data = r.read()
+        except (urllib.error.URLError, OSError):
+            return None
+        with _state_lock:
+            _images[url] = base64.b64encode(data).decode()
+    return _images[url]
+
+
 def call_foundry(context):
-    """One Claude Messages API call through Foundry; returns the reply text."""
+    """One Claude Messages API call through Foundry, with the map image when there is one; returns the reply text."""
     endpoint, api_key, model = config()
-    body = {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM,
-            "messages": [{"role": "user", "content": json.dumps(context, ensure_ascii=False)}]}
+    image = map_image(context["map_image"]) if context.get("map_image") else None
+    content = [{"type": "text", "text": json.dumps({k: v for k, v in context.items() if k != "map_image"},
+                                                   ensure_ascii=False)}]
+    if image:
+        content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": image}})
+    # Extended thinking roughly doubles the wait and can use up the whole token budget before any answer.
+    body = {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "thinking": {"type": "disabled"},
+            "messages": [{"role": "user", "content": content}]}
     req = urllib.request.Request(endpoint + "/v1/messages", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-api-key": api_key,
                                           "anthropic-version": "2023-06-01"})
@@ -182,25 +234,40 @@ def merge(base, prep, reply):
         by_name = {kind: {key(r["name"]): r for r in opts[kind]} for kind in ICONS}
         for field, kind in (("gadget", "gadgets"), ("star_power", "star_powers")):
             hit = by_name[kind].get(key(got.get(field, "")))
-            if hit:
+            if hit and not (opts[kind] and opts[kind][0].get("mode_pick")):
                 row[field] = item_view(hit, kind)
         gears = [by_name["gears"].get(key(g)) for g in got.get("gears", []) if isinstance(g, str)]
         gears = list({g["name"]: g for g in gears if g}.values())[:2]
         if gears:
             gears += [g for g in opts["gears"] if g not in gears][:2 - len(gears)]
             row["gears"] = [item_view(g, "gears") for g in gears]
-        if isinstance(got.get("why"), str):
-            row["why"] = got["why"].strip()[:160]
+    # Use the model's lanes only if they pair each of our brawlers with a different enemy.
     ours = {key(x): x for x in prep["ours"]}
     theirs = {key(y): y for y in prep["theirs"]}
+    lanes, where = {}, {}
     for lane in reply.get("lanes", []):
         if isinstance(lane, dict) and key(lane.get("ours", "")) in ours and key(lane.get("theirs", "")) in theirs:
-            a, b = ours[key(lane["ours"])], theirs[key(lane["theirs"])]
-            out["lanes"].append({"ours": a, "theirs": b, "ours_label": pretty(a), "theirs_label": pretty(b),
-                                 "why": str(lane.get("why") or "").strip()[:120]})
-    out["lanes"] = out["lanes"][:3]
-    out["gameplan"] = [p.strip()[:220] for p in reply.get("gameplan", []) if isinstance(p, str) and p.strip()][:5]
+            x = ours[key(lane["ours"])]
+            lanes.setdefault(x, theirs[key(lane["theirs"])])
+            where.setdefault(x, str(lane.get("where", "")).strip().lower())
+    if len(lanes) == 3 and len(set(lanes.values())) == 3:
+        # Positions only if they're three different real lanes.
+        sides = sorted(where.values()) == sorted(LANES)
+        for row in out["builds"]:
+            row["lane"] = lanes[row["brawler"]]
+            row["where"] = where[row["brawler"]] if sides else None
+    points = [p.strip()[:140] for p in reply.get("gameplan", []) if isinstance(p, str) and p.strip()]
+    out["gameplan"] = [p for p in points if not false_wall_claim(p, prep)][:2]
     return out
+
+
+def false_wall_claim(point, prep):
+    """A point that has only non-wall-breakers breaking walls (the model sometimes invents it)."""
+    if not (re.search(r"wall", point, re.I) and re.search(r"break|broke|destroy|blow|blast|open|clear|smash", point, re.I)):
+        return False
+    named = [x for x in prep["ours"] + prep["theirs"] if key(pretty(x)) and re.search(
+        r"(?<![a-z0-9])" + re.escape(pretty(x).lower()) + r"(?![a-z0-9])", point.lower())]
+    return bool(named) and not any(x in prep["wall_breakers"] for x in named)
 
 
 def _allow_call():

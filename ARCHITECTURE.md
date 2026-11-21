@@ -189,7 +189,7 @@ erDiagram
 | `roles.json` | class and draft tags per brawler (`aggro`, `tank`, `assassin`, `anti_dive`, `thrower`, …) |
 | `meta_tiers.json` | this season's Masters+ tiers and win rates, overall and per mode, plus recent nerfs and buffs |
 | `counters.json` | known matchups: "X beats Y because …" (hand-written + `fetch_counters.py`) |
-| `builds.json` | gadget / star power / gear win rates per brawler and top items per map, from brawltime.ninja (`build_collect.py`, daily) |
+| `builds.json` | gadget / star power / gear win rates per brawler and top items per map, from brawltime.ninja, plus gadget / star power descriptions (`desc`) from Brawlify's API (`build_collect.py`, daily) |
 | `maps.json` | map id (map picture), type and recommended or most-banned picks per map |
 | `ranked_season.json` | season dates, map/mode allowlist, rank bounds, archive branch and carry-over seasons |
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
@@ -281,7 +281,7 @@ sequenceDiagram
 
 ### Game plan (`gameplan.py`, `/api/gameplan`)
 
-When the UI has a map and all six picks, it POSTs them to `/api/gameplan`. Under the lock, `gameplan.prepare()` validates the picks and builds the model context: map info, both teams' class/tags/map win rate, every ours-vs-theirs `matchup_edge` with known counter notes, `net_rating()`, and each of our brawlers' item options from `knowledge/builds.json` (sorted by edge over owning none, with the map win rate where brawltime has it). The lock is then released and `gameplan.finish()` makes one Claude Messages API call to Microsoft Foundry (`FOUNDRY_ENDPOINT` + `/v1/messages`, `x-api-key`, deployment `FOUNDRY_MODEL`), so other drafts aren't blocked while it runs. The reply must be JSON: builds, lanes and game-plan points. `merge()` keeps only our three brawlers, listed item names and real picks; missing or invented items fall back to the best-edge item. Successful plans are cached per (map, picks, bans); calls are capped per hour (`GAMEPLAN_MAX_PER_HOUR`). With no key, or on an error or timeout, the response is the stats-only build plus a `note`.
+When the UI has a map and all six picks, it POSTs them to `/api/gameplan`. Under the lock, `gameplan.prepare()` validates the picks and builds the model context: map info, both teams' class/tags/`breaks_walls`/map win rate, every ours-vs-theirs `matchup_edge` with known counter notes and the pair's win-loss record on this map, a `wall_breakers` list, `net_rating()`, and each of our brawlers' item options from `knowledge/builds.json` (with `desc`, sorted by edge over owning none, with the map win rate where brawltime has it). Items matching the mode's `MODE_ITEMS` rule (Heist: extra damage to non-Brawlers) go first and override the model's choice. The lock is then released and `gameplan.finish()` makes one Claude Messages API call to Microsoft Foundry, with the map image (Brawlify CDN, base64, cached in memory) so the model can read the lanes, (`FOUNDRY_ENDPOINT` + `/v1/messages`, `x-api-key`, deployment `FOUNDRY_MODEL`), so other drafts aren't blocked while it runs. The UI first POSTs with `stats_only` and gets the base payload (best-edge builds and lanes that maximize our total `matchup_edge`) instantly, then shows the AI result when it arrives. The call disables extended thinking and asks for a short reply, which keeps it around 3 seconds. The reply must be JSON: builds, lanes and 1–2 win-condition points. `merge()` keeps only our three brawlers, listed item names and real picks; missing or invented items fall back to the best-edge item, and lanes are used only if they pair each of our brawlers with a different enemy; their positions (`where`: left/mid/right) only if all three differ. Win-condition points that credit wall-breaking to brawlers outside `wall_breakers` are dropped (`false_wall_claim`). Successful plans are cached per (map, picks, bans); calls are capped per hour (`GAMEPLAN_MAX_PER_HOUR`). With no key, or on an error or timeout, the response is the stats-only build plus a `note`.
 
 ```mermaid
 sequenceDiagram
@@ -330,7 +330,7 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 | `meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
 | `draft.py` | the draft engine (`Meta`) |
 | `gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
-| `build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja into `knowledge/builds.json` |
+| `build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
 | `app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |
 | `web/index.html` | the True IGL UI (single file, no build step) |
@@ -414,7 +414,10 @@ Recommendation cards and rated favorites are native buttons that open a rating
 breakdown popup (`#factorOverlay`). `score_pick(..., factors=list)` records every
 score change through one `add(delta, label, detail)` helper, so the factors always
 sum to `score − 0.5`; `suggest_picks()` and `rate_brawler()` return them as each
-row's `factors` (`{label, detail, pts}`) and the popup shows `pts × 100`. Bans
+row's `factors` (`{label, detail, pts}`) and the popup shows `pts × 100`. Changes
+with the same label merge into one row (the worst-counter risk and the
+share-of-answers risk both show as "Counter-pick risk"). The popup shows only
+labels and points; `detail` is a hover tooltip. Bans
 are only typed into the **Bans** field below the map and shown as removable
 chips. The list is local draft state and resets when the page is reloaded; it
 never modifies collected match records.

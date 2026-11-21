@@ -3,3 +3,4 @@ meta.db
 meta.db.tmp
 meta-archive/
 player_data.db
+.env

@@ -666,7 +666,14 @@ class Meta:
         def add(delta, label, detail=""):
             nonlocal score
             score += delta
-            if delta:
+            if not delta:
+                return
+            # Parts of the same idea (e.g. the two counter-pick risks) show as one row.
+            same = next((f for f in factors if f["label"] == label), None)
+            if same:
+                same["pts"] += delta
+                same["detail"] = "; ".join(d for d in (same["detail"], detail) if d)
+            else:
                 factors.append({"label": label, "detail": detail, "pts": delta})
         if open_roles is None:
             open_roles = self.open_roles(map_, set(team) | set(enemy))
@@ -764,7 +771,7 @@ class Meta:
         mode_needs = dict(MODE_NEEDS.get(mode, []))
         for need, why in mode_needs.items():
             if need != "aggro" and need in tags and not have[need]:
-                add(0.025 * urgency, f"Fills {TAG_LABELS[need]}", why)
+                add(0.025 * urgency, f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
         need = self.aggro_need(mode, team) if AGGRO_TAGS.intersection(tags) else 0.0
         bonus = need * AGGRO_BOOST.get(picks_left_team, 0.0)
@@ -818,7 +825,7 @@ class Meta:
                 # many of them are still open. With the dives banned/taken it fades toward the "no dive" cut.
                 open_ = open_roles["assassin"]
                 hedge = urgency * (0.015 + 0.015 * self.threat_level("assassin", map_)["scale"]) * open_ - 0.02 * (1 - open_) ** 2
-                add(hedge, "Dive insurance" if hedge >= 0 else "Little dive threat left",
+                add(hedge, "Anti-dive" if hedge >= 0 else "Little dive threat left",
                     "no dive counter yet in case they pick a dive" if hedge >= 0
                     else f"{1 - open_:.0%} of dive picks here banned/taken")
                 if hedge >= 0:
@@ -865,7 +872,7 @@ class Meta:
             if risk < 0:
                 # If they pick after all our remaining picks, their last pick sees x and can hard-counter it
                 # with no answer from us: full exposure, however few picks they have left.
-                add(risk * (1.25 if safe_pick else 0.5 * (1.0 if last_word else enemy_left / 3)), "Can be counter-picked",
+                add(risk * (1.25 if safe_pick else 0.5 * (1.0 if last_word else enemy_left / 3)), "Counter-pick risk",
                     "by " + ", ".join(pretty(y) for c, y in worst if c < 0)
                     + (" (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""))
                 if risk <= -0.008:
@@ -877,7 +884,7 @@ class Meta:
             # become visible, leaving narrow counters valuable later in the draft.
             breadth_penalty = 0.12 * coverage * min(enemy_left, 3) / 3
             if breadth_penalty:
-                add(-breadth_penalty, "Many possible answers", f"{coverage:.0%} of likely enemy picks counter it")
+                add(-breadth_penalty, "Counter-pick risk", f"{coverage:.0%} of likely enemy picks counter it")
                 reasons.append(f"-{breadth_penalty * 100:.1f} draft pts: multiple available answers "
                                f"({coverage:.0%} of frequency-weighted enemy pool)")
 

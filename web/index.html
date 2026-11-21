@@ -228,13 +228,13 @@
   .gp-build .head img { width:40px; height:40px; object-fit:contain; }
   .gp-item { display:flex; align-items:center; gap:7px; margin-top:5px; font-size:12px; }
   .gp-item img { width:26px; height:26px; object-fit:contain; flex-shrink:0; }
-  .gp-item .k { width:66px; flex-shrink:0; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.04em; }
   .gp-item .v { min-width:0; }
-  .gp-why { margin-top:8px; font-size:11px; color:var(--good); }
-  .gp-lanes { display:grid; gap:6px; }
-  .gp-lane { display:flex; align-items:baseline; gap:8px; font-size:13px; }
-  .gp-lane .us { color:var(--us); font-weight:700; } .gp-lane .them { color:var(--them); font-weight:700; }
-  .gp-plan { margin:0; padding-left:18px; font-size:14px; line-height:1.5; }
+  .gp-lane { display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:12px; color:var(--muted); }
+  .gp-lane img { width:22px; height:22px; object-fit:contain; }
+  .gp-lane .them { color:var(--them); font-weight:700; font-size:13px; }
+  .gp-where { font-weight:600; }
+  .gp-plan { margin:0; padding-left:18px; font-size:16px; font-weight:600; line-height:1.5; }
+  .gp-wait { font-size:13px; }
   .gp-plan li { margin-bottom:4px; }
   /* rating breakdown popup */
   .fx-modal { width:min(480px,100%); }
@@ -242,7 +242,6 @@
   .fx-head .gp-net .net-v { font-size:26px; }
   .fx-row { display:flex; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
   .fx-row .l { flex:1; min-width:0; }
-  .fx-row .d { display:block; font-size:11px; color:var(--muted); margin-top:1px; }
   .fx-row .p { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .fx-row.base { color:var(--muted); }
   .gp-note { margin-top:14px; font-size:12px; color:var(--muted); }
@@ -378,7 +377,8 @@ const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 
 let META = null, BRAWLERS = {}, MAPS = [], lookupBrawler = null;
 let lastDraft = null;
-const state = { map: null, ours: [], enemies: [], bans: [] };
+// firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
+const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null };
 const taken = () => new Set([...state.ours, ...state.enemies, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
@@ -773,8 +773,10 @@ function closePlan() {
   planOpenKey = null;
   $('planOverlay').classList.add('hidden');
 }
-function planItem(label, item) {
-  return el('div', {class:'gp-item'}, el('span', {class:'k'}, label), img(item?.icon, item?.name || ''),
+function planItem(item) {
+  const icon = item?.icon ? el('img', {src: item.icon, alt: '', referrerpolicy: 'no-referrer'}) : null;
+  if (icon) icon.addEventListener('error', () => icon.style.visibility = 'hidden');
+  return el('div', {class:'gp-item'}, icon,
     el('span', {class:'v', title: item?.wr != null ? `${pct(item.wr)} win rate with it` +
       (item.adv != null ? `, ${item.adv >= 0 ? '+' : '−'}${Math.abs(item.adv * 100).toFixed(1)} vs. none` : '') +
       (item.map_wr != null ? `, ${pct(item.map_wr)} on this map` : '') : ''}, item?.name || '—'));
@@ -787,23 +789,20 @@ function renderPlan(key) {
     net ? el('div', {class:'gp-net', title:'Rough chance this draft wins (heuristic)'},
       netValue(net), el('div', {class:'net-k'}, 'Net rating')) : null,
     el('button', {type:'button', class:'gp-close', 'aria-label':'Close', onclick: closePlan}, '×'))];
-  if (!plan || plan.loading) {
-    kids.push(el('div', {class:'muted', style:'padding:20px 0'}, 'Writing builds and game plan…'));
+  if (!plan || plan.pending) {
+    kids.push(el('div', {class:'muted', style:'padding:20px 0'}, 'Loading…'));
   } else if (plan.error) {
     kids.push(el('div', {class:'err'}, plan.error));
   } else {
-    kids.push(el('h3', {}, 'Builds'), el('div', {class:'gp-builds'}, ...plan.builds.map(b =>
+    if (plan.gameplan?.length) kids.push(el('h3', {}, 'Win condition'), el('ul', {class:'gp-plan'}, ...plan.gameplan.map(p => el('li', {}, p))));
+    else if (plan.loading) kids.push(el('h3', {}, 'Win condition'), el('div', {class:'muted gp-wait'}, 'Thinking…'));
+    kids.push(el('h3', {}, plan.loading ? 'Builds · updating…' : 'Builds'), el('div', {class:'gp-builds'}, ...plan.builds.map(b =>
       el('div', {class:'gp-build'},
         el('div', {class:'head'}, img(b.icon, b.label), b.label),
+        b.lane ? el('div', {class:'gp-lane'}, 'vs', img(BRAWLERS[b.lane]?.icon, label(b.lane)), el('span', {class:'them'}, label(b.lane)),
+          b.where ? el('span', {class:'gp-where'}, `· ${b.where[0].toUpperCase() + b.where.slice(1)} lane`) : null) : null,
         b.has_data ? null : el('div', {class:'muted'}, 'No build stats yet.'),
-        b.has_data ? planItem('Gadget', b.gadget) : null,
-        b.has_data ? planItem('Star power', b.star_power) : null,
-        ...(b.has_data ? b.gears.map((g, i) => planItem(i ? '' : 'Gears', g)) : []),
-        b.why ? el('div', {class:'gp-why'}, b.why) : null))));
-    if (plan.lanes?.length) kids.push(el('h3', {}, 'Lanes'), el('div', {class:'gp-lanes'}, ...plan.lanes.map(l =>
-      el('div', {class:'gp-lane'}, el('span', {class:'us'}, label(l.ours)), 'vs', el('span', {class:'them'}, label(l.theirs)),
-        l.why ? el('span', {class:'muted'}, '· ' + l.why) : null))));
-    if (plan.gameplan?.length) kids.push(el('h3', {}, 'Game plan'), el('ul', {class:'gp-plan'}, ...plan.gameplan.map(p => el('li', {}, p))));
+        ...(b.has_data ? [b.gadget, b.star_power, ...b.gears].map(planItem) : [])))));
     if (plan.note) kids.push(el('div', {class:'gp-note'}, plan.note));
   }
   $('planModal').replaceChildren(...kids);
@@ -816,11 +815,17 @@ async function openPlan() {
   renderPlan(key);
   $('planModal').focus();
   if (PLANS[key] && !PLANS[key].error) return;
-  PLANS[key] = { loading: true };
+  PLANS[key] = { loading: true, pending: true };
+  const body = { account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies, bans: state.bans };
+  const post = extra => fetch('/api/gameplan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, ...extra }) }).then(async res => [res, await res.json()]);
+  // Stats builds and lanes show at once; the AI plan replaces them when it arrives.
+  const full = post({});
+  post({ stats_only: true }).then(([res, r]) => {
+    if (res.ok && PLANS[key]?.pending) { PLANS[key] = { ...r, loading: true }; if (planOpenKey === key) renderPlan(key); }
+  }).catch(() => {});
   try {
-    const res = await fetch('/api/gameplan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies, bans: state.bans }) });
-    const r = await res.json();
+    const [res, r] = await full;
     PLANS[key] = res.ok ? r : { error: r.error || `Request failed (${res.status}).` };
   } catch (e) {
     PLANS[key] = { error: 'Couldn\'t reach the server.' };
@@ -857,7 +862,7 @@ const DRAFT_FIELDS = [
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
 function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[]});
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null});
   lookupBrawler = META?.spotlight?.brawler || null;
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
@@ -901,10 +906,24 @@ function addDraftBrawler(text, side) {
   if (list.length >= max) { msg.textContent = full; return false; }
   const b = brawlerFrom(text, msg);
   if (!b) return false;
+  if (side !== 'bans' && !state.ours.length && !state.enemies.length) state.firstPick = side;
   list.push(b.name); input.value = ""; render(); refresh(); input.focus();
   return true;
 }
-for (const [side, id] of DRAFT_FIELDS) onCommit($(id), text => addDraftBrawler(text, side));
+// Ranked picks go first, second, second, first, first, second; the team entered first is the first pick.
+function nextPickSide() {
+  const first = state.firstPick || 'ours', second = first === 'ours' ? 'enemies' : 'ours';
+  const seen = {ours: 0, enemies: 0};
+  for (const side of [first, second, second, first, first, second]) if (++seen[side] > state[side].length) return side;
+  return null;
+}
+for (const [side, id] of DRAFT_FIELDS) onCommit($(id), text => {
+  const before = state[side].length;
+  addDraftBrawler(text, side);
+  // A pick entered with Enter moves to the team that picks next.
+  const next = side !== 'bans' && state[side].length > before && nextPickSide();
+  if (next) $(next === 'ours' ? 'ourSearch' : 'enemySearch').focus();
+});
 onCommit($("quickMap"), async text => {
   if (!META) await firstLoad;
   if (setMap(text)) $("banSearch").focus();
@@ -958,8 +977,8 @@ function openFactors(s) {
   const b = BRAWLERS[s.brawler], label = b?.label || s.brawler;
   const big = (s.factors || []).filter(f => Math.abs(f.pts * 100) >= 0.05);
   const small = (s.factors || []).filter(f => Math.abs(f.pts * 100) < 0.05).reduce((t, f) => t + f.pts, 0);
-  const row = (name, detail, pts) => el('div', {class:'fx-row'},
-    el('span', {class:'l'}, name, detail ? el('span', {class:'d'}, detail) : null),
+  const row = (name, detail, pts) => el('div', {class:'fx-row', title: detail || ''},
+    el('span', {class:'l'}, name),
     el('span', {class:`p ${pts > 0 ? 'wr-g' : pts < 0 ? 'wr-r' : 'muted'}`}, signedPts(pts * 100, 1)));
   $('factorModal').replaceChildren(
     el('div', {class:'gp-head fx-head'}, img(b?.icon, label),

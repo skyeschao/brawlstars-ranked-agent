@@ -279,6 +279,9 @@ class Handler(BaseHTTPRequestHandler):
                     b["icon"] = brawler_icon(m, b["brawler"])
             if prep is None:
                 return self.send(400, base)
+            if req.get("stats_only"):
+                # Instant first paint: stats builds and lanes while the model writes the plan.
+                return self.send(200, base)
             return self.send(200, gameplan.finish(base, prep))
         with LOCK:
             if self.path == "/api/draft":
@@ -440,7 +443,28 @@ def lan_ip():
         return None
 
 
+def load_env(path=os.path.join(HERE, ".env")):
+    """Load KEY=value lines from a local, gitignored .env. Variables already set (e.g. on Render) win."""
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):]
+        key, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
+
+
 def main():
+    load_env()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     ap.add_argument("--host", default="0.0.0.0",

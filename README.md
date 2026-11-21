@@ -22,18 +22,18 @@ On macOS, the app needs Python 3. On Windows, install Python and use `python` in
 
 ### Live player data
 
-The local app uses `BRAWLSTARS_API_KEY` to fetch the selected player's rank, battlelog, and roster. If your key is IP-restricted to the RoyaleAPI proxy, set both variables in the terminal before `ready up`:
+The local app uses `BRAWLSTARS_API_KEY` to fetch the selected player's rank, battlelog, and roster. The easiest setup is a `.env` file: copy [`.env.example`](.env.example) to `.env` in the repo folder and fill in the values (it also holds the optional `FOUNDRY_*` keys for the AI game plan). `.env` is gitignored, and variables already set in your environment take priority. To set them in the terminal instead (for example, a key IP-restricted to the RoyaleAPI proxy needs both), run this before `ready up`:
 
 ```bash
 export BRAWLSTARS_API_KEY='your-key'
 export BRAWLSTARS_API_BASE='https://bsproxy.royaleapi.dev/v1'
 ```
 
-The key and API base are not stored in the repository. Reloading the page resets the draft and starts a background sync of the selected account.
+The key and API base are not stored in the repository (`.env` is ignored by git). Reloading the page resets the draft and starts a background sync of the selected account.
 
 ## Draft recommendations
 
-Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler is shown separately and excluded from that list.
+Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The team whose pick you enter first is the first pick; pressing Enter on a pick then moves to the team that picks next (first, second, second, first, first, second). The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler is shown separately and excluded from that list.
 
 Choose the spotlight Brawler from the profile menu. The picker only lists that account's Power 11 Brawlers. The choice is saved per player tag in the browser.
 
@@ -67,9 +67,9 @@ The **net rating** at the top right of Draft Picks shows how favored the entered
 
 ### AI game plan (optional)
 
-Once the map and all six picks are in, a **Game Plan** popup shows the net rating, a build (gadget, star power, two gears) for each of our Brawlers, lane assignments, and 3–5 short plan points. Claude on Microsoft Foundry writes the plan from what the app knows, and it can only choose items from the build stats. Each finished draft makes one model call, billed to your Azure subscription and not by Render. Results are cached per draft, and `GAMEPLAN_MAX_PER_HOUR` (default 60) caps calls. Without a key, the popup shows stats-only builds.
+Once the map and all six picks are in, a **Game Plan** popup shows the net rating, a **win condition** (1–2 short points), and a card for each of our Brawlers with the enemy and lane (left, mid, right) it plays, and its build (gadget, star power, two gears). Stats-based builds and lanes appear instantly; the AI version replaces them about 3 seconds later. Claude on Microsoft Foundry writes the plan from what the app knows, and it can only choose items from the build stats. It sees the map image, each matchup's record on this map, what each gadget and star power does, and which Brawlers break walls. A win-condition point that has a non-wall-breaker breaking walls is dropped. In Heist, an item that does extra damage to non-Brawlers (Mico's Record Smash) is always picked. Each finished draft makes one model call, billed to your Azure subscription and not by Render. Results are cached per draft, and `GAMEPLAN_MAX_PER_HOUR` (default 60) caps calls. Without a key, the popup shows stats-only builds.
 
-Build stats come from [brawltime.ninja](https://brawltime.ninja). `build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
+Build stats come from [brawltime.ninja](https://brawltime.ninja), and item descriptions come from Brawlify's API. `build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
 ## Player accounts and data
 
 [`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, win rates, and spotlight Brawler in `battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.

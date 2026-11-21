@@ -1,5 +1,5 @@
 {
- "_about": "Build stats scraped from brawltime.ninja by build_collect.py. brawlers: overall win rate per item and its edge over owning none; maps: this season's most-winning items on each map.",
+ "_about": "Build stats scraped from brawltime.ninja by build_collect.py. brawlers: overall win rate per item and its edge over owning none (desc: what it does, from Brawlify); maps: this season's most-winning items on each map.",
  "_updated": "2026-11-20",
  "brawlers": {
   "8-BIT": {
@@ -9,14 +9,16 @@
      "name": "EXTRA CREDITS",
      "wr": 0.5497,
      "adv": 0.1266,
-     "picks": 26524
+     "picks": 26524,
+     "desc": "8-Bit fires x projectiles. Consumes ammo."
     },
     {
      "id": "23000259",
      "name": "CHEAT CARTRIDGE",
      "wr": 0.502,
      "adv": 0.079,
-     "picks": 13859
+     "picks": 13859,
+     "desc": "8-Bit instantly teleports to his Damage Booster."
     }
    ],
    "star_powers": [
@@ -25,14 +27,16 @@
      "name": "BOOSTED BOOSTER",
      "wr": 0.5703,
      "adv": 0.1301,
-     "picks": 32326
+     "picks": 32326,
+     "desc": "Increases the Damage Booster's range by x% and boosts damage by an additional x%."
     },
     {
      "id": "23000181",
      "name": "PLUGGED IN",
      "wr": 0.5567,
      "adv": 0.1165,
-     "picks": 17139
+     "picks": 17139,
+     "desc": "While near the Damage Booster 8-Bit gains +x% Movement Speed."
     }
    ],
    "gears": [
@@ -87,14 +91,16 @@
      "name": "COLD-BLOODED",
      "wr": 0.5546,
      "adv": 0.0781,
-     "picks": 33069
+     "picks": 33069,
+     "desc": "Alli becomes enraged for the next x secs. Can only be activated when an enemy is visible."
     },
     {
      "id": "23000991",
      "name": "FEED THE GATORS",
      "wr": 0.5185,
      "adv": 0.0419,
-     "picks": 17783
+     "picks": 17783,
+     "desc": "The next main attack heals Alli for x% of damage dealt."
     }
    ],
    "star_powers": [
@@ -103,14 +109,16 @@
      "name": "YOU BETTER RUN, YOU BETTER TAKE COVER",
      "wr": 0.557,
      "adv": 0.0813,
-     "picks": 35105
+     "picks": 35105,
+     "desc": "Alli reloads x% faster while enraged."
     },
     {
      "id": "23000989",
      "name": "LIZARD LIMBS",
      "wr": 0.5256,
      "adv": 0.0499,
-     "picks": 9342
+     "picks": 9342,
+     "desc": "While enraged Alli regenerates health faster out of combat after only x seconds."
     }
    ],
    "gears": [
@@ -165,14 +173,16 @@
      "name": "FIRE STARTERS",
      "wr": 0.5296,
      "adv": 0.0841,
-     "picks": 27696
+     "picks": 27696,
+     "desc": "Amber summons an Oil barrel with x health, spilling oil when destroyed."
     },
     {
      "id": "23000488",
      "name": "DANCING FLAMES",
      "wr": 0.5261,
      "adv": 0.0806,
-     "picks": 35602
+     "picks": 35602,
+     "desc": "Amber creates x orbiting flames around her for x seconds, dealing x damage on hit."
     }
    ],
    "star_powers": [
@@ -181,14 +191,16 @@
      "name": "WILD FLAMES",
      "wr": 0.5589,
      "adv": 0.1053,
-     "picks": 49845
+     "picks": 49845,
+     "desc": "Amber's Fire Fluid becomes sticky, attaching to Brawlers and leaving a trail of oil while they move."
     },
     {
      "id": "23000308",
      "name": "SCORCHIN' SIPHON",
      "wr": 0.5371,
      "adv": 0.0834,
-     "picks": 22379
+     "picks": 22379,
+     "desc": "Amber reloads x% of her fire-breathing when an enemy takes fire damage."
     }
    ],
    "gears": [
@@ -243,14 +255,16 @@
      "name": "STINGING FLIGHT",
      "wr": 0.5231,
      "adv": 0.1174,
-     "picks": 17339
+     "picks": 17339,
+     "desc": "Fly into the air for x seconds. Drains x health from nearby enemies on takeoff."
     },
     {
      "id": "23000678",
      "name": "MASTER FLETCHER",
      "wr": 0.4792,
      "adv": 0.0735,
-     "picks": 4801
+     "picks": 4801,
+     "desc": "The next Take Aim pierces enemies and the environment."
     }
    ],
    "star_powers": [
@@ -259,14 +273,16 @@
      "name": "EMPOWER",
      "wr": 0.552,
      "adv": 0.1024,
-     "picks": 18713
+     "picks": 18713,
+     "desc": "Staying inside the Super will heal Angelo for x per second."
     },
     {
      "id": "23000676",
      "name": "FLOW",
      "wr": 0.5112,
      "adv": 0.0617,
-     "picks": 5460
+     "picks": 5460,
+     "desc": "Angelo gains 25% increased movement speed after entering water."
     }
    ],
    "gears": [
@@ -321,14 +337,16 @@
      "name": "CHILL PILL",
      "wr": 0.5855,
      "adv": 0.1122,
-     "picks": 19297
+     "picks": 19297,
+     "desc": "Though furious, Ash has to collect himself. A full Rage meter will recover x health when this Gadget is popped - less Rage, less recovery."
     },
     {
      "id": "23000465",
      "name": "ROTTEN BANANA",
      "wr": 0.569,
      "adv": 0.0957,
-     "picks": 10028
+     "picks": 10028,
+     "desc": "Ash loses x% health and instantly gains x% rage."
     }
    ],
    "star_powers": [
@@ -337,14 +355,16 @@
      "name": "FIRST BASH",
      "wr": 0.6038,
      "adv": 0.1162,
-     "picks": 21651
+     "picks": 21651,
+     "desc": "When hitting an opponent with his attack charges full, Ash gets even more angry. His Rage goes up by x%."
     },
     {
      "id": "23000415",
      "name": "MAD AS HECK",
      "wr": 0.5942,
      "adv": 0.1066,
-     "picks": 16390
+     "picks": 16390,
+     "desc": "Ash progressively gains up to x% faster reload speed, equal to how enraged he's become."
     }
    ],
    "gears": [
@@ -406,14 +426,16 @@
      "name": "STICKY SYRUP MIXER",
      "wr": 0.4831,
      "adv": 0.0944,
-     "picks": 8291
+     "picks": 8291,
+     "desc": "Barley drops a sticky concoction that leaves a puddle, slowing down all enemies that make contact with it."
     },
     {
      "id": "23000293",
      "name": "HERBAL TONIC",
      "wr": 0.4561,
      "adv": 0.0675,
-     "picks": 7121
+     "picks": 7121,
+     "desc": "Barley throws a healing potion at nearby allies that creates an area that heals for x health per second."
     }
    ],
    "star_powers": [
@@ -422,14 +444,16 @@
      "name": "MEDICAL USE",
      "wr": 0.4992,
      "adv": 0.1064,
-     "picks": 11040
+     "picks": 11040,
+     "desc": "Barley regains x health from each attack."
     },
     {
      "id": "23000158",
      "name": "EXTRA NOXIOUS",
      "wr": 0.4769,
      "adv": 0.0841,
-     "picks": 8587
+     "picks": 8587,
+     "desc": "Adds +x damage per second to Barley's attack."
     }
    ],
    "gears": [
@@ -484,14 +508,16 @@
      "name": "HONEY MOLASSES",
      "wr": 0.5076,
      "adv": 0.0824,
-     "picks": 12741
+     "picks": 12741,
+     "desc": "Bea drops a beehive with a splash of sticky honey around it. The honey slows down enemies that step in it."
     },
     {
      "id": "23000312",
      "name": "RATTLED HIVE",
      "wr": 0.4997,
      "adv": 0.0745,
-     "picks": 21716
+     "picks": 21716,
+     "desc": "Bea unleashes x angry bees that circle away from her, dealing more damage the further they go (up to x damage)."
     }
    ],
    "star_powers": [
@@ -500,14 +526,16 @@
      "name": "HONEYCOMB",
      "wr": 0.5177,
      "adv": 0.0905,
-     "picks": 15995
+     "picks": 15995,
+     "desc": "Bea receives a x% shield while Big Sting is Supercharged."
     },
     {
      "id": "23000192",
      "name": "INSTA BEALOAD",
      "wr": 0.5149,
      "adv": 0.0877,
-     "picks": 20521
+     "picks": 20521,
+     "desc": "Instantly Supercharge Bea's Big Sting one time if she misses a Supercharged shot."
     }
    ],
    "gears": [
@@ -562,14 +590,16 @@
      "name": "NEST EGG",
      "wr": 0.506,
      "adv": 0.0939,
-     "picks": 14749
+     "picks": 14749,
+     "desc": "Belle places a trap on the ground that will explode when triggered by an opponent. The trap deals x damage, and slows down anyone within its blast radius for x seconds."
     },
     {
      "id": "23000463",
      "name": "REVERSE POLARITY",
      "wr": 0.505,
      "adv": 0.0929,
-     "picks": 19503
+     "picks": 19503,
+     "desc": "Belle's next Electro-Bolt bounces from walls."
     }
    ],
    "star_powers": [
@@ -578,14 +608,16 @@
      "name": "POSITIVE FEEDBACK",
      "wr": 0.5304,
      "adv": 0.1125,
-     "picks": 24668
+     "picks": 24668,
+     "desc": "Belle gains a x% shield whenever her Electro-Bolts hit a target."
     },
     {
      "id": "23000370",
      "name": "GROUNDED",
      "wr": 0.5147,
      "adv": 0.0969,
-     "picks": 13820
+     "picks": 13820,
+     "desc": "Getting marked by Belle's Super prevents the opponent from reloading their attack for x seconds."
     }
    ],
    "gears": [
@@ -647,14 +679,16 @@
      "name": "FRIENDSHIP IS GREAT",
      "wr": 0.5009,
      "adv": 0.1071,
-     "picks": 27095
+     "picks": 27095,
+     "desc": "Berry swipes his tail, knocking back enemies and healing nearby allies for x health."
     },
     {
      "id": "23000767",
      "name": "SECRET FORMULA",
      "wr": 0.4397,
      "adv": 0.0458,
-     "picks": 6121
+     "picks": 6121,
+     "desc": "Berry's next main attack area lasts for x% longer."
     }
    ],
    "star_powers": [
@@ -663,14 +697,16 @@
      "name": "FLOOR IS FINE",
      "wr": 0.5101,
      "adv": 0.0937,
-     "picks": 32916
+     "picks": 32916,
+     "desc": "Berry gains x% increased reload speed when standing on his own melted ice cream."
     },
     {
      "id": "23000765",
      "name": "STICKY TOPPINGS",
      "wr": 0.4738,
      "adv": 0.0573,
-     "picks": 7820
+     "picks": 7820,
+     "desc": "Berry's basic attack gains x% extra damage on impact in areas with no ice cream."
     }
    ],
    "gears": [
@@ -725,14 +761,16 @@
      "name": "VITAMIN BOOSTER",
      "wr": 0.5559,
      "adv": 0.1253,
-     "picks": 70818
+     "picks": 70818,
+     "desc": "Bibi heals 1000 health per second for 4 seconds."
     },
     {
      "id": "23000458",
      "name": "EXTRA STICKY",
      "wr": 0.4772,
      "adv": 0.0466,
-     "picks": 6655
+     "picks": 6655,
+     "desc": "Bibi throws bubble gum that slows all enemies in it by x%"
     }
    ],
    "star_powers": [
@@ -741,14 +779,16 @@
      "name": "HOME RUN",
      "wr": 0.5533,
      "adv": 0.1083,
-     "picks": 34125
+     "picks": 34125,
+     "desc": "Bibi's movement speed is increased by 12% when her Home Run bar is fully charged."
     },
     {
      "id": "23000146",
      "name": "BATTING STANCE",
      "wr": 0.5314,
      "adv": 0.0865,
-     "picks": 14761
+     "picks": 14761,
+     "desc": "When Bibi's Home run bar is fully charged, she shields herself from all damage by x%."
     }
    ],
    "gears": [
@@ -803,14 +843,16 @@
      "name": "SUPER TOTEM",
      "wr": 0.5638,
      "adv": 0.0983,
-     "picks": 30691
+     "picks": 30691,
+     "desc": "Bo places a totem that increases allies' Super charging rate by x%. The totem slowly loses its health over time."
     },
     {
      "id": "23000289",
      "name": "TRIPWIRE",
      "wr": 0.5295,
      "adv": 0.064,
-     "picks": 21161
+     "picks": 21161,
+     "desc": "Bo triggers all of his mines after x seconds. During the delay the mines are completely undetectable to opponents."
     }
    ],
    "star_powers": [
@@ -819,14 +861,16 @@
      "name": "SNARE A BEAR",
      "wr": 0.5604,
      "adv": 0.1094,
-     "picks": 28241
+     "picks": 28241,
+     "desc": "Instead of a knockback, Bo's traps now stun the enemy for x seconds!"
     },
     {
      "id": "23000090",
      "name": "CIRCLING EAGLE",
      "wr": 0.5278,
      "adv": 0.0768,
-     "picks": 14385
+     "picks": 14385,
+     "desc": "Bo spots enemies hidden in bushes from x% longer distance than normally."
     }
    ],
    "gears": [
@@ -881,14 +925,16 @@
      "name": "OIL CHANGE",
      "wr": 0.5728,
      "adv": 0.1369,
-     "picks": 22218
+     "picks": 22218,
+     "desc": "Bolt gains a x - x health shield based on his current speed."
     },
     {
      "id": "23001282",
      "name": "BOUNCY BALL",
      "wr": 0.5402,
      "adv": 0.1043,
-     "picks": 15951
+     "picks": 15951,
+     "desc": "Bolt jumps to a target location and deals area damage. Breaks environments but loses all speed when landing."
     }
    ],
    "star_powers": [
@@ -897,14 +943,16 @@
      "name": "TOSS UP",
      "wr": 0.595,
      "adv": 0.1284,
-     "picks": 28532
+     "picks": 28532,
+     "desc": "Bolt will knock enemies upwards when he's at full speed."
     },
     {
      "id": "23001280",
      "name": "UNSTOPPABALL",
      "wr": 0.5707,
      "adv": 0.1041,
-     "picks": 12081
+     "picks": 12081,
+     "desc": "Bolt is immune to crowd control for 1 seconds after activating his Super."
     }
    ],
    "gears": [
@@ -959,14 +1007,16 @@
      "name": "SUGAR RUSH",
      "wr": 0.559,
      "adv": 0.1171,
-     "picks": 10011
+     "picks": 10011,
+     "desc": "Clyde's movement and reload speed are increased by 30% for 5 seconds."
     },
     {
      "id": "23000481",
      "name": "CRASH TEST",
      "wr": 0.4948,
      "adv": 0.0528,
-     "picks": 6043
+     "picks": 6043,
+     "desc": "Bonnie dashes forward, knocking back enemies and dealing x damage on hit."
     }
    ],
    "star_powers": [
@@ -975,14 +1025,16 @@
      "name": "BLACK POWDER",
      "wr": 0.5798,
      "adv": 0.1151,
-     "picks": 10257
+     "picks": 10257,
+     "desc": "The range of Bonnie's Star Launcher is increased by x%."
     },
     {
      "id": "23000479",
      "name": "WISDOM TOOTH",
      "wr": 0.5398,
      "adv": 0.0751,
-     "picks": 7602
+     "picks": 7602,
+     "desc": "Loose Tooth shatters on hit, dealing x% extra damage to nearby enemies."
     }
    ],
    "gears": [
@@ -1044,14 +1096,16 @@
      "name": "ROCKET LACES",
      "wr": 0.5235,
      "adv": 0.0975,
-     "picks": 57920
+     "picks": 57920,
+     "desc": "Brock jumps to targeted area, knocking back nearby enemies on takeoff and landing and dealing minor damage."
     },
     {
      "id": "23000316",
      "name": "ROCKET FUEL",
      "wr": 0.4937,
      "adv": 0.0677,
-     "picks": 18267
+     "picks": 18267,
+     "desc": "Brock fires a large rocket that destroys terrain and deals damage"
     }
    ],
    "star_powers": [
@@ -1060,14 +1114,16 @@
      "name": "ROCKET NO. 4",
      "wr": 0.5409,
      "adv": 0.0929,
-     "picks": 59959
+     "picks": 59959,
+     "desc": "Brock loads a fourth rocket into his launcher, increasing his ammo capacity (and discarding the thermos bottle he's been keeping in his launcher's fourth tube)."
     },
     {
      "id": "23000079",
      "name": "MORE ROCKETS!",
      "wr": 0.5184,
      "adv": 0.0704,
-     "picks": 25869
+     "picks": 25869,
+     "desc": "Rocket Rain now rains down x% more rockets."
     }
    ],
    "gears": [
@@ -1122,14 +1178,16 @@
      "name": "T-BONE MISSILE",
      "wr": 0.5531,
      "adv": 0.0751,
-     "picks": 22449
+     "picks": 22449,
+     "desc": "Bull throws a projectile at the target Brawler, dealing x damage and healing for x if he hits."
     },
     {
      "id": "23000310",
      "name": "STOMPER",
      "wr": 0.5302,
      "adv": 0.0521,
-     "picks": 26791
+     "picks": 26791,
+     "desc": "Bull stomps the ground, slowing nearby enemies. If a target is already slowed, they are stunned!"
     }
    ],
    "star_powers": [
@@ -1138,14 +1196,16 @@
      "name": "TOUGH GUY",
      "wr": 0.5573,
      "adv": 0.0727,
-     "picks": 21839
+     "picks": 21839,
+     "desc": "When Bull falls below x% health, he gains a shield that reduces all damage he takes by x%."
     },
     {
      "id": "23000078",
      "name": "BERSERKER",
      "wr": 0.5502,
      "adv": 0.0656,
-     "picks": 25673
+     "picks": 25673,
+     "desc": "When Bull falls below x% health, his reload speed doubles!"
     }
    ],
    "gears": [
@@ -1200,14 +1260,16 @@
      "name": "SLO-MO REPLAY",
      "wr": 0.5554,
      "adv": 0.0918,
-     "picks": 16453
+     "picks": 16453,
+     "desc": "Buster's next Lens Flare pulls enemies towards him."
     },
     {
      "id": "23000521",
      "name": "UTILITY BELT",
      "wr": 0.5014,
      "adv": 0.0377,
-     "picks": 2763
+     "picks": 2763,
+     "desc": "Buster heals himself and all nearby allies for x health for each ally in his Super's charge area."
     }
    ],
    "star_powers": [
@@ -1216,14 +1278,16 @@
      "name": "KEVLAR VEST",
      "wr": 0.5667,
      "adv": 0.0834,
-     "picks": 10544
+     "picks": 10544,
+     "desc": "While Montage is active Buster takes x% less damage and is immune to knockbacks, slows and stuns."
     },
     {
      "id": "23000519",
      "name": "BLOCKBUSTER",
      "wr": 0.5621,
      "adv": 0.0787,
-     "picks": 6509
+     "picks": 6509,
+     "desc": "Buster's Lens Flare deals x% more damage for each ally in his Super's charge area."
     }
    ],
    "gears": [
@@ -1278,14 +1342,16 @@
      "name": "RESERVE BUOY",
      "wr": 0.5201,
      "adv": 0.0597,
-     "picks": 34007
+     "picks": 34007,
+     "desc": "Instantly fills the Super meter, but the next Torpedo Throw doesn't stun opponents."
     },
     {
      "id": "23000490",
      "name": "X-RAY-SHADES",
      "wr": 0.5139,
      "adv": 0.0535,
-     "picks": 6087
+     "picks": 6087,
+     "desc": "Buzz can see into all bushes in his Super charging area for x seconds."
     }
    ],
    "star_powers": [
@@ -1294,14 +1360,16 @@
      "name": "EYES SHARP",
      "wr": 0.5382,
      "adv": 0.079,
-     "picks": 22379
+     "picks": 22379,
+     "desc": "Buzz's Super charging area is increased by x%."
     },
     {
      "id": "23000390",
      "name": "TOUGHER TORPEDO",
      "wr": 0.5315,
      "adv": 0.0723,
-     "picks": 14476
+     "picks": 14476,
+     "desc": "The minimum duration of Buzz's Super stun is increased by x seconds."
     }
    ],
    "gears": [
@@ -1356,14 +1424,16 @@
      "name": "BOOSTER SHOTS",
      "wr": 0.4902,
      "adv": 0.0433,
-     "picks": 42687
+     "picks": 42687,
+     "desc": "Byron's next attack shoots x darts instead of one, each dealing x% less damage and x% less healing."
     },
     {
      "id": "23000333",
      "name": "SHOT IN THE ARM",
      "wr": 0.4788,
      "adv": 0.0318,
-     "picks": 22342
+     "picks": 22342,
+     "desc": "Byron uses one of his shots to heal himself x per second for x seconds."
     }
    ],
    "star_powers": [
@@ -1372,14 +1442,16 @@
      "name": "INJECTION",
      "wr": 0.5016,
      "adv": 0.0511,
-     "picks": 33187
+     "picks": 33187,
+     "desc": "Every x seconds the next basic attack will pierce through targets."
     },
     {
      "id": "23000331",
      "name": "MALAISE",
      "wr": 0.4905,
      "adv": 0.04,
-     "picks": 19140
+     "picks": 19140,
+     "desc": "Byron's Super will also cause opponents to receive x% less healing from any source for x seconds."
     }
    ],
    "gears": [
@@ -1434,14 +1506,16 @@
      "name": "HEAT EJECTOR",
      "wr": 0.5412,
      "adv": 0.1158,
-     "picks": 15348
+     "picks": 15348,
+     "desc": "The next pickaxe Carl throws will drop a trail of hot rocks behind it! Opponents that touch them are set on fire and receive x damage per second."
     },
     {
      "id": "23000317",
      "name": "FLYING HOOK",
      "wr": 0.5236,
      "adv": 0.0981,
-     "picks": 13291
+     "picks": 13291,
+     "desc": "Carl's next attack makes his pickaxe pull him to the farthest point of the attack."
     }
    ],
    "star_powers": [
@@ -1450,14 +1524,16 @@
      "name": "PROTECTIVE PIROUETTE",
      "wr": 0.5561,
      "adv": 0.1016,
-     "picks": 25503
+     "picks": 25503,
+     "desc": "During Carl's Super, all damage he receives is reduced by x%."
     },
     {
      "id": "23000129",
      "name": "POWER THROW",
      "wr": 0.5435,
      "adv": 0.089,
-     "picks": 16772
+     "picks": 16772,
+     "desc": "Carl throws his Pickaxe with x% more speed, allowing it to travel and return faster."
     }
    ],
    "gears": [
@@ -1512,14 +1588,16 @@
      "name": "SPIDERS",
      "wr": 0.5326,
      "adv": 0.1214,
-     "picks": 12150
+     "picks": 12150,
+     "desc": "Charlie releases x spiders that seek and attack the nearest enemies."
     },
     {
      "id": "23000626",
      "name": "PERSONAL SPACE",
      "wr": 0.4953,
      "adv": 0.0841,
-     "picks": 8109
+     "picks": 8109,
+     "desc": "Charlie cocoons herself, healing x% of her total health."
     }
    ],
    "star_powers": [
@@ -1528,14 +1606,16 @@
      "name": "DIGESTIVE",
      "wr": 0.5401,
      "adv": 0.0979,
-     "picks": 14313
+     "picks": 14313,
+     "desc": "Cocooned enemies lose x% of their health while cocooned."
     },
     {
      "id": "23000624",
      "name": "SLIMY",
      "wr": 0.531,
      "adv": 0.0889,
-     "picks": 5393
+     "picks": 5393,
+     "desc": "Cocoon leaves a slimy trail behind it for x seconds that slows down enemies walking over it."
     }
    ],
    "gears": [
@@ -1590,14 +1670,16 @@
      "name": "CANDY BEANS",
      "wr": 0.5521,
      "adv": 0.0721,
-     "picks": 53737
+     "picks": 53737,
+     "desc": "Chester eats a mystery flavored candy bean from his cap, gaining a random buff for x seconds."
     },
     {
      "id": "23000529",
      "name": "PRANKSTER'S SURPRISE",
      "wr": 0.5382,
      "adv": 0.0582,
-     "picks": 43511
+     "picks": 43511,
+     "desc": "Chester gets a new random Super that is different from his current one."
     }
    ],
    "star_powers": [
@@ -1606,14 +1688,16 @@
      "name": "SINGLE BELL'O'MANIA",
      "wr": 0.5586,
      "adv": 0.0799,
-     "picks": 58416
+     "picks": 58416,
+     "desc": "The first bell of Chester's attack sequence does x% damage."
     },
     {
      "id": "23000528",
      "name": "JESTER'S PRIVILEGE",
      "wr": 0.5439,
      "adv": 0.0651,
-     "picks": 19845
+     "picks": 19845,
+     "desc": "Chester will always know what his next Super will be."
     }
    ],
    "gears": [
@@ -1668,14 +1752,16 @@
      "name": "GHOST TRAIN",
      "wr": 0.5275,
      "adv": 0.1086,
-     "picks": 13607
+     "picks": 13607,
+     "desc": "Chuck's Supers can go through walls for 8 seconds!"
     },
     {
      "id": "23000611",
      "name": "REROUTING",
      "wr": 0.4967,
      "adv": 0.0778,
-     "picks": 8497
+     "picks": 8497,
+     "desc": "Chuck removes the nearest Post and charges 50% of his Super."
     }
    ],
    "star_powers": [
@@ -1684,14 +1770,16 @@
      "name": "TICKETS PLEASE!",
      "wr": 0.5486,
      "adv": 0.1276,
-     "picks": 14384
+     "picks": 14384,
+     "desc": "Dashing through enemies with his Super will also steal x% of their ammo."
     },
     {
      "id": "23000609",
      "name": "PIT STOP",
      "wr": 0.4782,
      "adv": 0.0572,
-     "picks": 8146
+     "picks": 8146,
+     "desc": "Placing a Pole slows x% any hit enemy for x sec."
     }
    ],
    "gears": [
@@ -1746,14 +1834,16 @@
      "name": "TACTICAL RETREAT",
      "wr": 0.5564,
      "adv": 0.1284,
-     "picks": 14775
+     "picks": 14775,
+     "desc": "Clancy dashes and reloads x ammo"
     },
     {
      "id": "23000774",
      "name": "SNAPPY SHOOTING",
      "wr": 0.5496,
      "adv": 0.1216,
-     "picks": 14110
+     "picks": 14110,
+     "desc": "Clancy gains double tokens for x seconds."
     }
    ],
    "star_powers": [
@@ -1762,14 +1852,16 @@
      "name": "PUMPING UP",
      "wr": 0.5778,
      "adv": 0.1454,
-     "picks": 14839
+     "picks": 14839,
+     "desc": "Clancy reloads all of his ammo on every enemy takedown."
     },
     {
      "id": "23000772",
      "name": "RECON",
      "wr": 0.557,
      "adv": 0.1246,
-     "picks": 10313
+     "picks": 10313,
+     "desc": "Clancy starts the match with x tokens."
     }
    ],
    "gears": [
@@ -1824,14 +1916,16 @@
      "name": "GOTCHA!",
      "wr": 0.5181,
      "adv": 0.0891,
-     "picks": 45977
+     "picks": 45977,
+     "desc": "Colette fires a projectile that heals for x% of damage dealt. Uses ammo and can be fired 3 times before cooldown."
     },
     {
      "id": "23000302",
      "name": "NA-AH!",
      "wr": 0.4859,
      "adv": 0.0569,
-     "picks": 29485
+     "picks": 29485,
+     "desc": "Colette fires a projectile that charms a Brawler for x sec. Uses ammo."
     }
    ],
    "star_powers": [
@@ -1840,14 +1934,16 @@
      "name": "PUSH IT",
      "wr": 0.5194,
      "adv": 0.0927,
-     "picks": 44184
+     "picks": 44184,
+     "desc": "All enemy Brawlers hit by Colette's charge are carried to the farthest point of the attack! At max distance, they are stunned for 0.2 sec."
     },
     {
      "id": "23000301",
      "name": "MASS TAX",
      "wr": 0.5144,
      "adv": 0.0877,
-     "picks": 19791
+     "picks": 19791,
+     "desc": "Colette takes x% less damage during her Super and gains 30% shield for 3 sec if she hits a Brawler."
     }
    ],
    "gears": [
@@ -1902,14 +1998,16 @@
      "name": "SPEEDLOADER",
      "wr": 0.5005,
      "adv": 0.1051,
-     "picks": 17373
+     "picks": 17373,
+     "desc": "Colt fires two quick shots that slow targets. Deals x damage."
     },
     {
      "id": "23000319",
      "name": "SILVER BULLET",
      "wr": 0.4819,
      "adv": 0.0864,
-     "picks": 27888
+     "picks": 27888,
+     "desc": "Colt fires a bullet that destroys the environment and pierces Brawlers. Deals x damage. Consumes ammo."
     }
    ],
    "star_powers": [
@@ -1918,14 +2016,16 @@
      "name": "SLICK BOOTS",
      "wr": 0.5053,
      "adv": 0.1025,
-     "picks": 19161
+     "picks": 19161,
+     "desc": "Colt's movement speed is increased by x%."
     },
     {
      "id": "23000138",
      "name": "MAGNUM SPECIAL",
      "wr": 0.5024,
      "adv": 0.0996,
-     "picks": 25496
+     "picks": 25496,
+     "desc": "Colt's attack range and bullet speed are increased by x%."
     }
    ],
    "gears": [
@@ -1980,14 +2080,16 @@
      "name": "POISON MUSHROOM",
      "wr": 0.539,
      "adv": 0.0922,
-     "picks": 39621
+     "picks": 39621,
+     "desc": "Cordelius's next main attack shoots a poison mushroom that prevents the enemy from attacking for x seconds."
     },
     {
      "id": "23000587",
      "name": "REPLANTING",
      "wr": 0.5189,
      "adv": 0.0721,
-     "picks": 9554
+     "picks": 9554,
+     "desc": "Cordelius jumps over a piece of terrain quickly."
     }
    ],
    "star_powers": [
@@ -1996,14 +2098,16 @@
      "name": "COMBOSHROOMS",
      "wr": 0.554,
      "adv": 0.0891,
-     "picks": 24274
+     "picks": 24274,
+     "desc": "Hitting the second mushroom to the same target as the first, deals x% extra damage."
     },
     {
      "id": "23000586",
      "name": "MUSHROOM KINGDOM",
      "wr": 0.5224,
      "adv": 0.0575,
-     "picks": 12241
+     "picks": 12241,
+     "desc": "Cordelius spawns x mushrooms to the Shadow Realm after using his Super, healing allies and damaging enemies for x health on pickup."
     }
    ],
    "gears": [
@@ -2058,14 +2162,16 @@
      "name": "TELESCOPE TRAP",
      "wr": 0.5407,
      "adv": 0.0954,
-     "picks": 37890
+     "picks": 37890,
+     "desc": "Cosmo uses his telescope to reveal an area for xs sec, including invisible enemies. Enemy Brawlers inside this area cannot use movement abilities (dashes, jumps, teleports, etc.)."
     },
     {
      "id": "23001444",
      "name": "PLANETARY PUSHBACK",
      "wr": 0.5385,
      "adv": 0.0932,
-     "picks": 46905
+     "picks": 46905,
+     "desc": "Cosmo knocks enemies back from the targeted area."
     }
    ],
    "star_powers": [
@@ -2074,14 +2180,16 @@
      "name": "AMMO ATTRACTOR",
      "wr": 0.5697,
      "adv": 0.1116,
-     "picks": 43881
+     "picks": 43881,
+     "desc": "Hitting an enemy with Cosmo's Super reloads 2 ammo."
     },
     {
      "id": "23001442",
      "name": "PRECESSION",
      "wr": 0.569,
      "adv": 0.111,
-     "picks": 63676
+     "picks": 63676,
+     "desc": "Increases the orbit speed of Cosmo's main attack by x%."
     }
    ],
    "gears": [
@@ -2136,14 +2244,16 @@
      "name": "SLOWING TOXIN",
      "wr": 0.4836,
      "adv": 0.0774,
-     "picks": 23400
+     "picks": 23400,
+     "desc": "Throw a kunai that damages, slows and poisons the first enemy hit for x sec."
     },
     {
      "id": "23000243",
      "name": "INSTAPOISON",
      "wr": 0.478,
      "adv": 0.0718,
-     "picks": 26877
+     "picks": 26877,
+     "desc": "Crow instantly deals remaining poison damage to all Crow-poisoned enemies and gains a shield for 150% of the value."
     }
    ],
    "star_powers": [
@@ -2152,14 +2262,16 @@
      "name": "CARRION CROW",
      "wr": 0.4896,
      "adv": 0.0804,
-     "picks": 19357
+     "picks": 19357,
+     "desc": "Crow deals +x% damage with his attack and Super to targets with x% or less health."
     },
     {
      "id": "23000088",
      "name": "EXTRA TOXIC",
      "wr": 0.4771,
      "adv": 0.0679,
-     "picks": 14459
+     "picks": 14459,
+     "desc": "Crow's poison saps the strength of enemies, who deal x% less damage while poisoned."
     }
    ],
    "gears": [
@@ -2214,14 +2326,16 @@
      "name": "SPIRITUAL HEALING",
      "wr": 0.5902,
      "adv": 0.1071,
-     "picks": 29530
+     "picks": 29530,
+     "desc": "Damian throws his microphone to a target location. The first teammate to pick it up is healed for x health."
     },
     {
      "id": "23001248",
      "name": "WALL OF SOUND",
      "wr": 0.5629,
      "adv": 0.0797,
-     "picks": 13286
+     "picks": 13286,
+     "desc": "Damian summons a temporary wall of indestructible amps!"
     }
    ],
    "star_powers": [
@@ -2230,14 +2344,16 @@
      "name": "VULGAR DISPLAY OF PUNCH",
      "wr": 0.6143,
      "adv": 0.1163,
-     "picks": 26181
+     "picks": 26181,
+     "desc": "Damian has a flaming fist during his Super, which burns enemies."
     },
     {
      "id": "23001245",
      "name": "CROWDKILL",
      "wr": 0.5967,
      "adv": 0.0987,
-     "picks": 12316
+     "picks": 12316,
+     "desc": "Knocking a target into a wall stuns them for 0.5 sec."
     }
    ],
    "gears": [
@@ -2292,14 +2408,16 @@
      "name": "TAR BARREL",
      "wr": 0.5412,
      "adv": 0.0797,
-     "picks": 7732
+     "picks": 7732,
+     "desc": "Darryl creates a slowing area around himself for x seconds."
     },
     {
      "id": "23000260",
      "name": "RECOILING ROTATOR",
      "wr": 0.5273,
      "adv": 0.0658,
-     "picks": 10623
+     "picks": 10623,
+     "desc": "Darryl spins around and sprays a barrage of shots in all directions. Each shot deals x damage and recharges his Super by x% if it hits enemies!"
     }
    ],
    "star_powers": [
@@ -2308,14 +2426,16 @@
      "name": "STEEL HOOPS",
      "wr": 0.5593,
      "adv": 0.0909,
-     "picks": 11355
+     "picks": 11355,
+     "desc": "After Barrel Roll all damage Darryl takes is reduced by x% for x seconds."
     },
     {
      "id": "23000157",
      "name": "ROLLING RELOAD",
      "wr": 0.5435,
      "adv": 0.0752,
-     "picks": 9273
+     "picks": 9273,
+     "desc": "When Darryl uses his Super, he doubles his reload speed for x seconds."
     }
    ],
    "gears": [
@@ -2370,14 +2490,16 @@
      "name": "EXTRA MUSTARD",
      "wr": 0.5978,
      "adv": 0.1182,
-     "picks": 40361
+     "picks": 40361,
+     "desc": "The next Snack Attack only damages enemies but doubles the amount."
     },
     {
      "id": "23000595",
      "name": "DOUBLE SAUSAGE",
      "wr": 0.5173,
      "adv": 0.0378,
-     "picks": 5089
+     "picks": 5089,
+     "desc": "The next Snack Attack only heals allies but doubles the amount."
     }
    ],
    "star_powers": [
@@ -2386,14 +2508,16 @@
      "name": "SELF SERVICE",
      "wr": 0.6137,
      "adv": 0.1135,
-     "picks": 29270
+     "picks": 29270,
+     "desc": "Snack Attack also heals Doug by x."
     },
     {
      "id": "23000593",
      "name": "FAST FOOD",
      "wr": 0.5655,
      "adv": 0.0652,
-     "picks": 8993
+     "picks": 8993,
+     "desc": "When Doug revives an ally successfully, he will heal for x% of his max health."
     }
    ],
    "gears": [
@@ -2448,14 +2572,16 @@
      "name": "LAST STAND",
      "wr": 0.5291,
      "adv": 0.0988,
-     "picks": 16642
+     "picks": 16642,
+     "desc": "Draco can not fall under one health for x seconds."
     },
     {
      "id": "23000736",
      "name": "UPPER CUT",
      "wr": 0.4993,
      "adv": 0.069,
-     "picks": 6635
+     "picks": 6635,
+     "desc": "The next Lance Stab also throws enemies in the air for a short time."
     }
    ],
    "star_powers": [
@@ -2464,14 +2590,16 @@
      "name": "SHREDDING",
      "wr": 0.5594,
      "adv": 0.1191,
-     "picks": 15973
+     "picks": 15973,
+     "desc": "Dragon Solo now also heals for x when activated."
     },
     {
      "id": "23000734",
      "name": "EXPOSE",
      "wr": 0.517,
      "adv": 0.0767,
-     "picks": 5778
+     "picks": 5778,
+     "desc": "Every x seconds, the next Lance Stab exposes enemies on hit. Exposed enemies take x% increased damage for x seconds."
     }
    ],
    "gears": [
@@ -2526,14 +2654,16 @@
      "name": "SATCHEL CHARGE",
      "wr": 0.4776,
      "adv": 0.0816,
-     "picks": 28578
+     "picks": 28578,
+     "desc": "Once activated, the next main attack also stuns enemies for x seconds."
     },
     {
      "id": "23000258",
      "name": "FIDGET SPINNER",
      "wr": 0.4389,
      "adv": 0.0429,
-     "picks": 3749
+     "picks": 3749,
+     "desc": "Dynamike spins furiously with 20% increased movement speed and throws multiple sticks of dynamite around himself. Each dynamite deals x damage to enemies."
     }
    ],
    "star_powers": [
@@ -2542,14 +2672,16 @@
      "name": "DEMOLITION",
      "wr": 0.4975,
      "adv": 0.0764,
-     "picks": 8355
+     "picks": 8355,
+     "desc": "Adds +x damage to Mike's Super."
     },
     {
      "id": "23000085",
      "name": "DYNA-JUMP",
      "wr": 0.4598,
      "adv": 0.0387,
-     "picks": 12472
+     "picks": 12472,
+     "desc": "Dynamike can ride the blast wave of his explosives to jump over obstacles!"
     }
    ],
    "gears": [
@@ -2604,14 +2736,16 @@
      "name": "LET'S FLY",
      "wr": 0.5373,
      "adv": 0.0643,
-     "picks": 54172
+     "picks": 54172,
+     "desc": "Edgar's scarf grabs the closest Brawler and he jumps behind them. His scarf can also pull him towards walls."
     },
     {
      "id": "23000403",
      "name": "HARDCORE",
      "wr": 0.5301,
      "adv": 0.0572,
-     "picks": 15716
+     "picks": 15716,
+     "desc": "Edgar gets a shield that protects him from the next x damage. The shield gets weaker over time."
     }
    ],
    "star_powers": [
@@ -2620,14 +2754,16 @@
      "name": "FISTICUFFS",
      "wr": 0.5487,
      "adv": 0.0666,
-     "picks": 26360
+     "picks": 26360,
+     "desc": "Edgar receives 30% more healing from damage he deals."
     },
     {
      "id": "23000338",
      "name": "HARD LANDING",
      "wr": 0.539,
      "adv": 0.0569,
-     "picks": 33352
+     "picks": 33352,
+     "desc": "Edgar's Super and Let's Fly Gadget will also deal x damage to nearby enemies upon landing, or x damage on a direct hit."
     }
    ],
    "gears": [
@@ -2682,14 +2818,16 @@
      "name": "SUPLEX SUPPLEMENT",
      "wr": 0.536,
      "adv": 0.0934,
-     "picks": 19085
+     "picks": 19085,
+     "desc": "El Primo Dashes, grabbing any hit enemies and suplexing them behind him."
     },
     {
      "id": "23000292",
      "name": "ASTEROID BELT",
      "wr": 0.5349,
      "adv": 0.0924,
-     "picks": 7686
+     "picks": 7686,
+     "desc": "El primo flexes his pecs and destroys any incoming projectiles for x sec."
     }
    ],
    "star_powers": [
@@ -2698,14 +2836,16 @@
      "name": "METEOR RUSH",
      "wr": 0.5589,
      "adv": 0.0893,
-     "picks": 12656
+     "picks": 12656,
+     "desc": "El Primo gains a 25% speed boost for 3 seconds after using his Super."
     },
     {
      "id": "23000086",
      "name": "EL FUEGO",
      "wr": 0.5454,
      "adv": 0.0758,
-     "picks": 22256
+     "picks": 22256,
+     "desc": "Enemies caught in El Primo's Super will burn for x damage over 4 seconds."
     }
    ],
    "gears": [
@@ -2760,14 +2900,16 @@
      "name": "FRIENDZONER",
      "wr": 0.549,
      "adv": 0.1201,
-     "picks": 50721
+     "picks": 50721,
+     "desc": "Emz fires off some hairspray that pushes enemies back. Deals x damage."
     },
     {
      "id": "23000459",
      "name": "ACID SPRAY",
      "wr": 0.5091,
      "adv": 0.0802,
-     "picks": 13798
+     "picks": 13798,
+     "desc": "Emz squirts out hairspray that goes through walls! Deals x damage."
     }
    ],
    "star_powers": [
@@ -2776,14 +2918,16 @@
      "name": "HYPE",
      "wr": 0.5644,
      "adv": 0.113,
-     "picks": 29630
+     "picks": 29630,
+     "desc": "Emz recovers x health per second for each enemy Brawler inside her Super's area of effect."
     },
     {
      "id": "23000198",
      "name": "BAD KARMA",
      "wr": 0.5552,
      "adv": 0.1038,
-     "picks": 33505
+     "picks": 33505,
+     "desc": "Enemies that stay within the cloud of Emz's toxic hair spray suffer increasing damage, x% per hit."
     }
    ],
    "gears": [
@@ -2838,14 +2982,16 @@
      "name": "GOTTA GO!",
      "wr": 0.5621,
      "adv": 0.12,
-     "picks": 18739
+     "picks": 18739,
+     "desc": "Eve jumps away and leaves behind a hatchling."
     },
     {
      "id": "23000455",
      "name": "MOTHERLY LOVE",
      "wr": 0.4724,
      "adv": 0.0303,
-     "picks": 2474
+     "picks": 2474,
+     "desc": "Hatchlings spawned from an active big egg will now heal allies over time instead of dealing damage."
     }
    ],
    "star_powers": [
@@ -2854,14 +3000,16 @@
      "name": "HAPPY SURPRISE",
      "wr": 0.5853,
      "adv": 0.1169,
-     "picks": 17636
+     "picks": 17636,
+     "desc": "Every x seconds, the next largest egg hitting an enemy of her Egg Shooter will spawn a hatchling."
     },
     {
      "id": "23000452",
      "name": "UNNATURAL ORDER",
      "wr": 0.5631,
      "adv": 0.0948,
-     "picks": 9576
+     "picks": 9576,
+     "desc": "Reverses the order of the eggs shot by her Egg Shooter."
     }
    ],
    "gears": [
@@ -2930,14 +3078,16 @@
      "name": "CORN-FU",
      "wr": 0.5399,
      "adv": 0.0814,
-     "picks": 13430
+     "picks": 13430,
+     "desc": "Fang tosses a handful of corn kernels into the air, making it rain popcorn! Each kernel pop deals x damage."
     },
     {
      "id": "23000464",
      "name": "ROUNDHOUSE KICK",
      "wr": 0.5298,
      "adv": 0.0714,
-     "picks": 56213
+     "picks": 56213,
+     "desc": "Fang spins and hits all enemies around him, stunning them for x seconds."
     }
    ],
    "star_powers": [
@@ -2946,14 +3096,16 @@
      "name": "DIVINE SOLES",
      "wr": 0.5607,
      "adv": 0.0872,
-     "picks": 14279
+     "picks": 14279,
+     "desc": "Reduce x damage from incoming hits once every x seconds. Maximum reduction is x% of the incoming damage."
     },
     {
      "id": "23000438",
      "name": "FRESH KICKS",
      "wr": 0.5299,
      "adv": 0.0563,
-     "picks": 33423
+     "picks": 33423,
+     "desc": "When Fang defeats an enemy Brawler with his Super, it's recharged instantly, allowing him to use his Super again!"
     }
    ],
    "gears": [
@@ -3008,14 +3160,16 @@
      "name": "BACK TO THE FINXTURE",
      "wr": 0.5512,
      "adv": 0.0892,
-     "picks": 15288
+     "picks": 15288,
+     "desc": "Finx steps back in time, returning to the position and ammo he had x seconds ago."
     },
     {
      "id": "23000918",
      "name": "NO ESCAPE",
      "wr": 0.5495,
      "adv": 0.0875,
-     "picks": 10886
+     "picks": 10886,
+     "desc": "Finx's next projectiles from his main attack freeze the enemies in time for x seconds, making them unable to take actions for the duration, but also making them immune to any damage."
     }
    ],
    "star_powers": [
@@ -3024,14 +3178,16 @@
      "name": "HIEROGLYPH HALT",
      "wr": 0.5725,
      "adv": 0.0929,
-     "picks": 17755
+     "picks": 17755,
+     "desc": "Finx reduces the reload speed of any enemy Brawlers hit by his main attack by 25% for 3 seconds."
     },
     {
      "id": "23000916",
      "name": "PRIMER",
      "wr": 0.5567,
      "adv": 0.0771,
-     "picks": 6550
+     "picks": 6550,
+     "desc": "Damage dealt only from Finx's projectiles that are sped up by Time Warp, will increase the Super duration by x seconds each."
     }
    ],
    "gears": [
@@ -3086,14 +3242,16 @@
      "name": "IRRESISTIBLE ATTRACTION",
      "wr": 0.5294,
      "adv": 0.0939,
-     "picks": 20917
+     "picks": 20917,
+     "desc": "Frank aims a long-range attack that pulls enemies towards him. Consumes ammo. Does x damage."
     },
     {
      "id": "23000261",
      "name": "ACTIVE NOISE CANCELING",
      "wr": 0.4896,
      "adv": 0.054,
-     "picks": 5774
+     "picks": 5774,
+     "desc": "Fires a soundwave in a target direction, dealing x damage to Brawlers. Frank becomes immune to Crowd Control for x secs."
     }
    ],
    "star_powers": [
@@ -3102,14 +3260,16 @@
      "name": "SPONGE",
      "wr": 0.5411,
      "adv": 0.087,
-     "picks": 9891
+     "picks": 9891,
+     "desc": "Frank gains +x health."
     },
     {
      "id": "23000104",
      "name": "POWER GRAB",
      "wr": 0.533,
      "adv": 0.0789,
-     "picks": 15802
+     "picks": 15802,
+     "desc": "Frank steals the power of a Brawler he defeats, increasing his damage by x% for x seconds!"
     }
    ],
    "gears": [
@@ -3164,14 +3324,16 @@
      "name": "NORTH WIND WALL",
      "wr": 0.5639,
      "adv": 0.0965,
-     "picks": 14767
+     "picks": 14767,
+     "desc": "Gale drops a bounce pad underfoot, launching friend and foe alike into the air."
     },
     {
      "id": "23000407",
      "name": "TWISTER",
      "wr": 0.5484,
      "adv": 0.0811,
-     "picks": 29178
+     "picks": 29178,
+     "desc": "Gale uses his leaf blower to create a local tornado, which will push away any opponents that try to pass through."
     }
    ],
    "star_powers": [
@@ -3180,14 +3342,16 @@
      "name": "FREEZING SNOW",
      "wr": 0.5738,
      "adv": 0.108,
-     "picks": 38868
+     "picks": 38868,
+     "desc": "Gale's snow balls now also slow down opponents for 0.5 seconds."
     },
     {
      "id": "23000228",
      "name": "BLUSTERY BLOW",
      "wr": 0.5665,
      "adv": 0.1007,
-     "picks": 19050
+     "picks": 19050,
+     "desc": "Gale's Super now stuns enemies for x seconds if they are pushed against obstacles."
     }
    ],
    "gears": [
@@ -3242,14 +3406,16 @@
      "name": "LAMP BLOWOUT",
      "wr": 0.4939,
      "adv": 0.0978,
-     "picks": 13511
+     "picks": 13511,
+     "desc": "All enemies close to Gene are instantly pushed back. If at least one enemy Brawler is within range, Gene will also restore x% of his max health."
     },
     {
      "id": "23000352",
      "name": "VENGEFUL SPIRITS",
      "wr": 0.4667,
      "adv": 0.0707,
-     "picks": 3788
+     "picks": 3788,
+     "desc": "Gene shoots a homing missile at all visible opponents within a large area, dealing up to x damage based on distance."
     }
    ],
    "star_powers": [
@@ -3258,14 +3424,16 @@
      "name": "SPIRIT SLAP",
      "wr": 0.5101,
      "adv": 0.0941,
-     "picks": 10823
+     "picks": 10823,
+     "desc": "Gene's Magic Hand also damages enemies, dealing x damage on hit."
     },
     {
      "id": "23000109",
      "name": "MAGIC PUFFS",
      "wr": 0.4827,
      "adv": 0.0667,
-     "picks": 8171
+     "picks": 8171,
+     "desc": "Gene heals all friendly Brawlers around him for x health per second."
     }
    ],
    "gears": [
@@ -3327,14 +3495,16 @@
      "name": "LONGER STRINGS",
      "wr": 0.5613,
      "adv": 0.1012,
-     "picks": 47811
+     "picks": 47811,
+     "desc": "Super charging area is bigger."
     },
     {
      "id": "23001071",
      "name": "DISAPPEARING ACT",
      "wr": 0.5388,
      "adv": 0.0787,
-     "picks": 16631
+     "picks": 16631,
+     "desc": "Gigi creates an area that makes herself and allies invisible while inside. Lasts x secs."
     }
    ],
    "star_powers": [
@@ -3343,14 +3513,16 @@
      "name": "A HELPING HAND",
      "wr": 0.5806,
      "adv": 0.1219,
-     "picks": 54025
+     "picks": 54025,
+     "desc": "SHADOW PUPPET now heals for x after charging up."
     },
     {
      "id": "23001068",
      "name": "PLIÉ PROTECTION",
      "wr": 0.5521,
      "adv": 0.0934,
-     "picks": 19174
+     "picks": 19174,
+     "desc": "Increases Super charge rate by x% if no damage has been received for x secs"
     }
    ],
    "gears": [
@@ -3405,14 +3577,16 @@
      "name": "SLIPPERY SAVIOR",
      "wr": 0.5811,
      "adv": 0.1544,
-     "picks": 36724
+     "picks": 36724,
+     "desc": "Glowy dashes in a target direction, healing himself and teammates for x on arrival."
     },
     {
      "id": "23001184",
      "name": "MORE LUMENS!",
      "wr": 0.5157,
      "adv": 0.089,
-     "picks": 10608
+     "picks": 10608,
+     "desc": "Glowy supercharges his glowbeam tethers, doubling the damage/healing rate for x secs."
     }
    ],
    "star_powers": [
@@ -3421,14 +3595,16 @@
      "name": "PARASITISM",
      "wr": 0.5941,
      "adv": 0.1396,
-     "picks": 38528
+     "picks": 38528,
+     "desc": "Tethering to an enemy also heals Glowy for x% of the damage dealt."
     },
     {
      "id": "23001181",
      "name": "BIOTIC ECOSYSTEM",
      "wr": 0.5167,
      "adv": 0.0622,
-     "picks": 6443
+     "picks": 6443,
+     "desc": "If Glowy is tethered to an enemy and a teammate at the same time, it will reduce the enemy damage by x% and increase the teammate's damage by x%."
     }
    ],
    "gears": [
@@ -3483,14 +3659,16 @@
      "name": "WALKING CANE",
      "wr": 0.5172,
      "adv": 0.0976,
-     "picks": 36387
+     "picks": 36387,
+     "desc": "Gray's next hit from the Finger Pistol shoots a walking cane which pulls enemies back by a bit."
     },
     {
      "id": "23000538",
      "name": "GRAND PIANO",
      "wr": 0.4656,
      "adv": 0.0461,
-     "picks": 3316
+     "picks": 3316,
+     "desc": "Gray's next hit from the Finger Pistol will also leave a target on the ground where a piano will land and hurt enemies. It would be too bad if someone would get hurt, right?"
     }
    ],
    "star_powers": [
@@ -3499,14 +3677,16 @@
      "name": "NEW PERSPECTIVE",
      "wr": 0.5337,
      "adv": 0.0829,
-     "picks": 23346
+     "picks": 23346,
+     "desc": "When Gray or his Allies use Doors, they recover x% of their max hit points."
     },
     {
      "id": "23000535",
      "name": "FAKE INJURY",
      "wr": 0.5261,
      "adv": 0.0753,
-     "picks": 13132
+     "picks": 13132,
+     "desc": "When Gray has full health, the next damage taken is reduced by x%."
     }
    ],
    "gears": [
@@ -3561,14 +3741,16 @@
      "name": "PIGGY BANK",
      "wr": 0.5569,
      "adv": 0.0818,
-     "picks": 109700
+     "picks": 109700,
+     "desc": "Griff throws a firecracker-filled piggy bank that explodes after a short delay, destroying obstacles and dealing x damage to opponents within range."
     },
     {
      "id": "23000487",
      "name": "COIN SHOWER",
      "wr": 0.5511,
      "adv": 0.076,
-     "picks": 36639
+     "picks": 36639,
+     "desc": "Griff throws a shower of coins at target area, dealing x damage per sec to opponents inside."
     }
    ],
    "star_powers": [
@@ -3577,14 +3759,16 @@
      "name": "BUSINESS RESILIENCE",
      "wr": 0.5713,
      "adv": 0.1121,
-     "picks": 43914
+     "picks": 43914,
+     "desc": "Every 2 seconds, Griff regains up to 15% of his missing health."
     },
     {
      "id": "23000397",
      "name": "KEEP THE CHANGE",
      "wr": 0.5627,
      "adv": 0.1036,
-     "picks": 98406
+     "picks": 98406,
+     "desc": "Griff gains a slightly wider attack and adds another row of coins to the coin toss."
     }
    ],
    "gears": [
@@ -3639,14 +3823,16 @@
      "name": "RADIO CHECK",
      "wr": 0.5199,
      "adv": 0.103,
-     "picks": 17627
+     "picks": 17627,
+     "desc": "Grom's next attack throws x Buds in rapid succession."
     },
     {
      "id": "23000385",
      "name": "WATCHTOWER",
      "wr": 0.492,
      "adv": 0.0751,
-     "picks": 2249
+     "picks": 2249,
+     "desc": "Grom ejects a Watchtower from his Grom Bomb that gives all allies sight into bushes over a large area. The watchtower slowly loses health over time."
     }
    ],
    "star_powers": [
@@ -3655,14 +3841,16 @@
      "name": "X-FACTOR",
      "wr": 0.5477,
      "adv": 0.0997,
-     "picks": 16524
+     "picks": 16524,
+     "desc": "The split from Grom's main attack deals up to +x% extra damage at max distance."
     },
     {
      "id": "23000383",
      "name": "FOOT PATROL",
      "wr": 0.528,
      "adv": 0.08,
-     "picks": 5350
+     "picks": 5350,
+     "desc": "When Grom's Super is fully charged, he gains +15% faster movement speed!"
     }
    ],
    "gears": [
@@ -3717,14 +3905,16 @@
      "name": "KNOCKBACK SPIRIT",
      "wr": 0.5531,
      "adv": 0.1126,
-     "picks": 64281
+     "picks": 64281,
+     "desc": "Gus throws a spirit, knocking back enemies and dealing x damage."
     },
     {
      "id": "23000513",
      "name": "KOOKY POPPER",
      "wr": 0.4995,
      "adv": 0.0589,
-     "picks": 31606
+     "picks": 31606,
+     "desc": "Explode all uncollected spirits, dealing x damage to nearby enemies."
     }
    ],
    "star_powers": [
@@ -3733,14 +3923,16 @@
      "name": "HEALTH BONANZA",
      "wr": 0.5519,
      "adv": 0.0933,
-     "picks": 95106
+     "picks": 95106,
+     "desc": "Healing gained from spirits is increased by x%."
     },
     {
      "id": "23000512",
      "name": "SPIRIT ANIMAL",
      "wr": 0.5231,
      "adv": 0.0645,
-     "picks": 24086
+     "picks": 24086,
+     "desc": "Spooky increases the damage of a teammate by x% for x seconds."
     }
    ],
    "gears": [
@@ -3795,14 +3987,16 @@
      "name": "BARRICADE",
      "wr": 0.5409,
      "adv": 0.1227,
-     "picks": 9972
+     "picks": 9972,
+     "desc": "Hank takes x% reduced damage for x seconds."
     },
     {
      "id": "23000579",
      "name": "WATER BALLOONS",
      "wr": 0.5022,
      "adv": 0.0839,
-     "picks": 5562
+     "picks": 5562,
+     "desc": "The next Balloon Blast also slows down enemies for x seconds."
     }
    ],
    "star_powers": [
@@ -3811,14 +4005,16 @@
      "name": "IT'S GONNA BLOW",
      "wr": 0.5503,
      "adv": 0.1105,
-     "picks": 10453
+     "picks": 10453,
+     "desc": "When Balloon Blast is charged over 80%, Hank gains 10% extra movement speed."
     },
     {
      "id": "23000578",
      "name": "TAKE COVER!",
      "wr": 0.5431,
      "adv": 0.1034,
-     "picks": 4272
+     "picks": 4272,
+     "desc": "Hank takes x% less damage when near a wall."
     }
    ],
    "gears": [
@@ -3873,14 +4069,16 @@
      "name": "PNEUMATIC BOOSTER",
      "wr": 0.563,
      "adv": 0.1507,
-     "picks": 10247
+     "picks": 10247,
+     "desc": "Jacky gets a burst of energy and moves 25% faster for 4 seconds."
     },
     {
      "id": "23000486",
      "name": "REBUILD",
      "wr": 0.4776,
      "adv": 0.0654,
-     "picks": 2213
+     "picks": 2213,
+     "desc": "Jacky rebuilds the environment in a small radius around her."
     }
    ],
    "star_powers": [
@@ -3889,14 +4087,16 @@
      "name": "COUNTER CRUSH",
      "wr": 0.5897,
      "adv": 0.1628,
-     "picks": 10722
+     "picks": 10722,
+     "desc": "When receiving damage, Jacky returns the favor by converting x% of the damage into a Groundbreaker counterattack."
     },
     {
      "id": "23000223",
      "name": "HARDY HARD HAT",
      "wr": 0.5646,
      "adv": 0.1376,
-     "picks": 3017
+     "picks": 3017,
+     "desc": "Jacky's Hard Hat protects her by reducing any damage she takes by x%."
     }
    ],
    "gears": [
@@ -3958,14 +4158,16 @@
      "name": "WEEKEND WARRIOR",
      "wr": 0.5282,
      "adv": 0.0895,
-     "picks": 12022
+     "picks": 12022,
+     "desc": "Deals area damage and increases main attack damage for x sec."
     },
     {
      "id": "23000932",
      "name": "TIME FOR A SLOW SONG",
      "wr": 0.463,
      "adv": 0.0243,
-     "picks": 3635
+     "picks": 3635,
+     "desc": "Jae-yong slows enemies around him and his attacks will leave trails of slowing paperwork for x sec."
     }
    ],
    "star_powers": [
@@ -3974,14 +4176,16 @@
      "name": "THE CROWD GOES MILD",
      "wr": 0.5328,
      "adv": 0.0891,
-     "picks": 6816
+     "picks": 6816,
+     "desc": "Being near teammates gives Jae-yong a 15% speed boost per teammate in range."
     },
     {
      "id": "23000930",
      "name": "EXTRA HIGH NOTE",
      "wr": 0.5308,
      "adv": 0.087,
-     "picks": 8573
+     "picks": 8573,
+     "desc": "Main Attacks now deal an additional x% Damage per target pierced."
     }
    ],
    "gears": [
@@ -4036,14 +4240,16 @@
      "name": "BACKSTAGE PASS",
      "wr": 0.5738,
      "adv": 0.1057,
-     "picks": 20995
+     "picks": 20995,
+     "desc": "Janet's next High Note pushes her back, even over walls. The more focused her attack is, the further she'll be pushed back."
     },
     {
      "id": "23000472",
      "name": "DROP THE BASS",
      "wr": 0.562,
      "adv": 0.094,
-     "picks": 10690
+     "picks": 10690,
+     "desc": "Janet deploys a speaker that deals x damage per second to all enemies in the area until it gets destroyed."
     }
    ],
    "star_powers": [
@@ -4052,14 +4258,16 @@
      "name": "VOCAL WARM UP",
      "wr": 0.5952,
      "adv": 0.1157,
-     "picks": 26321
+     "picks": 26321,
+     "desc": "Janet's attack focuses x% faster."
     },
     {
      "id": "23000470",
      "name": "STAGE VIEW",
      "wr": 0.5566,
      "adv": 0.0771,
-     "picks": 6559
+     "picks": 6559,
+     "desc": "While in the air with her jetpack, Janet reveals a large area of bushes around herself."
     }
    ],
    "gears": [
@@ -4114,14 +4322,16 @@
      "name": "RECOIL SPRING",
      "wr": 0.5366,
      "adv": 0.1069,
-     "picks": 19098
+     "picks": 19098,
+     "desc": "Scrappy's attack speed is doubled for x seconds."
     },
     {
      "id": "23000251",
      "name": "SPARK PLUG",
      "wr": 0.517,
      "adv": 0.0874,
-     "picks": 7354
+     "picks": 7354,
+     "desc": "Jessie triggers a shockwave from her turret, slowing down all enemies within its area of effect."
     }
    ],
    "star_powers": [
@@ -4130,14 +4340,16 @@
      "name": "SHOCKY",
      "wr": 0.5476,
      "adv": 0.0952,
-     "picks": 15278
+     "picks": 15278,
+     "desc": "Scrappy the Turret now shoots energy orbs that bounce between enemies. The orbs' range after a bounce is x% of normal range."
     },
     {
      "id": "23000083",
      "name": "ENERGIZE",
      "wr": 0.5294,
      "adv": 0.077,
-     "picks": 7910
+     "picks": 7910,
+     "desc": "Jessie can repair her gun turret for x of its missing health by zapping it with her attack."
     }
    ],
    "gears": [
@@ -4199,14 +4411,16 @@
      "name": "ELEMENTALIST",
      "wr": 0.5732,
      "adv": 0.0676,
-     "picks": 12076
+     "picks": 12076,
+     "desc": "Juju gains a temporary buff based on the current environment she is standing on. Earth: Damage reduction Grass: Invisibility Water: Increased movement speed"
     },
     {
      "id": "23000850",
      "name": "VOODOO CHILE",
      "wr": 0.5501,
      "adv": 0.0444,
-     "picks": 9064
+     "picks": 9064,
+     "desc": "Juju's next main attack has the power of all three elements."
     }
    ],
    "star_powers": [
@@ -4215,14 +4429,16 @@
      "name": "NUMBING NEEDLES",
      "wr": 0.5742,
      "adv": 0.0613,
-     "picks": 14429
+     "picks": 14429,
+     "desc": "Gris-Gris' attack now also slows the enemy for x sec"
     },
     {
      "id": "23000848",
      "name": "GUARDED GRIS-GRIS",
      "wr": 0.5652,
      "adv": 0.0522,
-     "picks": 6945
+     "picks": 6945,
+     "desc": "Gris-Gris is summoned with a protective shield."
     }
    ],
    "gears": [
@@ -4277,14 +4493,16 @@
      "name": "GRACIOUS HOST",
      "wr": 0.4995,
      "adv": 0.0757,
-     "picks": 27529
+     "picks": 27529,
+     "desc": "Switch to Ninja Aspect and gain x% Movement Speed for x sec"
     },
     {
      "id": "23000941",
      "name": "HENSOJUTSU",
      "wr": 0.4838,
      "adv": 0.06,
-     "picks": 23644
+     "picks": 23644,
+     "desc": "Switch to Ninja Aspect and gain short invisibility"
     }
    ],
    "star_powers": [
@@ -4293,14 +4511,16 @@
      "name": "GRATUITY INCLUDED",
      "wr": 0.5096,
      "adv": 0.0785,
-     "picks": 20021
+     "picks": 20021,
+     "desc": "Removes x% ammo from Brawlers initially caught in the Fan Storm"
     },
     {
      "id": "23000938",
      "name": "ADVANCED TECHNIQUES",
      "wr": 0.4922,
      "adv": 0.0611,
-     "picks": 20539
+     "picks": 20539,
+     "desc": "Hitting an enemy in a Strike Spot also slows them by x% for x sec"
     }
    ],
    "gears": [
@@ -4355,14 +4575,16 @@
      "name": "HOSOMAKI HEALING",
      "wr": 0.5277,
      "adv": 0.0945,
-     "picks": 50318
+     "picks": 50318,
+     "desc": "Kenji instantly heals x% of damage taken over the last x seconds."
     },
     {
      "id": "23000817",
      "name": "DASHI DASH",
      "wr": 0.4795,
      "adv": 0.0464,
-     "picks": 16703
+     "picks": 16703,
+     "desc": "Kenji's basic attack only uses Dash for the next x seconds."
     }
    ],
    "star_powers": [
@@ -4371,14 +4593,16 @@
      "name": "NIGIRI NEMESIS",
      "wr": 0.5381,
      "adv": 0.0962,
-     "picks": 29193
+     "picks": 29193,
+     "desc": "After avoiding damage for x seconds, gets x% damage reduction from the next enemy attack."
     },
     {
      "id": "23000815",
      "name": "STUDIED THE BLADE",
      "wr": 0.4907,
      "adv": 0.0487,
-     "picks": 15922
+     "picks": 15922,
+     "desc": "Slashimi's slices have x% longer range"
     }
    ],
    "gears": [
@@ -4433,14 +4657,16 @@
      "name": "CARDBOARD BOX",
      "wr": 0.5293,
      "adv": 0.0579,
-     "picks": 131852
+     "picks": 131852,
+     "desc": "Hide in a cardboard box becoming invisible for x seconds. Charges the Super x faster while stationary."
     },
     {
      "id": "23000649",
      "name": "CHEESEBURGER",
      "wr": 0.491,
      "adv": 0.0197,
-     "picks": 4387
+     "picks": 4387,
+     "desc": "Heals himself and the friendly Brawler he is attached to for x."
     }
    ],
    "star_powers": [
@@ -4449,14 +4675,16 @@
      "name": "POWER HUNGRY",
      "wr": 0.5438,
      "adv": 0.0726,
-     "picks": 67810
+     "picks": 67810,
+     "desc": "Kit gains x% power from each Power Cube."
     },
     {
      "id": "23000647",
      "name": "OVERLY ATTACHED",
      "wr": 0.4988,
      "adv": 0.0276,
-     "picks": 18025
+     "picks": 18025,
+     "desc": "Kit attaches to friendly Brawlers for x seconds longer."
     }
    ],
    "gears": [
@@ -4511,14 +4739,16 @@
      "name": "ORDER: FALL BACK",
      "wr": 0.5382,
      "adv": 0.0744,
-     "picks": 10690
+     "picks": 10690,
+     "desc": "Dash towards Lawrie while Lawrie dashes towards you, healing both for x% of max health."
     },
     {
      "id": "23000661",
      "name": "ORDER: SWAP",
      "wr": 0.4732,
      "adv": 0.0094,
-     "picks": 5885
+     "picks": 5885,
+     "desc": "Swap weapons with Lawrie."
     }
    ],
    "star_powers": [
@@ -4527,14 +4757,16 @@
      "name": "PROTOCOL: ASSIST",
      "wr": 0.552,
      "adv": 0.0892,
-     "picks": 8288
+     "picks": 8288,
+     "desc": "While Lawrie is in range, reload x% of your ammo whenever he damages an enemy."
     },
     {
      "id": "23000659",
      "name": "PROTOCOL: PROTECT",
      "wr": 0.5402,
      "adv": 0.0774,
-     "picks": 7109
+     "picks": 7109,
+     "desc": "While Lawrie is in range, transfer x% incoming damage to himself instead."
     }
    ],
    "gears": [
@@ -4589,14 +4821,16 @@
      "name": "CLONE PROJECTOR",
      "wr": 0.5235,
      "adv": 0.1105,
-     "picks": 37867
+     "picks": 37867,
+     "desc": "Leon creates an illusion of himself to confuse his enemies. The clone attacks enemies dealing minor damage"
     },
     {
      "id": "23000408",
      "name": "LOLLIPOP DROP",
      "wr": 0.5152,
      "adv": 0.1022,
-     "picks": 10894
+     "picks": 10894,
+     "desc": "Leon throws a stealthy area for his team to hide in. The lollipop slowly loses its health over time."
     }
    ],
    "star_powers": [
@@ -4605,14 +4839,16 @@
      "name": "INVISIHEAL",
      "wr": 0.525,
      "adv": 0.0824,
-     "picks": 18521
+     "picks": 18521,
+     "desc": "Leon recovers x health per second while his Super is active."
     },
     {
      "id": "23000119",
      "name": "SMOKE TRAILS",
      "wr": 0.523,
      "adv": 0.0804,
-     "picks": 16727
+     "picks": 16727,
+     "desc": "When Leon is not visible, he gains a 30% movement speed for the duration of his invisibility."
     }
    ],
    "gears": [
@@ -4667,14 +4903,16 @@
      "name": "VANISH",
      "wr": 0.5593,
      "adv": 0.108,
-     "picks": 58811
+     "picks": 58811,
+     "desc": "Lily enters the Shadow Realm for x seconds"
     },
     {
      "id": "23000755",
      "name": "REPOT",
      "wr": 0.4742,
      "adv": 0.023,
-     "picks": 1721
+     "picks": 1721,
+     "desc": "The next Flourish, becomes a thrown attack, and Lily teleports to the destination on impact"
     }
    ],
    "star_powers": [
@@ -4683,14 +4921,16 @@
      "name": "VIGILANCE",
      "wr": 0.5635,
      "adv": 0.0735,
-     "picks": 10910
+     "picks": 10910,
+     "desc": "Gain 15% movement speed while an enemy is in her Super charge radius."
     },
     {
      "id": "23000752",
      "name": "SPIKY",
      "wr": 0.5633,
      "adv": 0.0734,
-     "picks": 33658
+     "picks": 33658,
+     "desc": "After teleporting to an enemy, Lily's next attack deals x more damage"
     }
    ],
    "gears": [
@@ -4745,14 +4985,16 @@
      "name": "STUNT DOUBLE",
      "wr": 0.5201,
      "adv": 0.0962,
-     "picks": 13222
+     "picks": 13222,
+     "desc": "Lola and her Ego switch locations, both recovering x health."
     },
     {
      "id": "23000433",
      "name": "FREEZE FRAME",
      "wr": 0.4932,
      "adv": 0.0693,
-     "picks": 6486
+     "picks": 6486,
+     "desc": "Lola's Ego stops moving to strike a pose! Gaining a x% shield for x seconds."
     }
    ],
    "star_powers": [
@@ -4761,14 +5003,16 @@
      "name": "IMPROVISE",
      "wr": 0.5562,
      "adv": 0.1175,
-     "picks": 14838
+     "picks": 14838,
+     "desc": "When down to her last round, Lola deals an extra x% damage."
     },
     {
      "id": "23000432",
      "name": "SEALED WITH A KISS",
      "wr": 0.5332,
      "adv": 0.0945,
-     "picks": 6364
+     "picks": 6364,
+     "desc": "Projectiles from Lola's Ego will heal allies that are caught in its path by x health."
     }
    ],
    "gears": [
@@ -4830,14 +5074,16 @@
      "name": "AVALANCHE",
      "wr": 0.5597,
      "adv": 0.1238,
-     "picks": 45064
+     "picks": 45064,
+     "desc": "Instantly adds x% freeze meter to opponents inside Lou's Super."
     },
     {
      "id": "23000326",
      "name": "ICE BLOCK",
      "wr": 0.5256,
      "adv": 0.0896,
-     "picks": 16531
+     "picks": 16531,
+     "desc": "Lou shields himself with ice, becoming invulnerable for x seconds."
     }
    ],
    "star_powers": [
@@ -4846,14 +5092,16 @@
      "name": "HYPOTHERMIA",
      "wr": 0.5921,
      "adv": 0.1441,
-     "picks": 43917
+     "picks": 43917,
+     "desc": "Opponents lose up to x% of their damage based on how frozen they are from Lou's attacks."
     },
     {
      "id": "23000324",
      "name": "COLD SNAP",
      "wr": 0.5288,
      "adv": 0.0809,
-     "picks": 26315
+     "picks": 26315,
+     "desc": "Opponents standing on Lou's Super area get frozen x% faster."
     }
    ],
    "gears": [
@@ -4915,14 +5163,16 @@
      "name": "GRIM AND FROSTBITTEN",
      "wr": 0.5179,
      "adv": 0.101,
-     "picks": 29148
+     "picks": 29148,
+     "desc": "Lumi creates freezing winds around her morning stars on the ground, creating a slippery surface for x secs."
     },
     {
      "id": "23000907",
      "name": "HIT THE LIGHTS",
      "wr": 0.4736,
      "adv": 0.0567,
-     "picks": 11516
+     "picks": 11516,
+     "desc": "Lumi ignites her morning stars on the ground, producing flames which damage nearby enemies for x seconds. Damage per second: x"
     }
    ],
    "star_powers": [
@@ -4931,14 +5181,16 @@
      "name": "HALF-TIME",
      "wr": 0.5214,
      "adv": 0.0944,
-     "picks": 22976
+     "picks": 22976,
+     "desc": "Lumi slows enemies hit by her recalled morning stars for x seconds."
     },
     {
      "id": "23000905",
      "name": "42% BURNT",
      "wr": 0.5126,
      "adv": 0.0855,
-     "picks": 13630
+     "picks": 13630,
+     "desc": "The explosions from Lumi's Blast Beat also set the area alight for x seconds. Fire damage also scales with explosion damage. Damage per second for the biggest explosion: x"
     }
    ],
    "gears": [
@@ -4993,14 +5245,16 @@
      "name": "DISENGAGE!",
      "wr": 0.5539,
      "adv": 0.109,
-     "picks": 36594
+     "picks": 36594,
+     "desc": "Maisie blasts the ground, stunning enemies for x seconds while dashing forward."
     },
     {
      "id": "23000572",
      "name": "FINISH THEM!",
      "wr": 0.5231,
      "adv": 0.0782,
-     "picks": 6314
+     "picks": 6314,
+     "desc": "Maisie instantly reloads x ammo and increases the next Pressure Rocket damage by x% of the target's missing HP."
     }
    ],
    "star_powers": [
@@ -5009,14 +5263,16 @@
      "name": "TREMORS",
      "wr": 0.5675,
      "adv": 0.0873,
-     "picks": 25459
+     "picks": 25459,
+     "desc": "Enemies hit by Shockwave are also slowed down for x seconds."
     },
     {
      "id": "23000569",
      "name": "PINPOINT PRECISION",
      "wr": 0.5558,
      "adv": 0.0756,
-     "picks": 13253
+     "picks": 13253,
+     "desc": "Pressure rocket deals x% more damage at max distance."
     }
    ],
    "gears": [
@@ -5071,14 +5327,16 @@
      "name": "COOKIE CRUMBS",
      "wr": 0.5112,
      "adv": 0.0781,
-     "picks": 71385
+     "picks": 71385,
+     "desc": "Mandy's next candy from her Candy Dispenser pierces enemies and environment."
     },
     {
      "id": "23000545",
      "name": "CARAMELIZE",
      "wr": 0.4923,
      "adv": 0.0592,
-     "picks": 28959
+     "picks": 28959,
+     "desc": "Mandy's next candy from her Candy Dispenser slows down enemies on hit for 2.5 seconds."
     }
    ],
    "star_powers": [
@@ -5087,14 +5345,16 @@
      "name": "GOBSTOPPER",
      "wr": 0.526,
      "adv": 0.0764,
-     "picks": 45766
+     "picks": 45766,
+     "desc": "Mandy receives x% shield while Focused."
     },
     {
      "id": "23000543",
      "name": "IN MY SIGHTS",
      "wr": 0.5201,
      "adv": 0.0705,
-     "picks": 45984
+     "picks": 45984,
+     "desc": "Mandy shoots her candies with x% more speed while Focused."
     }
    ],
    "gears": [
@@ -5149,14 +5409,16 @@
      "name": "PHASE SHIFTER",
      "wr": 0.4968,
      "adv": 0.0814,
-     "picks": 29969
+     "picks": 29969,
+     "desc": "Max dashes forward, and becomes immune to all damage from enemies while dashing."
     },
     {
      "id": "23000311",
      "name": "SNEAKY SNEAKERS",
      "wr": 0.4865,
      "adv": 0.0711,
-     "picks": 9857
+     "picks": 9857,
+     "desc": "Max throws a lightning bolt. If she reactivates the Gadget, or after x seconds, she blinks back to the lightning bolt and heals any damage taken since."
     }
    ],
    "star_powers": [
@@ -5165,14 +5427,16 @@
      "name": "RUN N GUN",
      "wr": 0.5148,
      "adv": 0.0938,
-     "picks": 28198
+     "picks": 28198,
+     "desc": "Max reloads faster while moving."
     },
     {
      "id": "23000210",
      "name": "SUPER CHARGED",
      "wr": 0.4929,
      "adv": 0.0718,
-     "picks": 16231
+     "picks": 16231,
+     "desc": "Hitting an enemy with Max's Main Attack extends the duration of her Super by x sec."
     }
    ],
    "gears": [
@@ -5227,14 +5491,16 @@
      "name": "RAGEQUIT",
      "wr": 0.5381,
      "adv": 0.1129,
-     "picks": 13954
+     "picks": 13954,
+     "desc": "Meeple lashes out in rage at nearby enemies, stunning and knocking them back. The less hitpoints Meeple has, the stun and knockback effects increase."
     },
     {
      "id": "23000877",
      "name": "MANSIONS OF MEEPLE",
      "wr": 0.496,
      "adv": 0.0708,
-     "picks": 14962
+     "picks": 14962,
+     "desc": "Meeple's next attack creates dice towers around the impact area and deals x damage."
     }
    ],
    "star_powers": [
@@ -5243,14 +5509,16 @@
      "name": "RULE BENDING",
      "wr": 0.5374,
      "adv": 0.0862,
-     "picks": 13135
+     "picks": 13135,
+     "desc": "Critical success also increases allies reload speed within the area by x%."
     },
     {
      "id": "23000875",
      "name": "DO NOT PASS GO",
      "wr": 0.5324,
      "adv": 0.0813,
-     "picks": 28112
+     "picks": 28112,
+     "desc": "When you shoot through environment deal x more damage."
     }
    ],
    "gears": [
@@ -5305,14 +5573,16 @@
      "name": "REPURPOSE",
      "wr": 0.5266,
      "adv": 0.0794,
-     "picks": 15940
+     "picks": 15940,
+     "desc": "Meg ejects from the Mecha, launching it forward, dealing x damage on the way. Charges Super after during the next x seconds."
     },
     {
      "id": "23000423",
      "name": "JOLTING VOLTS",
      "wr": 0.5165,
      "adv": 0.0693,
-     "picks": 15471
+     "picks": 15471,
+     "desc": "Heal the Mecha by x health per second for x seconds. Can only be used in mecha form."
     }
    ],
    "star_powers": [
@@ -5321,14 +5591,16 @@
      "name": "FORCE FIELD",
      "wr": 0.5499,
      "adv": 0.0924,
-     "picks": 14286
+     "picks": 14286,
+     "desc": "Meg is protected by a x% shield for x seconds when her Mecha is destroyed."
     },
     {
      "id": "23000422",
      "name": "HEAVY METAL",
      "wr": 0.5233,
      "adv": 0.0659,
-     "picks": 12682
+     "picks": 12682,
+     "desc": "The Mecha recovers x health for each enemy hit with Feel the Steel (Super in Mech)."
     }
    ],
    "gears": [
@@ -5383,14 +5655,16 @@
      "name": "INTERLUDE",
      "wr": 0.5673,
      "adv": 0.0888,
-     "picks": 47435
+     "picks": 47435,
+     "desc": "Melodie gains x% Shield from each note orbiting her."
     },
     {
      "id": "23000669",
      "name": "PERFECT PITCH",
      "wr": 0.5054,
      "adv": 0.0269,
-     "picks": 17829
+     "picks": 17829,
+     "desc": "Melodie's notes get x% increased movement speed and x% wider orbit for x seconds."
     }
    ],
    "star_powers": [
@@ -5399,14 +5673,16 @@
      "name": "FAST BEATS",
      "wr": 0.5832,
      "adv": 0.1041,
-     "picks": 42474
+     "picks": 42474,
+     "desc": "Melodie gains 6% increased movement speed from each note orbiting her."
     },
     {
      "id": "23000668",
      "name": "EXTENDED MIX",
      "wr": 0.5193,
      "adv": 0.0402,
-     "picks": 15709
+     "picks": 15709,
+     "desc": "Melodie's notes last for x% longer before vanishing."
     }
    ],
    "gears": [
@@ -5461,14 +5737,16 @@
      "name": "CLIPPING SCREAM",
      "wr": 0.5721,
      "adv": 0.0559,
-     "picks": 37077
+     "picks": 37077,
+     "desc": "Mico lets out a deafening scream towards the nearest enemy, dealing x damage and slowing down enemies for x seconds on hit."
     },
     {
      "id": "23000640",
      "name": "PRESTO",
      "wr": 0.5455,
      "adv": 0.0292,
-     "picks": 8450
+     "picks": 8450,
+     "desc": "Mico's next jump has x% longer range."
     }
    ],
    "star_powers": [
@@ -5477,14 +5755,16 @@
      "name": "MONKEY BUSINESS",
      "wr": 0.5704,
      "adv": 0.0517,
-     "picks": 17981
+     "picks": 17981,
+     "desc": "Every x seconds, Mico's basic attack steals ammo from his enemies after hitting them."
     },
     {
      "id": "23000638",
      "name": "RECORD SMASH",
      "wr": 0.5484,
      "adv": 0.0297,
-     "picks": 10445
+     "picks": 10445,
+     "desc": "Mico deals x% extra damage against non Brawlers."
     }
    ],
    "gears": [
@@ -5539,14 +5819,16 @@
      "name": "CAPO-WHAT?",
      "wr": 0.5409,
      "adv": 0.0966,
-     "picks": 52017
+     "picks": 52017,
+     "desc": "Mina's next Super recharges instantly if it hits."
     },
     {
      "id": "23001041",
      "name": "WINDMILL",
      "wr": 0.5309,
      "adv": 0.0865,
-     "picks": 25836
+     "picks": 25836,
+     "desc": "Creates a wall of wind that blocks projectiles for x sec."
     }
    ],
    "star_powers": [
@@ -5555,14 +5837,16 @@
      "name": "ZUM ZUM ZUM",
      "wr": 0.5528,
      "adv": 0.0958,
-     "picks": 54842
+     "picks": 54842,
+     "desc": "Mina's combo Attack 3 also heals for x% of damage done."
     },
     {
      "id": "23001040",
      "name": "BLOWN AWAY",
      "wr": 0.5257,
      "adv": 0.0687,
-     "picks": 23894
+     "picks": 23894,
+     "desc": "Mina's Super also roots enemies on the spot."
     }
    ],
    "gears": [
@@ -5617,14 +5901,16 @@
      "name": "DODGY DIGGING",
      "wr": 0.5396,
      "adv": 0.104,
-     "picks": 14947
+     "picks": 14947,
+     "desc": "Moe digs up some \"borrowed\" goods, increasing his Super charge rate by x% for x seconds."
     },
     {
      "id": "23000807",
      "name": "RAT RACE",
      "wr": 0.5036,
      "adv": 0.0679,
-     "picks": 8489
+     "picks": 8489,
+     "desc": "Moe dashes a short distance in his Driller, destroying walls and knocking back Brawlers in the process."
     }
    ],
    "star_powers": [
@@ -5633,14 +5919,16 @@
      "name": "SKIPPING STONES",
      "wr": 0.5545,
      "adv": 0.1174,
-     "picks": 19079
+     "picks": 19079,
+     "desc": "Moe's basic attacks bounce one more time. The range of the attack remains the same."
     },
     {
      "id": "23000805",
      "name": "SPEEDING TICKET",
      "wr": 0.5314,
      "adv": 0.0943,
-     "picks": 6049
+     "picks": 6049,
+     "desc": "Moe's Driller has 25% increased travel speed."
     }
    ],
    "gears": [
@@ -5695,14 +5983,16 @@
      "name": "COMBO SPINNER",
      "wr": 0.4976,
      "adv": 0.0577,
-     "picks": 25222
+     "picks": 25222,
+     "desc": "Mortis spins his shovel dealing x damage. Can also be aimed for a short-distance bat attack."
     },
     {
      "id": "23000290",
      "name": "CREATURE OF THE NIGHT",
      "wr": 0.4526,
      "adv": 0.0127,
-     "picks": 6384
+     "picks": 6384,
+     "desc": "Mortis turns into a flock of bats and travels to a target location."
     }
    ],
    "star_powers": [
@@ -5711,14 +6001,16 @@
      "name": "COILED SNAKE",
      "wr": 0.493,
      "adv": 0.0575,
-     "picks": 21754
+     "picks": 21754,
+     "desc": "Mortis gains his longer dash x seconds faster."
     },
     {
      "id": "23000087",
      "name": "CREEPY HARVEST",
      "wr": 0.4736,
      "adv": 0.0381,
-     "picks": 13733
+     "picks": 13733,
+     "desc": "Mortis reaps the life essence of Brawlers he defeats, restoring x% of his max health."
     }
    ],
    "gears": [
@@ -5773,14 +6065,16 @@
      "name": "PORTER REINFORCEMENTS",
      "wr": 0.6092,
      "adv": 0.1611,
-     "picks": 34101
+     "picks": 34101,
+     "desc": "The next attack will spawn a weak porter where the attack lands."
     },
     {
      "id": "23000269",
      "name": "SERVICE BELL",
      "wr": 0.5386,
      "adv": 0.0904,
-     "picks": 11803
+     "picks": 11803,
+     "desc": "Mr. P buffs his current porter by increasing its damage by x and health by x."
     }
    ],
    "star_powers": [
@@ -5789,14 +6083,16 @@
      "name": "HANDLE WITH CARE",
      "wr": 0.6113,
      "adv": 0.1338,
-     "picks": 39939
+     "picks": 39939,
+     "desc": "Every x seconds, the explosion damage of Mr. P's next overstuffed suitcase is increased by x%."
     },
     {
      "id": "23000205",
      "name": "REVOLVING DOOR",
      "wr": 0.5826,
      "adv": 0.1051,
-     "picks": 22128
+     "picks": 22128,
+     "desc": "All robo-porters from the home base now have x% more health and x% higher damage."
     }
    ],
    "gears": [
@@ -5858,14 +6154,16 @@
      "name": "POISON PUDDLES",
      "wr": 0.5458,
      "adv": 0.1195,
-     "picks": 37755
+     "picks": 37755,
+     "desc": "All enemies currently poisoned by Najia will create poisonous puddles for the next x sec."
     },
     {
      "id": "23001219",
      "name": "NAJIA JAR",
      "wr": 0.5093,
      "adv": 0.083,
-     "picks": 13872
+     "picks": 13872,
+     "desc": "Najia hides inside a vase. Once the vase is broken, she will knock back any nearby enemies!"
     }
    ],
    "star_powers": [
@@ -5874,14 +6172,16 @@
      "name": "VENOMOUS",
      "wr": 0.5506,
      "adv": 0.1057,
-     "picks": 20661
+     "picks": 20661,
+     "desc": "Poison damage scales with the target Brawler's current percent health, dealing up to an extra x damage when a target is at 100% health."
     },
     {
      "id": "23001216",
      "name": "POISONOUS PROTECTOR",
      "wr": 0.5445,
      "adv": 0.0996,
-     "picks": 28765
+     "picks": 28765,
+     "desc": "Brawlers defeated while poisoned by Najia will spawn a snake in their place."
     }
    ],
    "gears": [
@@ -5936,14 +6236,16 @@
      "name": "RETURN TO SENDER",
      "wr": 0.4988,
      "adv": 0.1064,
-     "picks": 17449
+     "picks": 17449,
+     "desc": "For the next x seconds, the first time Nani takes damage from an enemy, x% of the damage is returned to the enemy."
     },
     {
      "id": "23000278",
      "name": "WARPIN' TIME",
      "wr": 0.4661,
      "adv": 0.0738,
-     "picks": 14031
+     "picks": 14031,
+     "desc": "Nani teleports to Peep's last known location and ends her Super."
     }
    ],
    "star_powers": [
@@ -5952,14 +6254,16 @@
      "name": "TEMPERED STEEL",
      "wr": 0.5035,
      "adv": 0.0913,
-     "picks": 22825
+     "picks": 22825,
+     "desc": "Nani takes x% less damage while her Super is active."
     },
     {
      "id": "23000234",
      "name": "AUTOFOCUS",
      "wr": 0.4849,
      "adv": 0.0727,
-     "picks": 12556
+     "picks": 12556,
+     "desc": "Peep deals up to x extra damage based on his travel distance."
     }
    ],
    "gears": [
@@ -6021,14 +6325,16 @@
      "name": "BEAR PAWS",
      "wr": 0.5341,
      "adv": 0.1159,
-     "picks": 16817
+     "picks": 16817,
+     "desc": "Nita commands her bear to slam the ground, stunning all enemies within its reach."
     },
     {
      "id": "23000314",
      "name": "FAUX FUR",
      "wr": 0.5151,
      "adv": 0.0969,
-     "picks": 4968
+     "picks": 4968,
+     "desc": "For the next x seconds, Nita's bear gets a x% shield against damage."
     }
    ],
    "star_powers": [
@@ -6037,14 +6343,16 @@
      "name": "HYPER BEAR",
      "wr": 0.5606,
      "adv": 0.1129,
-     "picks": 13093
+     "picks": 13093,
+     "desc": "Nita's bear attacks faster. Time between swipes is reduced by x%."
     },
     {
      "id": "23000084",
      "name": "BEAR WITH ME",
      "wr": 0.5429,
      "adv": 0.0952,
-     "picks": 7425
+     "picks": 7425,
+     "desc": "Nita recovers x health whenever her bear hits an enemy Brawler. When Nita deals damage to an enemy Brawler, her bear regains x health."
     }
    ],
    "gears": [
@@ -6099,14 +6407,16 @@
      "name": "SUSHI SNACK",
      "wr": 0.5524,
      "adv": 0.1136,
-     "picks": 158091
+     "picks": 158091,
+     "desc": "Nori eats up to x fish to heal himself for x per fish."
     },
     {
      "id": "23001298",
      "name": "GONNA NEED A BIGGER NET",
      "wr": 0.5302,
      "adv": 0.0915,
-     "picks": 104507
+     "picks": 104507,
+     "desc": "Aim a fishing net that roots the first Brawler hit for x sec and deals x damage."
     }
    ],
    "star_powers": [
@@ -6115,14 +6425,16 @@
      "name": "HIS MOTHER'S SON",
      "wr": 0.5598,
      "adv": 0.0989,
-     "picks": 100113
+     "picks": 100113,
+     "desc": "Nori gains +20% speed for 1 sec whenever he hits an enemy with his Main Attack."
     },
     {
      "id": "23001295",
      "name": "BIG HAUL",
      "wr": 0.5533,
      "adv": 0.0924,
-     "picks": 148110
+     "picks": 148110,
+     "desc": "Nori catches 3 fish when his Super hits enemy Brawlers."
     }
    ],
    "gears": [
@@ -6177,14 +6489,16 @@
      "name": "REGULATE",
      "wr": 0.5835,
      "adv": 0.1111,
-     "picks": 13311
+     "picks": 13311,
+     "desc": "Ollie jumps and does a rad kickflip, hypnotizing all enemies where he lands for x seconds."
     },
     {
      "id": "23000886",
      "name": "ALL EYEZ ON ME",
      "wr": 0.5216,
      "adv": 0.0492,
-     "picks": 4566
+     "picks": 4566,
+     "desc": "Ollie's next attack will hypnotize any enemies hit for x seconds."
     }
    ],
    "star_powers": [
@@ -6193,14 +6507,16 @@
      "name": "RENEGADE",
      "wr": 0.5791,
      "adv": 0.085,
-     "picks": 14700
+     "picks": 14700,
+     "desc": "After dashing forward with his Super, Ollie gains a 3000 decaying shield over 4 seconds."
     },
     {
      "id": "23000883",
      "name": "KICK, PUSH",
      "wr": 0.5789,
      "adv": 0.0849,
-     "picks": 3422
+     "picks": 3422,
+     "desc": "While near walls, Ollie kicks off his hoverboard and gains 20% extra movement speed."
     }
    ],
    "gears": [
@@ -6255,14 +6571,16 @@
      "name": "PHAT SPLATTER",
      "wr": 0.5476,
      "adv": 0.093,
-     "picks": 41254
+     "picks": 41254,
+     "desc": "Otis's next attack shoots a giant ink ball that leaves a puddle, dealing x damage over time for x seconds."
     },
     {
      "id": "23000497",
      "name": "DORMANT STAR",
      "wr": 0.5159,
      "adv": 0.0612,
-     "picks": 8654
+     "picks": 8654,
+     "desc": "The next starfish will stay on the ground if an enemy is not hit, laying dormant until an enemy gets close."
     }
    ],
    "star_powers": [
@@ -6271,14 +6589,16 @@
      "name": "INK REFILLS",
      "wr": 0.5659,
      "adv": 0.1131,
-     "picks": 36096
+     "picks": 36096,
+     "desc": "Otis now shoots x% more ink drops."
     },
     {
      "id": "23000495",
      "name": "STENCIL GLUE",
      "wr": 0.5284,
      "adv": 0.0756,
-     "picks": 10336
+     "picks": 10336,
+     "desc": "Cil mightily squeezes the enemy with all his might. Preventing them from attacking for x% longer."
     }
    ],
    "gears": [
@@ -6340,14 +6660,16 @@
      "name": "SCRAPSUCKER",
      "wr": 0.547,
      "adv": 0.1597,
-     "picks": 10370
+     "picks": 10370,
+     "desc": "Each hit from Pam's next attack removes x% of opposing Brawlers' maximum ammo. Pam reclaims x% of the ammo for herself."
     },
     {
      "id": "23000257",
      "name": "PULSE MODULATOR",
      "wr": 0.4933,
      "adv": 0.106,
-     "picks": 6330
+     "picks": 6330,
+     "desc": "Pam triggers her turret to emit a pulse that heals allies inside the turret's range, including herself, for x health."
     }
    ],
    "star_powers": [
@@ -6356,14 +6678,16 @@
      "name": "MAMA'S HUG",
      "wr": 0.5582,
      "adv": 0.1307,
-     "picks": 12483
+     "picks": 12483,
+     "desc": "Whenever Pam hits enemy Brawlers with Scrapstorm, she heals herself and nearby friendly Brawlers for x health."
     },
     {
      "id": "23000139",
      "name": "MAMA'S SQUEEZE",
      "wr": 0.5511,
      "adv": 0.1236,
-     "picks": 7122
+     "picks": 7122,
+     "desc": "Healing turret now also damages enemies for x damage per second."
     }
    ],
    "gears": [
@@ -6425,14 +6749,16 @@
      "name": "OVERCOOKED",
      "wr": 0.5656,
      "adv": 0.0462,
-     "picks": 62683
+     "picks": 62683,
+     "desc": "Next basic attack shoots burning cookies, dealing x extra damage over time."
     },
     {
      "id": "23000604",
      "name": "MADE WITH LOVE",
      "wr": 0.4976,
      "adv": -0.0219,
-     "picks": 7696
+     "picks": 7696,
+     "desc": "Next basic attack shoots perfectly baked cookies ignoring enemies and healing allies for x over time instead."
     }
    ],
    "star_powers": [
@@ -6441,14 +6767,16 @@
      "name": "HEAT SHIELD",
      "wr": 0.5895,
      "adv": 0.0685,
-     "picks": 42177
+     "picks": 42177,
+     "desc": "While the Heat is over x%, reduce damage taken by x%."
     },
     {
      "id": "23000601",
      "name": "HEAT RETENTION",
      "wr": 0.5734,
      "adv": 0.0525,
-     "picks": 20004
+     "picks": 20004,
+     "desc": "Super will consume x% less Heat when used."
     }
    ],
    "gears": [
@@ -6503,14 +6831,16 @@
      "name": "SALTY BARREL",
      "wr": 0.5255,
      "adv": 0.0895,
-     "picks": 13215
+     "picks": 13215,
+     "desc": "Penny drops a barrel of salt that blocks enemy projectiles. She can also use it to burst her own gold pouches."
     },
     {
      "id": "23000287",
      "name": "TRUSTY SPYGLASS",
      "wr": 0.5073,
      "adv": 0.0713,
-     "picks": 8374
+     "picks": 8374,
+     "desc": "Penny's cannon blasts at every visible enemy position within range."
     }
    ],
    "star_powers": [
@@ -6519,14 +6849,16 @@
      "name": "HEAVY COFFERS",
      "wr": 0.5385,
      "adv": 0.0937,
-     "picks": 16422
+     "picks": 16422,
+     "desc": "Penny's gold pouches burst with a x% wider cone after each hit."
     },
     {
      "id": "23000142",
      "name": "MASTER BLASTER",
      "wr": 0.5182,
      "adv": 0.0734,
-     "picks": 11124
+     "picks": 11124,
+     "desc": "Penny's cannon deals x damage and knocks back nearby enemies on landing."
     }
    ],
    "gears": [
@@ -6588,14 +6920,16 @@
      "name": "YOU ONLY BRAWL TWICE",
      "wr": 0.5077,
      "adv": 0.0903,
-     "picks": 57957
+     "picks": 57957,
+     "desc": "Pierce will absorb all shells and gain x shield for each one, while also pushing back nearby enemies."
     },
     {
      "id": "23001062",
      "name": "BOTTOMLESS MAGS",
      "wr": 0.5074,
      "adv": 0.09,
-     "picks": 37226
+     "picks": 37226,
+     "desc": "Reload x ammo and drop a shell next to Pierce."
     }
    ],
    "star_powers": [
@@ -6604,14 +6938,16 @@
      "name": "MISSION: SWIMPOSSIBLE",
      "wr": 0.5202,
      "adv": 0.0892,
-     "picks": 57261
+     "picks": 57261,
+     "desc": "Pierce's last ammo also slows enemies by x%."
     },
     {
      "id": "23001061",
      "name": "SLIP 'N SNIPE",
      "wr": 0.5182,
      "adv": 0.0872,
-     "picks": 25007
+     "picks": 25007,
+     "desc": "When collecting a shell, Pierce gains a short burst (15%) of movement speed."
     }
    ],
    "gears": [
@@ -6666,14 +7002,16 @@
      "name": "AUTO AIMER",
      "wr": 0.5075,
      "adv": 0.1188,
-     "picks": 36869
+     "picks": 36869,
+     "desc": "Piper pops a defensive shot at the closest enemy, dealing x damage, while also pushing them back."
     },
     {
      "id": "23000291",
      "name": "HOMEMADE RECIPE",
      "wr": 0.4953,
      "adv": 0.1066,
-     "picks": 17427
+     "picks": 17427,
+     "desc": "On activation, Piper's next main attack will home in on enemies."
     }
    ],
    "star_powers": [
@@ -6682,14 +7020,16 @@
      "name": "SNAPPY SNIPING",
      "wr": 0.5242,
      "adv": 0.1043,
-     "picks": 40709
+     "picks": 40709,
+     "desc": "When Piper hits an opponent with her attack, she reloads x ammo instantly."
     },
     {
      "id": "23000091",
      "name": "AMBUSH",
      "wr": 0.4864,
      "adv": 0.0665,
-     "picks": 17159
+     "picks": 17159,
+     "desc": "Piper's attack deals +x extra damage (at max range) when she's hidden in a bush."
     }
    ],
    "gears": [
@@ -6744,14 +7084,16 @@
      "name": "TUNING FORK",
      "wr": 0.5198,
      "adv": 0.0738,
-     "picks": 27629
+     "picks": 27629,
+     "desc": "Poco and all nearby allies heal for x health x times."
     },
     {
      "id": "23000350",
      "name": "PROTECTIVE TUNES",
      "wr": 0.4459,
      "adv": -0.0001,
-     "picks": 3040
+     "picks": 3040,
+     "desc": "Poco creates a large AoE lasting x seconds that removes all adverse effects and grants them immunity while inside."
     }
    ],
    "star_powers": [
@@ -6760,14 +7102,16 @@
      "name": "SCREECHING SOLO",
      "wr": 0.5243,
      "adv": 0.0834,
-     "picks": 11700
+     "picks": 11700,
+     "desc": "Poco's Super now also hits enemies, dealing x damage."
     },
     {
      "id": "23000089",
      "name": "DA CAPO!",
      "wr": 0.5102,
      "adv": 0.0693,
-     "picks": 12755
+     "picks": 12755,
+     "desc": "When Poco's attack hits friendly Brawlers they heal for additional x health."
     }
    ],
    "gears": [
@@ -6822,14 +7166,16 @@
      "name": "OUT OF LINE",
      "wr": 0.5639,
      "adv": 0.146,
-     "picks": 16776
+     "picks": 16776,
+     "desc": "Instantly charges R-T's Super."
     },
     {
      "id": "23000556",
      "name": "HACKS!",
      "wr": 0.5364,
      "adv": 0.1185,
-     "picks": 5160
+     "picks": 5160,
+     "desc": "Instantly trigger all active marks on all enemy Brawlers, dealing their damage."
     }
    ],
    "star_powers": [
@@ -6838,14 +7184,16 @@
      "name": "RECORDING",
      "wr": 0.5921,
      "adv": 0.1374,
-     "picks": 17448
+     "picks": 17448,
+     "desc": "R-T and his legs take x% less damage when split."
     },
     {
      "id": "23000553",
      "name": "QUICK MATHS",
      "wr": 0.5278,
      "adv": 0.0731,
-     "picks": 6160
+     "picks": 6160,
+     "desc": "Marks created last x seconds longer."
     }
    ],
    "gears": [
@@ -6900,14 +7248,16 @@
      "name": "MULTIBALL",
      "wr": 0.511,
      "adv": 0.0883,
-     "picks": 12836
+     "picks": 12836,
+     "desc": "Rico fires a big bullet that, on hitting a wall or Brawler, splits into x smaller bullets."
     },
     {
      "id": "23000246",
      "name": "MULTIBALL LAUNCHER",
      "wr": 0.5034,
      "adv": 0.0807,
-     "picks": 56917
+     "picks": 56917,
+     "desc": "Rico Deploys a vending machine that has x health - when destroyed fires bouncing projectiles in all directions."
     }
    ],
    "star_powers": [
@@ -6916,14 +7266,16 @@
      "name": "ROBO RETREAT",
      "wr": 0.5141,
      "adv": 0.0802,
-     "picks": 22208
+     "picks": 22208,
+     "desc": "Rico runs x% faster when his health falls below x%."
     },
     {
      "id": "23000080",
      "name": "SUPER BOUNCY",
      "wr": 0.5062,
      "adv": 0.0723,
-     "picks": 34060
+     "picks": 34060,
+     "desc": "Rico's bullets, from attack and Super alike, get Supercharged by their first bounce and deal +x damage!"
     }
    ],
    "gears": [
@@ -6978,14 +7330,16 @@
      "name": "GROW LIGHT",
      "wr": 0.5731,
      "adv": 0.0774,
-     "picks": 7336
+     "picks": 7336,
+     "desc": "Rosa fertilizes the ground around her and bushes instantly grow to provide great cover."
     },
     {
      "id": "23000348",
      "name": "UNFRIENDLY BUSHES",
      "wr": 0.5379,
      "adv": 0.0422,
-     "picks": 5517
+     "picks": 5517,
+     "desc": "All opponents hiding in bushes take x damage and get slowed down for 3 seconds."
     }
    ],
    "star_powers": [
@@ -6994,14 +7348,16 @@
      "name": "PLANT LIFE",
      "wr": 0.5942,
      "adv": 0.1025,
-     "picks": 12901
+     "picks": 12901,
+     "desc": "Rosa recovers x health per second when inside a bush."
     },
     {
      "id": "23000147",
      "name": "THORNY GLOVES",
      "wr": 0.5584,
      "adv": 0.0667,
-     "picks": 6507
+     "picks": 6507,
+     "desc": "Rosa's punches gain +x damage during her Super."
     }
    ],
    "gears": [
@@ -7056,14 +7412,16 @@
      "name": "TAKE COVER",
      "wr": 0.5051,
      "adv": 0.0987,
-     "picks": 11401
+     "picks": 11401,
+     "desc": "Ruffs throws down x sandbags as cover. Each one has x% of Ruffs' max health."
     },
     {
      "id": "23000402",
      "name": "AIR SUPPORT",
      "wr": 0.4852,
      "adv": 0.0788,
-     "picks": 8937
+     "picks": 8937,
+     "desc": "Ruffs calls a barrage around the nearest opponent, dealing x damage with each hit."
     }
    ],
    "star_powers": [
@@ -7072,14 +7430,16 @@
      "name": "AIR SUPERIORITY",
      "wr": 0.5149,
      "adv": 0.0961,
-     "picks": 16169
+     "picks": 16169,
+     "desc": "Supply Drop now includes a bomb that adds x% more damage to the drop and also allows it to destroy walls."
     },
     {
      "id": "23000346",
      "name": "FIELD PROMOTION",
      "wr": 0.4916,
      "adv": 0.0728,
-     "picks": 6072
+     "picks": 6072,
+     "desc": "Friendly Brawlers have their maximum health increased by x every second that they are in range of this ability while it's active."
     }
    ],
    "gears": [
@@ -7134,14 +7494,16 @@
      "name": "MAGNETIC FIELD",
      "wr": 0.5246,
      "adv": 0.0792,
-     "picks": 10209
+     "picks": 10209,
+     "desc": "While the Knuckle Busters are on the ground, Sam can activate them to pull in nearby enemies."
     },
     {
      "id": "23000506",
      "name": "PULSE REPELLENT",
      "wr": 0.5047,
      "adv": 0.0592,
-     "picks": 3327
+     "picks": 3327,
+     "desc": "Upon landing on the ground, Sam's next deployed Knuckle Busters releases an electric pulse that knocks back enemies."
     }
    ],
    "star_powers": [
@@ -7150,14 +7512,16 @@
      "name": "HEARTY RECOVERY",
      "wr": 0.5571,
      "adv": 0.0958,
-     "picks": 12439
+     "picks": 12439,
+     "desc": "Upon recalling his Knuckle Busters, Sam instantly recovers x% of his missing health."
     },
     {
      "id": "23000504",
      "name": "REMOTE RECHARGE",
      "wr": 0.5119,
      "adv": 0.0507,
-     "picks": 2973
+     "picks": 2973,
+     "desc": "While the Knuckle Busters are on the ground and near enemies, they will charge up Sam's Super."
     }
    ],
    "gears": [
@@ -7212,14 +7576,16 @@
      "name": "SWEET DREAMS",
      "wr": 0.5289,
      "adv": 0.1069,
-     "picks": 17078
+     "picks": 17078,
+     "desc": "Sandy's next attack lulls opponents to sleep for x seconds. They will, however, wake up from any damage."
     },
     {
      "id": "23000270",
      "name": "SLEEP STIMULATOR",
      "wr": 0.4798,
      "adv": 0.0578,
-     "picks": 4479
+     "picks": 4479,
+     "desc": "Sandy falls asleep for x seconds and his health is fully restored."
     }
    ],
    "star_powers": [
@@ -7228,14 +7594,16 @@
      "name": "RUDE SANDS",
      "wr": 0.536,
      "adv": 0.0889,
-     "picks": 9764
+     "picks": 9764,
+     "desc": "Sandstorm now also damages enemies for x damage per second."
     },
     {
      "id": "23000187",
      "name": "HEALING WINDS",
      "wr": 0.5304,
      "adv": 0.0834,
-     "picks": 6933
+     "picks": 6933,
+     "desc": "Sandstorm now also heals friendly Brawlers for x health per second."
     }
    ],
    "gears": [
@@ -7297,14 +7665,16 @@
      "name": "JUMP SCARE",
      "wr": 0.5531,
      "adv": 0.14,
-     "picks": 72106
+     "picks": 72106,
+     "desc": "Shade jumps a short distance, fearing enemies for x sec when landing."
     },
     {
      "id": "23000834",
      "name": "LONGARMS",
      "wr": 0.4915,
      "adv": 0.0784,
-     "picks": 41975
+     "picks": 41975,
+     "desc": "The next main attack has 50% longer range."
     }
    ],
    "star_powers": [
@@ -7313,14 +7683,16 @@
      "name": "HARDENED HOODIE",
      "wr": 0.5575,
      "adv": 0.1096,
-     "picks": 108977
+     "picks": 108977,
+     "desc": "Shade gets 30% damage reduction while in its Incorporeal Form."
     },
     {
      "id": "23000832",
      "name": "SPOOKY SPEEDSTER",
      "wr": 0.5352,
      "adv": 0.0874,
-     "picks": 53565
+     "picks": 53565,
+     "desc": "Hitting opponents with the center of Shade's main attack gives a short movement speed boost."
     }
    ],
    "gears": [
@@ -7375,14 +7747,16 @@
      "name": "CLAY PIGEONS",
      "wr": 0.5545,
      "adv": 0.1249,
-     "picks": 13443
+     "picks": 13443,
+     "desc": "Shelly focuses her fire to a smaller area with an increased range. Can be used x times per activation."
     },
     {
      "id": "23000255",
      "name": "FAST FORWARD",
      "wr": 0.5359,
      "adv": 0.1062,
-     "picks": 15313
+     "picks": 15313,
+     "desc": "Shelly dashes to an aimed direction or forwards, fully reloading her ammo!"
     }
    ],
    "star_powers": [
@@ -7391,14 +7765,16 @@
      "name": "BAND-AID",
      "wr": 0.5555,
      "adv": 0.1079,
-     "picks": 17202
+     "picks": 17202,
+     "desc": "When Shelly falls below x% health, she instantly heals for x health. Band-Aid recharges in x sec."
     },
     {
      "id": "23000076",
      "name": "SHELL SHOCK",
      "wr": 0.5074,
      "adv": 0.0598,
-     "picks": 9037
+     "picks": 9037,
+     "desc": "Shelly's Super shells slow down enemies for 2 sec!"
     }
    ],
    "gears": [
@@ -7453,14 +7829,16 @@
      "name": "A STARR IS BORN",
      "wr": 0.5477,
      "adv": 0.0651,
-     "picks": 73946
+     "picks": 73946,
+     "desc": "Sirius fires a projectile that summons a Shadow on hit, also slowing the hit target by x% for x sec."
     },
     {
      "id": "23001192",
      "name": "MASTER OF SHADOWS",
      "wr": 0.5143,
      "adv": 0.0317,
-     "picks": 20783
+     "picks": 20783,
+     "desc": "Summoned Shadows return to Sirius, who heals them for 25% of their health."
     }
    ],
    "star_powers": [
@@ -7469,14 +7847,16 @@
      "name": "THE DARKEST STARR",
      "wr": 0.5669,
      "adv": 0.0864,
-     "picks": 57737
+     "picks": 57737,
+     "desc": "Each hit with a Shadow Strike counts as 2 to collect Brawler Shadows, instead of 1."
     },
     {
      "id": "23001189",
      "name": "DUSK RUNNERS",
      "wr": 0.517,
      "adv": 0.0365,
-     "picks": 13527
+     "picks": 13527,
+     "desc": "Shadows have +15% movement speed."
     }
    ],
    "gears": [
@@ -7531,14 +7911,16 @@
      "name": "LIFE PLANT",
      "wr": 0.5157,
      "adv": 0.0625,
-     "picks": 32502
+     "picks": 32502,
+     "desc": "Spike throws a large cactus with x health to give cover to teammates. If destroyed, the cactus bursts, and all nearby teammates recover x health."
     },
     {
      "id": "23000247",
      "name": "POPPING PINCUSHION",
      "wr": 0.4979,
      "adv": 0.0447,
-     "picks": 25509
+     "picks": 25509,
+     "desc": "Spike aims and fires a wave of needles that deal x damage."
     }
    ],
    "star_powers": [
@@ -7547,14 +7929,16 @@
      "name": "CURVEBALL",
      "wr": 0.5208,
      "adv": 0.0609,
-     "picks": 32009
+     "picks": 32009,
+     "desc": "Spikes from the cactus grenade fly in a curving motion, making it easier to hit targets."
     },
     {
      "id": "23000081",
      "name": "FERTILIZE",
      "wr": 0.5013,
      "adv": 0.0414,
-     "picks": 7840
+     "picks": 7840,
+     "desc": "Super heals for x% of damage dealt."
     }
    ],
    "gears": [
@@ -7609,14 +7993,16 @@
      "name": "TRANSPLANT",
      "wr": 0.5342,
      "adv": 0.1053,
-     "picks": 21100
+     "picks": 21100,
+     "desc": "Sprout destroys its current Hedge, but will instantly have its Super fully charged again."
     },
     {
      "id": "23000244",
      "name": "GARDEN MULCHER",
      "wr": 0.5068,
      "adv": 0.0779,
-     "picks": 7147
+     "picks": 7147,
+     "desc": "Sprout consumes a bush to restore x health."
     }
    ],
    "star_powers": [
@@ -7625,14 +8011,16 @@
      "name": "OVERGROWTH",
      "wr": 0.5554,
      "adv": 0.1138,
-     "picks": 23729
+     "picks": 23729,
+     "desc": "Every x seconds, the next Seed Bomb will explode with a larger explosion radius."
     },
     {
      "id": "23000241",
      "name": "PHOTOSYNTHESIS",
      "wr": 0.5296,
      "adv": 0.088,
-     "picks": 7917
+     "picks": 7917,
+     "desc": "Sprout activates a shield, partially protecting itself from all attacks while inside a bush."
     }
    ],
    "gears": [
@@ -7694,14 +8082,16 @@
      "name": "WINDUP",
      "wr": 0.4971,
      "adv": 0.0221,
-     "picks": 41905
+     "picks": 41905,
+     "desc": "Squeak's next Sticky Blomb deals x% more damage and has x% longer range."
     },
     {
      "id": "23000462",
      "name": "RESIDUE",
      "wr": 0.4912,
      "adv": 0.0162,
-     "picks": 21575
+     "picks": 21575,
+     "desc": "Squeak's next Sticky Blomb leaves a residue area behind after exploding, slowing down enemies and giving allies sight into bushes for x seconds."
     }
    ],
    "star_powers": [
@@ -7710,14 +8100,16 @@
      "name": "SUPER STICKY",
      "wr": 0.5178,
      "adv": 0.0426,
-     "picks": 28667
+     "picks": 28667,
+     "desc": "Secondary Sticky Blomb explosions from Squeak's Super also slow down opponents for x seconds."
     },
     {
      "id": "23000376",
      "name": "CHAIN REACTION",
      "wr": 0.5165,
      "adv": 0.0412,
-     "picks": 24944
+     "picks": 24944,
+     "desc": "Each opponent within the area of a Sticky Blomb's explosion increases the Blomb's damage by x%."
     }
    ],
    "gears": [
@@ -7772,14 +8164,16 @@
      "name": "FLOATY TIME",
      "wr": 0.5858,
      "adv": 0.1313,
-     "picks": 61159
+     "picks": 61159,
+     "desc": "Starr Nova deploys an anti-gravity device, allowing teammates to float inside of the area!"
     },
     {
      "id": "23001256",
      "name": "SHINING STARR OF FRIENDSHIP AND JUSTICE",
      "wr": 0.5402,
      "adv": 0.0857,
-     "picks": 36466
+     "picks": 36466,
+     "desc": "Starr Nova fires an energy ball that damages enemies and heals teammates for x. This energy ball can also be teleported to before it hits a target!"
     }
    ],
    "star_powers": [
@@ -7788,14 +8182,16 @@
      "name": "POWER LEVEL: MAXIMUM",
      "wr": 0.586,
      "adv": 0.1155,
-     "picks": 77524
+     "picks": 77524,
+     "desc": "Hitting an enemy Brawler while transformed increases your damage by 4% to a maximum of x%."
     },
     {
      "id": "23001254",
      "name": "MYSTICAL STARR TECHNIQUE",
      "wr": 0.5556,
      "adv": 0.0851,
-     "picks": 22188
+     "picks": 22188,
+     "desc": "Starr Nova's main attack also heals teammates for x, charging her Super based on healing."
     }
    ],
    "gears": [
@@ -7850,14 +8246,16 @@
      "name": "SPEED ZONE",
      "wr": 0.5095,
      "adv": 0.063,
-     "picks": 8878
+     "picks": 8878,
+     "desc": "Stu drops a booster that makes himself, his teammates and other allies move faster while inside its area of effect."
     },
     {
      "id": "23000401",
      "name": "BREAKTHROUGH",
      "wr": 0.4995,
      "adv": 0.053,
-     "picks": 38145
+     "picks": 38145,
+     "desc": "Stu's next Super can bash through obstacles, making debris fly forward. Each piece of debris deals x damage to any opponent it hits."
     }
    ],
    "star_powers": [
@@ -7866,14 +8264,16 @@
      "name": "GASO-HEAL",
      "wr": 0.5216,
      "adv": 0.0867,
-     "picks": 15135
+     "picks": 15135,
+     "desc": "Using his Nitro Boost Super restores x of Stu's health."
     },
     {
      "id": "23000362",
      "name": "ZERO DRAG",
      "wr": 0.5072,
      "adv": 0.0723,
-     "picks": 21278
+     "picks": 21278,
+     "desc": "Stu's Nitro Boost Super dash distance increases by x%."
     }
    ],
    "gears": [
@@ -7928,14 +8328,16 @@
      "name": "POWER SHIELD",
      "wr": 0.543,
      "adv": 0.0793,
-     "picks": 59501
+     "picks": 59501,
+     "desc": "Within the next 2 seconds, Surge consumes 50% of the damage of the next incoming hit and uses the energy to reload x ammo."
     },
     {
      "id": "23000285",
      "name": "POWER SURGE",
      "wr": 0.514,
      "adv": 0.0504,
-     "picks": 29748
+     "picks": 29748,
+     "desc": "Surge's power surges! Increase Super charge rate by 30% for 5 sec."
     }
    ],
    "star_powers": [
@@ -7944,14 +8346,16 @@
      "name": "SERVE ICE COLD",
      "wr": 0.5471,
      "adv": 0.1052,
-     "picks": 41256
+     "picks": 41256,
+     "desc": "Surge always spawns with a full Super Charge."
     },
     {
      "id": "23000283",
      "name": "TO THE MAX!",
      "wr": 0.4895,
      "adv": 0.0476,
-     "picks": 12453
+     "picks": 12453,
+     "desc": "Surge's Main Attack now bounces off walls."
     }
    ],
    "gears": [
@@ -8006,14 +8410,16 @@
      "name": "SUPPORT FROM BEYOND",
      "wr": 0.5427,
      "adv": 0.1316,
-     "picks": 17866
+     "picks": 17866,
+     "desc": "Tara surrounds herself with three weak Shadows that attack opponents and disappear after x seconds."
     },
     {
      "id": "23000266",
      "name": "PSYCHIC ENHANCER",
      "wr": 0.4848,
      "adv": 0.0737,
-     "picks": 3848
+     "picks": 3848,
+     "desc": "Tara and her allies are able to see all enemies, even inside bushes, for x seconds."
     }
    ],
    "star_powers": [
@@ -8022,14 +8428,16 @@
      "name": "HEALING SHADE",
      "wr": 0.5618,
      "adv": 0.1214,
-     "picks": 13632
+     "picks": 13632,
+     "desc": "Tara's Super cracks open a dimensional portal! A shadowy version of Tara appears to heal Tara and her teammates."
     },
     {
      "id": "23000093",
      "name": "BLACK PORTAL",
      "wr": 0.5446,
      "adv": 0.1043,
-     "picks": 9914
+     "picks": 9914,
+     "desc": "Tara's Super cracks open a dimensional portal! A shadowy version of Tara appears and attacks her enemies."
     }
    ],
    "gears": [
@@ -8169,14 +8577,16 @@
      "name": "LAST HURRAH",
      "wr": 0.5236,
      "adv": 0.1204,
-     "picks": 16226
+     "picks": 16226,
+     "desc": "Tick gains a x% shield for x seconds. After that, it bursts out for x damage."
     },
     {
      "id": "23000253",
      "name": "MINE MANIA",
      "wr": 0.5221,
      "adv": 0.1189,
-     "picks": 21542
+     "picks": 21542,
+     "desc": "Tick's next attack fires x mines."
     }
    ],
    "star_powers": [
@@ -8185,14 +8595,16 @@
      "name": "WELL OILED",
      "wr": 0.537,
      "adv": 0.1077,
-     "picks": 19283
+     "picks": 19283,
+     "desc": "When Tick takes no damage and doesn't attack, he starts recovering health x seconds sooner than normal."
     },
     {
      "id": "23000161",
      "name": "AUTOMA-TICK RELOAD",
      "wr": 0.5255,
      "adv": 0.0963,
-     "picks": 19777
+     "picks": 19777,
+     "desc": "Tick's reload time is x% shorter."
     }
    ],
    "gears": [
@@ -8254,14 +8666,16 @@
      "name": "WORKER ANTS",
      "wr": 0.5773,
      "adv": 0.1449,
-     "picks": 16332
+     "picks": 16332,
+     "desc": "Trunk heals from the first source of damage taken for the next x secs."
     },
     {
      "id": "23001000",
      "name": "FOR THE QUEEN!",
      "wr": 0.5291,
      "adv": 0.0967,
-     "picks": 11409
+     "picks": 11409,
+     "desc": "Trunk instantly spreads ants in a large area."
     }
    ],
    "star_powers": [
@@ -8270,14 +8684,16 @@
      "name": "NEW INSECT OVERLORDS",
      "wr": 0.5997,
      "adv": 0.1387,
-     "picks": 21163
+     "picks": 21163,
+     "desc": "Ants also reduce the damage of enemies by x%"
     },
     {
      "id": "23000999",
      "name": "COLONY SCOUTS",
      "wr": 0.5707,
      "adv": 0.1097,
-     "picks": 6581
+     "picks": 6581,
+     "desc": "Ants reveal hidden enemies."
     }
    ],
    "gears": [
@@ -8332,14 +8748,16 @@
      "name": "METAMOTHOSIS",
      "wr": 0.5683,
      "adv": 0.1196,
-     "picks": 295462
+     "picks": 295462,
+     "desc": "Vince turns all nearby caterpillars into moths, gaining an additional moth for each collected."
     },
     {
      "id": "23001452",
      "name": "HOT COFFEE",
      "wr": 0.5659,
      "adv": 0.1171,
-     "picks": 120962
+     "picks": 120962,
+     "desc": "Vince throws an explosive cappuccino, dealing area damage."
     }
    ],
    "star_powers": [
@@ -8348,14 +8766,16 @@
      "name": "BUG BANDAGE",
      "wr": 0.5933,
      "adv": 0.1303,
-     "picks": 323710
+     "picks": 323710,
+     "desc": "Turning a caterpillar into a moth heals Vince for x."
     },
     {
      "id": "23001450",
      "name": "COME TO PAPA",
      "wr": 0.5613,
      "adv": 0.0983,
-     "picks": 139558
+     "picks": 139558,
+     "desc": "Nearby caterpillars crawl towards Vince."
     }
    ],
    "gears": [
@@ -8410,14 +8830,16 @@
      "name": "WIND-POWERED",
      "wr": 0.5996,
      "adv": 0.1409,
-     "picks": 107063
+     "picks": 107063,
+     "desc": "Wendy's platform gives her a boost and she jumps a short distance."
     },
     {
      "id": "23001321",
      "name": "GREEN GRENADE",
      "wr": 0.5249,
      "adv": 0.0662,
-     "picks": 11784
+     "picks": 11784,
+     "desc": "Wendy launches a wind grenade that slows all enemies hit and stops them healing momentarily."
     }
    ],
    "star_powers": [
@@ -8426,14 +8848,16 @@
      "name": "SLOWING SHIELD",
      "wr": 0.6101,
      "adv": 0.0944,
-     "picks": 55465
+     "picks": 55465,
+     "desc": "Enemies in Wendy's shield generator are slowed."
     },
     {
      "id": "23001319",
      "name": "SOLAR SHIELD",
      "wr": 0.6094,
      "adv": 0.0937,
-     "picks": 67697
+     "picks": 67697,
+     "desc": "Wendy's shield generator gains an additional x health."
     }
    ],
    "gears": [
@@ -8488,14 +8912,16 @@
      "name": "DIVE",
      "wr": 0.5586,
      "adv": 0.1041,
-     "picks": 22741
+     "picks": 22741,
+     "desc": "Willow dives for x seconds, becoming untargetable but unable to take any action for the duration."
     },
     {
      "id": "23000563",
      "name": "SPELLBOUND",
      "wr": 0.5236,
      "adv": 0.0691,
-     "picks": 5586
+     "picks": 5586,
+     "desc": "Willow's next Lantern's Curse deals x more damage and applies the entire damage instantly rather than over time."
     }
    ],
    "star_powers": [
@@ -8504,14 +8930,16 @@
      "name": "LOVE IS BLIND",
      "wr": 0.5774,
      "adv": 0.0864,
-     "picks": 11924
+     "picks": 11924,
+     "desc": "Lantern's Curse also reduces reload speed of affected Brawlers by 30% for 3 seconds."
     },
     {
      "id": "23000562",
      "name": "OBSESSION",
      "wr": 0.5588,
      "adv": 0.0678,
-     "picks": 14824
+     "picks": 14824,
+     "desc": "Hexed enemies gain 33% movement speed while mind controlled."
     }
    ],
    "gears": [
@@ -8566,14 +8994,16 @@
      "name": "ELECTRIC SHUFFLE",
      "wr": 0.5349,
      "adv": 0.1263,
-     "picks": 13778
+     "picks": 13778,
+     "desc": "Ziggy hits the nearest enemy with lightning strikes every second for x sec. These attacks cost no ammo."
     },
     {
      "id": "23001050",
      "name": "NOW YOU SEE ME...",
      "wr": 0.517,
      "adv": 0.1084,
-     "picks": 10940
+     "picks": 10940,
+     "desc": "The next lightning strike also teleports Ziggy to the same location."
     }
    ],
    "star_powers": [
@@ -8582,14 +9012,16 @@
      "name": "THUNDERSTRUCK",
      "wr": 0.5622,
      "adv": 0.1104,
-     "picks": 12832
+     "picks": 12832,
+     "desc": "Brawlers damaged by Ziggy's Super are slowed by x% for x sec."
     },
     {
      "id": "23001048",
      "name": "THE GREAT ZIGGINI",
      "wr": 0.5366,
      "adv": 0.0849,
-     "picks": 14082
+     "picks": 14082,
+     "desc": "Hitting with a lightning strike increases the damage of the next main attack by x%."
     }
    ],
    "gears": [

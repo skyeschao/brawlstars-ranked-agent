@@ -59,6 +59,8 @@ class DraftTest(unittest.TestCase):
         r = self.m.draft("Safe Zone", ["F1"], ["TANKY", "DIVER"], ["F4"], we_first=True)
         for row in r["ours"]:
             self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
+            labels = [f["label"] for f in row["factors"]]
+            self.assertEqual(len(labels), len(set(labels)))
         row = next(row for row in r["ours"] if row["brawler"] == "PLAIN")
         self.assertIn("test reason", next(f for f in row["factors"] if f["label"] == "vs Tanky")["detail"])
 
@@ -687,6 +689,19 @@ class DraftTest(unittest.TestCase):
         self.assertEqual((r["next"], r["picks_now"], r["ours"]), ("them", 1, []))
 
 
+class LoadEnvTest(unittest.TestCase):
+    def test_env_file_fills_missing_variables_without_overriding(self):
+        import app
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, ".env")
+            with open(path, "w") as f:
+                f.write("# comment\nTEST_ENV_NEW='quoted value'\nexport TEST_ENV_SET=from-file\n\n")
+            with unittest.mock.patch.dict(os.environ, {"TEST_ENV_SET": "from-shell"}):
+                app.load_env(path)
+                self.assertEqual(os.environ["TEST_ENV_NEW"], "quoted value")
+                self.assertEqual(os.environ["TEST_ENV_SET"], "from-shell")
+
+
 class GameplanTest(unittest.TestCase):
     setUp, tearDown = DraftTest.setUp, DraftTest.tearDown
     BUILDS = {"brawlers": {"PLAIN": {
@@ -709,16 +724,46 @@ class GameplanTest(unittest.TestCase):
         import gameplan
         base, prep = self.prep()
         self.assertEqual(base["builds"][0]["gadget"]["name"], "Good Gadget")   # stats-only build: best edge
+        # Without AI, PLAIN (which counters TANKY) lanes TANKY.
+        self.assertEqual(base["builds"][0]["lane"], "TANKY")
+        self.assertEqual(sorted(b["lane"] for b in base["builds"]), ["F3", "F4", "TANKY"])
         reply = json.dumps({"builds": [{"brawler": "plain", "gadget": "Ok Gadget", "star_power": "Invented",
-                                        "gears": ["speed", "made up"], "why": "x"}],
-                            "lanes": [{"ours": "PLAIN", "theirs": "TANKY"}, {"ours": "PLAIN", "theirs": "NOBODY"}],
-                            "gameplan": ["Hold mid.", 3]})
+                                        "gears": ["speed", "made up"]}],
+                            "lanes": [{"ours": "PLAIN", "theirs": "F3", "where": "Left"},
+                                      {"ours": "F1", "theirs": "TANKY", "where": "mid"},
+                                      {"ours": "F2", "theirs": "F4", "where": "right"}],
+                            "gameplan": ["F1 breaks the walls.", "Hold mid.", 3, "Rush safe.", "Too many."]})
         r = gameplan.finish(base, prep, ai=lambda ctx: "Sure! " + reply)
         b = r["builds"][0]
         self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Best Sp"))
         self.assertEqual([g["name"] for g in b["gears"]], ["Speed", "Shield"])   # invented gear refilled from stats
-        self.assertEqual([(l["ours"], l["theirs"]) for l in r["lanes"]], [("PLAIN", "TANKY")])
-        self.assertEqual(r["gameplan"], ["Hold mid."])
+        self.assertEqual([x["lane"] for x in r["builds"]], ["F3", "TANKY", "F4"])
+        self.assertEqual([x["where"] for x in r["builds"]], ["left", "mid", "right"])
+        # At most two points, and none where a brawler that can't break walls breaks them.
+        self.assertEqual(r["gameplan"], ["Hold mid.", "Rush safe."])
+        # Lanes that don't pair everyone with a different enemy are ignored.
+        gameplan._cache.clear()
+        bad = json.dumps({"lanes": [{"ours": "PLAIN", "theirs": "F3"}, {"ours": "F1", "theirs": "F3"},
+                                    {"ours": "F2", "theirs": "NOBODY"}]})
+        self.assertEqual(gameplan.finish(base, prep, ai=lambda ctx: bad)["builds"][0]["lane"], "TANKY")
+        # Valid pairings with repeated positions keep the pairings but drop the positions.
+        gameplan._cache.clear()
+        same = json.dumps({"lanes": [{"ours": x, "theirs": y, "where": "mid"}
+                                     for x, y in (("PLAIN", "F3"), ("F1", "TANKY"), ("F2", "F4"))]})
+        r = gameplan.finish(base, prep, ai=lambda ctx: same)
+        self.assertEqual([(x["lane"], x["where"]) for x in r["builds"]], [("F3", None), ("TANKY", None), ("F4", None)])
+
+    def test_heist_always_takes_the_safe_damage_item(self):
+        import gameplan
+        sps = self.BUILDS["brawlers"]["PLAIN"]["star_powers"] + [
+            {"id": "7", "name": "SAFE SP", "wr": 0.5, "adv": 0.0, "desc": "Deals x% extra damage against non Brawlers."}]
+        builds = {"brawlers": {"PLAIN": dict(self.BUILDS["brawlers"]["PLAIN"], star_powers=sps)}, "maps": {}}
+        with unittest.mock.patch.object(self, "BUILDS", builds):
+            base, prep = self.prep()
+        self.assertEqual(base["builds"][0]["star_power"]["name"], "Safe Sp")
+        reply = json.dumps({"builds": [{"brawler": "PLAIN", "gadget": "Ok Gadget", "star_power": "Best Sp"}]})
+        b = gameplan.finish(base, prep, ai=lambda ctx: reply)["builds"][0]
+        self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Safe Sp"))
 
     def test_without_key_or_over_limit_falls_back_to_stats(self):
         import gameplan
@@ -750,11 +795,14 @@ class GameplanTest(unittest.TestCase):
         threading.Thread(target=server.handle_request, daemon=True).start()
         self.addCleanup(server.server_close)
         env = {"FOUNDRY_ENDPOINT": f"http://127.0.0.1:{server.server_port}/", "FOUNDRY_API_KEY": "k", "FOUNDRY_MODEL": "my-claude"}
-        with unittest.mock.patch.dict(os.environ, env):
-            self.assertEqual(gameplan.call_foundry({"map": "x"}), "{\"gameplan\": []}")
+        with unittest.mock.patch.dict(os.environ, env), unittest.mock.patch.object(gameplan, "map_image", return_value="UE5H"):
+            self.assertEqual(gameplan.call_foundry({"map": "x", "map_image": "http://cdn/x.png"}), "{\"gameplan\": []}")
         self.assertEqual((seen["path"], seen["key"], seen["version"]), ("/anthropic/v1/messages", "k", "2023-06-01"))
         self.assertEqual(seen["body"]["model"], "my-claude")
-        self.assertEqual(json.loads(seen["body"]["messages"][0]["content"]), {"map": "x"})
+        self.assertEqual(seen["body"]["thinking"], {"type": "disabled"})
+        image, text = seen["body"]["messages"][0]["content"]
+        self.assertEqual(image["source"], {"type": "base64", "media_type": "image/png", "data": "UE5H"})
+        self.assertEqual(json.loads(text["text"]), {"map": "x"})
 
 
 class FetchCountersTest(unittest.TestCase):
