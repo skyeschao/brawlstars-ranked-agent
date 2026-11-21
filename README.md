@@ -33,7 +33,7 @@ The key and API base are not stored in the repository (`.env` is ignored by git)
 
 ## Draft recommendations
 
-Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The team whose pick you enter first is the first pick; pressing Enter on a pick then moves to the team that picks next (first, second, second, first, first, second). The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler is shown separately and excluded from that list.
+Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The team whose pick you enter first is the first pick; pressing Enter on a pick then moves to the team that picks next (first, second, second, first, first, second). The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler has its own panel and is also in that list when it ranks in the top 8.
 
 Choose the spotlight Brawler from the profile menu. The picker only lists that account's Power 11 Brawlers. The choice is saved per player tag in the browser.
 

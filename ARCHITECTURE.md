@@ -206,7 +206,7 @@ One `Meta` instance per account. They share `meta.db` and `knowledge/`, but each
 ```mermaid
 flowchart TD
     REQ["/api/draft<br/>account, map, our picks, their picks, bans, who picks first"] --> M["Meta for that account"]
-    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>minus your main (spotlight)<br/>(--min-power N, or Power 11 in a 3-stack: minus brawlers nobody in the stack has at that power)<br/>minimum 100 map appearances + 1% of teams"]
+    M --> POOL["Candidates = all brawlers<br/>minus picked / banned<br/>(--min-power N, or Power 11 in a 3-stack: minus brawlers nobody in the stack has at that power)<br/>minimum 100 map appearances + 1% of teams"]
     POOL --> S1
 
     subgraph SCORE["score_pick (per candidate)"]

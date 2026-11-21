@@ -27,7 +27,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWLEDGE = os.path.join(HERE, "knowledge")
 
-# Your main: never put in the 3 suggestion boxes; the UI shows a dedicated spotlight panel for it instead.
+# Your main: shown in its own spotlight panel, and also recommended when it ranks in the top picks.
 SPOTLIGHT = "AUTO"
 # Ranked only lets you play brawlers at this power level; suggestions for your team skip the rest.
 MIN_POWER = 11
@@ -1130,7 +1130,7 @@ class Meta:
         pool = self.likely_pool(map_, unavailable)
         our_candidates = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None, use_mine=use_mine,
                                             order_known=order_known,
-                                            exclude={self.spotlight_name} | self.unplayable()) if len(ours) < 3 else []
+                                            exclude=self.unplayable()) if len(ours) < 3 else []
         needs_aggro = self.aggro_need(mode, ours) >= 1
         # They field more dives than our dive counters can answer.
         needs_anti_dive = (sum("assassin" in self.tags(e) for e in theirs)

@@ -31,7 +31,8 @@ DEFAULT_MODEL = "claude-sonnet-4-6"
 TIMEOUT = 60
 # Short replies are what make the plan fast: generation time grows with the reply length.
 MAX_TOKENS = 600
-ICONS = {"gadgets": "gadgets/borderless", "star_powers": "star-powers/borderless", "gears": "gears/regular"}
+# Brawlify's "borderless" item icons are missing for newer brawlers (Glowy, Vince, ...); "regular" has them all.
+ICONS = {"gadgets": "gadgets/regular", "star_powers": "star-powers/regular", "gears": "gears/regular"}
 SYSTEM = (
     "You are a Masters-level Brawl Stars Ranked coach. The draft is locked. Give our team builds, who each of our "
     "brawlers lanes against, and our win condition for this exact map and these six brawlers. The win condition is "

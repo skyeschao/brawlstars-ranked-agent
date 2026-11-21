@@ -627,7 +627,7 @@ function renderSugs(r) {
   $('sugs').replaceChildren(...picks.slice(0, 8).map((s, i) => quickCard(s, i)));
 }
 
-// ---------- spotlight panel for your main (never in the suggestion boxes) ----------
+// ---------- spotlight panel for your main (also recommended when it ranks in the top picks) ----------
 const recText = r => r && r.games ? `${r.wins}–${r.losses}` + (r.draws ? `–${r.draws}` : "") : "—";
 const recWr = r => r && r.games ? (r.wins + 0.5 * r.draws) / r.games : null;
 
