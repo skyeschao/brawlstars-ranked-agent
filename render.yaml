@@ -7,7 +7,7 @@ services:
     plan: free
     buildCommand: echo "stdlib only - nothing to install"
     # Downloads shared data (incl. knowledge/builds.json) from GitHub at startup, then refreshes periodically. Player data can also sync directly on draft reset.
-    startCommand: python app.py --source github --pull --refresh 30 --no-browser
+    startCommand: python -m backend.app --source github --pull --refresh 30 --no-browser
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
@@ -30,7 +30,7 @@ services:
     # The hourly / 2-hourly / daily data commits don't need a redeploy - the app re-downloads that data itself.
     buildFilter:
       ignoredPaths:
-        - battles.db
-        - meta.db
+        - db/battles.db
+        - db/meta.db
         - REPORT*.md
         - knowledge/builds.json

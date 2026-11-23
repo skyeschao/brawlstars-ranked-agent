@@ -54,14 +54,14 @@ def up(args):
     say(random.choice(HYPE))
     no_reload = "--no-reload" in args
     app_args = [arg for arg in args if arg != "--no-reload"]
-    app_script = os.path.join(HERE, "app.py")
+    app_command = [sys.executable, "-m", "backend.app", *app_args]
     if no_reload:
-        return subprocess.call([sys.executable, app_script, *app_args], cwd=HERE)
+        return subprocess.call(app_command, cwd=HERE)
 
     def source_snapshot():
         paths = list(Path(HERE).glob("*.py"))
         paths.extend(path for path in (Path(HERE) / "accounts.json",) if path.exists())
-        for folder in ("web", "knowledge"):
+        for folder in ("backend", "web", "knowledge"):
             root = Path(HERE) / folder
             if root.exists():
                 paths.extend(path for path in root.rglob("*") if path.is_file() and "__pycache__" not in path.parts)
@@ -75,7 +75,7 @@ def up(args):
         return snapshot
 
     def start_app(restarted=False):
-        command = [sys.executable, app_script, *app_args]
+        command = app_command.copy()
         if restarted and "--no-browser" not in command:
             command.append("--no-browser")
         return subprocess.Popen(command, cwd=HERE)

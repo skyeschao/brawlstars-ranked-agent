@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft logic · True IGL</title>
+  <link rel="icon" href="/assets/masters-rank.png">
+  <link rel="stylesheet" href="/assets/ui.css">
+  <link rel="stylesheet" href="/assets/help.css">
+  <script src="/assets/draft-info.js" defer></script>
+</head>
+<body>
+<header class="help-header">
+  <a class="back-link" href="/" aria-label="Back to draft">&lt; Draft</a>
+  <nav class="help-nav" aria-label="Help pages">
+    <a href="/info" aria-current="page">Draft Logic</a>
+    <a href="/guide">User Guide</a>
+  </nav>
+</header>
+<main class="help-page">
+  <h1>Draft logic</h1>
+  <section id="points" class="help-section">
+    <h2>How picks score</h2>
+    <p>Every brawler starts at <strong>0 points</strong>. The app adds or subtracts points for the reasons below. Click a card to see what changed its score.</p>
+    <dl class="factor-list">
+      <div><dt>Map and mode</dt><dd>How well the brawler does here in high-rank games. The app also checks how often they're picked or banned.</dd></div>
+      <div><dt>Lane fit</dt><dd>Gain or lose up to <strong><span data-rule="lane_cap">4.5</span> points</strong> for how well the brawler plays an open lane. Rico, for example, wants walls he can bounce shots off.</dd></div>
+      <div><dt>Allies and enemies</dt><dd>Who the brawler works well with and who can beat them. The app checks abilities and past results.</dd></div>
+      <div><dt>Team needs</dt><dd>Earn <strong>+3</strong> for a needed answer to an enemy tank, assassin, or thrower.</dd></div>
+      <div><dt>Counter risk</dt><dd>A pick can lose points if the enemy can still pick a brawler who beats it.</dd></div>
+      <div><dt>Your record</dt><dd>Your Ranked results on that brawler can add or subtract up to <strong><span data-rule="record_cap">10</span> points</strong>. One of your games counts like <span data-rule="record_weight">10</span> high-rank games.</dd></div>
+    </dl>
+    <h3>Aggro Bonus</h3>
+    <p>Your team gets this bonus for its first Aggro. Some players have a different bonus on certain maps.</p>
+    <table class="bonus-table">
+      <thead>
+        <tr><th scope="col">Mode</th><th scope="col">Your 1st pick</th><th scope="col">Your 2nd pick</th><th scope="col">Your 3rd pick</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Brawl Ball, Gem Grab, Hot Zone, Heist, Bounty</th><td data-aggro="0">+1</td><td data-aggro="1">+3</td><td data-aggro="2">+6</td></tr>
+        <tr><th scope="row">Knockout</th><td>0</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p class="callout"><strong>Net</strong> shows which team the draft favors so far. Hover over the number to see why.</p>
+  </section>
+
+  <section id="roles" class="help-section">
+    <h2>Brawler roles</h2>
+    <p>Brawlers can fill multiple roles.</p>
+    <div class="role-grid">
+      <article>
+        <h3>Aggro</h3>
+        <p>Pushes enemies back so your team can move up. Usually plays a side lane.</p>
+        <details><summary>Aggro brawlers</summary><p data-role="aggro">Loading brawlers…</p></details>
+      </article>
+      <article>
+        <h3>Controller</h3>
+        <p>Keeps enemies away from an area. Often plays mid in Gem Grab, Brawl Ball, and Hot Zone.</p>
+        <details><summary>Controller brawlers</summary><p data-role="area control">Loading brawlers…</p></details>
+      </article>
+      <article>
+        <h3>Tank</h3>
+        <p>Uses high health and cover to hold a lane or objective. Watch for enemies who can deal heavy damage or break cover.</p>
+        <details><summary>Tank brawlers</summary><p data-role="tank">Loading brawlers…</p></details>
+      </article>
+    </div>
+    <h3>Other roles</h3>
+    <div id="otherRoles" class="other-roles">Loading brawlers…</div>
+  </section>
+
+  <section id="recommendations" class="help-section">
+    <h2>Player and Random panels</h2>
+    <dl class="factor-list">
+      <div><dt>Player</dt><dd>Shows picks that player owns at Power 11. Their Ranked record and any custom settings affect the order.</dd></div>
+      <div><dt>Random</dt><dd>Suggests picks for teammates outside your stack. It uses the map, the draft so far, and high-rank results.</dd></div>
+      <div><dt>Which picks appear</dt><dd>A brawler usually needs <strong><span id="minGames">100</span> high-rank games</strong> on the map and a <strong><span id="minPickRate">1%</span> pick rate</strong> when available. Each panel shows up to eight picks at 0 points or higher.</dd></div>
+    </dl>
+  </section>
+</main>
+</body>
+</html>

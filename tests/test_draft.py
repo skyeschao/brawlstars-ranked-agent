@@ -4,8 +4,8 @@ import sqlite3
 import tempfile
 import unittest
 import unittest.mock
-from draft import KNOWLEDGE, Meta, enemy_answers_last
-from meta_collect import open_meta
+from backend.draft import KNOWLEDGE, Meta, enemy_answers_last
+from backend.meta_collect import open_meta
 
 ROLES = {
     "TANKY": {"class": "Tank", "tags": ["tank", "aggro"]},
@@ -119,6 +119,33 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(revealed["positions"], ["mid"])
         self.assertEqual(revealed["lineup"][1]["opponent"], "F1")
 
+    def test_draft_api_honors_manual_lanes_for_rating_and_recommendations(self):
+        from backend.app import _draft_payload
+
+        m = self.m
+        side = {"sightline": "short", "terrain": [], "description": "Short side."}
+        mid = {"sightline": "long", "terrain": [], "description": "Long mid.", "brawler_bonus": {"F1": 0.015}}
+        m.lane_maps["Safe Zone"] = {"left": side, "mid": mid, "right": side}
+        m.roles["F1"] = m.roles["F2"] = {"tags": ["long_range"]}
+        m.roster = {"F2": 11}
+        req = {"map": "Safe Zone", "ours": ["F1"], "lookup": "F2", "quick": True}
+
+        automatic = _draft_payload(m, req)
+        manual = _draft_payload(m, {**req, "lane_assignments": {"F1": "left", "F2": "mid", "F3": "invalid"}})
+        self.assertEqual(automatic["lineup"][1]["brawler"], "F1")
+        self.assertEqual(manual["lineup"][0]["brawler"], "F1")
+        self.assertEqual(automatic["lookup"]["lane_fit"]["positions"], ["left", "right"])
+        for row in [manual["lookup"], next(r for r in manual["ours"] if r["brawler"] == "F2"),
+                    next(r for r in manual["teammates"] if r["brawler"] == "F2")]:
+            self.assertEqual(row["lane_fit"]["positions"], ["mid"])
+            self.assertEqual(row["lane_fit"]["lineup"][0]["brawler"], "F1")
+            self.assertGreater(row["lane_fit"]["delta"], automatic["lookup"]["lane_fit"]["delta"])
+
+        duplicate = _draft_payload(m, {**req, "ours": ["F1", "F3"],
+                                       "lane_assignments": {"F1": "left", "F3": "left"}})
+        self.assertEqual(duplicate["lineup"][0]["brawler"], "F1")
+        self.assertIn("F3", [slot["brawler"] for slot in duplicate["lineup"][1:]])
+
     def test_opening_lanes_use_brawler_mechanics_and_relative_enemy_positions(self):
         m = Meta(meta_db=self.m.meta_db, my_db=self.m.my_db, knowledge_dir=KNOWLEDGE)
         shooting_star = m.lane_draft("Shooting Star", ["MR. P"], [])
@@ -137,10 +164,11 @@ class DraftTest(unittest.TestCase):
         self.assertIsNone(opposing_rico[2]["opponent"])
 
         open_business = m.lane_draft("Open Business", [], []).with_pick("HANK")
-        with_wall_break = m.lane_draft("Open Business", [], ["COLT"]).with_pick("HANK")
         self.assertEqual(open_business["positions"], ["mid"])
         self.assertTrue(any("through" in reason for reason in open_business["lineup"][1]["strengths"]))
-        self.assertLess(with_wall_break["delta"], open_business["delta"])
+        with_gene = m.lane_draft("Open Business", ["GENE"], []).with_pick("HANK")
+        with_wall_break = m.lane_draft("Open Business", ["GENE"], ["COLT"]).with_pick("HANK")
+        self.assertLess(with_wall_break["delta"], with_gene["delta"])
 
     def test_objective_mid_prefers_controllers_and_aggro_moves_to_a_side(self):
         m = self.m
@@ -276,8 +304,8 @@ class DraftTest(unittest.TestCase):
         self.assertNotIn("Your Fang map preference", factors("Center Stage", ["PLAIN", "GUARD"]))
         self.assertEqual(factors("Center Stage", ["PLAIN"])["Your Fang map preference"], 0.02)
         self.assertAlmostEqual(m.net_rating("Center Stage", ["FANG"], ["PLAIN"])["parts"]["map"], 0.02)
-        self.assertAlmostEqual(factors("Sneaky Fields", [])["Aggro needed"],
-                               0.5 * factors("Center Stage", [])["Aggro needed"])
+        self.assertAlmostEqual(factors("Sneaky Fields", [])["Aggro Bonus"],
+                               0.5 * factors("Center Stage", [])["Aggro Bonus"])
 
     def test_protected_threat_gives_no_counter_bonus(self):
         m = self.m
@@ -529,7 +557,7 @@ class DraftTest(unittest.TestCase):
         # Use real role/counter knowledge with a controlled adversarial sample.
         # Ranking must come from shared mechanics and evidence, never a map whitelist.
         m = self.m
-        knowledge = os.path.join(os.path.dirname(__file__), "knowledge")
+        knowledge = KNOWLEDGE
         with open(os.path.join(knowledge, "roles.json")) as f:
             roles = json.load(f)
         counts = {"EMZ": 545, "NITA": 118, "AMBER": 541, "BIBI": 89,
@@ -664,14 +692,16 @@ class DraftTest(unittest.TestCase):
         two_dives_edge = guard_edge(["F1"], ["DIVER", "DIVER2"])
         self.assertAlmostEqual(two_dives_edge, 0.03)
         self.assertTrue(any(r.startswith("another dive counter") for r in score("GUARD", ["F1"], ["DIVER", "DIVER2"])[1]))
-        # Without an aggro, aggros get a boost scaled by the mode's need (Heist: half) and our picks left.
-        self.assertEqual((m.aggro_need("brawlBall", []), m.aggro_need("knockout", []), m.aggro_need("heist", [])), (1.0, 0.0, 0.5))
-        self.assertEqual(m.aggro_need("brawlBall", ["TANKY"]), 0.0)
+        # The first aggro gets the full bonus in every mode except Knockout.
+        for mode in ("brawlBall", "gemGrab", "hotZone", "heist", "bounty"):
+            self.assertTrue(m.aggro_need(mode, []), mode)
+        self.assertFalse(m.aggro_need("knockout", []))
+        self.assertFalse(m.aggro_need("brawlBall", ["TANKY"]))
         no_aggro, no_aggro_reasons = score("TANKY", ["PLAIN"], [])
         with_aggro = score("TANKY", ["DIVER"], [])[0]
-        self.assertAlmostEqual(no_aggro - with_aggro, 0.5 * 0.03)
-        self.assertTrue(any("aggro helps" in r for r in no_aggro_reasons))
-        self.assertAlmostEqual(score("TANKY", ["PLAIN", "BLANK"], [])[0] - no_aggro, 0.5 * (0.06 - 0.03))
+        self.assertAlmostEqual(no_aggro - with_aggro, 0.03)
+        self.assertTrue(any("aggro bonus" in r for r in no_aggro_reasons))
+        self.assertAlmostEqual(score("TANKY", ["PLAIN", "BLANK"], [])[0] - no_aggro, 0.06 - 0.03)
         # Dive counters also counter aggro: once picked, and as a risk while they're still open.
         countered, countered_reasons = score("TANKY", [], ["F1"])
         # (Picking F1 also takes a dive counter out of their pool, so the remaining risk shrinks a little.)
@@ -810,7 +840,7 @@ class DraftTest(unittest.TestCase):
         self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})
 
     def test_recommendation_lists_follow_the_selected_stack(self):
-        from bs_ranked import open_db, sync_roster
+        from backend.bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "stack3.db")
         db = open_db(my_db)
         sync_roster(db, "#ME", {"brawlers": [{"name": "GUARD", "power": 11}, {"name": "COUNTER", "power": 1}]})
@@ -843,7 +873,7 @@ class DraftTest(unittest.TestCase):
         self.assertFalse(me.rate_brawler("COUNTER", "Safe Zone", [], [], [], True)["stack_playable"])
 
     def test_net_rating_credits_stack_records_while_teammate_recommendations_ignore_them(self):
-        from bs_ranked import open_db, sync_roster
+        from backend.bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "mine.db")
         db = open_db(my_db)
         sync_roster(db, "#ME", {"brawlers": [{"name": "GUARD", "power": 11}, {"name": "PLAIN", "power": 11}]})
@@ -900,7 +930,7 @@ class DraftTest(unittest.TestCase):
         self.assertTrue(names.isdisjoint({"TANKY", "PLAIN"}))
 
     def test_favorites_are_most_played_with_losing_records_flagged(self):
-        from bs_ranked import open_db, sync_roster
+        from backend.bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "fav.db")
         db = open_db(my_db)
         sync_roster(db, "#ME", {"brawlers": [{"name": n, "power": 11} for n in ("PLAIN", "LUCKY", "GUARD", "F1")]
@@ -934,7 +964,7 @@ class DraftTest(unittest.TestCase):
 
 class LoadEnvTest(unittest.TestCase):
     def test_env_file_fills_missing_variables_without_overriding(self):
-        import app
+        from backend import app
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, ".env")
             with open(path, "w") as f:
@@ -953,15 +983,33 @@ class GameplanTest(unittest.TestCase):
         "gears": [{"id": "4", "name": "SHIELD", "wr": 0.54, "adv": 0.03}, {"id": "5", "name": "DAMAGE", "wr": 0.53, "adv": 0.02},
                   {"id": "6", "name": "SPEED", "wr": 0.51, "adv": 0.01}]}}, "maps": {}}
 
-    def prep(self):
-        import gameplan
+    def prep(self, **request_fields):
+        from backend import gameplan
         path = os.path.join(self.tmp.name, "builds.json")
         with open(path, "w") as f:
             json.dump(self.BUILDS, f)
         self.addCleanup(setattr, gameplan, "BUILDS_PATH", gameplan.BUILDS_PATH)
         gameplan.BUILDS_PATH = path
         gameplan._cache.clear(); gameplan._calls.clear()
-        return gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN", "F1", "F2"], "theirs": ["TANKY", "F3", "F4"]})
+        return gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN", "F1", "F2"],
+                                        "theirs": ["TANKY", "F3", "F4"], **request_fields})
+
+    def test_gameplan_preserves_manual_lanes_in_stats_and_ai_output(self):
+        from backend import gameplan
+
+        lane = {"sightline": "mixed", "terrain": [], "description": "Open route."}
+        self.m.lane_maps["Safe Zone"] = dict.fromkeys(("left", "mid", "right"), lane)
+        _, automatic = self.prep()
+        base, pinned = self.prep(lane_assignments={"PLAIN": "right", "F1": "mid"})
+        self.assertNotEqual(automatic["cache_key"], pinned["cache_key"])
+        self.assertEqual(pinned["context"]["manual_opening_lanes"], {"PLAIN": "right", "F1": "mid"})
+        self.assertEqual([row["where"] for row in base["builds"]], ["right", "mid", "left"])
+
+        conflicting = {"lanes": [{"ours": "PLAIN", "theirs": "TANKY", "where": "left"},
+                                 {"ours": "F1", "theirs": "F3", "where": "mid"},
+                                 {"ours": "F2", "theirs": "F4", "where": "right"}]}
+        result = gameplan.merge(base, pinned, conflicting)
+        self.assertEqual([row["where"] for row in result["builds"]], ["right", "mid", "left"])
 
     def test_gameplan_context_includes_playstyles_for_both_teams(self):
         profiles = {
@@ -979,7 +1027,7 @@ class GameplanTest(unittest.TestCase):
             self.assertEqual(player["playstyle"], {k: profiles[brawler][k] for k in ("play", "draft")})
 
     def test_ai_reply_keeps_only_listed_items_and_picks(self):
-        import gameplan
+        from backend import gameplan
         base, prep = self.prep()
         self.assertEqual(base["builds"][0]["gadget"]["name"], "Good Gadget")   # stats-only build: best edge
         # Without AI, PLAIN (which counters TANKY) lanes TANKY.
@@ -1012,7 +1060,7 @@ class GameplanTest(unittest.TestCase):
         self.assertEqual([(x["lane"], x["where"]) for x in r["builds"]], [("F3", None), ("TANKY", None), ("F4", None)])
 
     def test_heist_always_takes_the_safe_damage_item(self):
-        import gameplan
+        from backend import gameplan
         sps = self.BUILDS["brawlers"]["PLAIN"]["star_powers"] + [
             {"id": "7", "name": "SAFE SP", "wr": 0.5, "adv": 0.0, "desc": "Deals x% extra damage against non Brawlers."}]
         builds = {"brawlers": {"PLAIN": dict(self.BUILDS["brawlers"]["PLAIN"], star_powers=sps)}, "maps": {}}
@@ -1024,7 +1072,7 @@ class GameplanTest(unittest.TestCase):
         self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Safe Sp"))
 
     def test_without_key_or_over_limit_falls_back_to_stats(self):
-        import gameplan
+        from backend import gameplan
         base, prep = self.prep()
         with unittest.mock.patch.dict(os.environ, {"FOUNDRY_ENDPOINT": "", "FOUNDRY_API_KEY": ""}):
             self.assertIn("isn't set up", gameplan.finish(base, prep)["note"])
@@ -1033,7 +1081,7 @@ class GameplanTest(unittest.TestCase):
         self.assertIn("error", gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN"], "theirs": []})[0])
 
     def test_foundry_request_uses_anthropic_messages_api(self):
-        import gameplan
+        from backend import gameplan
         import threading
         from http.server import BaseHTTPRequestHandler, HTTPServer
         seen = {}
@@ -1065,7 +1113,7 @@ class GameplanTest(unittest.TestCase):
 
 class FetchCountersTest(unittest.TestCase):
     def test_strong_brawler_is_not_a_counter_just_for_being_strong(self):
-        import fetch_counters
+        from backend import fetch_counters
         # pages: {slug: (brawler, [(list, other, brawler's win rate %, games)])}
         pages = {
             "strong": ("STRONG", [("popular", "A", 65.0, 500), ("popular", "B", 65.0, 500),

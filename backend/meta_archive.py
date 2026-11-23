@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import sqlite3
 
+from .paths import META_ARCHIVE, META_DB, existing_meta_db
+
+
 CHUNK_BYTES = 32 * 1024 * 1024
 
 
@@ -18,11 +21,11 @@ def digest(path):
     return h.hexdigest()
 
 
-def pack(source='meta.db', directory='meta-archive', chunk_bytes=CHUNK_BYTES):
+def pack(source=None, directory=META_ARCHIVE, chunk_bytes=CHUNK_BYTES):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     parts, full, size = [], hashlib.sha256(), 0
-    with open(source, 'rb') as f:
+    with open(source or existing_meta_db(), 'rb') as f:
         while block := f.read(chunk_bytes):
             name = f'meta-{len(parts):05d}.part'
             (directory / name).write_bytes(block)
@@ -37,7 +40,7 @@ def pack(source='meta.db', directory='meta-archive', chunk_bytes=CHUNK_BYTES):
     return manifest
 
 
-def install(manifest, read_part, destination='meta.db'):
+def install(manifest, read_part, destination=META_DB):
     if manifest.get('format') != 'sqlite-chunks-v1' or not manifest.get('parts'):
         raise ValueError('Unsupported or empty database archive')
     names = [part['file'] for part in manifest['parts']]
@@ -76,12 +79,12 @@ def install(manifest, read_part, destination='meta.db'):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['pack', 'unpack'])
-    parser.add_argument('--database', default='meta.db')
-    parser.add_argument('--directory', default='meta-archive')
+    parser.add_argument('--database')
+    parser.add_argument('--directory', default=META_ARCHIVE)
     args = parser.parse_args()
     directory = Path(args.directory)
     if args.command == 'pack':
         pack(args.database, directory)
     else:
         install(json.loads((directory / 'manifest.json').read_text()),
-                lambda name: (directory / name).read_bytes(), args.database)
+                lambda name: (directory / name).read_bytes(), args.database or META_DB)

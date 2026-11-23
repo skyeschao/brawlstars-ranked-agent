@@ -24,10 +24,10 @@ import os
 import sqlite3
 from collections import Counter, defaultdict
 
-from lanes import LaneDraft
+from .lanes import LaneDraft
+from .paths import BATTLES_DB, ROOT, existing_meta_db
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-KNOWLEDGE = os.path.join(HERE, "knowledge")
+KNOWLEDGE = os.path.join(ROOT, "knowledge")
 
 # Your main: shown in its own spotlight panel, and also recommended when it ranks in the top picks.
 SPOTLIGHT = "AUTO"
@@ -82,11 +82,7 @@ THREAT_ANSWER = {threat: answer for threat, answer, _ in THREATS}
 OPEN_WEIGHT_FLOOR = 0.002
 # Brawlers that count as the team's aggro.
 AGGRO_TAGS = {"aggro", "assassin"}
-# How much each mode needs an aggro: Brawl Ball needs one, Gem Grab / Hot Zone / Heist / Bounty use one to recover
-# from a disadvantage, Knockout doesn't need one. Without an aggro, every aggro gets AGGRO_BOOST (by our picks left)
-# x this weight; at full weight the cards say AGGRO.
-AGGRO_NEED = {"brawlBall": 1.0, "gemGrab": 0.5, "hotZone": 0.5, "heist": 0.5, "bounty": 0.5, "knockout": 0.0}
-AGGRO_NEED_DEFAULT = 0.5
+# First aggro bonus by picks left in every mode except Knockout.
 AGGRO_BOOST = {3: 0.01, 2: 0.03, 1: 0.06}
 # Dive counters also counter aggro: each one on their team caps an aggro's matchup at this, and each enemy pick left
 # costs AGGRO_RISK while dive counters are still open to them. Dives keep their own, larger numbers.
@@ -146,10 +142,10 @@ class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
                  knowledge_dir=None, spotlight=SPOTLIGHT, min_power=0,
                  min_pick_games=MIN_PICK_GAMES, min_pick_rate=MIN_PICK_RATE):
-        self.meta_db = meta_db or os.path.join(HERE, "meta.db")
+        self.meta_db = meta_db or existing_meta_db()
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
         self.roles_path = roles_path or os.path.join(self.knowledge_dir, "roles.json")
-        self.my_db = my_db or os.path.join(HERE, "battles.db")
+        self.my_db = my_db or BATTLES_DB
         self.my_tag = my_tag
         self.min_rank = min_rank
         self.min_power = min_power
@@ -669,17 +665,16 @@ class Meta:
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
 
     def aggro_need(self, mode, team):
-        """How much our team still needs an aggro in this mode (0 once we have one)."""
-        if any(AGGRO_TAGS.intersection(self.tags(a)) for a in team):
-            return 0.0
-        return AGGRO_NEED.get(mode, AGGRO_NEED_DEFAULT)
+        """Whether the team still needs its first aggro in this mode."""
+        return mode != "knockout" and not any(AGGRO_TAGS.intersection(self.tags(a)) for a in team)
 
-    def lane_draft(self, map_, team, enemy, use_mine=True):
+    def lane_draft(self, map_, team, enemy, use_mine=True, lane_assignments=None):
         lanes = self.lane_maps.get(map_)
         if lanes and len(team) <= 3 and len(enemy) <= 3:
             return LaneDraft(lanes, team, enemy, self.tags,
                              lambda x, y: self.pick_matchup_edge(x, y, map_, use_mine),
-                             mode=self.map_mode.get(map_), profiles=self.lane_profiles)
+                             mode=self.map_mode.get(map_), profiles=self.lane_profiles,
+                             lane_assignments=lane_assignments)
         return None
 
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
@@ -830,14 +825,14 @@ class Meta:
             if need != "aggro" and need in tags and not have[need] and not (need == "tank" and tank_countered):
                 add(0.025 * urgency, f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
-        need = self.aggro_need(mode, team) if AGGRO_TAGS.intersection(tags) else 0.0
+        fills_aggro = bool(AGGRO_TAGS.intersection(tags)) and self.aggro_need(mode, team)
         aggro_scale = profile.get("map_aggro_scale", {}).get(map_, 1.0) if personal_profile else 1.0
-        bonus = need * AGGRO_BOOST.get(picks_left_team, 0.0) * aggro_scale
+        bonus = AGGRO_BOOST.get(picks_left_team, 0.0) * aggro_scale if fills_aggro else 0.0
         if bonus:
-            add(bonus, "Aggro needed" if need >= 1 else "Aggro helps",
+            add(bonus, "Aggro Bonus",
                 f"no aggro on our team; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left"
                 + (f"; reduced credit for your {pretty(x)} on this map" if aggro_scale < 1 else ""))
-            reasons.append(f"+{bonus * 100:.1f} draft pts: {'aggro needed' if need >= 1 else 'aggro helps'} "
+            reasons.append(f"+{bonus * 100:.1f} draft pts: aggro bonus "
                            f"({mode_needs.get('aggro', 'team has no aggro yet')}; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left)")
         hedged_dive = False
         for threat, answer, label in THREATS:
@@ -1015,7 +1010,8 @@ class Meta:
                 "games": games, "pick_rate": rate, "available_team_pick_rate": available_rate,
                 "min_games": self.min_pick_games, "min_pick_rate": self.min_pick_rate}
 
-    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True, require_evidence=True, own_record=False):
+    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(),
+                      order_known=True, require_evidence=True, own_record=False, lane_assignments=None):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
@@ -1023,7 +1019,7 @@ class Meta:
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         open_roles = self.open_roles(map_, unavailable)
-        lanes = self.lane_draft(map_, team, enemy, use_mine) if picks_left_team > 0 else None
+        lanes = self.lane_draft(map_, team, enemy, use_mine, lane_assignments) if picks_left_team > 0 else None
         out = []
         for x in self.all_brawlers():
             if x in unavailable or x in exclude or (require_evidence and not self.pick_evidence(x, map_, use_mine)["eligible"]):
@@ -1039,7 +1035,7 @@ class Meta:
         return out[:limit]
 
     def rate_brawler(self, brawler, map_, team, enemy, bans, team_is_first,
-                     use_mine=True, order_known=True):
+                     use_mine=True, order_known=True, lane_assignments=None):
         """Return a contextual diagnostic rating for one searched brawler."""
         x = brawler.upper()
         if x not in self.all_brawlers() or map_ not in self.map_mode:
@@ -1054,7 +1050,8 @@ class Meta:
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         factors = []
-        lanes = self.lane_draft(map_, team, enemy, use_mine) if picks_left_team > 0 and x not in team and x not in enemy else None
+        lanes = (self.lane_draft(map_, team, enemy, use_mine, lane_assignments)
+                 if picks_left_team > 0 and x not in team and x not in enemy else None)
         lane_fit = lanes.with_pick(x) if lanes else None
         score, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team,
                                          enemy_left, use_mine, last_word, safe_pick=not order_known,
@@ -1178,7 +1175,7 @@ class Meta:
         return {"win_prob": 1 / (1 + math.exp(-NET_SLOPE * sum(parts.values()))), "parts": parts,
                 "ours": len(ours), "theirs": len(theirs)}
 
-    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True):
+    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True, lane_assignments=None):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
         bans = [b.upper() for b in bans if b]
@@ -1200,12 +1197,13 @@ class Meta:
             for player in players:
                 player_picks[player.my_tag] = player.suggest_picks(
                     map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
-                    order_known=order_known, own_record=True,
+                    order_known=order_known, own_record=True, lane_assignments=lane_assignments,
                     exclude={x for x in player.all_brawlers() if not player.ranked_playable(x)})
             if len(players) < 3:
                 teammates = self.suggest_picks(
-                    map_, ours, theirs, bans, we_first, limit=20, use_mine=False, order_known=order_known)
-        needs_aggro = self.aggro_need(mode, ours) >= 1
+                    map_, ours, theirs, bans, we_first, limit=20, use_mine=False, order_known=order_known,
+                    lane_assignments=lane_assignments)
+        needs_aggro = self.aggro_need(mode, ours)
         enemy_dives = sum("assassin" in self.tags(e) for e in theirs)
         groups = [(player, player_picks[player.my_tag], use_mine) for player in players]
         for player, candidates, personalized in [*groups, (self, teammates, False)]:
@@ -1216,7 +1214,7 @@ class Meta:
                 row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
         for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
-        lanes = self.lane_draft(map_, ours, theirs, use_mine) if ours else None
+        lanes = self.lane_draft(map_, ours, theirs, use_mine, lane_assignments) if ours else None
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
@@ -1231,7 +1229,8 @@ class Meta:
             "threats": self.threat_levels(map_),
             "net_rating": self.net_rating(map_, ours, theirs),
             "map_table": self.map_table(map_),
-            "spotlight": self.spotlight(map_, ours, theirs, bans, we_first) if self.spotlight_name else None,
+            "spotlight": self.spotlight(map_, ours, theirs, bans, we_first,
+                                        lane_assignments=lane_assignments) if self.spotlight_name else None,
         }
 
     # ---------- your main ----------
@@ -1268,7 +1267,7 @@ class Meta:
                  "maps": [map_record(mode, name) for name in sorted(catalog[mode])]}
                 for mode in sorted(catalog, key=lambda key: MODE_NAMES.get(key, key))]
 
-    def spotlight(self, map_, ours, theirs, bans, we_first, order_known=True):
+    def spotlight(self, map_, ours, theirs, bans, we_first, order_known=True, lane_assignments=None):
         """Everything about your main for this draft: your records, how it fits right now, and its matchups."""
         x = self.spotlight_name
         ours = [b.upper() for b in ours if b]
@@ -1281,7 +1280,8 @@ class Meta:
         fit = None
         if status == "available" and len(ours) < 3:
             ranked = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None,
-                                        exclude=self.unplayable() - {x}, order_known=order_known)
+                                        exclude=self.unplayable() - {x}, order_known=order_known,
+                                        lane_assignments=lane_assignments)
             for i, r in enumerate(ranked):
                 if r["brawler"] == x:
                     fit = {"score": r["score"], "rank": i + 1, "of": len(ranked), "reasons": r["reasons"], "opening_prior": r.get("opening_prior", 0)}
@@ -1291,7 +1291,8 @@ class Meta:
         if status == "available" and len(ours) < 3 and fit is None:
             diagnostic = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None,
                                             exclude=set(self.all_brawlers()) - {x},
-                                            order_known=order_known, require_evidence=False)
+                                            order_known=order_known, require_evidence=False,
+                                            lane_assignments=lane_assignments)
             if diagnostic:
                 row = diagnostic[0]
                 fit = {"score": row["score"], "rank": None, "of": len(ranked), "reasons": row["reasons"], "opening_prior": row.get("opening_prior", 0)}

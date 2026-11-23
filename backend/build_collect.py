@@ -1,8 +1,8 @@
 """Collect build stats (gadgets, star powers, gears) from brawltime.ninja into knowledge/builds.json.
 
-    python3 build_collect.py            # all brawlers + every map in knowledge/maps.json (~2-3 min, 1 request/s)
-    python3 build_collect.py --only SHELLY,VINCE --no-maps
-    python3 build_collect.py --descriptions-only   # just refresh what each gadget / star power does
+    python3 -m backend.build_collect            # all brawlers + every map in knowledge/maps.json (~2-3 min, 1 request/s)
+    python3 -m backend.build_collect --only SHELLY,VINCE --no-maps
+    python3 -m backend.build_collect --descriptions-only   # just refresh what each gadget / star power does
 
 Brawler pages give each item's win rate against players without one (overall, all modes). Map pages give the
 season's most-winning gadgets / star powers / gears on that map (top 50 by wins, so mostly popular brawlers).
@@ -20,8 +20,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "knowledge", "builds.json")
+from .paths import ROOT
+OUT = os.path.join(ROOT, "knowledge", "builds.json")
 SITE = "https://brawltime.ninja"
 UA = "true-igl builds (github.com/skyeschao/brawlstars-ranked-agent)"
 ITEMS = {"gadget": "gadgets", "starpower": "star_powers", "gear": "gears"}
@@ -151,7 +151,7 @@ def main():
             brawlers[name] = items
     failed += add_descriptions(brawlers)
     if not args.no_maps and not args.descriptions_only:
-        with open(os.path.join(HERE, "knowledge", "maps.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "knowledge", "maps.json"), encoding="utf-8") as f:
             ranked = {k: v for k, v in json.load(f).items() if not k.startswith("_") and isinstance(v, dict)}
         for name, info in ranked.items():
             time.sleep(args.delay)

@@ -2,6 +2,14 @@
 
 True IGL recommends Brawlers for Brawl Stars Ranked drafts using map and mode results, matchup knowledge, team composition, and the picks entered so far. Ratings are draft scores, not predicted win percentages.
 
+## Project layout
+
+- `web/` contains the pages, styles, and frontend scripts.
+- `backend/` contains the Python server, draft engine, and data collectors.
+- `db/` contains the SQLite databases.
+- `knowledge/` contains the draft rules and brawler data.
+- `tests/` contains the automated tests. Run them with `python3 -m unittest`.
+
 ## Run locally
 
 ```bash
@@ -16,7 +24,9 @@ Open a new terminal, then run:
 ready up
 ```
 
-`ready up` uses the local code and databases; it does not pull from GitHub. It watches Python, `web/`, `knowledge/`, and `accounts.json`, restarting the server when they change. Refresh the browser to load updated UI files. Run `git pull` when you want to update; `ready up --pull` is an opt-in shortcut. Press `Ctrl+C` in the app terminal to stop it.
+`ready up` uses the local code and databases. It watches `backend/`, `web/`, `knowledge/`, and `accounts.json` and restarts the server when they change. Refresh the browser to load updated UI files. Use `git pull` or `ready up --pull` to get updates. Press `Ctrl+C` in the app terminal to stop it.
+
+An older checkout can still read a root-level `meta.db` until a snapshot is restored to `db/meta.db`.
 
 On macOS, the app needs Python 3. On Windows, install Python and use `python` instead of `python3`. Without installing the command, run `python3 ready.py up`.
 
@@ -50,7 +60,7 @@ The base rating estimates map and mode strength from researched tiers, map fit, 
 - Covering a likely threat when the enemy could pick after us. Its weight depends on how common and successful that threat is on the map and how many of its picks remain available.
 - Map pick/ban pressure after 100 map matches, and a season-reviewed opening bonus when no picks have been entered.
 - **Your record:** your own Ranked games count much more than meta games. Each one weighs like 10 high-rank meta games in the same confidence formula as map strength. Wins raise the rating and losses lower it; the win rate is lightly smoothed toward 50% and the result is capped at **±10 points** (13-6 → +10, 7-3 → +7, 1-4 → −6). In a stack, the best record among members who played the Brawler counts, and their initials show on the card. The personal Fang profile below replaces this factor for that account's Fang, so those games aren't counted twice.
-- **Personal Fang profile:** the first player account gets **+3 points** on Fang, treats him as an anti-dive option, and bypasses the map evidence gate. His map and matchup performance adjustments use only that account's Ranked Fang games in `battles.db`; shared meta win rates, map appearances, pick/ban rates, and matchup results do not affect his base map or matchup score. Map results adjust the rating by `(map win rate − 50%) × games / (games + 10)`, capped at **±5 points**. Matchup results compare the win rate in games against that opponent with the account's overall Fang win rate; the difference is shrunk by `games / (games + 5)`, capped at **±4 points**, and added to the personal matchup assessment below. The combined matchup cannot be worse than the profile's strongest configured counter. Every single matchup is capped at **−5 points**; quick mode multiplies the worst potential matchup by **1.25** for every Brawler. Same-map Fang matchup results are used when there are at least two; otherwise all-map results are used. Map results carry the map-specific signal, so the system does not infer cover quality from map labels. Personal matchup assessments remain the starting point: **+3** vs Emz, Jessie, Gene, Sandy, Squeak, Berry, Mortis, Tick, Griff, Shade, Bibi, Bo, Dynamike, Poco, Leon, Mandy, and Melodie; **+4** vs Maisie; **+2** vs Shelly and Edgar; **+1** vs Chester and Rico; **−5** vs Lou; **−4** vs Gale, Otis, and Surge; **−3** vs Mr. P, Buzz, Colette, and 8-Bit; **−2** vs Nita, Charlie, Moe, and Spike; **−1** vs Gus, R-T, Pearl, and Bull; **0** vs Amber, Kenji, Brock, Cosmo, and Tara. This profile affects only that account's recommendations.
+- **Personal Fang profile:** the first player account gets **+3 points** on Fang, treats him as an anti-dive option, and bypasses the map evidence gate. His map and matchup performance adjustments use only that account's Ranked Fang games in `db/battles.db`; shared meta win rates, map appearances, pick/ban rates, and matchup results do not affect his base map or matchup score. Map results adjust the rating by `(map win rate − 50%) × games / (games + 10)`, capped at **±5 points**. Matchup results compare the win rate in games against that opponent with the account's overall Fang win rate; the difference is shrunk by `games / (games + 5)`, capped at **±4 points**, and added to the personal matchup assessment below. The combined matchup cannot be worse than the profile's strongest configured counter. Every single matchup is capped at **−5 points**; quick mode multiplies the worst potential matchup by **1.25** for every Brawler. Same-map Fang matchup results are used when there are at least two; otherwise all-map results are used. Map results carry the map-specific signal, so the system does not infer cover quality from map labels. Personal matchup assessments remain the starting point: **+3** vs Emz, Jessie, Gene, Sandy, Squeak, Berry, Mortis, Tick, Griff, Shade, Bibi, Bo, Dynamike, Poco, Leon, Mandy, and Melodie; **+4** vs Maisie; **+2** vs Shelly and Edgar; **+1** vs Chester and Rico; **−5** vs Lou; **−4** vs Gale, Otis, and Surge; **−3** vs Mr. P, Buzz, Colette, and 8-Bit; **−2** vs Nita, Charlie, Moe, and Spike; **−1** vs Gus, R-T, Pearl, and Bull; **0** vs Amber, Kenji, Brock, Cosmo, and Tara. This profile affects only that account's recommendations.
 
 ### What decreases a rating
 
@@ -69,16 +79,16 @@ The **net rating** at the top right of Draft Picks shows how favored the entered
 
 Once the map and all six picks are in, a **Game Plan** popup shows the net rating, a **win condition** (1–2 short points), and a card for each of our Brawlers with the enemy and lane (left, mid, right) it plays, and its build (gadget, star power, two gears). Stats-based builds and lanes appear instantly; the AI version replaces them about 3 seconds later. Claude on Microsoft Foundry writes the plan from what the app knows, and it can only choose items from the build stats. It sees the map image, each matchup's record on this map, what each gadget and star power does, and which Brawlers break walls. A win-condition point that has a non-wall-breaker breaking walls is dropped. In Heist, an item that does extra damage to non-Brawlers (Mico's Record Smash) is always picked. Each finished draft makes one model call, billed to your Azure subscription and not by Render. Results are cached per draft, and `GAMEPLAN_MAX_PER_HOUR` (default 60) caps calls. Without a key, the popup shows stats-only builds.
 
-Build stats come from [brawltime.ninja](https://brawltime.ninja), and item descriptions come from Brawlify's API. `build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
+Build stats come from [brawltime.ninja](https://brawltime.ninja), and item descriptions come from Brawlify's API. `backend/build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
 ## Player accounts and data
 
-[`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, and win rates in `battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
+[`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, and win rates in `db/battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
 
-`meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the configured current rotation. The season and map pool are defined in [`knowledge/ranked_season.json`](knowledge/ranked_season.json). Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
+`db/meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the configured current rotation. The season and map pool are defined in [`knowledge/ranked_season.json`](knowledge/ranked_season.json). Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
 
 ## Deploy on Render
 
-The Render service downloads `battles.db` and `meta.db` from GitHub at startup and every 30 minutes. Add `DATA_TOKEN` and `BRAWLSTARS_API_KEY` in the service's **Environment** settings; `BRAWLSTARS_API_BASE` is set in `render.yaml`. For the AI game plan, also set `FOUNDRY_ENDPOINT` (`https://<resource>.services.ai.azure.com/anthropic`), `FOUNDRY_API_KEY`, and `FOUNDRY_MODEL` (deployment name, default `claude-sonnet-4-6`). A browser reload syncs the selected player's latest data into the running service without waiting for a commit. The free service filesystem is temporary, so GitHub Actions remains the durable source for shared database updates.
+The Render service downloads `db/battles.db` and `db/meta.db` from GitHub at startup and every 30 minutes. Add `DATA_TOKEN` and `BRAWLSTARS_API_KEY` in the service's **Environment** settings; `BRAWLSTARS_API_BASE` is set in `render.yaml`. For the AI game plan, also set `FOUNDRY_ENDPOINT` (`https://<resource>.services.ai.azure.com/anthropic`), `FOUNDRY_API_KEY`, and `FOUNDRY_MODEL` (deployment name, default `claude-sonnet-4-6`). A browser reload syncs the selected player's latest data into the running service without waiting for a commit. The free service filesystem is temporary, so GitHub Actions remains the durable source for shared database updates.
 
 To keep a free Render service awake, add an [UptimeRobot](https://uptimerobot.com) HTTP monitor on its URL every 5 minutes. The monitor does not run the app's JavaScript and will not reset the draft or trigger a player sync.
 
@@ -88,5 +98,5 @@ To keep a free Render service awake, add an [UptimeRobot](https://uptimerobot.co
 - `ready up --no-reload` — run without the local file watcher.
 - `ready up --min-rank 19` — use Masters+ meta games.
 - `ready up --min-power 11` — recommend only Brawlers someone in the stack can play at Power 11+.
-- `python3 bs_ranked.py report` — generate account win-rate reports.
+- `python3 -m backend.bs_ranked report` — generate account win-rate reports.
 - `ready uninstall` — remove the `ready` command.

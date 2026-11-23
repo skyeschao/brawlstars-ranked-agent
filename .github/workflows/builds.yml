@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
 
       - name: Collect gadget / star power / gear stats from brawltime.ninja
-        run: python build_collect.py
+        run: python -m backend.build_collect
 
       - name: Commit changes
         run: |

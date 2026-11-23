@@ -91,15 +91,29 @@ def terrain_fit(brawler, tags, lane, wall_break_risk=0.0, *, position=None, mode
     return fit + lane.get("brawler_bonus", {}).get(brawler, 0.0)
 
 
-def placements(scores):
+def normalize_lane_assignments(team, assignments):
+    if not isinstance(assignments, dict):
+        return {}
+    requested = {brawler.upper(): position for brawler, position in assignments.items()
+                 if isinstance(brawler, str)}
+    pins = {}
+    for brawler in team:
+        position = requested.get(brawler)
+        if position in POSITIONS and position not in pins.values():
+            pins[brawler] = position
+    return pins
+
+
+def placements(scores, fixed=()):
     return [(sum(row[lane] for row, lane in zip(scores, assignment)), assignment)
-            for assignment in PLACEMENTS[len(scores)]]
+            for assignment in PLACEMENTS[len(scores)]
+            if all(assignment[i] == lane for i, lane in fixed)]
 
 
 class LaneDraft:
     """Project enemy openings and find distinct positions for each of our picks."""
 
-    def __init__(self, geometry, team, enemy, tags, matchup, mode=None, profiles=None):
+    def __init__(self, geometry, team, enemy, tags, matchup, mode=None, profiles=None, lane_assignments=None):
         self.geometry = [geometry[position] for position in POSITIONS]
         self.team = tuple(team)
         self.enemy = tuple(enemy)
@@ -107,6 +121,8 @@ class LaneDraft:
         self.matchup = matchup
         self.mode = mode
         self.profiles = profiles or {}
+        pins = normalize_lane_assignments(self.team, lane_assignments)
+        self.fixed = tuple((self.team.index(brawler), POSITIONS.index(position)) for brawler, position in pins.items())
         self.enemy_by_lane = self._enemy_weights()
         breakers = {brawler for brawler in self.enemy if "wall_break" in tags(brawler)}
         self.wall_break_risk = [
@@ -114,7 +130,7 @@ class LaneDraft:
             if breakers else 0.0 for lane in self.enemy_by_lane
         ]
         self.team_scores = [self._lane_scores(brawler) for brawler in self.team]
-        self.team_options = placements(self.team_scores)
+        self.team_options = placements(self.team_scores, self.fixed)
         self.team_best = max(self.team_options, key=lambda option: option[0])
 
     def _enemy_weights(self):
@@ -169,7 +185,7 @@ class LaneDraft:
 
     def with_pick(self, brawler):
         scores = [*self.team_scores, self._lane_scores(brawler)]
-        options = placements(scores)
+        options = placements(scores, self.fixed)
         best = max(options, key=lambda option: option[0])
         lineup = self._lineup((*self.team, brawler), options, best)
         return {

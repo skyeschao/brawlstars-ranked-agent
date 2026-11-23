@@ -13,8 +13,8 @@ chosen by popularity, not by result, so it isn't skewed toward extreme matchups)
 New pairs are marked "auto": true. Hand-written pairs (no "auto") are never
 touched, and re-running replaces only the auto pairs.
 
-    python fetch_counters.py            # crawl + write
-    python fetch_counters.py --dry-run  # crawl + print coverage only
+    python -m backend.fetch_counters            # crawl + write
+    python -m backend.fetch_counters --dry-run  # crawl + print coverage only
 """
 import argparse
 import collections
@@ -28,8 +28,8 @@ import time
 import urllib.request
 
 BASE = "https://brawl-up.com"
-HERE = os.path.dirname(os.path.abspath(__file__))
-COUNTERS = os.path.join(HERE, "knowledge", "counters.json")
+from .paths import ROOT
+COUNTERS = os.path.join(ROOT, "knowledge", "counters.json")
 UA = {"User-Agent": "Mozilla/5.0 (TrueIGL counter refresh)"}
 ALIASES = {"COL. RUFFS": "RUFFS"}  # site name -> Brawl Stars API name
 
@@ -164,7 +164,7 @@ def main():
     today = datetime.date.today().isoformat()
     data["_updated"] = today
     src = [s for s in data.get("_sources", []) if not s.startswith("auto pairs")]
-    src.append(f"auto pairs ({len(auto)}): fetch_counters.py crawl of brawl-up.com on {today}. Kept when the "
+    src.append(f"auto pairs ({len(auto)}): backend/fetch_counters.py crawl of brawl-up.com on {today}. Kept when the "
                f"counter wins (>= {MIN_WR:g}%, >= {MIN_GAMES} games) by more than overall strength predicts; "
                "confidence by that edge: high >= 8 pts & n >= 250, med >= 4 & n >= 100, low otherwise")
     data["_sources"] = src
@@ -172,7 +172,7 @@ def main():
     with open(COUNTERS, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
         f.write("\n")
-    print(f"wrote {os.path.relpath(COUNTERS, HERE)}")
+    print(f"wrote {os.path.relpath(COUNTERS, ROOT)}")
 
 
 if __name__ == "__main__":

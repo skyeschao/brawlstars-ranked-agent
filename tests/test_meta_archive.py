@@ -3,7 +3,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from meta_archive import digest, install, pack
+from backend.meta_archive import digest, install, pack
 
 
 class ArchiveTest(unittest.TestCase):

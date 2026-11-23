@@ -23,40 +23,40 @@ jobs:
           python-version: '3.12'
       - name: Restore season archive (carry-over season, then legacy fallback on first run)
         run: |
-          DATA_BRANCH=$(python -c "from meta_collect import load_season; print(load_season()['data_branch'])")
+          DATA_BRANCH=$(python -c "from backend.meta_collect import load_season; print(load_season()['data_branch'])")
           echo "DATA_BRANCH=$DATA_BRANCH" >> "$GITHUB_ENV"
           restored=
-          for branch in $(python -c "from meta_collect import data_branches, load_season; print(' '.join(data_branches(load_season())))"); do
+          for branch in $(python -c "from backend.meta_collect import data_branches, load_season; print(' '.join(data_branches(load_season())))"); do
             if git fetch -q origin "$branch"; then
               echo "Restoring meta.db from $branch"
               if git cat-file -e FETCH_HEAD:meta-archive/manifest.json 2>/dev/null; then
                 git archive FETCH_HEAD meta-archive | tar -x
-                python meta_archive.py unpack
+                python -m backend.meta_archive unpack
               else
-                git show "FETCH_HEAD:meta.db" > meta.db
+                git show "FETCH_HEAD:meta.db" > db/meta.db
               fi
               restored=1
               break
             fi
           done
           if [ -z "$restored" ] && git fetch -q origin meta-data; then
-            git show FETCH_HEAD:meta.db > meta.db
+            git show FETCH_HEAD:meta.db > db/meta.db
           fi
       - name: Collect verified season matches
         env:
           BRAWLSTARS_API_KEY: ${{ secrets.BRAWLSTARS_API_KEY }}
           BRAWLSTARS_API_BASE: https://bsproxy.royaleapi.dev/v1
-        run: python -u meta_collect.py --players "${{ github.event.inputs.players || '1000' }}"
+        run: python -u -m backend.meta_collect --players "${{ github.event.inputs.players || '1000' }}"
       - name: Upload database
         uses: actions/upload-artifact@v4
         with:
           name: season-meta
-          path: meta.db
+          path: db/meta.db
       - name: Append season snapshot (never force push)
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          python meta_archive.py pack
+          python -m backend.meta_archive pack
           mv meta-archive "$RUNNER_TEMP/new-meta-archive"
           if git fetch -q origin "$DATA_BRANCH"; then
             git checkout -q -B season-publish FETCH_HEAD

@@ -6,9 +6,9 @@ local SQLite database. Run it regularly to build up history, then `report`.
 Usage:
     set BRAWLSTARS_API_KEY=<your key>
     set BRAWLSTARS_API_BASE=<optional proxy base URL>
-    python bs_ranked.py sync
-    python bs_ranked.py report [--all-modes] [--min-games N]
-    python bs_ranked.py report --format markdown --out REPORT.md
+    python -m backend.bs_ranked sync
+    python -m backend.bs_ranked report [--all-modes] [--min-games N]
+    python -m backend.bs_ranked report --format markdown --out REPORT.md
 
 Battles are keyed by (player tag, battle timestamp), so re-syncing never adds duplicates.
 `sync` also stores each account's brawler roster and power levels (table `roster`) for True IGL.
@@ -27,12 +27,12 @@ import urllib.request
 from collections import defaultdict
 from datetime import datetime
 
+from .paths import BATTLES_DB, ROOT
+
 # Set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1 when running from changing IPs (e.g. GitHub Actions).
-API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
+DEFAULT_API = "https://api.brawlstars.com/v1"
 DEFAULT_TAG = "#G0229CR0"
-HERE = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(HERE, "battles.db")
-ACCOUNTS_PATH = os.path.join(HERE, "accounts.json")
+ACCOUNTS_PATH = os.path.join(ROOT, "accounts.json")
 
 
 def load_accounts(path=ACCOUNTS_PATH):
@@ -56,7 +56,8 @@ def norm_tag(tag):
 
 
 def fetch_json(path, key):
-    req = urllib.request.Request(f"{API}{path}", headers={"Authorization": f"Bearer {key}"})
+    api = os.environ.get("BRAWLSTARS_API_BASE") or DEFAULT_API
+    req = urllib.request.Request(f"{api.rstrip('/')}{path}", headers={"Authorization": f"Bearer {key}"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)
@@ -72,7 +73,7 @@ def fetch_player(tag, key):
     return fetch_json(f"/players/{urllib.parse.quote(tag)}", key)
 
 
-def open_db(path=DB_PATH):
+def open_db(path=BATTLES_DB):
     db = sqlite3.connect(path)
     db.execute(
         """CREATE TABLE IF NOT EXISTS battles (

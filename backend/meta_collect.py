@@ -8,7 +8,7 @@ timestamp + all six player tags, regardless of whose log they came from).
 Usage:
     set BRAWLSTARS_API_KEY=<key>
     set BRAWLSTARS_API_BASE=https://bsproxy.royaleapi.dev/v1   (when your IP isn't allow-listed)
-    python meta_collect.py [--players 2500] [--season knowledge/ranked_season.json]
+    python -m backend.meta_collect [--players 2500] [--season knowledge/ranked_season.json]
 """
 
 import argparse
@@ -24,14 +24,13 @@ import urllib.request
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+from .paths import BATTLES_DB, ROOT, existing_meta_db
+
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
-META_DB = os.path.join(HERE, "meta.db")
-MY_DB = os.path.join(HERE, "battles.db")
 
 
-def open_meta(path=META_DB):
-    db = sqlite3.connect(path)
+def open_meta(path=None):
+    db = sqlite3.connect(path or existing_meta_db())
     db.executescript(
         """
         CREATE TABLE IF NOT EXISTS battles (
@@ -125,7 +124,7 @@ def battle_row(item, owner_tag):
 
 
 def load_season(path=None):
-    with open(path or os.path.join(HERE, "knowledge", "ranked_season.json")) as f:
+    with open(path or os.path.join(ROOT, "knowledge", "ranked_season.json")) as f:
         config = json.load(f)
     start = datetime.strptime(config["start"], "%Y%m%dT%H%M%S.%fZ")
     end = datetime.strptime(config["end"], "%Y%m%dT%H%M%S.%fZ")
@@ -178,8 +177,8 @@ def seed(db, api, min_rank):
     top = (api.get("/rankings/global/players?limit=200") or {}).get("items", [])
     for p in top:
         db.execute("INSERT OR IGNORE INTO players(tag, rank) VALUES (?, ?)", (p["tag"], min_rank))
-    if os.path.exists(MY_DB):
-        my = sqlite3.connect(MY_DB)
+    if os.path.exists(BATTLES_DB):
+        my = sqlite3.connect(BATTLES_DB)
         for (raw,) in my.execute("SELECT raw FROM battles"):
             item = json.loads(raw)
             for team in item.get("battle", {}).get("teams") or []:
@@ -228,10 +227,10 @@ def crawl(db, api, n_players, min_rank, season=None):
 
 
 def import_local_history(db, season):
-    if not os.path.exists(MY_DB):
+    if not os.path.exists(BATTLES_DB):
         return 0
     new = 0
-    with sqlite3.connect(MY_DB) as mine:
+    with sqlite3.connect(BATTLES_DB) as mine:
         for tag, raw in mine.execute("SELECT player_tag, raw FROM battles"):
             row = battle_row(json.loads(raw), tag)
             if row and eligible(row, season):

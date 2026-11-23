@@ -1,6 +1,6 @@
 # Draft knowledge base
 
-The researched knowledge behind True IGL's draft engine (`draft.py`). Everything here is plain JSON or Markdown: edit it, then restart the app (`ready up`).
+The researched knowledge behind True IGL's draft engine (`backend/draft.py`). Everything here is plain JSON or Markdown: edit it, then restart the app (`ready up`).
 
 **Researched:** Nov 16 2026, Season 50. Season 51 started Nov 19 and keeps using Season 50 match data (`carry_over` in `ranked_season.json`); refresh this after the first balance patch (see below).
 
@@ -8,7 +8,7 @@ The researched knowledge behind True IGL's draft engine (`draft.py`). Everything
 |---|---|---|
 | `roles.json` | Class and draft tags for every brawler: aggro, tank, assassin, anti_tank, anti_dive, thrower, anti_thrower, wall_break, long_range, control, support, high_dps, burst | Mode needs ("Brawl Ball needs an aggro"), threats ("they have a tank, we have no tank counter"), hedges, map-type fit |
 | `meta_tiers.json` | Masters+ tier and win rate overall and per mode, plus recent nerfs and buffs | Starting point for each brawler's strength (S +2.5%, A +1.2%, published win rate when known; nerfed −1%) |
-| `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `fetch_counters.py` covering every brawler on brawl-up.com | Enabled kit-based priors contribute draft points. Automatic mixed-source entries are retained as research only; disabled entries are ignored. Live contextual adjustments use selected-map opposing-team results, never isolated duels. |
+| `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `backend/fetch_counters.py` covering every brawler on brawl-up.com | Enabled kit-based priors contribute draft points. Automatic mixed-source entries are retained as research only; disabled entries are ignored. Live contextual adjustments use selected-map opposing-team results, never isolated duels. |
 | `maps.json` | The 26 Ranked maps: id (for the map picture), mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
 | `playstyles.json` | Sourced lane, engagement, and draft-fit notes for each brawler | Shown in rating breakdowns and supplied to Game Plan for both teams |
 | `lanes.json` | Opening positions, sightlines, cover, and objective routes for the 24 Ranked maps | Powers the map highlights and scores the best distinct lane assignment for each candidate against plausible enemy openings |
@@ -19,7 +19,7 @@ Each number is a weighted average of this knowledge and real games:
 
 - `estimate = (wins + K × knowledge_prior) / (games + K)`
 - K is 150–400 "pseudo-games". With a few games on a map, the knowledge dominates. With hundreds of games, the live data does.
-- Live data is `meta.db`: verified current-season Ranked games where all six players are Legendary, Masters or Pro. The updated GitHub Actions workflow collects every 2 h once merged, preserving season history on the configured data branch.
+- Live data is `db/meta.db`: verified current-season Ranked games where all six players are Legendary, Masters or Pro. The updated GitHub Actions workflow collects every 2 h once merged, preserving season history on the configured data branch.
 
 ## Ranked draft facts
 
@@ -96,7 +96,7 @@ Notes:
   - Hot Zone: control and a brawler that can sit in the zone.
 - Cover dive with your last picks if the enemy picks after you (pick 6) and strong divers are still open. The engine shows this as an italic "They pick last" warning and gives "they pick last: covers …" bonuses. If you still pick after them, the engine only gives dive counters a small insurance bonus; counter the diver once they show it.
 - One dive counter is usually enough: once we have one, more get marked down, unless they field more dives than we can answer. If their draft finishes without a dive, dive counters are marked down too. A team without an aggro (aggro or assassin) gets a nudge toward one. These composition nudges are kept to about one matchup's worth so they never override map strength and counters.
-- The same goes for tanks and throwers, weighted by how often high-rank teams actually bring them on that map (`threat_level()` in `draft.py`, computed from `meta.db`). Tanks are rare on Bounty, Heist and most Knockout maps but common in Brawl Ball and Hot Zone. Throwers are rare in Gem Grab and Heist.
+- The same goes for tanks and throwers, weighted by how often high-rank teams actually bring them on that map (`threat_level()` in `backend/draft.py`, computed from `db/meta.db`). Tanks are rare on Bounty, Heist and most Knockout maps but common in Brawl Ball and Hot Zone. Throwers are rare in Gem Grab and Heist.
 - Class-loop starting assumptions (not matchup guarantees; kits and the whole draft take precedence):
   - Assassins beat marksmen.
   - Marksmen beat tanks.
@@ -120,9 +120,9 @@ Where sources disagree:
 ## Refreshing for a new season
 
 1. **Tiers:** update `meta_tiers.json` from a current Masters+ tier list (Brawlzone or BrawlMetrics). Clear `nerfs`/`buffs` once the tier data already reflects the patch.
-2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (id, mode, type, picks). The id is the battle log's `event.id` (15000xxx) and drives the map picture next to the Map box. Maps missing here still work from `meta.db` data alone, just without a picture.
+2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (id, mode, type, picks). The id is the battle log's `event.id` (15000xxx) and drives the map picture next to the Map box. Maps missing here still work from `db/meta.db` data alone, just without a picture.
 3. **New brawlers:** add them to `roles.json`. Untagged brawlers can't fill needs or answer threats, and the UI lists them as unknown roles.
-4. **Counters:** run `python fetch_counters.py` (about 2 minutes, 1 page per second; `--dry-run` to preview). It rebuilds only the `"auto"` pairs. Hand-written pairs are never touched, so add or edit those freely. Selected-map team-result associations are bounded to ±1 draft point and cannot overturn stronger mechanical priors. Not covered yet: Ruby, Rey and Thunder Frogs (no brawl-up pages), and Finx, Jae-Yong, Lola, Pam and Sam (too few games for a counter to clear the bar).
+4. **Counters:** run `python -m backend.fetch_counters` (about 2 minutes, 1 page per second; `--dry-run` to preview). It rebuilds only the `"auto"` pairs. Hand-written pairs are never touched, so add or edit those freely. Selected-map team-result associations are bounded to ±1 draft point and cannot overturn stronger mechanical priors. Not covered yet: Ruby, Rey and Thunder Frogs (no brawl-up pages), and Finx, Jae-Yong, Lola, Pam and Sam (too few games for a counter to clear the bar).
 
 ## Recommendation evidence and mechanics audit — Nov 17
 

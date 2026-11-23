@@ -1,4 +1,8 @@
 __pycache__/
+.DS_Store
+db/*.db-journal
+db/*.db-shm
+db/*.db-wal
 meta.db
 meta.db.tmp
 meta-archive/

@@ -22,10 +22,12 @@ import time
 import urllib.error
 import urllib.request
 
-from bs_ranked import ICON_CDN, pretty_mode
-from draft import HERE, pretty
+from .bs_ranked import ICON_CDN, pretty_mode
+from .draft import pretty
+from .lanes import normalize_lane_assignments
+from .paths import ROOT
 
-BUILDS_PATH = os.path.join(HERE, "knowledge", "builds.json")
+BUILDS_PATH = os.path.join(ROOT, "knowledge", "builds.json")
 DEFAULT_MODEL = "claude-sonnet-4-6"
 TIMEOUT = 60
 # Short replies are what make the plan fast: generation time grows with the reply length.
@@ -42,6 +44,7 @@ SYSTEM = (
     "(left, mid, right from our side): walls, bushes, water and open sightlines. Put each of our brawlers in the "
     "lane that suits its range and kit, against the enemy it beats or can hold there; matchup edges and records "
     "are for this map. "
+    "Honor any manual opening lane assignments from the draft. "
     "Use the playstyle notes to decide where each brawler can function, what starts a favorable fight, and "
     "how that fight helps the objective. Use the revealed draft and map to decide when a general note applies. "
     "Pick every build item only from the options listed for that brawler; prefer items with a higher win rate edge "
@@ -137,6 +140,7 @@ def prepare(m, req):
     builds = load_builds()
     net = m.net_rating(map_, ours, theirs)
     options = {x: brawler_options(builds, x, map_, mode) for x in ours}
+    pinned = normalize_lane_assignments(ours, req.get("lane_assignments")) if map_ in m.lane_maps else {}
 
     def team(xs):
         return [{"brawler": x, "class": m.roles.get(x, {}).get("class", "?"), "tags": sorted(m.tags(x)),
@@ -167,16 +171,27 @@ def prepare(m, req):
             x: {kind: [{k: r[k] for k in ("name", "desc", "wr", "adv", "map_wr") if r.get(k) is not None} for r in rows[:5]]
                 for kind, rows in options[x].items()} for x in ours},
     }
-    # Without AI, lane assignments maximize our total matchup edge.
-    lanes = max(permutations(theirs), key=lambda ys: sum(edges[(x, y)] for x, y in zip(ours, ys)))
+    positions, opponents = {}, {}
+    if pinned:
+        context["manual_opening_lanes"] = pinned
+        for slot in m.lane_draft(map_, ours, theirs, lane_assignments=pinned).current_lineup():
+            positions[slot["brawler"]] = slot["position"]
+            if slot["opponent"]:
+                opponents[slot["brawler"]] = slot["opponent"]
+    # Fill uncertain matchups with the best remaining pairs.
+    pairings = (ys for ys in permutations(theirs) if all(opponents.get(x, y) == y for x, y in zip(ours, ys)))
+    lanes = max(pairings, key=lambda ys: sum(edges[(x, y)] for x, y in zip(ours, ys)))
     base = {
         "map": map_, "mode": mode, "net_rating": net,
-        "builds": [dict(data_build(x, options[x]), lane=y) for x, y in zip(ours, lanes)],
+        "builds": [dict(data_build(x, options[x]), lane=y, **({"where": positions[x]} if positions else {}))
+                   for x, y in zip(ours, lanes)],
         "gameplan": [], "ai": False,
     }
     return base, {"context": context, "options": options, "ours": ours, "theirs": theirs,
                   "wall_breakers": [x for x in ours + theirs if "wall_break" in m.tags(x)],
-                  "cache_key": (map_, tuple(sorted(ours)), tuple(sorted(theirs)), tuple(sorted(bans)))}
+                  "lane_assignments": pinned,
+                  "cache_key": (map_, tuple(sorted(ours)), tuple(sorted(theirs)), tuple(sorted(bans)),
+                                tuple(sorted(pinned.items())))}
 
 
 def config():
@@ -253,12 +268,14 @@ def merge(base, prep, reply):
             x = ours[key(lane["ours"])]
             lanes.setdefault(x, theirs[key(lane["theirs"])])
             where.setdefault(x, str(lane.get("where", "")).strip().lower())
-    if len(lanes) == 3 and len(set(lanes.values())) == 3:
+    valid_positions = sorted(where.values()) == sorted(LANES)
+    pinned = prep.get("lane_assignments", {})
+    matches_pins = valid_positions and all(where.get(brawler) == lane for brawler, lane in pinned.items())
+    if len(lanes) == 3 and len(set(lanes.values())) == 3 and (not pinned or matches_pins):
         # Positions only if they're three different real lanes.
-        sides = sorted(where.values()) == sorted(LANES)
         for row in out["builds"]:
             row["lane"] = lanes[row["brawler"]]
-            row["where"] = where[row["brawler"]] if sides else None
+            row["where"] = where[row["brawler"]] if valid_positions else None
     points = [p.strip()[:140] for p in reply.get("gameplan", []) if isinstance(p, str) and p.strip()]
     out["gameplan"] = [p for p in points if not false_wall_claim(p, prep)][:2]
     return out

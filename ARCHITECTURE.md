@@ -14,11 +14,11 @@ flowchart LR
     subgraph GH["GitHub: skyeschao/brawlstars-ranked-agent"]
         direction TB
         SECRET[["secret BRAWLSTARS_API_KEY"]]
-        SYNC["sync.yml (hourly)<br/>bs_ranked.py sync + report"]
-        META["meta.yml (every 2 h)<br/>meta_collect.py"]
+        SYNC["sync.yml (hourly)<br/>backend/bs_ranked.py sync + report"]
+        META["meta.yml (every 2 h)<br/>backend/meta_collect.py"]
         ACC[/"accounts.json"/]
         subgraph MAIN["branch: main"]
-            BDB[("battles.db<br/>your battles, rosters, names")]
+            BDB[("db/battles.db<br/>your battles, rosters, names")]
             REP["REPORT.md<br/>REPORT-TAG.md per extra account"]
             KNOW[/"knowledge/*.json<br/>researched meta, counters, roles, maps"/]
         end
@@ -30,8 +30,8 @@ flowchart LR
     subgraph LOCAL["Your Mac / PC"]
         direction TB
         READY["ready up<br/>(ready.py)"]
-        APP["app.py<br/>HTTP server :8765"]
-        ENGINE["draft.py<br/>Meta engine (one per account)"]
+        APP["backend/app.py<br/>HTTP server :8765"]
+        ENGINE["backend/draft.py<br/>Meta engine (one per account)"]
         UI["web/index.html<br/>True IGL"]
     end
 
@@ -53,7 +53,7 @@ flowchart LR
 
 **Why the proxy?** Supercell API keys only work from allow-listed IPs, and GitHub Actions runners change IP every run. The collection key is allow-listed for the proxy, and collection calls go through `https://bsproxy.royaleapi.dev/v1`.
 
-**Why separate branches?** The season branch stores bounded parts of the SQLite database and a checksum manifest in `meta-archive/`. `meta.db` is reassembled locally from append-only snapshots. This keeps match data out of `main` without rewriting data history. `battles.db` is small, so it lives on `main`. It's only re-committed when there are new battles or a roster change.
+**Why separate branches?** The season branch stores bounded parts of the SQLite database and a checksum manifest in `meta-archive/`. `db/meta.db` is reassembled locally from append-only snapshots. This keeps match data out of `main` without rewriting data history. `db/battles.db` is small, so it lives on `main`. It's only re-committed when there are new battles or a roster change.
 
 ## Data collection
 
@@ -61,24 +61,24 @@ flowchart LR
 sequenceDiagram
     autonumber
     participant Cron as GitHub Actions (hourly)
-    participant BS as bs_ranked.py
+    participant BS as backend/bs_ranked.py
     participant API as Brawl Stars API (via proxy)
-    participant DB as battles.db
+    participant DB as db/battles.db
     participant Git as main branch
 
-    Cron->>BS: python bs_ranked.py sync
+    Cron->>BS: python -m backend.bs_ranked sync
     loop each account in accounts.json
         BS->>API: GET /players/{tag}/battlelog (last 25 battles)
         BS->>API: GET /players/{tag} (name + brawlers + power)
         BS->>DB: INSERT OR IGNORE battles (key = tag + battle_time, no duplicates)
         BS->>DB: rewrite roster / players only if changed
     end
-    Cron->>BS: python bs_ranked.py report --format markdown --out REPORT.md
+    Cron->>BS: python -m backend.bs_ranked report --format markdown --out REPORT.md
     BS->>Git: REPORT.md (1st account), REPORT-TAG.md (others)
-    Cron->>Git: commit battles.db + REPORT*.md if anything changed
+    Cron->>Git: commit db/battles.db + REPORT*.md if anything changed
 ```
 
-`meta_collect.py` (every 2 h) seeds from the global top-200 ladder plus the opponents and teammates in `battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and retained across the entire configured season. All six players must be Legendary, Masters or Pro; map/mode and season dates must match the allowlist. Raw rank evidence is stored separately; legacy average-only rows remain archived but are excluded from recommendations.
+`backend/meta_collect.py` (every 2 h) seeds from the global top-200 ladder plus the opponents and teammates in `db/battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and retained across the entire configured season. All six players must be Legendary, Masters or Pro; map/mode and season dates must match the allowlist. Raw rank evidence is stored separately; legacy average-only rows remain archived but are excluded from recommendations.
 
 ### Source, eligibility, and retention
 
@@ -111,7 +111,7 @@ recent matches, so collection cannot reconstruct missing earlier season history.
 
 ### Snapshot publication and restoration
 
-`meta_archive.py` splits SQLite into parts no larger than 32 MiB. The manifest
+`backend/meta_archive.py` splits SQLite into parts no larger than 32 MiB. The manifest
 records part sizes/checksums and the complete database SHA-256. The workflow
 restores the prior snapshot, inserts distinct matches, uploads a database artifact,
 and appends the new parts/manifest to the season branch without force pushing.
@@ -120,12 +120,12 @@ This avoids GitHub's per-file limit as the season database grows.
 Both local Git fetches and hosted GitHub Contents API downloads read the manifest.
 If the installed database hash matches, they skip reading parts. Otherwise they
 assemble a temporary file, verify all checksums and SQLite integrity, then replace
-`meta.db` atomically. A failed restoration preserves the previous database.
+`db/meta.db` atomically. A failed restoration preserves the previous database.
 Readers also support older single-file snapshots.
 
 Application code, workflows, documentation, and season configuration are pushed
 to `origin/main`; match snapshots are published to the configured season branch.
-Local `meta.db` and generated `meta-archive/` are ignored on the source branch.
+Local `db/meta.db` and generated `meta-archive/` are ignored on the source branch.
 The initial audited snapshot contains 50,932 verified matches across 26 observed
 maps; [COLLECTION_REPORT.md](knowledge/COLLECTION_REPORT.md) records its coverage
 and research limitations.
@@ -188,8 +188,8 @@ erDiagram
 |---|---|
 | `roles.json` | class and draft tags per brawler (`aggro`, `tank`, `assassin`, `anti_dive`, `thrower`, …) |
 | `meta_tiers.json` | this season's Masters+ tiers and win rates, overall and per mode, plus recent nerfs and buffs |
-| `counters.json` | known matchups: "X beats Y because …" (hand-written + `fetch_counters.py`) |
-| `builds.json` | gadget / star power / gear win rates per brawler and top items per map, from brawltime.ninja, plus gadget / star power descriptions (`desc`) from Brawlify's API (`build_collect.py`, daily) |
+| `counters.json` | known matchups: "X beats Y because …" (hand-written + `backend/fetch_counters.py`) |
+| `builds.json` | gadget / star power / gear win rates per brawler and top items per map, from brawltime.ninja, plus gadget / star power descriptions (`desc`) from Brawlify's API (`backend/build_collect.py`, daily) |
 | `maps.json` | map id (map picture), type and recommended or most-banned picks per map |
 | `ranked_season.json` | season dates, map/mode allowlist, rank bounds, archive branch and carry-over seasons |
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
@@ -199,9 +199,9 @@ erDiagram
 
 `accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none). Optional `initials` override the Stack bar and experience-badge label, which otherwise comes from the in-game name.
 
-## Draft engine (`draft.py`)
+## Draft engine (`backend/draft.py`)
 
-One `Meta` instance per account. They share `meta.db` and `knowledge/`, but each has its own history, roster and main.
+One `Meta` instance per account. They share `db/meta.db` and `knowledge/`, but each has its own history, roster and main.
 
 ```mermaid
 flowchart TD
@@ -210,7 +210,7 @@ flowchart TD
     POOL --> S1
 
     subgraph SCORE["score_pick (per candidate)"]
-        S1["1. Map strength<br/>win-rate estimate: knowledge prior,<br/>updated by meta.db (shrunk on small samples)"]
+        S1["1. Map strength<br/>win-rate estimate: knowledge prior,<br/>updated by db/meta.db (shrunk on small samples)"]
         S2["2. Matchups<br/>counter vs each enemy (enabled mechanical priors<br/>+ capped same-map team associations)<br/>synergy with our picks"]
         S3["3. Team needs<br/>mode needs (aggro for Brawl Ball, long range for Bounty…)<br/>composition: aggro + one dive counter<br/>answer threats they already picked"]
         S3b{"Enemy picks after<br/>our last pick?"}
@@ -252,7 +252,7 @@ uses explicit teams and pick order.
 
 Pick order is fixed: the first-pick team takes picks 1, 4 and 5; the other team takes 2, 3 and 6. `enemy_answers_last()` checks whether every pick we have left comes before the enemy's next pick. If so, they will see our comp and respond, so the engine covers open threats now. Otherwise it waits and counters them directly when they show the threat.
 
-`threat_level()` weighs each threat type per map from `meta.db`: the share of high-rank teams that field one there, times how well those teams do. Small samples lean on the mode's numbers. Threats below 0.10 count as rare on that map (for example tanks on Bounty, or throwers in Gem Grab and Heist), so they get no warning and no cover bonus. Above 0.30 they get full weight.
+`threat_level()` weighs each threat type per map from `db/meta.db`: the share of high-rank teams that field one there, times how well those teams do. Small samples lean on the mode's numbers. Threats below 0.10 count as rare on that map (for example tanks on Bounty, or throwers in Gem Grab and Heist), so they get no warning and no cover bonus. Above 0.30 they get full weight.
 
 ## Local app
 
@@ -260,14 +260,14 @@ Pick order is fixed: the first-pick team takes picks 1, 4 and 5; the other team 
 sequenceDiagram
     participant You
     participant Ready as ready up
-    participant App as app.py
+    participant App as backend/app.py
     participant Git as GitHub
     participant UI as Browser (True IGL)
 
     You->>Ready: ready up [--min-rank 19 --min-power 11 --spotlight X ...]
     Ready->>App: app.main(args)
-    App->>Git: git pull --ff-only (battles.db, knowledge, accounts.json)
-    App->>Git: git fetch configured season branch → verify parts → meta.db
+    App->>Git: git pull --ff-only (db/battles.db, knowledge, accounts.json)
+    App->>Git: git fetch configured season branch → verify parts → db/meta.db
     App->>App: build one Meta per account
     App->>UI: open http://127.0.0.1:8765
     UI->>App: GET /api/meta?account=TAG (maps, brawlers, accounts, main)
@@ -279,15 +279,15 @@ sequenceDiagram
 
 `ready.py install` puts a `ready` command on your PATH. On Mac it adds a function to `~/.zshrc`; on Windows it creates `%LOCALAPPDATA%\brawlstars-ready\ready.cmd` and adds it to the user PATH.
 
-### Game plan (`gameplan.py`, `/api/gameplan`)
+### Game plan (`backend/gameplan.py`, `/api/gameplan`)
 
 When the UI has a map and all six picks, it POSTs them to `/api/gameplan`. Under the lock, `gameplan.prepare()` validates the picks and builds the model context: map info, both teams' class/tags/`breaks_walls`/map win rate, every ours-vs-theirs `matchup_edge` with known counter notes and the pair's win-loss record on this map, a `wall_breakers` list, `net_rating()`, and each of our brawlers' item options from `knowledge/builds.json` (with `desc`, sorted by edge over owning none, with the map win rate where brawltime has it). Items matching the mode's `MODE_ITEMS` rule (Heist: extra damage to non-Brawlers) go first and override the model's choice. The lock is then released and `gameplan.finish()` makes one Claude Messages API call to Microsoft Foundry, with the map image (Brawlify CDN, base64, cached in memory) so the model can read the lanes, (`FOUNDRY_ENDPOINT` + `/v1/messages`, `x-api-key`, deployment `FOUNDRY_MODEL`), so other drafts aren't blocked while it runs. The UI first POSTs with `stats_only` and gets the base payload (best-edge builds and lanes that maximize our total `matchup_edge`) instantly, then shows the AI result when it arrives. The call disables extended thinking and asks for a short reply, which keeps it around 3 seconds. The reply must be JSON: builds, lanes and 1–2 win-condition points. `merge()` keeps only our three brawlers, listed item names and real picks; missing or invented items fall back to the best-edge item, and lanes are used only if they pair each of our brawlers with a different enemy; their positions (`where`: left/mid/right) only if all three differ. Win-condition points that credit wall-breaking to brawlers outside `wall_breakers` are dropped (`false_wall_claim`). Successful plans are cached per (map, picks, bans); calls are capped per hour (`GAMEPLAN_MAX_PER_HOUR`). With no key, or on an error or timeout, the response is the stats-only build plus a `note`.
 
 ```mermaid
 sequenceDiagram
     participant UI as Browser
-    participant App as app.py
-    participant GP as gameplan.py
+    participant App as backend/app.py
+    participant GP as backend/gameplan.py
     participant AI as Claude (Foundry)
     UI->>App: POST /api/gameplan {map, ours×3, theirs×3, bans}
     App->>GP: prepare(meta, req) [under LOCK]
@@ -300,17 +300,17 @@ sequenceDiagram
 
 ## Hosted app (Render)
 
-The same `app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `battles.db` and the season archive through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
+The same `backend/app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `db/battles.db` and the season archive through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
 
 ```mermaid
 flowchart LR
     subgraph GH["GitHub"]
         CODE[/"code + accounts.json + knowledge (main)"/]
-        BDB[("battles.db (main, hourly)")]
+        BDB[("db/battles.db (main, hourly)")]
         MDB[("manifest + database parts<br/>(season branch, every 2 h)")]
     end
     subgraph RENDER["Render free web service"]
-        APP["app.py --source github --refresh 30<br/>listens on $PORT"]
+        APP["backend/app.py --source github --refresh 30<br/>listens on $PORT"]
     end
     FRIEND["You / friend<br/>https://true-igl.onrender.com"]
 
@@ -325,20 +325,20 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 
 | File | Role |
 |---|---|
-| `bs_ranked.py` | sync battle logs and rosters for every account; build the Markdown reports |
-| `meta_collect.py` | collect and verify season/rank/map-filtered Ranked battles into SQLite |
-| `meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
-| `draft.py` | the draft engine (`Meta`) |
-| `gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
-| `build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
-| `app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
+| `backend/bs_ranked.py` | sync battle logs and rosters for every account; build the Markdown reports |
+| `backend/meta_collect.py` | collect and verify season/rank/map-filtered Ranked battles into SQLite |
+| `backend/meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
+| `backend/draft.py` | the draft engine (`Meta`) |
+| `backend/gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
+| `backend/build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
+| `backend/app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |
 | `web/index.html` | the True IGL UI (single file, no build step) |
 | `ready.py` | `ready up` / `install` / `uninstall` |
 | `accounts.json` | accounts and their mains |
 | `knowledge/` | researched meta (editable) |
 | `.github/workflows/sync.yml`, `meta.yml`, `builds.yml` | scheduled data collection (battles hourly, meta every 2 h, build stats daily) |
-| `test_draft.py`, `test_meta_collect.py`, `test_meta_archive.py` | engine, collection, retention and archive tests (`python3 -m unittest`) |
+| `tests/test_draft.py`, `tests/test_meta_collect.py`, `tests/test_meta_archive.py` | engine, collection, retention and archive tests (`python3 -m unittest`) |
 
 ### Recommendation confidence policy
 
@@ -346,7 +346,7 @@ The normal recommendation gate requires 100 verified map appearances and a 1% av
 rate before scoring, with no low-sample fallback. The first account's personalized Fang is an
 explicit exception: he bypasses the map evidence gate and does not use shared meta map or matchup
 results, map appearances, or pick/ban rates in his rating. Instead, map and matchup evidence is
-computed from that account's own Ranked Fang games in `battles.db`. On maps the player has rated,
+computed from that account's own Ranked Fang games in `db/battles.db`. On maps the player has rated,
 the map preference replaces the generic open-layout prior. The saved map record adds a separate
 adjustment shrunk toward 50% by `games/(games+30)` on rated maps and capped at ±5 points. Center Stage gets a
 slight map bonus with net favorable revealed matchups, and Sneaky Fields gives Fang half the

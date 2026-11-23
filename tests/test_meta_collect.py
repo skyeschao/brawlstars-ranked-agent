@@ -5,9 +5,9 @@ import json
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
-from draft import Meta
+from backend.draft import Meta
 import unittest
-from meta_collect import battle_row, data_branches, eligible, load_season, open_meta, store, crawl
+from backend.meta_collect import battle_row, data_branches, eligible, load_season, open_meta, store, crawl
 
 
 class CollectionTest(unittest.TestCase):

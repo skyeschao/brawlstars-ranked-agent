@@ -5,14 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>True IGL</title>
 <link rel="icon" type="image/png" href="/assets/masters-rank.png">
+<link rel="stylesheet" href="/assets/ui.css">
 <style>
-  :root { --bg:#080f1c; --panel:#14243a; --panel2:#1c3149; --line:#35516d; --text:#edf6ff; --muted:#a0b4c9; --us:#65baff; --them:#ff7188; --good:#55dfb0; --warn:#ffd166; --bad:#ff737d; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { position:relative; display:flex; align-items:center; gap:16px; padding:12px 22px; background:#101e31; border-bottom:1px solid var(--line); }
+  header { position:relative; }
   header h1 { font-size:18px; margin:0; }
-  .brand-title { display:flex; align-items:center; gap:8px; }
-  .brand-icon { width:30px; height:32px; object-fit:contain; }
   .season-info { display:flex; flex-direction:column; gap:1px; padding-left:16px; border-left:1px solid var(--line); line-height:1.3; }
   .season-info .season-name { font-size:13px; font-weight:600; }
   .season-info .expired { color:var(--bad); }
@@ -54,20 +50,24 @@
   }
   .map-field-row { display:flex; align-items:center; gap:8px; min-width:0; }
   .map-field-row .withicon { flex:1; min-width:0; }
-  .map-preview { position:relative; overflow:hidden; border-radius:8px; }
-  .map-preview > :is(img,canvas,.map-lane-markers) { position:absolute; top:50%; left:50%; width:calc(100% / .95); height:auto; transform:translate(-50%,-50%); }
-  .map-preview > .map-lane-markers { height:calc(100% / .9); pointer-events:none; }
-  .map-preview canvas { pointer-events:none; }
+  .map-preview { position:relative; }
+  .map-preview > img { display:block; width:100%; height:auto; }
+  .map-preview > :is(canvas,.map-lane-markers) { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .map-lane-marker { position:absolute; transform:translate(-50%,-50%); padding:1px 5px; border:1px solid var(--lane-color); border-radius:999px; background:var(--bg); color:var(--lane-color); font-size:12px; font-weight:700; white-space:nowrap; }
   .map-lane-marker.has-portrait { width:min(34px,16%); aspect-ratio:1; border-radius:7px; padding:0; overflow:hidden; box-shadow:0 1px 5px #000b; }
   .map-lane-marker img { display:block; width:100%; height:100%; object-fit:cover; }
   .map-lane-marker.preview { border:2px dashed var(--lane-color); }
+  .map-lane-marker[data-brawler] { pointer-events:auto; cursor:grab; touch-action:none; }
+  .map-lane-marker[data-pinned] { box-shadow:0 0 0 2px var(--lane-color); }
+  .map-lane-marker.dragging { z-index:2; cursor:grabbing; pointer-events:none; }
+  .map-lane-marker.drop-target { outline:2px solid var(--lane-color); outline-offset:3px; }
+  .map-lane-auto { position:absolute; top:6px; right:6px; padding:3px 7px; font-size:11px; }
   .map-panel { background:linear-gradient(145deg,#1b4161,var(--panel) 78%); border:1px solid #64b9ed; box-shadow:0 0 0 2px #56b8f033,0 12px 28px #0006; }
   .map-panel .lbl { color:#d5edff; }
   .map-panel input[type=text] { border-color:#568bb3; font-weight:600; padding-inline:8px; }
-  .net-rating { text-align:right; line-height:1.15; cursor:help; }
+  .net-rating { display:flex; align-items:baseline; gap:6px; line-height:1.15; cursor:help; }
   .net-rating .net-k { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
-  .net-rating .net-v { font-size:20px; font-weight:800; }
+  .net-rating .net-v { font-size:16px; line-height:1; font-weight:800; }
   section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
   label.lbl { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
   input[type=text] { background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font-size:15px; width:100%; outline:none; }
@@ -80,11 +80,11 @@
   #userButton { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; padding:0; }
   #userButton svg { width:22px; height:22px; }
   .user-menu { position:absolute; z-index:20; right:0; top:46px; width:260px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 12px 32px #0006; }
-  .user-menu .account { display:grid; gap:6px; margin:10px 0; }
-  .user-menu select { width:100%; min-width:0; }
-  .user-menu a { display:block; padding:9px 10px; border-radius:6px; color:var(--text); text-decoration:none; background:var(--panel2); }
-  .account { display:flex; align-items:center; gap:6px; }
-  .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  .user-menu select { display:block; width:100%; min-width:0; margin-bottom:8px; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  .menu-help { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .menu-help a { display:flex; align-items:center; justify-content:center; gap:6px; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--panel2); color:var(--text); text-decoration:none; font-size:12px; font-weight:650; white-space:nowrap; }
+  .menu-help a:hover { border-color:var(--us); }
+  .menu-help-icon { display:grid; place-items:center; width:16px; height:16px; border:1px solid var(--line); border-radius:50%; color:var(--us); font-weight:700; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
   .hidden { display:none !important; }
 
@@ -152,7 +152,7 @@
   .sug .score { flex-shrink:0; margin-left:auto; font-size:18px; font-weight:700; }
   .score small { display:block; font-size:10px; color:var(--muted); font-weight:400; }
   .sug .head:last-child { margin-bottom:0; }
-  .lane-note { margin:0; font-size:11px; color:var(--good); }
+  .matchup-note { margin:0; font-size:11px; color:var(--good); }
   .need-note { margin-top:1px; font-size:8px; font-weight:800; letter-spacing:.05em; color:var(--bad); }
   .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
@@ -188,7 +188,18 @@
   details { border:1px solid var(--line); border-radius:12px; }
   .quick-top { display:flex; gap:16px; align-items:flex-start; min-width:0; }
   .quick-top > section { flex:1; min-width:0; }
-  #quickPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #quickPanel {
+    --draft-gap:16px;
+    display:grid;
+    grid-template-columns:calc((100% - var(--draft-gap)) / 2) minmax(0,1fr) auto;
+    grid-template-areas:"our-label enemy-label controls" "our-field enemy-field enemy-field";
+    gap:6px var(--draft-gap);
+  }
+  #quickPanel > .lbl { align-self:center; margin:0; }
+  #quickPanel label[for=ourSearch] { grid-area:our-label; }
+  #quickPanel label[for=enemySearch] { grid-area:enemy-label; }
+  .our-draft-field { grid-area:our-field; }
+  .enemy-draft-field { grid-area:enemy-field; }
   .quick-field { min-width:0; }
   .quick-field .err:empty, .quick-field .quick-row:empty { display:none; }
   .quick-field .quick-row { margin:8px 0 0; gap:5px; }
@@ -199,14 +210,20 @@
   }
   @media(max-width:850px) { #draftPage { grid-template-columns:minmax(0,var(--draft-width)); } .left-col { width:auto; justify-self:stretch; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
   @media(max-width:1000px) { .rank-progress { position:static; transform:none; order:4; width:100%; margin:0 auto; } }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .top { grid-template-columns:1fr; } }
+  @media(max-width:650px) {
+    #quickPanel {
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"our-label controls" "our-field our-field" "enemy-label enemy-label" "enemy-field enemy-field";
+    }
+    header { flex-wrap:wrap; gap:8px; }
+    .top { grid-template-columns:1fr; }
+  }
   @media(max-width:540px) { #pickPanels { grid-template-columns:1fr; } }
   @media(max-width:380px) { #pickPanels:has(> :nth-child(2):last-child) .sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 
   /* post-draft game plan popup */
-  .net-box { display:flex; align-items:center; gap:10px; }
-  .draft-controls { justify-content:flex-end; }
+  .draft-controls { grid-area:controls; display:flex; align-items:center; justify-content:flex-end; gap:10px; }
   .draft-controls:has(> .hidden + .hidden) { display:none; }
   #planButton { padding:6px 10px; font-size:12px; font-weight:600; border-color:var(--us); color:var(--us); }
   .gp-overlay { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:#030812cc; }
@@ -264,8 +281,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
       </button>
       <div class="user-menu hidden" id="userMenu">
-        <div id="currentPlayer" style="font-weight:600"></div>
-        <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
+        <select id="account" aria-label="Switch player account"></select>
+        <nav class="menu-help" aria-label="Draft help">
+          <a href="/info"><span class="menu-help-icon" aria-hidden="true">i</span> Draft logic</a>
+          <a href="/guide"><span class="menu-help-icon" aria-hidden="true">?</span> User guide</a>
+        </nav>
       </div>
     </div>
   </div>
@@ -285,22 +305,23 @@
     <img id="quickMapImage" alt="" referrerpolicy="no-referrer">
     <canvas id="mapLaneOverlay" class="hidden" aria-hidden="true"></canvas>
     <div id="mapLaneMarkers" class="map-lane-markers"></div>
+    <button id="mapLaneAuto" type="button" class="map-lane-auto hidden" title="Reset manual lane assignments">Auto lanes</button>
   </div>
  </aside>
  <div class="col middle-col">
-  <div class="net-box draft-controls">
-    <button type="button" id="planButton" class="hidden" title="Builds and game plan for this draft">Game plan</button>
-    <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
-  </div>
   <section id="quickPanel" aria-label="Draft picks">
-    <div class="quick-field">
-      <label class="lbl" for="ourSearch">Our drafts</label>
+    <label class="lbl" for="ourSearch">Our drafts</label>
+    <label class="lbl" for="enemySearch">Enemy drafts</label>
+    <div class="draft-controls">
+      <button type="button" id="planButton" class="hidden" title="Builds and game plan for this draft">Game plan</button>
+      <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
+    </div>
+    <div class="quick-field our-draft-field">
       <input type="text" id="ourSearch" placeholder="Add one of our brawlers…" aria-label="Our drafts" autocomplete="off">
       <div class="quick-row" id="ourSelected"></div>
       <div class="err" id="ourMsg"></div>
     </div>
-    <div class="quick-field">
-      <label class="lbl" for="enemySearch">Enemy drafts</label>
+    <div class="quick-field enemy-draft-field">
       <input type="text" id="enemySearch" placeholder="Add an enemy brawler…" aria-label="Enemy drafts" autocomplete="off">
       <div class="quick-row" id="enemySelected"></div>
       <div class="err" id="enemyMsg"></div>
@@ -357,7 +378,7 @@ const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 let META = null, BRAWLERS = {}, MAPS = [];
 let lastDraft = null;
 // firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
-const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [] };
+const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [], laneAssignments: {} };
 const taken = () => new Set([...state.ours, ...state.enemies, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
@@ -448,8 +469,9 @@ function renderRank(profile) {
   const box = $('rankProgress');
   box.replaceChildren();
   const elo = Number(profile?.elo);
-  if (!profile?.rank || !Number.isFinite(elo)) {
-    box.classList.add('hidden');
+  if (!profile?.rank || profile.elo == null || !Number.isFinite(elo)) {
+    box.append(el('span', {class:'muted', title:profile?.error || 'No live rank data for this player.'}, 'Rank unavailable'));
+    box.classList.remove('hidden');
     return;
   }
   const rankName = String(profile.rank);
@@ -494,7 +516,6 @@ async function loadMeta(refreshRank=false) {
     el("option", { value: a.tag }, a.name ? `${a.name} (${a.tag})` : a.tag)));
   $("account").value = ACCOUNT;
   const player = META.accounts.find(a => a.tag === ACCOUNT);
-  $('currentPlayer').textContent = player?.name || ACCOUNT;
   $('playerName').textContent = player?.name || ACCOUNT;
   $('playerName').title = ACCOUNT;
   $('userButton').title = `Player: ${player?.name || ACCOUNT}`;
@@ -523,7 +544,10 @@ function threatsEl(m) {
 const mapPreview = $('mapPreview');
 const mapImage = $('quickMapImage');
 const mapLaneOverlay = $('mapLaneOverlay');
+const mapLaneMarkers = $('mapLaneMarkers');
+let laneDrag = null;
 const laneColors = {left:'#78baff', mid:'#ffd477', right:'#c89bff'};
+const mapLanePaths = () => MAPS.find(map => map.name === state.map)?.lane_paths || {};
 function drawMapLanes(paths) {
   const entries = Object.entries(paths || {});
   mapLaneOverlay.classList.toggle('hidden', !entries.length);
@@ -550,27 +574,98 @@ function drawMapLanes(paths) {
 
 }
 function renderMapLaneMarkers(candidate) {
-  const paths = MAPS.find(map => map.name === state.map)?.lane_paths || {};
+  if (laneDrag) return;
   const lineup = candidate?.lane_fit?.lineup || state.lineup;
-  $('mapLaneMarkers').replaceChildren(...Object.entries(paths).map(([position, [[x, y]]]) => {
+  const editing = mapLaneMarkers.contains(document.activeElement) && document.activeElement.dataset.brawler;
+  mapLaneMarkers.replaceChildren(...Object.entries(mapLanePaths()).map(([position, [[x, y]]]) => {
     const slot = lineup.find(slot => slot.position === position);
     const name = slot?.brawler;
     const preview = name && name === candidate?.brawler;
     const pick = name && (preview || state.ours.includes(name)) ? BRAWLERS[name] : null;
     const portrait = img(pick?.icon);
+    if (portrait) portrait.draggable = false;
     const lane = laneName[position];
-    const flexibility = slot?.positions?.length > 1 ? ` · ${laneFitLabel(slot.positions)}` : '';
-    return el('span', {
+    const pinned = pick && state.laneAssignments[name] === position;
+    const flexibility = pinned ? ' · Manual assignment'
+      : slot?.positions?.length > 1 ? ` · ${laneFitLabel(slot.positions)}` : '';
+    const editable = pick && !preview && !candidate;
+    return el(editable ? 'button' : 'span', {
       class:'map-lane-marker' + (portrait ? ' has-portrait' : '') + (preview ? ' preview' : ''),
       style:`left:${x}%;top:${y}%;--lane-color:${laneColors[position]}`,
-      role:'img', 'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}${flexibility}` : `${lane} lane`,
+      'data-lane':position,
+      ...(pinned ? {'data-pinned':''} : {}),
+      ...(editable ? {type:'button', 'data-brawler':name, 'aria-keyshortcuts':'ArrowLeft ArrowRight',
+        title:`${pick.label} · ${lane} lane. Drag or use the arrow keys to move.`} : {role:'img'}),
+      'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}${flexibility}` : `${lane} lane`,
     }, portrait || pick?.label || lane);
   }));
+  $('mapLaneAuto').classList.toggle('hidden', !Object.keys(state.laneAssignments).length);
+  if (editing) Array.from(mapLaneMarkers.children).find(marker => marker.dataset.brawler === editing)?.focus();
 }
+function moveMapBrawler(brawler, position, lineup=state.lineup) {
+  const source = lineup.find(slot => slot.brawler === brawler);
+  const target = lineup.find(slot => slot.position === position);
+  if (!source || !target || source === target || !state.ours.includes(brawler)) return false;
+  const other = state.ours.includes(target.brawler) ? target.brawler : null;
+  state.laneAssignments[brawler] = position;
+  if (other) state.laneAssignments[other] = source.position;
+  state.lineup = lineup.map(slot => slot === source ? {...slot, brawler:other, positions:[]}
+    : slot === target ? {...slot, brawler, positions:[position]} : slot);
+  render();
+  refresh();
+  return true;
+}
+function mapPointerPosition(e) {
+  const rect = mapLaneMarkers.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width * 100;
+  const y = (e.clientY - rect.top) / rect.height * 100;
+  if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return null;
+  let position, distance = Infinity;
+  for (const [lane, [[laneX]]] of Object.entries(mapLanePaths())) {
+    const offset = Math.abs(x - laneX);
+    if (offset < distance) { position = lane; distance = offset; }
+  }
+  return {x, y, position};
+}
+mapLaneMarkers.addEventListener('pointerdown', e => {
+  const marker = e.target.closest('[data-brawler]');
+  if (!marker || !e.isPrimary || e.button !== 0 || laneDrag) return;
+  laneDrag = {marker, pointer:e.pointerId, x:e.clientX, y:e.clientY, lineup:state.lineup, map:state.map, moved:false};
+  mapLaneMarkers.setPointerCapture(e.pointerId);
+});
+window.addEventListener('pointermove', e => {
+  if (laneDrag?.pointer !== e.pointerId) return;
+  const {marker} = laneDrag;
+  if (!laneDrag.moved && Math.hypot(e.clientX - laneDrag.x, e.clientY - laneDrag.y) < 4) return;
+  laneDrag.moved = true;
+  marker.classList.add('dragging');
+  const point = mapPointerPosition(e);
+  if (point) { marker.style.left = `${point.x}%`; marker.style.top = `${point.y}%`; }
+  for (const item of mapLaneMarkers.children) item.classList.toggle('drop-target', item !== marker && item.dataset.lane === point?.position);
+});
+function finishLaneDrag(e) {
+  if (laneDrag?.pointer !== e.pointerId) return;
+  const {marker, moved, lineup, map} = laneDrag;
+  laneDrag = null;
+  const point = e.type === 'pointerup' && moved && map === state.map ? mapPointerPosition(e) : null;
+  if (!point || !moveMapBrawler(marker.dataset.brawler, point.position, lineup)) renderMapLaneMarkers();
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(type, finishLaneDrag);
+mapLaneMarkers.addEventListener('keydown', e => {
+  const {brawler, lane} = e.target.dataset;
+  if (!brawler || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  e.preventDefault();
+  const positions = Object.keys(laneName);
+  const destination = positions[positions.indexOf(lane) + (e.key === 'ArrowLeft' ? -1 : 1)];
+  if (destination) moveMapBrawler(brawler, destination);
+});
+$('mapLaneAuto').addEventListener('click', () => {
+  state.laneAssignments = {};
+  render();
+  refresh();
+});
 mapImage.addEventListener('load', () => {
-  // The crop keeps the middle 95% of the width and 90% of the height.
-  mapPreview.style.aspectRatio = `${mapImage.naturalWidth * 0.95} / ${mapImage.naturalHeight * 0.9}`;
-  drawMapLanes(MAPS.find(map => map.name === state.map)?.lane_paths);
+  drawMapLanes(mapLanePaths());
   mapPreview.classList.remove('hidden');
 });
 function setMapPreview(url, name = '') {
@@ -584,7 +679,9 @@ function setMapPreview(url, name = '') {
 function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
-  if (state.map !== m.name) { state.enemies = []; state.ours = []; state.bans = []; state.lineup = []; }
+  if (state.map !== m.name) {
+    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], laneAssignments:{}});
+  }
   state.map = m.name;
   $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
   $('quickMapIcon').src = m.icon || '';
@@ -728,7 +825,7 @@ function renderNet(r) {
   box.title = `Rates the picks so far (${net.ours} vs ${net.theirs}):\n` +
     `Map strength ${signed(p.map)} · Matchups ${signed(p.matchups)} · Synergy ${signed(p.synergy)} · Composition ${signed(p.composition)}` +
     (p.record ? ` · Your record ${signed(p.record)}` : '');
-  box.replaceChildren(el('div', {class:'net-k'}, 'Net rating'),
+  box.replaceChildren(el('div', {class:'net-k'}, 'Net'),
     el('div', {class:'net-v ' + color}, pts > 0 ? `+${pts}` : pts < 0 ? `−${Math.abs(pts)}` : '0'));
 }
 let seq = 0;
@@ -736,7 +833,8 @@ let seq = 0;
 const PLANS = {};
 let planShownFor = null, planOpenKey = null;
 const draftComplete = () => state.map && state.ours.length === 3 && state.enemies.length === 3;
-const planKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort(), [...state.bans].sort()]);
+const planKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort(),
+  [...state.bans].sort(), Object.entries(state.laneAssignments).sort()]);
 // Bans edited after the picks refresh the plan on reopen but don't pop it up again.
 const pickKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort()]);
 function netValue(net, cls) {
@@ -791,7 +889,8 @@ async function openPlan() {
   $('planModal').focus();
   if (PLANS[key] && !PLANS[key].error) return;
   PLANS[key] = { loading: true, pending: true };
-  const body = { account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies, bans: state.bans };
+  const body = { account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies,
+    bans: state.bans, lane_assignments: state.laneAssignments };
   const post = extra => fetch('/api/gameplan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...body, ...extra }) }).then(async res => [res, await res.json()]);
   // Stats builds and lanes show at once; the AI plan replaces them when it arrives.
@@ -821,7 +920,8 @@ async function refresh() {
   if (!state.map) { renderSugs(null); renderNet(null); syncPlan(); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
+    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, map: state.map, ours, theirs,
+      bans: state.bans, we_first: true, lane_assignments: state.laneAssignments }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -838,7 +938,7 @@ const DRAFT_FIELDS = [
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
 function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[]});
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[], laneAssignments:{}});
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
@@ -900,8 +1000,17 @@ onCommit($("quickMap"), async text => {
   if (!META) await firstLoad;
   if (setMap(text)) $("banSearch").focus();
 });
+function clearTextShortcut(e, msgId) {
+  if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || e.key.toLowerCase() !== 'c') return false;
+  e.preventDefault();
+  e.currentTarget.value = '';
+  $(msgId).textContent = '';
+  return true;
+}
 $("quickMap").addEventListener("keydown", async e => {
+  if (clearTextShortcut(e, 'quickMapMsg')) return;
   if (e.key !== "Tab" || e.shiftKey) return;
+  if (!e.currentTarget.value.trim()) return;
   e.preventDefault();
   if (!META) await firstLoad;
   if (setMap($("quickMap").value)) $("banSearch").focus();
@@ -910,12 +1019,7 @@ $("quickMap").addEventListener("keydown", async e => {
 const TAB_NEXT = { bans: 'ourSearch', ours: 'enemySearch', enemies: 'ourSearch' };
 for (const [side, id, msgId] of DRAFT_FIELDS) {
   $(id).addEventListener('keydown', async e => {
-    if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
-      e.preventDefault();
-      $(id).value = '';
-      $(msgId).textContent = '';
-      return;
-    }
+    if (clearTextShortcut(e, msgId)) return;
     // Shift+Tab out of Bans goes back to the map as usual.
     if (e.key !== 'Tab' || (side === 'bans' && e.shiftKey)) return;
     e.preventDefault();
@@ -932,7 +1036,7 @@ let lastDraftInput = "quickMap";
 $("quickMap").addEventListener("focus", () => { lastDraftInput = "quickMap"; });
 for (const [, id] of DRAFT_FIELDS) $(id).addEventListener("focus", () => { lastDraftInput = id; });
 $("draftPage").addEventListener("click", e => {
-  if (e.target.closest("input, select, textarea, label, a") || !window.getSelection().isCollapsed
+  if (e.target.closest("input, select, textarea, label, a, .map-preview") || !window.getSelection().isCollapsed
       || document.querySelector('.gp-overlay:not(.hidden)')) return;
   $(lastDraftInput).focus();
 });
@@ -950,14 +1054,11 @@ function laneFitLabel(slots) {
   if (slots.join('/') === 'left/right') return 'Either side';
   return slots.map(slot => laneName[slot]).join(' or ') + ' lane';
 }
-function laneNote(s) {
-  const slots = s.lane_fit?.positions;
-  if (slots?.length) {
-    return el('p', {class:'lane-note'}, laneFitLabel(slots));
-  }
+function matchupNote(s) {
+  if (s.lane_fit?.positions?.length) return null;
   const names = (s.strong_into || []).map(name => BRAWLERS[name]?.label || name);
   if (!names.length) return null;
-  return el('p', {class:'lane-note'}, names.length === 3 ? 'Strong into all 3' : `Strong into ${names.join(', ')}`);
+  return el('p', {class:'matchup-note'}, names.length === 3 ? 'Strong into all 3' : `Strong into ${names.join(', ')}`);
 }
 // Rating breakdown: each factor's change in rating points; they add up to the card's rating.
 const signedPts = (v, digits) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
@@ -1025,12 +1126,17 @@ function quickCard(s) {
     el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler),
         ...[s.aggro_needed && 'AGGRO', s.anti_dive_needed && 'ANTI-DIVE'].filter(Boolean).map(t => el('div', {class:'need-note'}, t))),
       draftScore(s.score, 'score', s.opening_prior)),
-    laneNote(s));
+    matchupNote(s));
 }
 function renderDraftPicks() {
   for (const [id, names] of [['enemySelected', state.enemies], ['ourSelected', state.ours], ['banSelected', state.bans]]) {
     $(id).replaceChildren(...names.map((name, index) => el('button', {class:'chip', type:'button',
-      title:'Remove '+(BRAWLERS[name]?.label || name), onclick:()=>{ names.splice(index, 1); render(); refresh(); }},
+      title:'Remove '+(BRAWLERS[name]?.label || name), onclick:()=>{
+        names.splice(index, 1);
+        if (id === 'ourSelected') delete state.laneAssignments[name];
+        render();
+        refresh();
+      }},
       img(BRAWLERS[name]?.icon), (BRAWLERS[name]?.label || name)+' ×')));
   }
 }
@@ -1047,11 +1153,33 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
 }, true);
+const helpDraftKey = 'draft-before-help';
+const draftInputIds = ['quickMap', ...DRAFT_FIELDS.map(([, id]) => id)];
+document.querySelector('.menu-help').addEventListener('click', e => {
+  if (!e.target.closest('a') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const inputs = draftInputIds.map(id => $(id).value);
+  sessionStorage.setItem(helpDraftKey, JSON.stringify({state, inputs, lastDraftInput, planShownFor}));
+  closeUserMenu();
+});
+window.addEventListener('pageshow', e => {
+  if (e.persisted && sessionStorage.getItem(helpDraftKey)) {
+    sessionStorage.removeItem(helpDraftKey);
+    $(lastDraftInput).focus();
+  }
+});
 const pageWasReloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
 const firstLoad = loadMeta(pageWasReloaded);
 firstLoad.then(() => {
-  if (pageWasReloaded) resetDraft();
-  else if (document.activeElement === document.body) $('quickMap').focus();
+  const saved = JSON.parse(sessionStorage.getItem(helpDraftKey));
+  sessionStorage.removeItem(helpDraftKey);
+  if (pageWasReloaded) return resetDraft();
+  if (saved && (!saved.state.map || MAPS.some(map => map.name === saved.state.map))) {
+    Object.assign(state, saved.state);
+    planShownFor = saved.planShownFor;
+    if (state.map) setMap(state.map);
+    draftInputIds.forEach((id, i) => { $(id).value = saved.inputs[i]; });
+    $(saved.lastDraftInput).focus();
+  } else if (document.activeElement === document.body) $('quickMap').focus();
 });
 </script>
 </body>
