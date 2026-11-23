@@ -1,5 +1,5 @@
 {
-  "_about": "Researched play patterns and qualitative Ranked draft reads. These notes inform explanations and Game Plan. Sources cover gameplay mechanics and strategy, not fixed matchup or map ratings.",
+  "_about": "Researched play patterns and qualitative Ranked draft reads. The lane profiles specify effective opening range and strengths that interact with map terrain. Sources cover gameplay mechanics and strategy.",
   "_reviewed": "2026-11-22",
   "brawlers": {
     "8-BIT": {
@@ -14,7 +14,12 @@
       "draft": "Works well with teammates who chip enemies low and terrain that opens a shortcut. Healthy opponents deny the trigger.",
       "sources": [
         "https://brawl-up.com/brawlers/alli"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "bush_entry"
+        ]
+      }
     },
     "AMBER": {
       "play": "Sweep the fire stream across a route, and place oil where igniting it will disrupt a push or an objective hold.",
@@ -42,7 +47,12 @@
       "draft": "Works best with reliable cover and an ally who can stop enemies from closing on his position.",
       "sources": [
         "https://brawl-up.com/brawlers/barley"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "BEA": {
       "play": "Keep a mid-to-long range lane, prime the charged shot, and use a slow to make the important shot easier.",
@@ -64,7 +74,13 @@
       "sources": [
         "https://brawl-up.com/brawlers/berry",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "working_range": "short",
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "BIBI": {
       "play": "Use movement and cover to close, then spend the charged swing to move a defender or secure a disengage.",
@@ -78,7 +94,12 @@
       "draft": "Most useful where enemies have predictable routes and cannot easily walk around all the mined tiles.",
       "sources": [
         "https://brawl-up.com/brawlers/bo"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "BOLT": {
       "play": "Build movement speed on a safe route before contact. Reposition and accelerate again if a slow ruins the approach.",
@@ -135,7 +156,12 @@
       "draft": "Flexible at midrange with angles for return hits. Knockback and stuns can take away his strongest entry.",
       "sources": [
         "https://brawl-up.com/brawlers/carl"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "quick_return"
+        ]
+      }
     },
     "CHARLIE": {
       "play": "Cocoon the enemy whose absence lets teammates take an objective or finish a fight. Time it to coincide with allied pressure.",
@@ -150,7 +176,10 @@
       "sources": [
         "https://brawl-up.com/brawlers/chester",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "working_range": "short"
+      }
     },
     "CHUCK": {
       "play": "Use opening Super charges to link a route to the objective. Budget a dash and hit enemies to refill charges between runs.",
@@ -222,7 +251,10 @@
       "draft": "Useful for a tight frontline or point hold. Long open lanes can keep everyone outside his effective range.",
       "sources": [
         "https://brawl-up.com/brawlers/doug"
-      ]
+      ],
+      "lane": {
+        "working_range": "short"
+      }
     },
     "DRACO": {
       "play": "Use cover to close, then spend dragon time on a fight where the enemy cannot simply kite away.",
@@ -264,7 +296,10 @@
       "draft": "Pick when water grants a meaningful shooting or retreat route. Enemies with efficient summon clear reduce the ammo tax.",
       "sources": [
         "https://brawl-up.com/brawlers/eve"
-      ]
+      ],
+      "lane": {
+        "working_range": "long"
+      }
     },
     "FANG": {
       "play": "Build Super with shoe poke, then punish a weakened target with a safe chain. Save Roundhouse Kick for a close interrupt when equipped.",
@@ -294,7 +329,12 @@
       "sources": [
         "https://brawl-up.com/brawlers/gale",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "GENE": {
       "play": "Hold a safe mid angle and use chip to check approaches. Pull a target your teammates are ready to burst.",
@@ -343,21 +383,34 @@
       "draft": "Good behind a frontline that can convert shielding into territory. Spending the shield early leaves less peel for a dive.",
       "sources": [
         "https://brawl-up.com/brawlers/gus"
-      ]
+      ],
+      "lane": {
+        "working_range": "long"
+      }
     },
     "HANK": {
       "play": "Charge the bubble behind a wall, then release it through the wall as enemies approach. Stay behind cover to avoid return fire.",
       "draft": "Holds tight objectives behind intact walls, including into throwers he can pressure through cover. Wall break and high damage make it harder to keep that space.",
       "sources": [
         "https://brawl-up.com/brawlers/hank"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "hit_through_walls"
+        ]
+      }
     },
     "JACKY": {
       "play": "Play around a corner where the area attack reaches through cover. Pull when it helps allies trap targets or stop an objective push.",
       "draft": "Best in cramped lanes with a reliable route in. Sustained ranged damage can keep her outside attack range.",
       "sources": [
         "https://brawl-up.com/brawlers/jacky"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "hit_through_walls"
+        ]
+      }
     },
     "JAE-YONG": {
       "play": "Use speed as teammates start a push, then swap to sustain when they settle into the trade.",
@@ -442,7 +495,12 @@
       "sources": [
         "https://brawl-up.com/brawlers/lou",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "LUMI": {
       "play": "Send and recall the maces along useful lanes. Use the root from the largest Super impact to set up a teammate.",
@@ -486,7 +544,10 @@
       "sources": [
         "https://brawl-up.com/brawlers/meg",
         "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/"
-      ]
+      ],
+      "lane": {
+        "working_range": "mid"
+      }
     },
     "MELODIE": {
       "play": "Collect orbiting notes from range before dashing into contact. Budget a dash for the next objective angle or escape.",
@@ -524,12 +585,17 @@
       ]
     },
     "MR. P": {
-      "play": "Use suitcase bounces from cover and protect the porter base. When using Porter Reinforcements, budget ammo for both the gadget and the next trade.",
+      "play": "Aim the suitcase so its bounce carries it over a wall onto enemies behind cover. Protect the porter base, and save ammo for the next trade when using Porter Reinforcements.",
       "draft": "Good against opponents who spend too much ammo clearing summons. Rapid or piercing fire can clear porters while maintaining pressure.",
       "sources": [
         "https://brawl-up.com/brawlers/mr_p",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "bounce_over_cover"
+        ]
+      }
     },
     "NAJIA": {
       "play": "Steer poison around a retreat path, then release snakes where they split attention or force enemies away from the objective.",
@@ -620,7 +686,10 @@
       "draft": "Offers ranged presence and close defense if the lane lets him choose the form. Avoid leaving the split position exposed.",
       "sources": [
         "https://brawl-up.com/brawlers/r_t"
-      ]
+      ],
+      "lane": {
+        "working_range": "long"
+      }
     },
     "REY": {
       "play": "Kit preview: pressure a clear lane with mark timing. Use an early Super release if the target is about to leave sight.",
@@ -641,7 +710,12 @@
       "draft": "Fits bushy objectives where she can hold space. Enemies who can kite until the shield expires limit her impact.",
       "sources": [
         "https://brawl-up.com/brawlers/rosa"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "bush_entry"
+        ]
+      }
     },
     "RUBY": {
       "play": "Kit preview: use the overlap of both projectiles for a stronger hit. Place the grounding zone across an enemy's entry.",
@@ -677,14 +751,25 @@
       "sources": [
         "https://brawl-up.com/brawlers/shade",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "hit_through_walls"
+        ]
+      }
     },
     "SHELLY": {
       "play": "Build Super with safe chip, then hold a bush or corner where a diver has to cross your full spread.",
       "draft": "Pick to protect a lane against rushes. A clear sightline gives long-range opponents room to avoid her burst.",
       "sources": [
         "https://brawl-up.com/brawlers/shelly"
-      ]
+      ],
+      "lane": {
+        "working_range": "short",
+        "strengths": [
+          "bush_entry"
+        ]
+      }
     },
     "SIRIUS": {
       "play": "Build shadows from safe hits and send them into lanes where enemies must spend ammo or yield space.",
@@ -698,21 +783,36 @@
       "draft": "Good when enemies have to walk into a choke or objective. Needs space against quick dives.",
       "sources": [
         "https://brawl-up.com/brawlers/spike"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "SPROUT": {
       "play": "Use banked seeds from behind cover and place the wall to cut a route or split opponents from help.",
       "draft": "Strong when one wall closes a valuable angle. Divers threaten it if teammates cannot guard the approach.",
       "sources": [
         "https://brawl-up.com/brawlers/sprout"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "SQUEAK": {
       "play": "Stick blobs to surfaces around a choke and make opponents cross them on your team's timing.",
       "draft": "Fits fixed objectives and teams that can capitalize on forced movement. A fast rotation can make the blobs irrelevant.",
       "sources": [
         "https://brawl-up.com/brawlers/squeak"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "STARR NOVA": {
       "play": "Poke with piercing shots until the enemy is vulnerable, then use sword form to close and sustain through contact.",
@@ -733,7 +833,10 @@
       "draft": "Useful against opponents who have to enter his range. Avoid routes that leave the initial form outranged before it can upgrade.",
       "sources": [
         "https://brawl-up.com/brawlers/surge"
-      ]
+      ],
+      "lane": {
+        "working_range": "short"
+      }
     },
     "TARA": {
       "play": "Keep pressure with pierce while building Super, then pull enemies into allied damage or away from the objective.",
@@ -755,7 +858,12 @@
       "draft": "Works when walls and teammates keep enemies at a distance. Team still needs somebody who can contest ground directly.",
       "sources": [
         "https://brawl-up.com/brawlers/tick"
-      ]
+      ],
+      "lane": {
+        "strengths": [
+          "deny_choke"
+        ]
+      }
     },
     "TRUNK": {
       "play": "Take fights where you can use your ant trails for repeated movement and pressure. Avoid chasing beyond them.",

@@ -168,6 +168,7 @@ class Meta:
         self.roles = up(_load_json(self.roles_path, {}))
         playstyles = up(_load_json(os.path.join(self.knowledge_dir, "playstyles.json"), {}).get("brawlers", {}))
         self.playstyles = {b: {k: note[k] for k in ("play", "draft")} for b, note in playstyles.items()}
+        self.lane_profiles = {b: note["lane"] for b, note in playstyles.items() if "lane" in note}
         self.lane_maps = _load_json(os.path.join(self.knowledge_dir, "lanes.json"), {}).get("maps", {})
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
@@ -678,7 +679,7 @@ class Meta:
         if lanes and len(team) <= 3 and len(enemy) <= 3:
             return LaneDraft(lanes, team, enemy, self.tags,
                              lambda x, y: self.pick_matchup_edge(x, y, map_, use_mine),
-                             mode=self.map_mode.get(map_))
+                             mode=self.map_mode.get(map_), profiles=self.lane_profiles)
         return None
 
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
@@ -735,7 +736,7 @@ class Meta:
         if lane_fit:
             lane = next(slot for slot in lane_fit["lineup"] if slot["brawler"] == x)
             lane_terrain = self.lane_maps[map_][lane["position"]]["terrain"]
-            add(lane_fit["delta"], "Lane fit", lane["description"])
+            add(lane_fit["delta"], "Lane fit", " ".join([*lane["strengths"], lane["description"]]))
             if abs(lane_fit["delta"]) >= 0.005:
                 positions = " or ".join(lane_fit["positions"])
                 reasons.append(f"{lane_fit['delta'] * 100:+.1f} draft pts for {positions} lane fit")

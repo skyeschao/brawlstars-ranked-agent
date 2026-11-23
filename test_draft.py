@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 import unittest.mock
-from draft import Meta, enemy_answers_last
+from draft import KNOWLEDGE, Meta, enemy_answers_last
 from meta_collect import open_meta
 
 ROLES = {
@@ -114,8 +114,33 @@ class DraftTest(unittest.TestCase):
         no_enemy = m.rate_brawler("PLAIN", "Safe Zone", [], [], [], True)["lane_fit"]
         revealed = m.rate_brawler("PLAIN", "Safe Zone", [], ["F1"], [], True)["lane_fit"]
         self.assertEqual(no_enemy["positions"], ["left", "mid", "right"])
+        self.assertEqual(m.lane_draft("Safe Zone", ["PLAIN"], []).current_lineup()[0]["positions"],
+                         no_enemy["positions"])
         self.assertEqual(revealed["positions"], ["mid"])
         self.assertEqual(revealed["lineup"][1]["opponent"], "F1")
+
+    def test_opening_lanes_use_brawler_mechanics_and_relative_enemy_positions(self):
+        m = Meta(meta_db=self.m.meta_db, my_db=self.m.my_db, knowledge_dir=KNOWLEDGE)
+        shooting_star = m.lane_draft("Shooting Star", ["MR. P"], [])
+        mid = shooting_star.current_lineup()[1]
+        self.assertEqual(mid["brawler"], "MR. P")
+        self.assertTrue(any("suitcase" in reason for reason in mid["strengths"]))
+        with_piper = shooting_star.with_pick("PIPER")
+        self.assertEqual(with_piper["positions"], ["left", "right"])
+        self.assertEqual(with_piper["lineup"][1]["brawler"], "MR. P")
+
+        hard_rock = m.lane_draft("Hard Rock Mine", ["RICO"], [])
+        self.assertEqual(hard_rock.current_lineup()[2]["brawler"], "RICO")
+        self.assertEqual(hard_rock.with_pick("MR. P")["positions"], ["mid"])
+        opposing_rico = m.lane_draft("Hard Rock Mine", [], ["RICO"]).current_lineup()
+        self.assertEqual(opposing_rico[0]["opponent"], "RICO")
+        self.assertIsNone(opposing_rico[2]["opponent"])
+
+        open_business = m.lane_draft("Open Business", [], []).with_pick("HANK")
+        with_wall_break = m.lane_draft("Open Business", [], ["COLT"]).with_pick("HANK")
+        self.assertEqual(open_business["positions"], ["mid"])
+        self.assertTrue(any("through" in reason for reason in open_business["lineup"][1]["strengths"]))
+        self.assertLess(with_wall_break["delta"], open_business["delta"])
 
     def test_objective_mid_prefers_controllers_and_aggro_moves_to_a_side(self):
         m = self.m

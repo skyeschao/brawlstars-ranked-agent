@@ -553,15 +553,17 @@ function renderMapLaneMarkers(candidate) {
   const paths = MAPS.find(map => map.name === state.map)?.lane_paths || {};
   const lineup = candidate?.lane_fit?.lineup || state.lineup;
   $('mapLaneMarkers').replaceChildren(...Object.entries(paths).map(([position, [[x, y]]]) => {
-    const name = lineup.find(slot => slot.position === position)?.brawler;
+    const slot = lineup.find(slot => slot.position === position);
+    const name = slot?.brawler;
     const preview = name && name === candidate?.brawler;
     const pick = name && (preview || state.ours.includes(name)) ? BRAWLERS[name] : null;
     const portrait = img(pick?.icon);
     const lane = laneName[position];
+    const flexibility = slot?.positions?.length > 1 ? ` · ${laneFitLabel(slot.positions)}` : '';
     return el('span', {
       class:'map-lane-marker' + (portrait ? ' has-portrait' : '') + (preview ? ' preview' : ''),
       style:`left:${x}%;top:${y}%;--lane-color:${laneColors[position]}`,
-      role:'img', 'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}` : `${lane} lane`,
+      role:'img', 'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}${flexibility}` : `${lane} lane`,
     }, portrait || pick?.label || lane);
   }));
 }
@@ -943,13 +945,15 @@ $("account").onchange = async e => {
 };
 const laneName = {left:'Left', mid:'Mid', right:'Right'};
 const brawlerName = name => BRAWLERS[name]?.label || name;
+function laneFitLabel(slots) {
+  if (slots.length === 3) return 'Flexible lane';
+  if (slots.join('/') === 'left/right') return 'Either side';
+  return slots.map(slot => laneName[slot]).join(' or ') + ' lane';
+}
 function laneNote(s) {
   const slots = s.lane_fit?.positions;
   if (slots?.length) {
-    const label = slots.length === 3 ? 'Flexible lane'
-      : slots.join('/') === 'left/right' ? 'Either side'
-      : slots.map(slot => laneName[slot]).join(' or ') + ' lane';
-    return el('p', {class:'lane-note'}, label);
+    return el('p', {class:'lane-note'}, laneFitLabel(slots));
   }
   const names = (s.strong_into || []).map(name => BRAWLERS[name]?.label || name);
   if (!names.length) return null;
@@ -977,7 +981,8 @@ function openFactors(s) {
         el('div', {},
           el('strong', {class:slot.brawler === s.brawler ? 'wr-g' : ''},
             brawlerName(slot.brawler) || 'Open', slot.opponent ? ` · likely vs ${brawlerName(slot.opponent)}` : ''),
-          el('div', {class:'muted'}, slot.description))))),
+          slot.positions?.length > 1 ? el('span', {class:'muted'}, ` · ${laneFitLabel(slot.positions)}`) : null,
+          el('div', {class:'muted'}, [...(slot.strengths || []), slot.description].join(' ')))))),
     notes && el('div', {class:'fx-playstyle'},
       el('p', {}, el('strong', {}, 'Draft fit'), notes.draft),
       el('p', {}, el('strong', {}, 'How to play'), notes.play)),
