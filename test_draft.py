@@ -56,8 +56,9 @@ class DraftTest(unittest.TestCase):
         self.m.reload()
 
     def test_rating_factors_add_up_to_the_score(self):
+        self.m.roster = {"PLAIN": 11}
         r = self.m.draft("Safe Zone", ["F1"], ["TANKY", "DIVER"], ["F4"], we_first=True)
-        for row in r["ours"]:
+        for row in r["ours"] + r["teammates"]:
             self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
             labels = [f["label"] for f in row["factors"]]
             self.assertEqual(len(labels), len(set(labels)))
@@ -76,6 +77,21 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(parts["map"], 0.0)
         self.assertEqual(parts["record"], 0.03)
         self.assertAlmostEqual(self.m.net_rating("Safe Zone", ["PLAIN"], ["TANKY"])["parts"]["matchups"], 2 * 0.04 / 6)
+
+    def test_small_personal_fang_sample_does_not_override_open_map_fit(self):
+        m = self.m
+        m.roles["FANG"] = {"tags": ["assassin"]}
+        m.personal_pick_profile = {"brawler": "FANG", "ignore_map_population": True}
+        m.map_info["Safe Zone"] = {"type": "open"}
+        key = ("heist", "Safe Zone")
+        m.my_fang_map[key] = m.my_fang_map_wins[key] = 2
+
+        row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True)
+        factor = next(f for f in row["factors"] if f["label"] == "Your Fang on this map")
+        self.assertLess(factor["pts"], 0)
+        self.assertIn("open layouts", factor["detail"])
+        self.assertEqual(row["map_win_rate"], 1.0)
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], factor["pts"])
 
     def test_protected_threat_gives_no_counter_bonus(self):
         m = self.m
@@ -491,7 +507,7 @@ class DraftTest(unittest.TestCase):
         self.assertFalse(any(r.startswith("risky") for r in banned_guard["reasons"]))
         # Dive counters are flagged as needed while they field more dives than we can answer.
         flag = lambda ours, theirs: {r["brawler"]: r["anti_dive_needed"]
-                                     for r in m.draft("Safe Zone", ours, theirs, [], True)["ours"]}.get("GUARD")
+                                     for r in m.draft("Safe Zone", ours, theirs, [], True)["teammates"]}.get("GUARD")
         self.assertIs(flag(["PLAIN"], ["F3"]), False)
         self.assertTrue(flag(["PLAIN"], ["DIVER"]))
         m.roles["F1"]["tags"] = ["anti_dive"]
@@ -575,6 +591,7 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
                  knowledge_dir=self.tmp.name, spotlight="PLAIN", min_pick_games=0, min_pick_rate=0)
+        m.roster = {"PLAIN": 11}
         r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
         self.assertIn("PLAIN", [p["brawler"] for p in r["ours"]])
         sp = r["spotlight"]
@@ -586,25 +603,17 @@ class DraftTest(unittest.TestCase):
                     knowledge_dir=self.tmp.name, spotlight="auto")
         self.assertEqual(auto.spotlight_name, "PLAIN")  # most played
 
-    def test_power_filter_is_opt_in(self):
-        from bs_ranked import open_db, sync_roster
-        my_db = os.path.join(self.tmp.name, "mine.db")
-        db = open_db(my_db)
-        roster = [{"name": "GUARD", "power": 11}, {"name": "PLAIN", "power": 11}, {"name": "COUNTER", "power": 1}]
-        sync_roster(db, "#ME", {"brawlers": roster})
-        db.close()
-        m = Meta(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, my_tag="#ME",
-                 knowledge_dir=self.tmp.name, spotlight="", min_pick_games=0, min_pick_rate=0)
-        # Teammates can be asked to pick brawlers we don't have maxed; the card says so.
-        ours = {p["brawler"]: p for p in m.draft("Safe Zone", [], ["TANKY"], [], False)["ours"]}
-        self.assertEqual(ours["COUNTER"]["ownership"], {"power": 1, "owners": []})
-        self.assertEqual(ours["GUARD"]["ownership"], {"power": 11, "owners": ["#ME"]})
-        m.min_power = 11
-        r = m.draft("Safe Zone", [], ["TANKY"], [], we_first=False)
+    def test_personal_recommendations_require_a_playable_roster_entry(self):
+        m = self.m
+        r = m.draft("Safe Zone", [], ["TANKY"], [], False)
+        self.assertEqual(r["ours"], [])
+        m.roster = {"GUARD": 11, "PLAIN": 11, "COUNTER": 10}
+        r = m.draft("Safe Zone", [], ["TANKY"], [], False)
         self.assertEqual({p["brawler"] for p in r["ours"]}, {"GUARD", "PLAIN"})
-        self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})  # the enemy can still pick anything
+        self.assertIn("COUNTER", {p["brawler"] for p in r["teammates"]})
+        self.assertIn("COUNTER", {p["brawler"] for p in r["theirs"]})
 
-    def test_full_stack_only_recommends_brawlers_one_of_us_can_play(self):
+    def test_recommendation_lists_follow_the_selected_stack(self):
         from bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "stack3.db")
         db = open_db(my_db)
@@ -615,16 +624,29 @@ class DraftTest(unittest.TestCase):
         kw = dict(meta_db=self.m.meta_db, roles_path=self.m.roles_path, my_db=my_db, knowledge_dir=self.tmp.name,
                   spotlight="", min_pick_games=0, min_pick_rate=0)
         me, mate, mate2 = (Meta(my_tag=t, **kw) for t in ("#ME", "#MATE", "#MATE2"))
-        names = lambda: {p["brawler"] for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
-        # Two of us: the third (random) teammate might have it, so nothing is dropped.
+        solo = me.draft("Safe Zone", [], [], [], False)
+        self.assertEqual(solo["stack_picks"], {})
+        baseline = solo["teammates"]
+        self.assertTrue(baseline)
         me.stack = [mate]
-        self.assertIn("COUNTER", names())
-        # All three of us: drop what none of us has at Power 11.
+        draft = me.draft("Safe Zone", [], [], [], False)
+        self.assertEqual(set(draft["stack_picks"]), {"#MATE"})
+        self.assertEqual([p["brawler"] for p in draft["stack_picks"]["#MATE"]], ["PLAIN"])
+        self.assertEqual({p["brawler"] for p in draft["ours"]}, {"GUARD"})
+        for row, previous in zip(draft["teammates"], baseline, strict=True):
+            self.assertEqual({k: v for k, v in row.items() if k != "ownership"},
+                             {k: v for k, v in previous.items() if k != "ownership"})
+        rows = {p["brawler"]: p["ownership"] for p in draft["teammates"]}
+        self.assertEqual(rows["PLAIN"], {"power": 0, "owners": ["#MATE"]})
+        self.assertEqual(rows["COUNTER"], {"power": 1, "owners": []})
         me.stack = [mate, mate2]
-        self.assertEqual(names(), {"GUARD", "PLAIN", "BLANK"})
+        draft = me.draft("Safe Zone", [], [], [], False)
+        self.assertEqual(draft["teammates"], [])
+        self.assertEqual({tag: [p["brawler"] for p in picks] for tag, picks in draft["stack_picks"].items()},
+                         {"#MATE": ["PLAIN"], "#MATE2": ["BLANK"]})
         self.assertFalse(me.rate_brawler("COUNTER", "Safe Zone", [], [], [], True)["stack_playable"])
 
-    def test_stack_widens_pool_and_credits_best_teammate_experience(self):
+    def test_net_rating_credits_stack_records_while_teammate_recommendations_ignore_them(self):
         from bs_ranked import open_db, sync_roster
         my_db = os.path.join(self.tmp.name, "mine.db")
         db = open_db(my_db)
@@ -644,17 +666,42 @@ class DraftTest(unittest.TestCase):
         self.assertNotIn("COUNTER", solo)
         self.assertLess(solo["GUARD"]["experience"]["bonus"], -0.02)
         self.assertIsNone(solo["PLAIN"]["experience"])
+        mate.my["GUARD"] = (20, 18)
         me.stack = [mate]
-        stacked = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
-        self.assertIn("COUNTER", stacked)
-        exp = stacked["COUNTER"]["experience"]
+        draft = me.draft("Safe Zone", [], [], [], False)
+        self.assertNotIn("COUNTER", {p["brawler"] for p in draft["ours"]})
+        counter = next(p for p in draft["teammates"] if p["brawler"] == "COUNTER")
+        self.assertIsNone(counter["experience"])
+        self.assertEqual(draft["stack_picks"]["#MATE"][0]["experience"]["tag"], "#MATE")
+        guard = next(p for p in draft["ours"] if p["brawler"] == "GUARD")
+        self.assertEqual(guard["experience"], solo["GUARD"]["experience"])
+        del mate.my["GUARD"]
+        exp = me.experience("COUNTER")
         self.assertEqual((exp["tag"], exp["wins"], exp["losses"]), ("#MATE", 8, 2))
         # 10 personal games outweigh a 100-game meta sample: well above the old +3 cap.
         self.assertTrue(0.05 < exp["bonus"] <= 0.10)
-        self.assertTrue(any("(experience)" in r for r in stacked["COUNTER"]["reasons"]))
         # The net rating counts the same records, so a record-boosted pick raises it.
         net = me.net_rating("Safe Zone", ["COUNTER", "GUARD"], [])
         self.assertAlmostEqual(net["parts"]["record"], exp["bonus"] + solo["GUARD"]["experience"]["bonus"])
+
+    def test_teammate_recommendations_ignore_rosters_and_personal_history(self):
+        m = self.m
+        args = ("Safe Zone", [], ["TANKY"], ["PLAIN"], False)
+        baseline = m.draft(*args)["teammates"]
+        m.roster = {"GUARD": 11}
+        m.my["GUARD"] = (100, 80)
+        m.my["COUNTER"] = (100, 80)
+        m.min_power = 11
+        r = m.draft(*args)
+        for row, previous in zip(r["teammates"], baseline, strict=True):
+            self.assertEqual({k: v for k, v in row.items() if k != "ownership"},
+                             {k: v for k, v in previous.items() if k != "ownership"})
+        self.assertEqual([p["brawler"] for p in r["ours"]], ["GUARD"])
+        self.assertEqual(r["ours"][0]["experience"]["games"], 100)
+        self.assertTrue(all(p["experience"] is None for p in r["teammates"]))
+        names = {p["brawler"] for p in r["teammates"]}
+        self.assertIn("COUNTER", names)
+        self.assertTrue(names.isdisjoint({"TANKY", "PLAIN"}))
 
     def test_favorites_are_most_played_with_losing_records_flagged(self):
         from bs_ranked import open_db, sync_roster

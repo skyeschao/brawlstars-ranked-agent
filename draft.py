@@ -81,7 +81,7 @@ OPEN_WEIGHT_FLOOR = 0.002
 AGGRO_TAGS = {"aggro", "assassin"}
 # How much each mode needs an aggro: Brawl Ball needs one, Gem Grab / Hot Zone / Heist / Bounty use one to recover
 # from a disadvantage, Knockout doesn't need one. Without an aggro, every aggro gets AGGRO_BOOST (by our picks left)
-# x this weight; at full weight the cards say AGGRO NEEDED.
+# x this weight; at full weight the cards say AGGRO.
 AGGRO_NEED = {"brawlBall": 1.0, "gemGrab": 0.5, "hotZone": 0.5, "heist": 0.5, "bounty": 0.5, "knockout": 0.0}
 AGGRO_NEED_DEFAULT = 0.5
 AGGRO_BOOST = {3: 0.01, 2: 0.03, 1: 0.06}
@@ -446,15 +446,17 @@ class Meta:
         return observed_delta if observed_n else 0.0
 
     def personal_fang_map_delta(self, map_):
-        """A restrained map adjustment from this account's own Fang results."""
+        """Estimate personal map strength, using open-map fit as a prior."""
         mode = self.map_mode.get(map_)
         n = self.my_fang_map[(mode, map_)]
-        if not n:
-            return 0.0, 0, None
         wins = self.my_fang_map_wins[(mode, map_)]
-        rate = wins / n
-        delta = max(-0.05, min(0.05, (rate - 0.5) * n / (n + 10)))
-        return delta, n, rate
+        rate = wins / n if n else None
+        layout = self.map_info.get(map_, {}).get("type")
+        fit = sum(adj for tag, adj in MAP_TYPE_ADJ["open"].items()
+                  if tag in self.tags("FANG")) if layout == "open" else 0.0
+        prior_games = MIN_PICK_GAMES if fit else 10
+        delta = self._smooth(wins, n, 0.5 + fit, prior_games) - 0.5
+        return max(-0.05, min(0.05, delta)), n, rate
 
     def personal_fang_matchup_record(self, opponent, map_):
         mode = self.map_mode.get(map_)
@@ -655,7 +657,7 @@ class Meta:
         return AGGRO_NEED.get(mode, AGGRO_NEED_DEFAULT)
 
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
-                   open_roles=None, factors=None):
+                   open_roles=None, factors=None, own_record=False):
         """(score, reasons). Pass a list as factors to get each score change as {label, detail, pts}."""
         mode = self.map_mode.get(map_)
         tags = self.pick_tags(x, use_mine)
@@ -686,8 +688,10 @@ class Meta:
         personal_profile = self.uses_personal_pick_profile(x, use_mine)
         if personal_profile:
             map_delta, map_games, map_rate = self.personal_fang_map_delta(map_)
-            add(map_delta, f"Your {pretty(x)} on this map",
-                f"{map_rate:.0%} in {map_games} games (replaces meta map strength)" if map_games else "")
+            detail = f"{map_rate:.0%} in {map_games} games" if map_games else "No personal games here"
+            if self.map_info.get(map_, {}).get("type") == "open":
+                detail += "; open layouts penalize Fang and small samples carry less weight"
+            add(map_delta, f"Your {pretty(x)} on this map", detail)
             if map_games:
                 reasons.append(f"your {pretty(x)}: {map_rate:.0%} on this map ({map_games} games)")
             else:
@@ -890,7 +894,7 @@ class Meta:
 
         # 5. Personal record: the stack member with the best Ranked record on x (wins and losses both count).
         # A personal pick profile already rates x from these same games, so don't count them twice.
-        exp = self.experience(x) if use_mine and not personal_profile else None
+        exp = self.experience(x, own_record) if use_mine and not personal_profile else None
         if exp:
             who = "Your" if exp["tag"] == self.my_tag else f"{exp['name']}'s"
             add(exp["bonus"], f"{who} record", f"{exp['wins']}-{exp['losses']} in Ranked on {pretty(x)}; "
@@ -902,10 +906,10 @@ class Meta:
     def players(self):
         return [self, *(p for p in self.stack if p is not self)]
 
-    def experience(self, x):
+    def experience(self, x, own_record=False):
         """Best personal-record adjustment on x among stack members who have Ranked games on it (can be negative)."""
         best = None
-        for p in self.players():
+        for p in ([self] if own_record else self.players()):
             games, wins = p.my.get(x, (0, 0.0))
             if not games:
                 continue
@@ -956,7 +960,7 @@ class Meta:
                 "games": games, "pick_rate": rate, "available_team_pick_rate": available_rate,
                 "min_games": self.min_pick_games, "min_pick_rate": self.min_pick_rate}
 
-    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True, require_evidence=True):
+    def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(), order_known=True, require_evidence=True, own_record=False):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
@@ -970,9 +974,9 @@ class Meta:
                 continue
             factors = []
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known,
-                                         open_roles=open_roles, factors=factors)
+                                         open_roles=open_roles, factors=factors, own_record=own_record)
             out.append({"brawler": x, "score": s, "reasons": reasons, "factors": factors, "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
-                        "experience": self.experience(x) if use_mine else None})
+                        "experience": self.experience(x, own_record) if use_mine else None})
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
 
@@ -1017,7 +1021,7 @@ class Meta:
                 "stack_power": max((p.roster.get(x, 0) for p in self.players() if p.roster), default=None)}
 
     def ranked_playable(self, name):
-        """Favorites require a confirmed Power 11+ roster entry, even in debug mode."""
+        """Require a confirmed Power 11+ roster entry for Ranked."""
         return self.roster.get(name, 0) >= MIN_POWER
 
     def ownership(self, name):
@@ -1128,24 +1132,36 @@ class Meta:
             now = i - n
         unavailable = set(bans) | set(ours) | set(theirs)
         pool = self.likely_pool(map_, unavailable)
-        our_candidates = self.suggest_picks(map_, ours, theirs, bans, we_first, limit=None, use_mine=use_mine,
-                                            order_known=order_known,
-                                            exclude=self.unplayable()) if len(ours) < 3 else []
+        players = self.players()[:3]
+        player_picks = {player.my_tag: [] for player in players}
+        teammates = []
+        if len(ours) < 3:
+            for player in players:
+                player_picks[player.my_tag] = player.suggest_picks(
+                    map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
+                    order_known=order_known, own_record=True,
+                    exclude={x for x in player.all_brawlers() if not player.ranked_playable(x)})
+            if len(players) < 3:
+                teammates = self.suggest_picks(
+                    map_, ours, theirs, bans, we_first, limit=20, use_mine=False, order_known=order_known)
         needs_aggro = self.aggro_need(mode, ours) >= 1
-        # They field more dives than our dive counters can answer.
-        needs_anti_dive = (sum("assassin" in self.tags(e) for e in theirs)
-                           > sum("anti_dive" in self.pick_tags(a, use_mine) for a in ours))
-        our_candidates = our_candidates[:20]
-        for row in our_candidates:
-            tags = self.tags(row["brawler"])
+        enemy_dives = sum("assassin" in self.tags(e) for e in theirs)
+        groups = [(player, player_picks[player.my_tag], use_mine) for player in players]
+        for player, candidates, personalized in [*groups, (self, teammates, False)]:
+            needs_anti_dive = enemy_dives > sum("anti_dive" in player.pick_tags(a, personalized) for a in ours)
+            for row in candidates:
+                tags = player.tags(row["brawler"])
+                row["aggro_needed"] = needs_aggro and bool(AGGRO_TAGS.intersection(tags))
+                row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
+        for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
-            row["aggro_needed"] = needs_aggro and bool(AGGRO_TAGS.intersection(tags))
-            row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "bans": self.suggest_bans(map_, unavailable),
-            "ours": our_candidates,
+            "ours": player_picks.pop(self.my_tag),
+            "stack_picks": player_picks,
+            "teammates": teammates,
             "theirs": self.suggest_picks(map_, theirs, ours, bans, not we_first, use_mine=False, require_evidence=False) if len(theirs) < 3 else [],
             "analysis": {"us": self.analyze(ours, theirs, mode, pool, 3 - len(theirs), enemy_answers_last(we_first, n), map_),
                          "them": self.analyze(theirs, ours, mode, pool, 3 - len(ours), enemy_answers_last(not we_first, n), map_)},

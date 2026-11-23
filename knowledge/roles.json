@@ -1,5 +1,5 @@
 {
-  "_about": "Draft roles per brawler. class = in-game class. tags drive the draft engine's composition/vulnerability logic. unsure=true means sources disagree on the class/kit - edit freely. Tags: aggro, tank, assassin, anti_tank, anti_dive, thrower, anti_thrower, wall_break, long_range, control, support, high_dps, burst. Kits verified Nov 16 2026 via brawl-up.com game plans; anti_* answers per Smart Draft role pages + Brawl-Up head-to-head data. Audit Nov 17: Mr. P and Penny are not primary-attack throwers; R-T, Doug and Gus peel divers off their backline; Bibi, Buster, Chuck, Damian, Frank, Glowy, Jacky, Lumi and Ollie are not dive answers; Crow and Gus play as controllers and Fang as assassin + controller (player-reported from Masters games; Edgar wins only 41% of 229 Legendary+ games vs R-T). Nov 19: Surge counts as a dive answer (player-reported). spawn_pressure marks persistent small summons; piercing marks attacks that can clear summons while still hitting targets behind them.",
+  "_about": "Draft roles per brawler. class = in-game class. tags drive the draft engine's composition/vulnerability logic. unsure=true means sources disagree on the class/kit - edit freely. Tags: mid_range, aggro, tank, assassin, anti_tank, anti_dive, thrower, anti_thrower, wall_break, long_range, control, support, high_dps, burst. Kits verified Nov 16 2026 via brawl-up.com game plans; anti_* answers per Smart Draft role pages + Brawl-Up head-to-head data. Audit Nov 17: Mr. P and Penny are not primary-attack throwers; R-T, Doug and Gus peel divers off their backline; Bibi, Buster, Chuck, Damian, Frank, Glowy, Jacky, Lumi and Ollie are not dive answers; Crow and Gus play as controllers and Fang as assassin + controller (player-reported from Masters games; Edgar wins only 41% of 229 Legendary+ games vs R-T). Nov 19: Surge counts as a dive answer (player-reported). spawn_pressure marks persistent small summons; piercing marks attacks that can clear summons while still hitting targets behind them.",
   "SHELLY": {"class": "Damage Dealer", "tags": ["aggro", "anti_dive", "anti_tank", "wall_break", "burst"]},
   "COLT": {"class": "Damage Dealer", "tags": ["long_range", "high_dps", "wall_break"]},
   "BULL": {"class": "Tank", "tags": ["tank", "aggro", "wall_break", "anti_thrower", "burst"]},
@@ -98,7 +98,7 @@
   "ZIGGY": {"class": "Controller", "tags": ["control", "long_range", "thrower"], "unsure": true},
   "PIERCE": {"class": "Marksman", "tags": ["long_range", "anti_tank", "anti_thrower"]},
   "GIGI": {"class": "Assassin", "tags": ["assassin", "aggro", "anti_thrower"]},
-  "GLOWY": {"class": "Support", "tags": ["support", "long_range"]},
+  "GLOWY": {"class": "Support", "tags": ["support", "mid_range"]},
   "SIRIUS": {"class": "Controller", "tags": ["control"]},
   "NAJIA": {"class": "Damage Dealer", "tags": ["long_range", "high_dps", "anti_tank"]},
   "DAMIAN": {"class": "Tank", "tags": ["tank", "aggro"]},

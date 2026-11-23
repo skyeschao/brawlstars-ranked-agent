@@ -3,6 +3,7 @@
   "accounts": [
     {
       "tag": "#G0229CR0",
+      "recommendation_name": "Skye",
       "spotlight": "",
       "personal_pick_profile": {
         "brawler": "FANG",
@@ -58,11 +59,13 @@
     },
     {
       "tag": "#2LLPU8LLRQ",
+      "recommendation_name": "Derek",
       "spotlight": "",
       "initials": "BS"
     },
     {
       "tag": "#JR0982Q2",
+      "recommendation_name": "Will",
       "spotlight": "",
       "initials": "CP"
     }

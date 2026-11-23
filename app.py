@@ -177,7 +177,7 @@ def meta_payload(tag=None):
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
-            "favorites": m.most_played(), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name, "initials": getattr(a, "initials", "")} for t, a in METAS.items()]}
+            "roster_synced": bool(m.roster), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name, "initials": getattr(a, "initials", ""), "roster_synced": bool(a.roster), "recommendation_name": getattr(a, "recommendation_name", "")} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
@@ -206,17 +206,14 @@ def _draft_payload(m, req):
                                      bool(req.get("we_first", True)),
                                      use_mine=bool(req.get("use_mine", True)),
                                      order_known=not bool(req.get("quick")))
-    favorites = m.most_played()
-    r["favorites"] = m.favorite_ratings(req.get("map", ""), req.get("ours", []),
-                                         req.get("theirs", []), req.get("bans", []),
-                                         bool(req.get("we_first", True)), favorites,
-                                         order_known=not bool(req.get("quick")))
     sp = r["spotlight"]
     rows = [sp, *sp["vs"]] if sp else []
     if r.get("lookup"):
         rows.append(r["lookup"])
-    for key in ("bans", "ours", "theirs", "map_table", "favorites"):
+    for key in ("bans", "ours", "teammates", "theirs", "map_table"):
         rows += r[key]
+    for picks in r["stack_picks"].values():
+        rows.extend(picks)
     for row in rows:
         row["label"] = pretty(row["brawler"])
         row["icon"] = brawler_icon(m, row["brawler"])
@@ -414,6 +411,7 @@ def load_metas(args):
         spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "")
         metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
         metas[a["tag"]].personal_pick_profile = a.get("personal_pick_profile", {})
+        metas[a["tag"]].recommendation_name = a.get("recommendation_name", "")
         metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]
     return metas
 

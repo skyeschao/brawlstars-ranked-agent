@@ -29,22 +29,36 @@
   .stack-dot:hover { border-color:var(--c); opacity:.85; }
   .stack-dot[aria-pressed=true] { background:var(--c); color:#08101c; opacity:1; }
   .stack-dot[aria-disabled=true] { cursor:default; }
-  .exp-dot { flex:0 0 auto; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--c); color:#08101c; font-size:9px; font-weight:800; }
   .muted { color:var(--muted); font-size:12px; }
   main { padding:12px; display:grid; gap:12px; align-items:start; }
-  main#draftPage { width:100%; max-width:none; margin:0; grid-template-columns:minmax(200px,.55fr) minmax(600px,2.6fr) minmax(280px,1fr); }
+  #draftPage {
+    --map-width:clamp(180px,14vw,216px);
+    --draft-width:704px;
+    width:100%;
+    max-width:1520px;
+    margin:0 auto;
+    grid-template-columns:var(--map-width) minmax(0,var(--draft-width)) clamp(224px,22vw,320px);
+    justify-content:center;
+  }
+  #draftPage:has(#pickPanels > :nth-child(2):last-child) { --draft-width:776px; }
   .col { display:grid; gap:16px; min-width:0; }
+  .left-col > section { padding:12px; }
+  .right-col {
+    --summary-gutter:24px;
+    align-self:stretch;
+    align-content:start;
+    padding-inline-start:var(--summary-gutter);
+    background:radial-gradient(ellipse, #65baff16, transparent 72%) left center / var(--summary-gutter) 100% no-repeat;
+  }
   .spot-search { margin-bottom:12px; }
   .spot-search .err:empty { display:none; }
   .map-field-row { display:flex; align-items:center; gap:8px; min-width:0; }
   .map-field-row .withicon { flex:1; min-width:0; }
-  .map-preview { display:grid; place-items:center; width:100%; height:auto; aspect-ratio:0.65; margin-top:10px; border-radius:8px; overflow:hidden; background:#101e31; color:var(--muted); font-size:12px; }
-  .map-preview img { display:block; width:100%; height:100%; object-fit:contain; }
+  .map-preview { position:relative; overflow:hidden; border-radius:8px; }
+  .map-preview img { position:absolute; top:50%; left:50%; width:calc(100% / .9); height:auto; transform:translate(-50%,-50%); }
   .map-panel { background:linear-gradient(145deg,#1b4161,var(--panel) 78%); border:1px solid #64b9ed; box-shadow:0 0 0 2px #56b8f033,0 12px 28px #0006; }
   .map-panel .lbl { color:#d5edff; }
-  .map-panel input[type=text] { border-color:#568bb3; font-weight:600; }
-  .map-preview-placeholder { font-size:64px; line-height:1; font-weight:700; color:#7198b7; }
-  .draft-entry-heading { margin-bottom:10px; }
+  .map-panel input[type=text] { border-color:#568bb3; font-weight:600; padding-inline:8px; }
   .net-rating { text-align:right; line-height:1.15; cursor:help; }
   .net-rating .net-k { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
   .net-rating .net-v { font-size:20px; font-weight:800; }
@@ -72,11 +86,6 @@
   .spotlight-option { display:flex; align-items:center; gap:9px; min-width:0; width:100%; text-align:left; }
   .spotlight-option img { width:38px; height:38px; object-fit:contain; }
   .spotlight-option.selected { border-color:var(--us); box-shadow:inset 0 0 0 1px var(--us); }
-  .favorite-hint { color:var(--muted); font-size:10px; margin-top:4px; }
-  .fav-neg { color:var(--bad); font-size:10px; line-height:1.2; }
-  .section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
-  .section-heading h2 { margin:0; }
-  .section-heading .muted { font-size:12px; }
   .account { display:flex; align-items:center; gap:6px; }
   .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
@@ -92,8 +101,8 @@
 
   /* top row: map + my pick number + bans */
   .top { display:grid; grid-template-columns:minmax(240px, 1.2fr) auto minmax(240px, 1fr); gap:20px; align-items:start; }
-  .withicon { display:flex; align-items:center; gap:8px; }
-  .withicon img { flex:0 0 40px; width:40px; height:40px; object-fit:contain; }
+  .withicon { display:flex; align-items:center; gap:6px; }
+  .withicon img { width:26px; height:26px; object-fit:contain; flex-shrink:0; }
   .withicon input[type=text] { flex:1; min-width:0; width:0; }
   .turns { display:flex; gap:6px; }
   .turns button { width:42px; height:42px; font-size:16px; font-weight:600; padding:0; }
@@ -127,24 +136,27 @@
 
   /* compact recommendation cards */
   h2 { font-size:14px; margin:0 0 12px; }
-  .sugs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; align-items:start; }
-  .recommend-main { min-width:0; }
+  #pickPanels { grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items:start; }
+  #pickPanels:has(> :nth-child(2):last-child) { grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .pick-panel-title { margin:0 0 10px; font-size:14px; }
+  .sugs { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; align-items:start; }
+  #pickPanels:has(> :nth-child(2):last-child) .sugs { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .sug { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:9px; }
-  .sug.clickable { display:block; position:relative; text-align:left; white-space:normal; width:100%; color:inherit; font:inherit; cursor:pointer; }
-  .sug.clickable:hover, .sug.clickable:focus-visible { border-color:var(--us); background:#1a2b44; }
-  .sug .head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
-  .sug .head > div:not(.score) { min-width:0; flex:1; }
-  .sug .head img { width:36px; height:36px; object-fit:contain; flex-shrink:0; }
-  .sug .name { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .sug .score { margin-left:auto; font-size:18px; font-weight:700; }
-  .score small { display:block; font-size:10px; color:var(--muted); font-weight:400; }
-  .sug .head:last-child { margin-bottom:0; }
-  .lane-note { margin:0; font-size:11px; color:var(--good); }
-  .need-note { margin-top:1px; font-size:8px; font-weight:800; letter-spacing:.05em; color:var(--bad); white-space:nowrap; }
   .sug.not-owned { border-color:rgba(255,60,80,.9); box-shadow:0 0 6px 1px rgba(255,60,80,.7); }
   .sug.mate-owned { border-color:color-mix(in srgb, var(--c) 90%, transparent); box-shadow:0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent); }
   .owner-badges { position:absolute; top:-7px; right:-7px; display:flex; gap:2px; z-index:1; }
   .owner-badge { width:20px; height:20px; border-radius:50%; background:var(--c); color:#08101c; font-size:8px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--panel); }
+  .sug.clickable { display:block; position:relative; text-align:left; white-space:normal; width:100%; color:inherit; font:inherit; cursor:pointer; }
+  .sug.clickable:hover, .sug.clickable:focus-visible { border-color:var(--us); background:#1a2b44; }
+  .sug .head { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+  .sug .head > div:not(.score) { min-width:0; }
+  .sug .head img { width:36px; height:36px; object-fit:contain; flex-shrink:0; }
+  .sug .name { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sug .score { flex-shrink:0; margin-left:auto; font-size:18px; font-weight:700; }
+  .score small { display:block; font-size:10px; color:var(--muted); font-weight:400; }
+  .sug .head:last-child { margin-bottom:0; }
+  .lane-note { margin:0; font-size:11px; color:var(--good); }
+  .need-note { margin-top:1px; font-size:8px; font-weight:800; letter-spacing:.05em; color:var(--bad); }
   .sug ul { margin:0; padding-left:16px; font-size:12px; color:var(--muted); }
   .sug li.pos { color:var(--good); } .sug li.neg { color:var(--bad); }
   .wr-g { color:var(--good); } .wr-y { color:var(--warn); } .wr-r { color:var(--bad); }
@@ -202,15 +214,21 @@
   .quick-field .err:empty, .quick-field .quick-row:empty { display:none; }
   .quick-field .quick-row { margin:8px 0 0; gap:5px; }
   .quick-field .quick-row button { padding:4px 7px; font-size:12px; }
-  @media(max-width:1250px) { main#draftPage { grid-template-columns:minmax(200px,.6fr) minmax(0,2.4fr); } .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; } }
-  @media(max-width:850px) { main#draftPage { grid-template-columns:1fr; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
+  @media(max-width:1120px) {
+    #draftPage { grid-template-columns:var(--map-width) minmax(0,var(--draft-width)); }
+    .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; padding-inline-start:0; padding-top:var(--summary-gutter); background-position:center top; background-size:100% var(--summary-gutter); }
+  }
+  @media(max-width:850px) { #draftPage { grid-template-columns:minmax(0,var(--draft-width)); } .right-col { grid-column:auto; grid-template-columns:1fr; } }
   @media(max-width:1000px) { .rank-progress { position:static; transform:none; order:4; width:100%; margin:0 auto; } }
-  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } #sugs { grid-template-columns:repeat(2,minmax(0,1fr)); } .top { grid-template-columns:1fr; } }
-  @media(max-width:420px) { #sugs { grid-template-columns:1fr; } }
+  @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .top { grid-template-columns:1fr; } }
+  @media(max-width:540px) { #pickPanels { grid-template-columns:1fr; } }
+  @media(max-width:380px) { #pickPanels:has(> :nth-child(2):last-child) .sugs { grid-template-columns:1fr; } }
   .placeholder { color:var(--muted); grid-column:1 / -1; padding:20px; text-align:center; }
 
   /* post-draft game plan popup */
   .net-box { display:flex; align-items:center; gap:10px; }
+  .draft-controls { justify-content:flex-end; }
+  .draft-controls:has(> .hidden + .hidden) { display:none; }
   #planButton { padding:6px 10px; font-size:12px; font-weight:600; border-color:var(--us); color:var(--us); }
   .gp-overlay { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:#030812cc; }
   .gp-modal { width:min(860px,100%); max-height:calc(100vh - 32px); overflow-y:auto; background:var(--panel); border:1px solid #64b9ed; border-radius:14px; padding:18px 20px; box-shadow:0 20px 50px #000a; }
@@ -270,29 +288,25 @@
 </header>
 <main id="draftPage">
  <aside class="col left-col" aria-label="Map and bans">
-  <section class="map-panel">
-    <label class="lbl" for="quickMap">Map</label>
-    <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" placeholder="Type the map…" autocomplete="off" autofocus></div>
+  <section class="map-panel quick-field">
+    <div class="withicon"><img id="quickMapIcon" class="hidden" alt=""><input type="text" id="quickMap" placeholder="Map" aria-label="Map" autocomplete="off" autofocus></div>
     <div class="err" id="quickMapMsg"></div>
-    <div class="map-preview" id="mapPreview"><img id="quickMapImage" class="hidden" alt="" referrerpolicy="no-referrer"><span class="map-preview-placeholder" id="mapPreviewPlaceholder">?</span></div>
   </section>
   <section class="quick-field" aria-label="Bans">
-    <label class="lbl" for="banSearch">Bans</label>
-    <input type="text" id="banSearch" placeholder="Add a banned brawler…" aria-label="Bans" autocomplete="off">
+    <input type="text" id="banSearch" placeholder="Bans" aria-label="Bans" autocomplete="off">
     <div class="quick-row" id="banSelected"></div>
     <div class="err" id="banMsg"></div>
   </section>
+  <div id="mapPreview" class="map-preview hidden">
+    <img id="quickMapImage" alt="" referrerpolicy="no-referrer">
+  </div>
  </aside>
  <div class="col middle-col">
-  <section aria-label="Draft picks">
-   <div class="section-heading draft-entry-heading">
-    <h2>Draft Picks</h2>
-    <div class="net-box">
-     <button type="button" id="planButton" class="hidden" title="Builds and game plan for this draft">Game plan</button>
-     <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
-    </div>
-   </div>
-   <div id="quickPanel">
+  <div class="net-box draft-controls">
+    <button type="button" id="planButton" class="hidden" title="Builds and game plan for this draft">Game plan</button>
+    <div class="net-rating hidden" id="netRating" aria-live="polite"></div>
+  </div>
+  <section id="quickPanel" aria-label="Draft picks">
     <div class="quick-field">
       <label class="lbl" for="ourSearch">Our drafts</label>
       <input type="text" id="ourSearch" placeholder="Add one of our brawlers…" aria-label="Our drafts" autocomplete="off">
@@ -305,18 +319,8 @@
       <div class="quick-row" id="enemySelected"></div>
       <div class="err" id="enemyMsg"></div>
     </div>
-   </div>
   </section>
-  <section aria-labelledby="sugTitle">
-    <div class="recommend-main">
-      <h2 id="sugTitle" aria-live="polite">Recommended Picks</h2>
-      <div class="sugs" id="sugs"></div>
-    </div>
-  </section>
-  <section aria-labelledby="favoritesTitle">
-    <div class="section-heading"><h2 id="favoritesTitle">Favorites</h2><span class="muted">Most played in Ranked</span></div>
-    <div class="sugs" id="favoriteRatings" aria-live="polite"></div>
-  </section>
+  <div id="pickPanels" class="col"></div>
  </div>
   <aside class="col right-col" aria-label="Your Ranked summary">
     <section class="winrates" aria-labelledby="winratesTitle">
@@ -452,7 +456,7 @@ function renderStack() {
         if (!self) {
           if (!STACK.delete(a.tag)) STACK.add(a.tag);
           localStorage.setItem('stack', JSON.stringify([...STACK]));
-          renderStack(); refresh();
+          renderStack(); renderSugs(null); refresh();
         }
         $(lastDraftInput).focus();
       }}, playerInitials(name, a.tag));
@@ -507,14 +511,6 @@ async function loadPlayerRank(force=false) {
     if (request === rankRequestSeq) renderRank(null);
   }
 }
-function expBadge(s) {
-  const x = s.experience;
-  // Solo, the experience is always yours; the tag only matters when the stack has teammates.
-  if (!x || stackTags().length < 2) return null;
-  const label = BRAWLERS[s.brawler]?.label || s.brawler;
-  return el('span', {class:'exp-dot', style:`--c:${playerColor(x.tag)}`,
-    title:`${x.name}: ${x.wins}-${x.losses} on ${label} in Ranked (${x.bonus >= 0 ? '+' : '−'}${Math.abs(x.bonus * 100).toFixed(1)} record)`}, playerInitials(x.name, x.tag));
-}
 let metaSeq = 0;
 async function loadMeta(refreshRank=false) {
   const version = ++metaSeq;
@@ -557,6 +553,21 @@ function threatsEl(m) {
       `${t.label} ${pct(t.share)}` + (t.scale ? "" : " (rare)"))]));
 }
 
+const mapPreview = $('mapPreview');
+const mapImage = $('quickMapImage');
+mapImage.addEventListener('load', () => {
+  // The crop keeps the middle 90% of the width and 80% of the height.
+  mapPreview.style.aspectRatio = `${mapImage.naturalWidth * 0.9} / ${mapImage.naturalHeight * 0.8}`;
+  mapPreview.classList.remove('hidden');
+});
+function setMapPreview(url, name = '') {
+  mapImage.alt = mapImage.title = name;
+  if (url === mapImage.getAttribute('src')) return;
+  mapPreview.classList.add('hidden');
+  if (url) mapImage.src = url;
+  else mapImage.removeAttribute('src');
+}
+
 function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
@@ -567,10 +578,7 @@ function setMap(text) {
   $('quickMapIcon').alt = m.mode_name || '';
   $('quickMapIcon').title = m.mode_name || '';
   $('quickMapIcon').classList.toggle('hidden', !m.icon);
-  $('quickMapImage').src = m.image || '';
-  $('quickMapImage').alt = $('quickMapImage').title = m.name;
-  $('quickMapImage').classList.toggle('hidden', !m.image);
-  $("mapPreviewPlaceholder").classList.toggle("hidden", !!m.image);
+  setMapPreview(m.image || null, m.name);
   render(); refresh();
   return true;
 }
@@ -611,20 +619,34 @@ function chooseLookup(text) {
 }
 
 function renderSugs(r) {
-  renderFavoriteRatings(r);
-  const picks = (r?.ours || []).filter(pick => pick.score >= 0.5);
-  const emptyMessage = () => r?.ours?.length
-    ? 'No evidence-qualified picks reach the neutral draft rating for this draft.' : evidenceMessage();
-  if (META?.season_active === false) {
-    $('sugTitle').textContent = 'Recommended Picks';
-    $('sugs').replaceChildren(el('div', {class:'placeholder'}, 'Season configuration has expired. Update the season dates and map pool before drafting.'));
-    return;
+  const placeholder = META?.season_active === false
+    ? 'Season configuration has expired. Update the season dates and map pool before drafting.'
+    : !state.map ? 'Choose a map to see recommendations.'
+    : state.ours.length === 3 ? 'All three picks are filled.'
+    : !r ? 'Loading recommendations…' : null;
+  const accounts = META?.accounts || [];
+  const current = accounts.find(a => a.tag === ACCOUNT);
+  const mates = accounts.filter(a => a.tag !== ACCOUNT && STACK.has(a.tag)).slice(0, 2);
+  const panelName = a => a.recommendation_name || a.name || a.tag;
+  const panels = [{title:current ? panelName(current) : 'Personal', rows:r?.ours, synced:META?.roster_synced}];
+  for (const a of mates) {
+    panels.push({title:panelName(a), rows:r?.stack_picks?.[a.tag], synced:a.roster_synced});
   }
-  $('sugTitle').textContent = 'Recommended Picks';
-  const placeholder = !state.map ? 'Choose a map to see recommendations.' : !r ? 'Loading recommendations…' : null;
-  if (placeholder) { $('sugs').replaceChildren(el('div', {class:'placeholder'}, placeholder)); return; }
-  if (!picks.length) { $("sugs").replaceChildren(el("div", {class:"placeholder"}, emptyMessage())); return; }
-  $('sugs').replaceChildren(...picks.slice(0, 8).map((s, i) => quickCard(s, i)));
+  if (mates.length < 2) {
+    panels.push({title:'Random',
+      rows:r?.teammates, random:true});
+  }
+  $('pickPanels').replaceChildren(...panels.map(({title, rows, synced, random}, i) => {
+    const picks = (rows || []).filter(pick => pick.score >= 0.5).slice(0, 8);
+    const message = placeholder || (!random && !synced ? 'Sync this player’s roster to see their Power 11 recommendations.'
+      : picks.length ? null
+      : rows?.length ? 'No evidence-qualified picks reach the neutral draft rating.'
+      : random ? evidenceMessage() : 'No available Power 11 brawlers on this roster meet the map’s evidence requirements.');
+    const heading = `pickPanelTitle${i}`;
+    return el('section', {'aria-labelledby':heading}, el('h3', {id:heading, class:'pick-panel-title'}, title),
+      el('div', {class:'sugs', 'aria-live':'polite'},
+        ...(message ? [el('div', {class:'placeholder'}, message)] : picks.map(quickCard))));
+  }));
 }
 
 // ---------- spotlight panel for your main (also recommended when it ranks in the top picks) ----------
@@ -715,8 +737,8 @@ function renderSpot(r) {
   const record = sp?.record || row?.record || (showingMain ? {overall:main.record} : {});
   const ev = row?.evidence;
   const skipped = !row || status !== 'available' ? null
-    : row.stack_playable === false ? `Not in Recommended Picks: nobody in your stack has ${selected.label} at Power ${row.min_power}+` + (row.stack_power ? ` (best: Power ${row.stack_power}).` : '.')
-    : ev && !ev.eligible ? `Not in Recommended Picks: too little data on this map (` + (ev.games < ev.min_games ? `${ev.games} appearances, needs ${ev.min_games}).` : `on under ${Math.round(ev.min_pick_rate * 100)}% of teams).`)
+    : row.playable === false ? 'Personal recommendations require Power 11 on your roster.'
+    : ev && !ev.eligible ? `Too little data for personal recommendations (` + (ev.games < ev.min_games ? `${ev.games} appearances, needs ${ev.min_games}).` : `on under ${Math.round(ev.min_pick_rate * 100)}% of teams).`)
     : null;
   const kids = [
     el("div", { class: "spot-head" }, img(selected.icon, selected.label),
@@ -867,8 +889,7 @@ function resetDraft() {
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
-  $('quickMapImage').classList.add('hidden');
-  $('mapPreviewPlaceholder').classList.remove('hidden');
+  setMapPreview(null);
   for (const [, inputId, msgId] of DRAFT_FIELDS) { $(inputId).value = ''; $(msgId).textContent = ''; }
   $('lookupInput').value = '';
   $('lookupMsg').textContent = '';
@@ -1009,7 +1030,7 @@ function ownerMark(s) {
     ' (Ranked needs Power 11)' + (mates.length ? `; ${mates.map(m => m.initials).join(', ')} can play it` : '; a teammate would need to pick it');
   return {mates, text};
 }
-function quickCard(s, i) {
+function quickCard(s) {
   const b = BRAWLERS[s.brawler], mark = ownerMark(s), mate = mark?.mates[0];
   return el('button', {class:'sug clickable' + (mark ? (mate ? ' mate-owned' : ' not-owned') : ''), type:'button',
     style: mate ? `--c:${mate.color}` : '',
@@ -1018,8 +1039,8 @@ function quickCard(s, i) {
     ...(mark?.mates.length ? [el('div', {class:'owner-badges'}, ...mark.mates.map(m =>
       el('span', {class:'owner-badge', style:`--c:${m.color}`}, m.initials)))] : []),
     el('div', {class:'head'}, img(b?.icon, b?.label), el('div', {}, el('div', {class:'name', title:b?.label || s.brawler}, b?.label || s.brawler),
-        ...[s.aggro_needed && 'AGGRO NEEDED', s.anti_dive_needed && 'ANTI-DIVE NEEDED'].filter(Boolean).map(t => el('div', {class:'need-note'}, t))),
-      expBadge(s), draftScore(s.score, 'score', s.opening_prior)),
+        ...[s.aggro_needed && 'AGGRO', s.anti_dive_needed && 'ANTI-DIVE'].filter(Boolean).map(t => el('div', {class:'need-note'}, t))),
+      draftScore(s.score, 'score', s.opening_prior)),
     laneNote(s));
 }
 function renderDraftPicks() {
@@ -1028,34 +1049,6 @@ function renderDraftPicks() {
       title:'Remove '+(BRAWLERS[name]?.label || name), onclick:()=>{ names.splice(index, 1); render(); refresh(); }},
       img(BRAWLERS[name]?.icon), (BRAWLERS[name]?.label || name)+' ×')));
   }
-}
-function favoriteNames() {
-  return (META?.favorites || []).filter(name => BRAWLERS[name]);
-}
-function renderFavoriteRatings(r) {
-  if (!META) return;
-  const names = favoriteNames();
-  const message = !names.length ? 'No brawlers with 5+ Ranked games yet (besides your main).'
-    : META.season_active === false ? 'Update the season configuration to rate favorites.'
-    : !state.map ? 'Choose a map to see your favorites’ ratings.' : null;
-  const box = $('favoriteRatings');
-  if (message) { box.replaceChildren(el('div', {class:'placeholder'}, message)); return; }
-  const rows = new Map((r?.favorites || []).map(row => [row.brawler, row]));
-  box.replaceChildren(...names.map(name => {
-    const b = BRAWLERS[name], row = rows.get(name);
-    const status = {banned:'Banned', ours:'Our team', theirs:'Enemy picked', complete:'Team complete'}[row?.status];
-    const rated = row && row.score != null && !status;
-    const hints = [];
-    if (rated && row.playable === false) hints.push(row.power ? `Power ${row.power}` : 'Not in roster');
-    return el(rated ? 'button' : 'div', rated ? {class:'sug clickable', type:'button',
-      'aria-label':`How ${b.label}'s rating was calculated`, onclick:()=>openFactors(row)} : {class:'sug'},
-      el('div', {class:'head'}, img(b.icon, b.label),
-      el('div', {}, el('div', {class:'name', title:b.label}, b.label),
-        row?.negative ? el('div', {class:'fav-neg', title:'Losing Ranked record on this brawler'}, 'negative') : null),
-      rated ? draftScore(row.score, 'score', row.opening_prior) : el('span', {class:'muted'}, status || 'Loading…')),
-      rated ? laneNote(row) : null,
-      hints.length ? el('div', {class:'favorite-hint'}, hints.join(' · ')) : null);
-  }));
 }
 function renderSpotlightChoices() {
   if (!META) return;
