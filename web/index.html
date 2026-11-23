@@ -55,7 +55,7 @@
   .map-field-row { display:flex; align-items:center; gap:8px; min-width:0; }
   .map-field-row .withicon { flex:1; min-width:0; }
   .map-preview { position:relative; overflow:hidden; border-radius:8px; }
-  .map-preview img { position:absolute; top:50%; left:50%; width:calc(100% / .9); height:auto; transform:translate(-50%,-50%); }
+  .map-preview img { position:absolute; top:50%; left:50%; width:calc(100% / .95); height:auto; transform:translate(-50%,-50%); }
   .map-panel { background:linear-gradient(145deg,#1b4161,var(--panel) 78%); border:1px solid #64b9ed; box-shadow:0 0 0 2px #56b8f033,0 12px 28px #0006; }
   .map-panel .lbl { color:#d5edff; }
   .map-panel input[type=text] { border-color:#568bb3; font-weight:600; padding-inline:8px; }
@@ -556,8 +556,8 @@ function threatsEl(m) {
 const mapPreview = $('mapPreview');
 const mapImage = $('quickMapImage');
 mapImage.addEventListener('load', () => {
-  // The crop keeps the middle 90% of the width and 80% of the height.
-  mapPreview.style.aspectRatio = `${mapImage.naturalWidth * 0.9} / ${mapImage.naturalHeight * 0.8}`;
+  // The crop keeps the middle 95% of the width and 90% of the height.
+  mapPreview.style.aspectRatio = `${mapImage.naturalWidth * 0.95} / ${mapImage.naturalHeight * 0.9}`;
   mapPreview.classList.remove('hidden');
 });
 function setMapPreview(url, name = '') {
