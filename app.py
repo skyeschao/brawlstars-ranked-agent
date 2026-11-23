@@ -157,6 +157,7 @@ def meta_payload(tag=None):
         dict(mp, mode_name=pretty_mode(mp["mode"]),
              icon=f"{ICON_CDN}/game-modes/regular/{MODE_ICON_IDS[mp['mode']]}.png" if mp["mode"] in MODE_ICON_IDS else None,
              image=f"{ICON_CDN}/maps/regular/{mp['id']}.png" if mp.get("id") else None,
+             lane_paths={position: lane["path"] for position, lane in m.lane_maps.get(mp["name"], {}).items() if "path" in lane},
              threats=[{k: t[k] for k in ("label", "share", "wr", "scale")} for t in m.threat_levels(mp["name"])])
         for mp in m.maps()
     ]

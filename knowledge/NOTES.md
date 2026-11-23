@@ -11,6 +11,7 @@ The researched knowledge behind True IGL's draft engine (`draft.py`). Everything
 | `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `fetch_counters.py` covering every brawler on brawl-up.com | Enabled kit-based priors contribute draft points. Automatic mixed-source entries are retained as research only; disabled entries are ignored. Live contextual adjustments use selected-map opposing-team results, never isolated duels. |
 | `maps.json` | The 26 Ranked maps: id (for the map picture), mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
 | `playstyles.json` | Sourced lane, engagement, and draft-fit notes for each brawler | Shown in rating breakdowns and supplied to Game Plan for both teams |
+| `lanes.json` | Opening positions, sightlines, cover, and objective routes for the 24 Ranked maps | Powers the map highlights and scores the best distinct lane assignment for each candidate against plausible enemy openings |
 
 ## How knowledge and live data combine
 
@@ -83,6 +84,8 @@ Notes:
 
 ## Draft heuristics (built into the scoring)
 
+- On Gem Grab, Brawl Ball, and Hot Zone, prefer controllers to hold mid. Aggro, anti-aggro, and controllers can take side lanes. Kill-focused snipers need favorable sightlines and are generally better suited to Bounty, Knockout, or Heist.
+- Tanks can hold favorable space when revealed picks lack damage or hard counters. Throwers and wall break usually make their covered lanes harder to hold. Hank can play into throwers and still loses value when enemies can break his walls.
 - Don't blind first-pick an assassin or thrower; they're easy to counter. Take pure counters last.
 - Every team should cover each mode's needs:
   - Brawl Ball: aggro and wall break.

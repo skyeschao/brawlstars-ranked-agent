@@ -65,6 +65,122 @@ class DraftTest(unittest.TestCase):
         row = next(row for row in r["ours"] if row["brawler"] == "PLAIN")
         self.assertIn("test reason", next(f for f in row["factors"] if f["label"] == "vs Tanky")["detail"])
 
+    def test_lane_fit_uses_distinct_positions_and_accounts_for_wall_break(self):
+        m = self.m
+        m.map_mode["Lane Test"] = "gemGrab"
+        m.lane_maps["Lane Test"] = {
+            "left": {"sightline": "short", "terrain": ["cover", "bank", "breakable"], "description": "Bank shots."},
+            "mid": {"sightline": "long", "terrain": ["carry"], "description": "Gem mine."},
+            "right": {"sightline": "short", "terrain": ["cover"], "description": "Side cover."},
+        }
+        m.roles.update({
+            "RICO": {"tags": ["long_range"]},
+            "RUFFS": {"tags": ["support"]},
+            "GENE": {"tags": ["control", "support"]},
+            "F1": {"tags": ["long_range"]},
+            "COLT": {"tags": ["long_range", "wall_break"]},
+        })
+        m.roster = {"RICO": 11, "RUFFS": 11, "GENE": 11}
+
+        opening = m.rate_brawler("RUFFS", "Lane Test", [], [], [], True)["lane_fit"]
+        with_rico = m.rate_brawler("RUFFS", "Lane Test", ["RICO"], [], [], True)["lane_fit"]
+        self.assertEqual(opening["positions"], ["left"])
+        self.assertLess(with_rico["delta"], opening["delta"])
+
+        draft = m.draft("Lane Test", ["RICO"], [], [], we_first=True)
+        self.assertEqual([row["brawler"] for row in draft["lineup"]], ["RICO", None, None])
+        gene = next(row for row in draft["ours"] if row["brawler"] == "GENE")
+        self.assertEqual(gene["lane_fit"]["positions"], ["mid"])
+        self.assertEqual([row["brawler"] for row in gene["lane_fit"]["lineup"]], ["RICO", "GENE", None])
+        pts = next(f["pts"] for f in gene["factors"] if f["label"] == "Lane fit")
+        self.assertEqual(pts, gene["lane_fit"]["delta"])
+        self.assertAlmostEqual(gene["score"], 0.5 + sum(f["pts"] for f in gene["factors"]))
+        complete = m.draft("Lane Test", ["RICO", "GENE", "RUFFS"], [], [], we_first=True)
+        self.assertEqual([row["brawler"] for row in complete["lineup"]], ["RICO", "GENE", "RUFFS"])
+
+        rico = m.rate_brawler("RICO", "Lane Test", [], ["F1"], [], True)["lane_fit"]
+        vs_wall_break = m.rate_brawler("RICO", "Lane Test", [], ["COLT"], [], True)["lane_fit"]
+        self.assertLess(vs_wall_break["delta"], rico["delta"])
+
+    def test_lane_fit_projects_revealed_enemies_without_forcing_equal_lanes(self):
+        m = self.m
+        m.roles["F1"] = {"tags": ["long_range"]}
+        m.lane_maps["Safe Zone"] = {
+            "left": {"sightline": "short", "terrain": [], "description": "Short side."},
+            "mid": {"sightline": "long", "terrain": [], "description": "Long mid."},
+            "right": {"sightline": "short", "terrain": [], "description": "Short side."},
+        }
+        m.pick_matchup_edge = lambda x, y, map_, use_mine=True: 0.04 if y == "F1" else 0.0
+        no_enemy = m.rate_brawler("PLAIN", "Safe Zone", [], [], [], True)["lane_fit"]
+        revealed = m.rate_brawler("PLAIN", "Safe Zone", [], ["F1"], [], True)["lane_fit"]
+        self.assertEqual(no_enemy["positions"], ["left", "mid", "right"])
+        self.assertEqual(revealed["positions"], ["mid"])
+        self.assertEqual(revealed["lineup"][1]["opponent"], "F1")
+
+    def test_objective_mid_prefers_controllers_and_aggro_moves_to_a_side(self):
+        m = self.m
+        m.map_mode["Lane Test"] = "gemGrab"
+        m.lane_maps["Lane Test"] = {
+            "left": {"sightline": "mixed", "terrain": ["cover"], "description": "Covered side."},
+            "mid": {"sightline": "long", "terrain": ["carry"], "description": "Gem mine."},
+            "right": {"sightline": "mixed", "terrain": ["cover"], "description": "Covered side."},
+        }
+        m.roles.update({
+            "GENE": {"tags": ["control", "support"]},
+            "PIPER": {"tags": ["sniper", "long_range"]},
+            "BROCK": {"tags": ["sniper", "long_range", "wall_break"]},
+            "FANG": {"tags": ["assassin", "aggro", "control"]},
+        })
+
+        def plan(brawler):
+            return m.rate_brawler(brawler, "Lane Test", [], [], [], True)["lane_fit"]
+
+        self.assertEqual(plan("GENE")["positions"], ["mid"])
+        for brawler in ("PIPER", "BROCK", "FANG"):
+            self.assertEqual(plan(brawler)["positions"], ["left", "right"])
+            self.assertLess(plan(brawler)["delta"], plan("GENE")["delta"])
+        m.map_mode["Lane Test"] = "bounty"
+        self.assertEqual(plan("PIPER")["positions"], ["mid"])
+        self.assertGreater(plan("PIPER")["delta"], 0)
+
+    def test_tank_space_depends_on_enemy_damage_and_ability_to_contest_cover(self):
+        m = self.m
+        m.map_mode["Open Business"] = "hotZone"
+        m.lane_maps["Open Business"] = dict.fromkeys(("left", "mid", "right"), {
+            "sightline": "mixed", "terrain": ["cover", "breakable"], "description": "Sheltered route.",
+        })
+        m.roles.update({
+            "HANK": {"tags": ["tank", "control", "aggro", "cover_tank"], "throwers_contest_cover": False},
+            "PLAIN": {"tags": ["wall_break"]},
+            "F4": {"tags": ["thrower"]},
+            "LUCKY": {"tags": ["high_dps"]},
+        })
+
+        def factors(enemy, brawler="HANK"):
+            row = m.rate_brawler(brawler, "Open Business", [], enemy, [], True)
+            return {f["label"]: f["pts"] for f in row["factors"]}
+
+        low_damage = factors(["F1", "F2", "F3"])
+        self.assertGreater(low_damage["Can hold cover"], 0)
+        self.assertGreater(low_damage["Enemy lacks tank damage"], 0)
+        self.assertNotIn("Enemy lacks tank damage", factors(["F1"]))
+        self.assertNotIn("Enemy lacks tank damage", factors(["F1", "F2", "LUCKY"]))
+        wall_break = factors(["F1", "F2", "PLAIN"])
+        self.assertLess(wall_break["Cover can be contested"], 0)
+        self.assertNotIn("Can hold cover", wall_break)
+        self.assertNotIn("Enemy lacks tank damage", wall_break)
+        hank_vs_thrower = factors(["F1", "F2", "F4"])
+        self.assertIn("Can hold cover", hank_vs_thrower)
+        self.assertNotIn("Cover can be contested", hank_vs_thrower)
+        for answer in ("PLAIN", "F4"):
+            other_tank = factors(["F1", "F2", answer], brawler="TANKY")
+            self.assertLess(other_tank["Cover can be contested"], 0)
+            self.assertNotIn("Enemy lacks tank damage", other_tank)
+        countered = factors(["F1", "F2", "COUNTER"])
+        self.assertLessEqual(countered["vs Counter"], -0.04)
+        self.assertNotIn("Can hold cover", countered)
+        self.assertNotIn("Hot Zone needs tank", countered)
+
     def test_personal_pick_profile_rates_pick_and_net_from_the_same_inputs(self):
         self.m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
                                         "matchups": {"TANKY": 0.04}}

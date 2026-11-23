@@ -34,17 +34,19 @@
   #draftPage {
     --map-width:calc(clamp(180px,14vw,216px) * 1.12);
     --draft-width:704px;
+    --summary-width:clamp(224px,22vw,320px);
     width:100%;
-    max-width:1520px;
-    margin:0 auto;
-    grid-template-columns:var(--map-width) minmax(0,var(--draft-width)) clamp(224px,22vw,320px);
+    grid-template-columns:minmax(var(--summary-width),1fr) minmax(0,var(--draft-width)) minmax(var(--summary-width),1fr);
     justify-content:center;
   }
   #draftPage:has(#pickPanels > :nth-child(2):last-child) { --draft-width:776px; }
   .col { display:grid; gap:16px; min-width:0; }
+  .left-col { width:var(--map-width); justify-self:end; }
   .left-col > section { padding:12px; }
   .right-col {
     --summary-gutter:24px;
+    width:var(--summary-width);
+    justify-self:end;
     align-self:stretch;
     align-content:start;
     padding-inline-start:var(--summary-gutter);
@@ -53,7 +55,13 @@
   .map-field-row { display:flex; align-items:center; gap:8px; min-width:0; }
   .map-field-row .withicon { flex:1; min-width:0; }
   .map-preview { position:relative; overflow:hidden; border-radius:8px; }
-  .map-preview img { position:absolute; top:50%; left:50%; width:calc(100% / .95); height:auto; transform:translate(-50%,-50%); }
+  .map-preview > :is(img,canvas,.map-lane-markers) { position:absolute; top:50%; left:50%; width:calc(100% / .95); height:auto; transform:translate(-50%,-50%); }
+  .map-preview > .map-lane-markers { height:calc(100% / .9); pointer-events:none; }
+  .map-preview canvas { pointer-events:none; }
+  .map-lane-marker { position:absolute; transform:translate(-50%,-50%); padding:1px 5px; border:1px solid var(--lane-color); border-radius:999px; background:var(--bg); color:var(--lane-color); font-size:12px; font-weight:700; white-space:nowrap; }
+  .map-lane-marker.has-portrait { width:min(34px,16%); aspect-ratio:1; border-radius:7px; padding:0; overflow:hidden; box-shadow:0 1px 5px #000b; }
+  .map-lane-marker img { display:block; width:100%; height:100%; object-fit:cover; }
+  .map-lane-marker.preview { border:2px dashed var(--lane-color); }
   .map-panel { background:linear-gradient(145deg,#1b4161,var(--panel) 78%); border:1px solid #64b9ed; box-shadow:0 0 0 2px #56b8f033,0 12px 28px #0006; }
   .map-panel .lbl { color:#d5edff; }
   .map-panel input[type=text] { border-color:#568bb3; font-weight:600; padding-inline:8px; }
@@ -187,9 +195,9 @@
   .quick-field .quick-row button { padding:4px 7px; font-size:12px; }
   @media(max-width:1120px) {
     #draftPage { grid-template-columns:var(--map-width) minmax(0,var(--draft-width)); }
-    .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:start; padding-inline-start:0; padding-top:var(--summary-gutter); background-position:center top; background-size:100% var(--summary-gutter); }
+    .right-col { grid-column:1/-1; grid-template-columns:1fr 1fr; width:auto; justify-self:stretch; align-items:start; padding-inline-start:0; padding-top:var(--summary-gutter); background-position:center top; background-size:100% var(--summary-gutter); }
   }
-  @media(max-width:850px) { #draftPage { grid-template-columns:minmax(0,var(--draft-width)); } .right-col { grid-column:auto; grid-template-columns:1fr; } }
+  @media(max-width:850px) { #draftPage { grid-template-columns:minmax(0,var(--draft-width)); } .left-col { width:auto; justify-self:stretch; } .right-col { grid-column:auto; grid-template-columns:1fr; } }
   @media(max-width:1000px) { .rank-progress { position:static; transform:none; order:4; width:100%; margin:0 auto; } }
   @media(max-width:650px) { #quickPanel { grid-template-columns:1fr; } header { flex-wrap:wrap; gap:8px; } .top { grid-template-columns:1fr; } }
   @media(max-width:540px) { #pickPanels { grid-template-columns:1fr; } }
@@ -237,6 +245,8 @@
   .fx-playstyle p { margin:0 0 8px; }
   .fx-playstyle p:last-child { margin-bottom:0; }
   .fx-playstyle strong { display:block; margin-bottom:2px; }
+  .fx-lane { display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px; margin-top:6px; }
+  .fx-lane-position { color:var(--muted); }
   .gp-note { margin-top:14px; font-size:12px; color:var(--muted); }
   @media(max-width:700px) { .gp-builds { grid-template-columns:1fr; } }
 </style>
@@ -273,6 +283,8 @@
   </section>
   <div id="mapPreview" class="map-preview hidden">
     <img id="quickMapImage" alt="" referrerpolicy="no-referrer">
+    <canvas id="mapLaneOverlay" class="hidden" aria-hidden="true"></canvas>
+    <div id="mapLaneMarkers" class="map-lane-markers"></div>
   </div>
  </aside>
  <div class="col middle-col">
@@ -345,7 +357,7 @@ const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 let META = null, BRAWLERS = {}, MAPS = [];
 let lastDraft = null;
 // firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
-const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null };
+const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [] };
 const taken = () => new Set([...state.ours, ...state.enemies, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
@@ -510,9 +522,53 @@ function threatsEl(m) {
 
 const mapPreview = $('mapPreview');
 const mapImage = $('quickMapImage');
+const mapLaneOverlay = $('mapLaneOverlay');
+const laneColors = {left:'#78baff', mid:'#ffd477', right:'#c89bff'};
+function drawMapLanes(paths) {
+  const entries = Object.entries(paths || {});
+  mapLaneOverlay.classList.toggle('hidden', !entries.length);
+  if (!entries.length) return;
+  const width = mapLaneOverlay.width = mapImage.naturalWidth;
+  const height = mapLaneOverlay.height = mapImage.naturalHeight;
+  const ctx = mapLaneOverlay.getContext('2d');
+  const point = ([x, y]) => [x * width / 100, y * height / 100];
+  ctx.lineJoin = ctx.lineCap = 'round';
+
+  for (const [lane, route] of entries) {
+    const [first, ...rest] = route;
+    ctx.beginPath();
+    ctx.moveTo(...point(first));
+    rest.forEach(step => ctx.lineTo(...point(step)));
+    ctx.strokeStyle = laneColors[lane];
+    ctx.globalAlpha = 0.44;
+    ctx.lineWidth = width * 0.066;
+    ctx.stroke();
+    ctx.globalAlpha = 0.98;
+    ctx.lineWidth = width * 0.009;
+    ctx.stroke();
+  }
+
+}
+function renderMapLaneMarkers(candidate) {
+  const paths = MAPS.find(map => map.name === state.map)?.lane_paths || {};
+  const lineup = candidate?.lane_fit?.lineup || state.lineup;
+  $('mapLaneMarkers').replaceChildren(...Object.entries(paths).map(([position, [[x, y]]]) => {
+    const name = lineup.find(slot => slot.position === position)?.brawler;
+    const preview = name && name === candidate?.brawler;
+    const pick = name && (preview || state.ours.includes(name)) ? BRAWLERS[name] : null;
+    const portrait = img(pick?.icon);
+    const lane = laneName[position];
+    return el('span', {
+      class:'map-lane-marker' + (portrait ? ' has-portrait' : '') + (preview ? ' preview' : ''),
+      style:`left:${x}%;top:${y}%;--lane-color:${laneColors[position]}`,
+      role:'img', 'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}` : `${lane} lane`,
+    }, portrait || pick?.label || lane);
+  }));
+}
 mapImage.addEventListener('load', () => {
   // The crop keeps the middle 95% of the width and 90% of the height.
   mapPreview.style.aspectRatio = `${mapImage.naturalWidth * 0.95} / ${mapImage.naturalHeight * 0.9}`;
+  drawMapLanes(MAPS.find(map => map.name === state.map)?.lane_paths);
   mapPreview.classList.remove('hidden');
 });
 function setMapPreview(url, name = '') {
@@ -526,7 +582,7 @@ function setMapPreview(url, name = '') {
 function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
-  if (state.map !== m.name) { state.enemies = []; state.ours = []; state.bans = []; }
+  if (state.map !== m.name) { state.enemies = []; state.ours = []; state.bans = []; state.lineup = []; }
   state.map = m.name;
   $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
   $('quickMapIcon').src = m.icon || '';
@@ -549,6 +605,7 @@ function brawlerFrom(text, msgEl) {
 function render() {
   if (!META) return;
   lastDraft = null;
+  renderMapLaneMarkers();
   syncWinRateFocus();
   renderDraftPicks();
   renderSugs(null);
@@ -766,6 +823,8 @@ async function refresh() {
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
+  state.lineup = r?.lineup || [];
+  renderMapLaneMarkers();
   renderSugs(r);
   renderNet(r);
   syncPlan();
@@ -777,7 +836,7 @@ const DRAFT_FIELDS = [
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
 function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null});
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[]});
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
@@ -847,8 +906,14 @@ $("quickMap").addEventListener("keydown", async e => {
 });
 // Map → Bans → Our drafts; after that Tab toggles between Our and Enemy drafts.
 const TAB_NEXT = { bans: 'ourSearch', ours: 'enemySearch', enemies: 'ourSearch' };
-for (const [side, id] of DRAFT_FIELDS) {
+for (const [side, id, msgId] of DRAFT_FIELDS) {
   $(id).addEventListener('keydown', async e => {
+    if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      $(id).value = '';
+      $(msgId).textContent = '';
+      return;
+    }
     // Shift+Tab out of Bans goes back to the map as usual.
     if (e.key !== 'Tab' || (side === 'bans' && e.shiftKey)) return;
     e.preventDefault();
@@ -876,7 +941,16 @@ $("account").onchange = async e => {
   localStorage.setItem("account", ACCOUNT);
   if (await loadMeta()) refresh();
 };
+const laneName = {left:'Left', mid:'Mid', right:'Right'};
+const brawlerName = name => BRAWLERS[name]?.label || name;
 function laneNote(s) {
+  const slots = s.lane_fit?.positions;
+  if (slots?.length) {
+    const label = slots.length === 3 ? 'Flexible lane'
+      : slots.join('/') === 'left/right' ? 'Either side'
+      : slots.map(slot => laneName[slot]).join(' or ') + ' lane';
+    return el('p', {class:'lane-note'}, label);
+  }
   const names = (s.strong_into || []).map(name => BRAWLERS[name]?.label || name);
   if (!names.length) return null;
   return el('p', {class:'lane-note'}, names.length === 3 ? 'Strong into all 3' : `Strong into ${names.join(', ')}`);
@@ -896,6 +970,14 @@ function openFactors(s) {
       el('div', {}, el('h2', {id:'factorTitle'}, label), el('div', {class:'muted'}, `Rating breakdown · ${state.map}`)),
       el('div', {class:'gp-net'}, draftScore(s.score, 'net-v', s.opening_prior), el('div', {class:'net-k'}, 'Rating')),
       el('button', {type:'button', class:'gp-close', 'aria-label':'Close', onclick: closeFactors}, '×')),
+    s.lane_fit && el('div', {class:'fx-playstyle'},
+      el('strong', {}, 'Opening lanes · blue side'),
+      ...s.lane_fit.lineup.map(slot => el('div', {class:'fx-lane'},
+        el('span', {class:'fx-lane-position'}, laneName[slot.position]),
+        el('div', {},
+          el('strong', {class:slot.brawler === s.brawler ? 'wr-g' : ''},
+            brawlerName(slot.brawler) || 'Open', slot.opponent ? ` · likely vs ${brawlerName(slot.opponent)}` : ''),
+          el('div', {class:'muted'}, slot.description))))),
     notes && el('div', {class:'fx-playstyle'},
       el('p', {}, el('strong', {}, 'Draft fit'), notes.draft),
       el('p', {}, el('strong', {}, 'How to play'), notes.play)),
@@ -928,6 +1010,10 @@ function quickCard(s) {
   return el('button', {class:'sug clickable' + (mark ? (mate ? ' mate-owned' : ' not-owned') : ''), type:'button',
     style: mate ? `--c:${mate.color}` : '',
     'aria-label':`How ${b?.label || s.brawler}'s rating was calculated` + (mark ? `. ${mark.text}` : ''), title: mark?.text || '',
+    onmouseenter:()=>renderMapLaneMarkers(s),
+    onmouseleave:()=>renderMapLaneMarkers(),
+    onfocus:()=>renderMapLaneMarkers(s),
+    onblur:()=>renderMapLaneMarkers(),
     onclick:()=>openFactors(s)},
     ...(mark?.mates.length ? [el('div', {class:'owner-badges'}, ...mark.mates.map(m =>
       el('span', {class:'owner-badge', style:`--c:${m.color}`}, m.initials)))] : []),

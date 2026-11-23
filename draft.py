@@ -24,6 +24,8 @@ import os
 import sqlite3
 from collections import Counter, defaultdict
 
+from lanes import LaneDraft
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWLEDGE = os.path.join(HERE, "knowledge")
 
@@ -48,6 +50,7 @@ TAG_LABELS = {
     "wall_break": "wall break", "long_range": "long range", "control": "area control",
     "spawn_pressure": "persistent spawns", "piercing": "piercing attacks",
     "support": "support/heal", "high_dps": "high DPS", "burst": "burst",
+    "sniper": "sniper", "cover_tank": "cover-dependent tank",
 }
 MODE_NAMES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist", "bounty": "Bounty",
               "hotZone": "Hot Zone", "knockout": "Knockout"}
@@ -165,6 +168,7 @@ class Meta:
         self.roles = up(_load_json(self.roles_path, {}))
         playstyles = up(_load_json(os.path.join(self.knowledge_dir, "playstyles.json"), {}).get("brawlers", {}))
         self.playstyles = {b: {k: note[k] for k in ("play", "draft")} for b, note in playstyles.items()}
+        self.lane_maps = _load_json(os.path.join(self.knowledge_dir, "lanes.json"), {}).get("maps", {})
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
         self.opening_priors = tiers.get("opening_priors", {})
@@ -669,8 +673,16 @@ class Meta:
             return 0.0
         return AGGRO_NEED.get(mode, AGGRO_NEED_DEFAULT)
 
+    def lane_draft(self, map_, team, enemy, use_mine=True):
+        lanes = self.lane_maps.get(map_)
+        if lanes and len(team) <= 3 and len(enemy) <= 3:
+            return LaneDraft(lanes, team, enemy, self.tags,
+                             lambda x, y: self.pick_matchup_edge(x, y, map_, use_mine),
+                             mode=self.map_mode.get(map_))
+        return None
+
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
-                   open_roles=None, factors=None, own_record=False):
+                   open_roles=None, factors=None, own_record=False, lane_fit=None):
         """(score, reasons). Pass a list as factors to get each score change as {label, detail, pts}."""
         mode = self.map_mode.get(map_)
         tags = self.pick_tags(x, use_mine)
@@ -700,6 +712,7 @@ class Meta:
         # 1. Map performance is useful generally, but not for this player's customized pick.
         personal_profile = self.uses_personal_pick_profile(x, use_mine)
         profile = self.personal_pick_profile
+        lane_terrain = ()
         if personal_profile:
             preference, preference_detail = self.personal_fang_map_preference(map_, enemy)
             add(preference, f"Your {pretty(x)} map preference", preference_detail)
@@ -719,6 +732,13 @@ class Meta:
             add((base - 0.5) * n / (n + MIN_PICK_GAMES), "Map strength",
                 f"{base:.0%} est. win rate here, {n} games (less weight on small samples)")
             reasons.append(f"{base:.0%} estimated map win rate ({n} appearances; on {self.pick_rate(x, map_):.1%} of teams)")
+        if lane_fit:
+            lane = next(slot for slot in lane_fit["lineup"] if slot["brawler"] == x)
+            lane_terrain = self.lane_maps[map_][lane["position"]]["terrain"]
+            add(lane_fit["delta"], "Lane fit", lane["description"])
+            if abs(lane_fit["delta"]) >= 0.005:
+                positions = " or ".join(lane_fit["positions"])
+                reasons.append(f"{lane_fit['delta'] * 100:+.1f} draft pts for {positions} lane fit")
         t = self.mode_tier(x, mode).get("tier")
         if t in ("S", "A"):
             reasons.append(f"{t} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
@@ -749,6 +769,8 @@ class Meta:
                 reasons.append(f"+{comfort * 100:.1f} draft pts: your personal {pretty(x)} comfort bonus")
 
         # 2. Matchups vs the brawlers they already picked; synergy with ours.
+        tank = "tank" in tags
+        tank_countered = False
         for e in enemy:
             personal_edge = self.personal_matchup_edge(x, e, map_, use_mine)
             c = personal_edge if personal_edge is not None else self.matchup_edge(x, e, map_)
@@ -757,12 +779,13 @@ class Meta:
             if personal_edge is None and AGGRO_TAGS.intersection(tags) and "assassin" not in tags and "anti_dive" in enemy_tags:
                 c = min(c, AGGRO_COUNTER)
                 disadvantage = f"{pretty(e)} counters aggro"
-            if personal_edge is None and "tank" in tags and "anti_tank" in enemy_tags:
+            if personal_edge is None and tank and "anti_tank" in enemy_tags:
                 c = min(c, -0.04)
                 disadvantage = f"{pretty(e)} has anti-tank tools"
             if personal_edge is None and "assassin" in tags and "anti_dive" in enemy_tags:
                 c = min(c, -0.05)
                 disadvantage = f"{pretty(e)} punishes dives"
+            tank_countered |= tank and c <= -0.04
             if personal_edge is not None and personal_profile:
                 matchup_games, matchup_rate, scope = self.personal_fang_matchup_record(e, map_)
                 why = (f"your matchup assessment; {matchup_rate:.0%} in {matchup_games} games {scope}"
@@ -786,10 +809,24 @@ class Meta:
         # 3. Team needs for the mode and answers to threats (ours vs theirs).
         have = Counter(t for a in team for t in self.pick_tags(a, use_mine))
         enemy_tags = Counter(t for e in enemy for t in self.tags(e))
+        if tank:
+            sheltered = bool({"cover", "bush"}.intersection(lane_terrain))
+            cover_tank = "cover_tank" in tags and "cover" in lane_terrain
+            throwers_contest_cover = self.roles.get(x, {}).get("throwers_contest_cover", True)
+            cover_contested = (sheltered and throwers_contest_cover and enemy_tags["thrower"]) or (
+                "breakable" in lane_terrain and enemy_tags["wall_break"])
+            if cover_contested:
+                add(-0.018 if cover_tank else -0.012, "Cover can be contested",
+                    "revealed enemies can attack through or remove this lane's cover")
+            if len(enemy) >= 2 and not tank_countered and not cover_contested:
+                if cover_tank:
+                    add(0.027 * len(enemy) / 3, "Can hold cover", "revealed picks have limited ways to contest this lane's cover")
+                if sheltered and not any(enemy_tags[tag] for tag in ("high_dps", "burst", "anti_tank")):
+                    add(0.036 * len(enemy) / 3, "Enemy lacks tank damage", "revealed picks show little burst or sustained damage")
         urgency = 1.0 if picks_left_team <= 1 else 0.6 if picks_left_team == 2 else 0.35
         mode_needs = dict(MODE_NEEDS.get(mode, []))
         for need, why in mode_needs.items():
-            if need != "aggro" and need in tags and not have[need]:
+            if need != "aggro" and need in tags and not have[need] and not (need == "tank" and tank_countered):
                 add(0.025 * urgency, f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
         need = self.aggro_need(mode, team) if AGGRO_TAGS.intersection(tags) else 0.0
@@ -985,14 +1022,17 @@ class Meta:
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         open_roles = self.open_roles(map_, unavailable)
+        lanes = self.lane_draft(map_, team, enemy, use_mine) if picks_left_team > 0 else None
         out = []
         for x in self.all_brawlers():
             if x in unavailable or x in exclude or (require_evidence and not self.pick_evidence(x, map_, use_mine)["eligible"]):
                 continue
             factors = []
+            lane_fit = lanes.with_pick(x) if lanes else None
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known,
-                                         open_roles=open_roles, factors=factors, own_record=own_record)
-            out.append({"brawler": x, "score": s, "reasons": reasons, "factors": factors, "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
+                                         open_roles=open_roles, factors=factors, own_record=own_record, lane_fit=lane_fit)
+            out.append({"brawler": x, "score": s, "reasons": reasons, "factors": factors, "lane_fit": lane_fit,
+                        "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
                         "experience": self.experience(x, own_record) if use_mine else None})
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
@@ -1013,12 +1053,14 @@ class Meta:
         pool = self.likely_pool(map_, unavailable, n=len(self.all_brawlers()) if not order_known else 15)
         last_word = enemy_answers_last(team_is_first, len(team) + len(enemy)) if order_known else False
         factors = []
+        lanes = self.lane_draft(map_, team, enemy, use_mine) if picks_left_team > 0 and x not in team and x not in enemy else None
+        lane_fit = lanes.with_pick(x) if lanes else None
         score, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team,
                                          enemy_left, use_mine, last_word, safe_pick=not order_known,
-                                         open_roles=self.open_roles(map_, unavailable), factors=factors)
+                                         open_roles=self.open_roles(map_, unavailable), factors=factors, lane_fit=lane_fit)
         personal = [game for game in self.my_games if game["brawler"] == x]
         mode = self.map_mode.get(map_)
-        return {"brawler": x, "score": score, "reasons": reasons, "factors": factors,
+        return {"brawler": x, "score": score, "reasons": reasons, "factors": factors, "lane_fit": lane_fit,
                 "record": {"overall": self.record(personal),
                            "mode": self.record([game for game in personal if game["mode"] == mode]) if mode else None,
                            "map": self.record([game for game in personal if game["map"] == map_])},
@@ -1173,9 +1215,11 @@ class Meta:
                 row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
         for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
+        lanes = self.lane_draft(map_, ours, theirs, use_mine) if ours else None
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
+            "lineup": lanes.current_lineup() if lanes else [],
             "bans": self.suggest_bans(map_, unavailable),
             "ours": player_picks.pop(self.my_tag),
             "stack_picks": player_picks,

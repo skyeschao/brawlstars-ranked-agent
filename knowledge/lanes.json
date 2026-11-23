@@ -1,0 +1,131 @@
+{
+  "_about": "Approximate starting lanes from blue spawn, reviewed against Brawlify map diagrams. Each path uses x/y percentages of the uncropped map. A lane is a usable route or contest position, including on maps where teams regularly rotate.",
+  "_source": "https://github.com/Brawlify/CDN/tree/master/maps/regular",
+  "_references": {
+    "gem_grab_roles": "https://www.brawldraft.com/guides/gem-grab",
+    "ranked_map_results": "https://www.chillbs.com/pro/en/hoy",
+    "notes": "Map win rates measure full-team results. Lane geometry and role preferences are qualitative and are not lane-level win rates."
+  },
+  "maps": {
+    "Double Swoosh": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Outside brush gives an approach around the mine.", "path": [[18, 84], [15, 72], [16, 63], [20, 51]]},
+      "mid": {"sightline": "mixed", "terrain": ["carry"], "description": "Open pocket around the gem mine with brush on both sides.", "path": [[50, 80], [61, 71], [65, 63], [55, 53]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Brush arc gives cover for a side pinch.", "path": [[83, 84], [81, 72], [83, 61], [84, 50]]}
+    },
+    "Gem Fort": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover", "bank"], "description": "Outside brush and wall corners lead around the mine.", "path": [[16, 84], [16, 72], [13, 56], [13, 42]]},
+      "mid": {"sightline": "mixed", "terrain": ["carry"], "description": "Center opening reaches the mine between curved walls.", "path": [[50, 83], [50, 69], [51, 57], [50, 50]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover", "bank"], "description": "Outside brush and wall corners lead around the mine.", "path": [[84, 84], [85, 72], [87, 56], [87, 42]]}
+    },
+    "Hard Rock Mine": {
+      "left": {"sightline": "short", "terrain": ["bush", "cover", "bank"], "description": "Side walls and brush create repeatable bounce angles.", "path": [[16, 84], [11, 77], [12, 67], [16, 55]]},
+      "mid": {"sightline": "mixed", "terrain": ["carry"], "description": "Gem mine sits between the central cover pockets.", "path": [[50, 85], [53, 77], [53, 65], [50, 52]]},
+      "right": {"sightline": "short", "terrain": ["bush", "cover", "bank"], "description": "Side walls and brush give Rico his better bounce angles.", "brawler_bonus": {"RICO": 0.01}, "path": [[83, 84], [89, 77], [88, 67], [84, 55]]}
+    },
+    "Undermine": {
+      "left": {"sightline": "short", "terrain": ["bush", "cover"], "description": "Long outer brush supports a covered flank.", "path": [[15, 84], [13, 73], [15, 62], [14, 48]]},
+      "mid": {"sightline": "mixed", "terrain": ["carry"], "description": "Mining pocket lies between the staggered central obstacles.", "path": [[50, 84], [48, 74], [33, 67], [34, 58], [46, 52]]},
+      "right": {"sightline": "short", "terrain": ["bush", "cover"], "description": "Long outer brush supports a covered flank.", "path": [[85, 84], [88, 74], [87, 63], [87, 48]]}
+    },
+    "Bridge Too Far": {
+      "left": {"sightline": "long", "terrain": ["water"], "description": "Exposed outside bridge separated by water.", "path": [[18, 84], [20, 74], [15, 64], [22, 51]]},
+      "mid": {"sightline": "long", "terrain": ["water"], "description": "Direct central bridge to both safes, with water on either side.", "path": [[50, 84], [49, 72], [50, 60], [52, 48], [51, 37]]},
+      "right": {"sightline": "long", "terrain": ["water"], "description": "Exposed outside bridge separated by water.", "path": [[82, 84], [80, 74], [85, 63], [78, 51]]}
+    },
+    "Hot Potato": {
+      "left": {"sightline": "mixed", "terrain": ["cover", "bank"], "description": "Outer lane runs along a straight wall and brush pockets.", "path": [[19, 84], [20, 74], [21, 62], [22, 49]]},
+      "mid": {"sightline": "short", "terrain": ["cover", "bush", "breakable"], "description": "Diagonal bush and breakable walls limit direct fire.", "path": [[50, 86], [46, 75], [55, 65], [55, 52]]},
+      "right": {"sightline": "mixed", "terrain": ["cover", "bank"], "description": "Outer lane runs along a straight wall and brush pockets.", "path": [[82, 84], [79, 72], [78, 61], [80, 49]]}
+    },
+    "Kaboom Canyon": {
+      "left": {"sightline": "long", "terrain": [], "description": "Clear outside approach around the central water and brush.", "path": [[16, 84], [16, 73], [22, 64], [20, 50]]},
+      "mid": {"sightline": "mixed", "terrain": ["bush", "cover", "water"], "description": "Water and brush interrupt the direct safe approach.", "path": [[50, 78], [49, 70], [50, 64]]},
+      "right": {"sightline": "long", "terrain": [], "description": "Clear outside approach around the central water and brush.", "path": [[85, 84], [84, 73], [79, 65], [83, 50]]}
+    },
+    "Safe Zone": {
+      "left": {"sightline": "long", "terrain": ["water"], "description": "Long cross-map angle from the side of the water barrier.", "path": [[17, 84], [15, 73], [19, 65], [28, 53]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "Direct central opening between the opposing barriers.", "path": [[50, 82], [47, 72], [50, 62], [50, 49]]},
+      "right": {"sightline": "long", "terrain": ["water"], "description": "Long cross-map angle from the side of the water barrier.", "path": [[83, 84], [82, 71], [80, 64], [72, 53]]}
+    },
+    "Dry Season": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Scattered bushes and small walls cover the flank.", "path": [[16, 84], [17, 72], [14, 63], [18, 51]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "Long central firing line around the starting star.", "path": [[50, 84], [57, 76], [58, 65], [51, 54]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Scattered bushes and small walls cover the flank.", "path": [[84, 84], [83, 72], [86, 63], [82, 51]]}
+    },
+    "Hideout": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Cross through scattered bushes and staggered central cover.", "path": [[17, 84], [16, 70], [17, 59], [21, 46]]},
+      "mid": {"sightline": "mixed", "terrain": [], "description": "Central star is exposed between the two wall-and-brush islands.", "path": [[50, 84], [55, 75], [53, 65], [50, 53]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover"], "description": "Cross through scattered bushes and staggered central cover.", "path": [[84, 84], [83, 71], [85, 60], [80, 49]]}
+    },
+    "Layer Cake": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover", "water"], "description": "Layered bush cover and side pools shape the flank.", "path": [[18, 83], [18, 71], [24, 62], [24, 49]]},
+      "mid": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Broken cover lines create angles around the central star.", "path": [[50, 84], [58, 74], [56, 63], [50, 52]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover", "water"], "description": "Layered bush cover and side pools shape the flank.", "path": [[83, 84], [84, 72], [82, 62], [78, 51]]}
+    },
+    "Shooting Star": {
+      "left": {"sightline": "long", "terrain": [], "description": "Open shooting lane around a small cover island.", "path": [[17, 84], [21, 73], [22, 62], [25, 50]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "Open starting star and a long line between the islands.", "path": [[50, 83], [46, 70], [45, 62], [49, 51]]},
+      "right": {"sightline": "long", "terrain": [], "description": "Open shooting lane around a small cover island.", "path": [[84, 84], [78, 74], [83, 61], [88, 49]]}
+    },
+    "Center Stage": {
+      "left": {"sightline": "short", "terrain": ["bush", "cover"], "description": "Continuous side brush gives a route around the central box.", "path": [[16, 82], [18, 71], [13, 64], [12, 51]]},
+      "mid": {"sightline": "short", "terrain": ["bush", "cover", "bank", "breakable"], "description": "The ball is inside a walled and bush-lined box.", "path": [[50, 75], [48, 65], [31, 63], [32, 54], [47, 50]]},
+      "right": {"sightline": "short", "terrain": ["bush", "cover"], "description": "Continuous side brush gives a route around the central box.", "path": [[84, 82], [82, 71], [87, 64], [88, 51]]}
+    },
+    "Pinball Dreams": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover", "bank"], "description": "Side brush and long wall faces offer bank shots.", "path": [[17, 83], [20, 71], [22, 60], [24, 48]]},
+      "mid": {"sightline": "mixed", "terrain": ["cover", "breakable"], "description": "Open ball pocket between the horizontal goal barriers.", "path": [[50, 79], [50, 69], [50, 57], [50, 50]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover", "bank"], "description": "Side brush and long wall faces offer bank shots.", "path": [[83, 83], [80, 71], [78, 60], [76, 48]]}
+    },
+    "Sneaky Fields": {
+      "left": {"sightline": "short", "terrain": ["bush", "cover", "bank", "breakable"], "description": "Side cross walls and brush allow shots around corners.", "path": [[17, 72], [24, 67], [22, 60], [23, 52], [25, 46]]},
+      "mid": {"sightline": "short", "terrain": ["bush", "cover", "breakable"], "description": "The ball sits deep inside the midfield brush.", "path": [[50, 71], [50, 64], [50, 57], [50, 51]]},
+      "right": {"sightline": "short", "terrain": ["bush", "cover", "bank", "breakable"], "description": "Side cross walls and brush allow shots around corners.", "path": [[83, 72], [76, 67], [78, 60], [77, 52], [75, 46]]}
+    },
+    "Triple Dribble": {
+      "left": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered side walls create short angles toward goal.", "path": [[17, 84], [18, 71], [15, 61], [21, 49]]},
+      "mid": {"sightline": "short", "terrain": ["cover", "breakable"], "description": "Barriers in front of midfield interrupt direct attacks.", "path": [[50, 82], [53, 73], [56, 62], [62, 57], [53, 51]]},
+      "right": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered side walls create short angles toward goal.", "path": [[83, 84], [82, 71], [85, 61], [79, 49]]}
+    },
+    "Dueling Beetles": {
+      "left": {"sightline": "long", "terrain": ["cover", "water"], "description": "Outside angles look across a water pocket into the zone.", "path": [[17, 84], [21, 72], [24, 59], [31, 50]]},
+      "mid": {"sightline": "mixed", "terrain": ["bush", "cover", "zone"], "description": "The zone sits between bush-lined walls on the direct approach.", "path": [[50, 87], [64, 83], [65, 72], [61, 65], [56, 57]]},
+      "right": {"sightline": "long", "terrain": ["cover", "water"], "description": "Outside angles look across a water pocket into the zone.", "path": [[79, 84], [76, 72], [76, 62], [68, 53]]}
+    },
+    "Open Business": {
+      "left": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered small walls offer protected side angles.", "path": [[17, 84], [19, 72], [24, 62], [24, 51]]},
+      "mid": {"sightline": "mixed", "terrain": ["cover", "zone", "breakable"], "description": "One central zone with cover on its approaches.", "path": [[50, 84], [56, 75], [57, 65], [51, 56]]},
+      "right": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered small walls offer protected side angles.", "path": [[83, 84], [82, 73], [78, 62], [76, 51]]}
+    },
+    "Parallel Plays": {
+      "left": {"sightline": "short", "terrain": ["cover", "bush", "water", "zone"], "description": "Closer zone from blue spawn with protected approaches.", "path": [[24, 85], [29, 80], [31, 73], [24, 69]]},
+      "mid": {"sightline": "mixed", "terrain": [], "description": "Central rotation corridor between the two zones.", "path": [[51, 80], [46, 72], [47, 62], [51, 54]]},
+      "right": {"sightline": "short", "terrain": ["cover", "bush", "water", "zone"], "description": "Farther zone from blue spawn, beyond staggered cover.", "path": [[84, 86], [83, 73], [79, 60], [76, 43], [74, 33]]}
+    },
+    "Ring of Fire": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover", "water"], "description": "Bush and water run along an approach to the ring.", "path": [[17, 84], [19, 73], [14, 66], [22, 55]]},
+      "mid": {"sightline": "long", "terrain": ["zone"], "description": "Open central line reaches the single scoring ring.", "path": [[50, 84], [50, 73], [50, 61], [50, 51]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover", "water"], "description": "Bush and water run along an approach to the ring.", "path": [[83, 84], [85, 73], [88, 66], [83, 56]]}
+    },
+    "Belle's Rock": {
+      "left": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered outer walls give bounce and artillery angles.", "path": [[17, 84], [22, 72], [18, 65], [25, 54]]},
+      "mid": {"sightline": "mixed", "terrain": ["cover", "breakable"], "description": "Small central wall clusters break the firing line.", "path": [[50, 83], [56, 74], [49, 63], [51, 53]]},
+      "right": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable"], "description": "Staggered outer walls give bounce and artillery angles.", "path": [[83, 84], [78, 72], [82, 65], [75, 54]]}
+    },
+    "Flaring Phoenix": {
+      "left": {"sightline": "short", "terrain": ["bush", "cover", "water"], "description": "Bush and pool shape a short side approach.", "path": [[17, 84], [13, 74], [16, 64], [18, 53]]},
+      "mid": {"sightline": "mixed", "terrain": ["cover", "breakable"], "description": "Covered approach leads to the open star pocket.", "path": [[50, 87], [62, 87], [62, 74], [53, 66], [49, 54]]},
+      "right": {"sightline": "short", "terrain": ["bush", "cover", "water"], "description": "Bush and pool shape a short side approach.", "path": [[84, 84], [88, 73], [85, 63], [80, 50]]}
+    },
+    "New Horizons": {
+      "left": {"sightline": "mixed", "terrain": ["bush", "cover", "bank", "water"], "description": "Short side wall pockets and pools interrupt open approaches.", "path": [[16, 84], [16, 73], [16, 64], [18, 52]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "Clear center line between the two side structures.", "path": [[50, 85], [50, 73], [50, 63], [50, 50]]},
+      "right": {"sightline": "mixed", "terrain": ["bush", "cover", "bank", "water"], "description": "Short side wall pockets and pools interrupt open approaches.", "path": [[84, 84], [84, 73], [84, 64], [82, 52]]}
+    },
+    "Out in the Open": {
+      "left": {"sightline": "long", "terrain": ["cover"], "description": "Edge routes get intermittent cover from outer obstacles.", "path": [[16, 84], [13, 78], [9, 68], [12, 56]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "The star and central fighting area are exposed.", "path": [[50, 88], [65, 82], [67, 72], [66, 63], [53, 53]]},
+      "right": {"sightline": "long", "terrain": ["cover"], "description": "Edge routes get intermittent cover from outer obstacles.", "path": [[84, 84], [87, 74], [84, 66], [85, 52]]}
+    }
+  }
+}

@@ -96,7 +96,7 @@
     },
     "BROCK": {
       "play": "Lead targets and use rocket splash to deny routes. Move with the Super barrage to clear the wall shielding their backline.",
-      "draft": "A ranged lane opener. Check whether removing cover also exposes your own shorter-range teammates.",
+      "draft": "Use a long angle to get picks or open an important wall. In objectives that require a sustained hold, pair him with a controller for mid.",
       "sources": [
         "https://brawl-up.com/brawlers/brock",
         "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/"
@@ -346,8 +346,8 @@
       ]
     },
     "HANK": {
-      "play": "Wind up behind cover and release the bubble across a choke or wall edge as enemies advance.",
-      "draft": "Good when cover protects his windup and the objective stays in range. Open lanes let opponents back away and re-enter.",
+      "play": "Charge the bubble behind a wall, then release it through the wall as enemies approach. Stay behind cover to avoid return fire.",
+      "draft": "Holds tight objectives behind intact walls, including into throwers he can pressure through cover. Wall break and high damage make it harder to keep that space.",
       "sources": [
         "https://brawl-up.com/brawlers/hank"
       ]
@@ -603,7 +603,7 @@
     },
     "PIPER": {
       "play": "Take the longest sightline available. Keep the escape jump until a diver commits or repositioning protects the lead.",
-      "draft": "Wants a clear lane and a team that can handle close threats. Short lanes cut her main attack's payoff.",
+      "draft": "Use long sightlines to get picks, especially in Bounty or Knockout. Controllers are generally better at holding mid in objective modes.",
       "sources": [
         "https://brawl-up.com/brawlers/piper"
       ]
