@@ -379,7 +379,7 @@ def download_data():
                     merge_local_player_data(tmp, os.path.join(ROOT, name))
                 os.replace(tmp, os.path.join(ROOT, name))
                 break
-            except (urllib.error.URLError, OSError, ValueError) as e:
+            except (urllib.error.URLError, OSError, ValueError, sqlite3.Error) as e:
                 # A missing branch falls through to the next (carry-over) branch; other failures stop here.
                 if isinstance(e, urllib.error.HTTPError) and e.code == 404 and i + 1 < len(branches):
                     continue
@@ -398,20 +398,17 @@ def merge_local_player_data(incoming_path, current_path):
         db.execute("ATTACH DATABASE ? AS local_data", (current_path,))
         for table, mode in (("battles", "IGNORE"), ("roster", "REPLACE"), ("players", "REPLACE")):
             local_exists = db.execute(
-                "SELECT 1 FROM local_data.sqlite_master WROOT type='table' AND name=?", (table,)
+                "SELECT 1 FROM local_data.sqlite_master WHERE type='table' AND name=?", (table,)
             ).fetchone()
             incoming_exists = db.execute(
-                "SELECT 1 FROM main.sqlite_master WROOT type='table' AND name=?", (table,)
+                "SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=?", (table,)
             ).fetchone()
             if not local_exists or not incoming_exists:
                 continue
             db.execute(f"INSERT OR {mode} INTO main.{table} SELECT * FROM local_data.{table}")
         db.commit()
     finally:
-        try:
-            db.execute("DETACH DATABASE local_data")
-        finally:
-            db.close()
+        db.close()
 
 
 def pull_latest(source):
