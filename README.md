@@ -33,9 +33,9 @@ The key and API base are not stored in the repository (`.env` is ignored by git)
 
 ## Draft recommendations
 
-Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The team whose pick you enter first is the first pick; pressing Enter on a pick then moves to the team that picks next (first, second, second, first, first, second). The top 8 eligible Brawlers are shown in score order. Your spotlight Brawler has its own panel and is also in that list when it ranks in the top 8.
+Enter a map, then optionally add enemy picks, your picks, and bans. Recommendations recalculate as the draft changes. The team whose pick you enter first is the first pick; pressing Enter on a pick then moves to the team that picks next (first, second, second, first, first, second). The top 8 eligible Brawlers are shown in score order.
 
-Choose the spotlight Brawler from the profile menu. The picker only lists that account's Power 11 Brawlers. The choice is saved per player tag in the browser.
+The **Brawler Win Rates** panel ranks the selected player's saved Ranked results on the selected map by wins divided by games played. It shows the number of games and breaks win-rate ties by games played, then by brawler name.
 
 Eligibility normally requires at least **100 high-rank appearances on the map** and at least **1% of available teams** picking the Brawler. Pick rate alone cannot promote a Brawler past the evidence gate. The first account's personalized Fang bypasses this gate. In a full 3-player stack, Brawlers no one can play at Power 11 are excluded. `ready up --min-power 11` applies that Power 11 filter for any stack size.
 
@@ -72,7 +72,7 @@ Once the map and all six picks are in, a **Game Plan** popup shows the net ratin
 Build stats come from [brawltime.ninja](https://brawltime.ninja), and item descriptions come from Brawlify's API. `build_collect.py` writes them to `knowledge/builds.json`, and the **Collect builds** Action refreshes that file daily.
 ## Player accounts and data
 
-[`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, win rates, and spotlight Brawler in `battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
+[`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, and win rates in `battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
 
 `meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the configured current rotation. The season and map pool are defined in [`knowledge/ranked_season.json`](knowledge/ranked_season.json). Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
 

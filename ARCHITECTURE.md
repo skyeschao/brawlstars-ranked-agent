@@ -346,8 +346,11 @@ The normal recommendation gate requires 100 verified map appearances and a 1% av
 rate before scoring, with no low-sample fallback. The first account's personalized Fang is an
 explicit exception: he bypasses the map evidence gate and does not use shared meta map or matchup
 results, map appearances, or pick/ban rates in his rating. Instead, map and matchup evidence is
-computed from that account's own Ranked Fang games in `battles.db`. Map performance is shrunk toward
-50% by `games/(games+10)` and capped at ±5 points. Matchup performance measures the matchup win rate
+computed from that account's own Ranked Fang games in `battles.db`. On maps the player has rated,
+the map preference replaces the generic open-layout prior. The saved map record adds a separate
+adjustment shrunk toward 50% by `games/(games+30)` on rated maps and capped at ±5 points. Center Stage gets a
+slight map bonus with net favorable revealed matchups, and Sneaky Fields gives Fang half the
+usual aggro bonus. Matchup performance measures the matchup win rate
 against the account's overall Fang win rate, is shrunk by `games/(games+5)`, and is capped at ±4
 points; same-map samples are used at two or more games, otherwise all-map samples are used. These
 observed adjustments are added to the account's configured matchup assessments, but cannot make a

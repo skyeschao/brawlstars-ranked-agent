@@ -50,8 +50,6 @@
     padding-inline-start:var(--summary-gutter);
     background:radial-gradient(ellipse, #65baff16, transparent 72%) left center / var(--summary-gutter) 100% no-repeat;
   }
-  .spot-search { margin-bottom:12px; }
-  .spot-search .err:empty { display:none; }
   .map-field-row { display:flex; align-items:center; gap:8px; min-width:0; }
   .map-field-row .withicon { flex:1; min-width:0; }
   .map-preview { position:relative; overflow:hidden; border-radius:8px; }
@@ -76,16 +74,7 @@
   .user-menu { position:absolute; z-index:20; right:0; top:46px; width:260px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 12px 32px #0006; }
   .user-menu .account { display:grid; gap:6px; margin:10px 0; }
   .user-menu select { width:100%; min-width:0; }
-  .user-menu .menu-action { display:block; width:100%; text-align:left; margin-top:8px; }
   .user-menu a { display:block; padding:9px 10px; border-radius:6px; color:var(--text); text-decoration:none; background:var(--panel2); }
-  .spotlight-page { display:block; max-width:980px; margin:22px auto; }
-  .spotlight-page .picker-heading { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
-  .spotlight-page .picker-heading h2 { margin:0; }
-  .spotlight-back { width:38px; height:38px; padding:0; font-size:22px; line-height:1; }
-  .spotlight-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; max-height:70vh; overflow:auto; margin-top:14px; }
-  .spotlight-option { display:flex; align-items:center; gap:9px; min-width:0; width:100%; text-align:left; }
-  .spotlight-option img { width:38px; height:38px; object-fit:contain; }
-  .spotlight-option.selected { border-color:var(--us); box-shadow:inset 0 0 0 1px var(--us); }
   .account { display:flex; align-items:center; gap:6px; }
   .account select { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
@@ -178,30 +167,12 @@
   .winrate-map.selected { background:var(--panel2); box-shadow:inset 2px 0 var(--us); }
   .winrate-value, .winrate-record { text-align:right; font-variant-numeric:tabular-nums; }
   .winrate-record { color:var(--muted); font-size:11px; }
+  .brawler-winrate-list { display:grid; gap:4px; list-style:none; margin:0; padding:0; }
+  .brawler-winrate-row { display:grid; grid-template-columns:minmax(0,1fr) 42px 54px; gap:6px; align-items:center; min-height:36px; padding:5px 8px; border-radius:6px; background:var(--panel2); font-size:12px; }
+  .brawler-winrate-name { display:flex; align-items:center; gap:8px; min-width:0; font-weight:600; }
+  .brawler-winrate-name img { flex:none; width:24px; height:24px; object-fit:contain; }
+  .brawler-winrate-name span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 
-  /* spotlight panel for your main */
-  .spot { border:1px solid #477fa6; background:linear-gradient(180deg, #193650 0%, var(--panel) 150px); }
-  .spot-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
-  .spot-head img { width:64px; height:64px; object-fit:contain; }
-  .spot-head .name { font-size:22px; font-weight:800; }
-  .spot-note { color:var(--muted); font-size:12px; margin:-4px 0 12px; }
-  .pill { margin-left:auto; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .pill.banned, .pill.theirs { color:var(--bad); border-color:var(--bad); } .pill.ours { color:var(--us); border-color:var(--us); }
-  .spotlight-rating { font-size:22px; font-weight:800; line-height:1.1; padding:6px 10px; }
-  .spotlight-rating.wr-g { color:var(--good); border-color:var(--good); }
-  .spotlight-rating.wr-r { color:var(--bad); border-color:var(--bad); }
-  .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-  .stat { background:var(--panel2); border-radius:8px; padding:8px; text-align:center; }
-  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .stat .v { font-size:18px; font-weight:700; } .stat .s { font-size:11px; color:var(--muted); }
-  .spot h4 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
-  .fit { display:flex; align-items:baseline; gap:10px; } .fit .big { font-size:24px; font-weight:800; }
-  .spot ul { margin:6px 0 0; padding-left:16px; font-size:12px; color:var(--muted); }
-  .spot li.pos { color:var(--good); } .spot li.neg { color:var(--bad); }
-  .mu { display:grid; grid-template-columns:36px 1fr auto; gap:8px; align-items:center; background:var(--panel2); border-radius:8px; padding:6px 8px; margin-bottom:6px; }
-  .mu img { width:36px; height:36px; object-fit:contain; }
-  .mu .n { font-weight:600; } .mu .why { font-size:11px; color:var(--muted); }
-  .mu .nums { text-align:right; font-size:12px; line-height:1.35; white-space:nowrap; }
   .quick-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .quick-row button { display:flex; align-items:center; gap:6px; }
   .quick-row img { width:28px; height:28px; }
@@ -281,7 +252,6 @@
       <div class="user-menu hidden" id="userMenu">
         <div id="currentPlayer" style="font-weight:600"></div>
         <label class="account">Switch account <select id="account" aria-label="Switch player account"></select></label>
-        <button class="menu-action" id="chooseSpotlight">Choose spotlight brawler</button>
       </div>
     </div>
   </div>
@@ -328,22 +298,12 @@
       <div class="muted">Saved history · all brawlers</div>
       <div class="winrate-list" id="winrates"></div>
     </section>
-    <section class="spot hidden" id="spot">
-      <div class="spot-search"><input type="text" id="lookupInput" placeholder="Search a brawler…" aria-label="Search brawler rating" autocomplete="off"><div class="err" id="lookupMsg"></div></div>
-      <div id="spotContent"></div>
+    <section class="winrates hidden" id="brawlerWinRatesPanel" aria-labelledby="brawlerWinRatesTitle">
+      <h2 id="brawlerWinRatesTitle">Brawler Win Rates</h2>
+      <div class="muted" id="brawlerWinRatesMap"></div>
+      <div class="winrate-list" id="brawlerWinRates" aria-live="polite"></div>
     </section>
   </aside>
-</main>
-<main id="spotlightPage" class="spotlight-page hidden">
-  <section aria-labelledby="spotlightTitle">
-    <div class="picker-heading">
-      <button class="spotlight-back" id="spotlightBack" aria-label="Back to draft">←</button>
-      <h2 id="spotlightTitle">Choose spotlight brawler</h2>
-    </div>
-    <p class="muted">Choose one of your Power 11 brawlers to show in the spotlight panel.</p>
-    <input type="text" id="spotlightSearch" placeholder="Search your playable brawlers…" aria-label="Search playable brawlers" autocomplete="off">
-    <div class="spotlight-list" id="spotlightList"></div>
-  </section>
 </main>
 <div class="gp-overlay hidden" id="planOverlay">
   <div class="gp-modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle" tabindex="-1"></div>
@@ -365,7 +325,6 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const img = (src, alt = "") => src ? el("img", { src, alt, referrerpolicy: "no-referrer" }) : null;
 const pct = x => (x * 100).toFixed(0) + "%";
-const scoreText = value => (value * 100).toFixed(1);
 function draftScore(value, className = 'score', openingPrior = 0) {
   const points = Math.round((value - 0.5) * 100);
   const color = points > 0 ? 'wr-g' : points < 0 ? 'wr-r' : 'muted';
@@ -379,7 +338,7 @@ function evidenceMessage() {
 }
 const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 
-let META = null, BRAWLERS = {}, MAPS = [], lookupBrawler = null;
+let META = null, BRAWLERS = {}, MAPS = [];
 let lastDraft = null;
 // firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
 const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null };
@@ -423,10 +382,6 @@ function renderSeason() {
 }
 
 let ACCOUNT = localStorage.getItem("account") || "";
-const spotlightStorageKey = tag => `trueigl:spotlight:${String(tag || '').toUpperCase()}`;
-function savedSpotlight(tag=ACCOUNT) {
-  try { return localStorage.getItem(spotlightStorageKey(tag)) || ''; } catch { return ''; }
-}
 let rankRequestSeq = 0;
 // Teammates queued with the selected account; the selected account is always in the stack.
 const STACK_COLORS = ['#65baff', '#ffd166', '#c792ff', '#55dfb0', '#ff9f6b'];
@@ -514,7 +469,7 @@ async function loadPlayerRank(force=false) {
 let metaSeq = 0;
 async function loadMeta(refreshRank=false) {
   const version = ++metaSeq;
-  const metadataUrl = "/api/meta?account=" + encodeURIComponent(ACCOUNT) + "&spotlight=" + encodeURIComponent(savedSpotlight(ACCOUNT));
+  const metadataUrl = "/api/meta?account=" + encodeURIComponent(ACCOUNT);
   const metadata = await (await fetch(metadataUrl)).json();
   if (version !== metaSeq) return false;
   META = metadata;
@@ -531,10 +486,6 @@ async function loadMeta(refreshRank=false) {
   loadPlayerRank(refreshRank);
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
-  if (!$('spotlightPage').classList.contains('hidden')) renderSpotlightChoices();
-  lookupBrawler = META.spotlight?.brawler || null;
-  $('lookupInput').value = '';
-  $('lookupMsg').textContent = '';
   if (version !== metaSeq) return false;
   renderSeason();
   renderStack();
@@ -597,25 +548,12 @@ function render() {
   syncWinRateFocus();
   renderDraftPicks();
   renderSugs(null);
-  renderSpot(null);
 }
 
 function reasonClass(r) {
   if (/^-|risky|counterable|second |^nerfed/.test(r)) return "neg";
   if (/^\+|fills|counter for|they have no|^covers|they pick last|tier in|recommended|^buffed/.test(r)) return "pos";
   return "";
-}
-
-function chooseLookup(text) {
-  const b = resolve(text, META.brawlers, x => x.label);
-  if (!b) { $('lookupMsg').textContent = text.trim() ? `Unknown brawler "${text}"` : 'Type a brawler name.'; return; }
-  if (b.ambiguous) { $('lookupMsg').textContent = `Did you mean: ${b.ambiguous.join(', ')}?`; return; }
-  lookupBrawler = b.name;
-  $('lookupInput').value = '';
-  $('lookupMsg').textContent = '';
-  renderSpot(null);
-  refresh();
-  $('lookupInput').focus();
 }
 
 function renderSugs(r) {
@@ -649,26 +587,6 @@ function renderSugs(r) {
   }));
 }
 
-// ---------- spotlight panel for your main (also recommended when it ranks in the top picks) ----------
-const recText = r => r && r.games ? `${r.wins}–${r.losses}` + (r.draws ? `–${r.draws}` : "") : "—";
-const recWr = r => r && r.games ? (r.wins + 0.5 * r.draws) / r.games : null;
-
-function statEl(k, r) {
-  const w = recWr(r);
-  return el("div", { class: "stat" }, el("div", { class: "k", title: k }, k),
-    el("div", { class: "v " + (w == null ? "" : wrClass(w)) }, w == null ? "—" : pct(w)));
-}
-
-function matchupEl(m) {
-  const yours = m.you.games ? el("span", { class: wrClass(recWr(m.you)) }, `You ${recText(m.you)}`) : el("span", { class: "muted" }, "You: no games");
-  return el("div", { class: "mu" }, img(m.icon, m.label),
-    el("div", {}, el("div", { class: "n" }, m.label)),
-    el("div", { class: "nums" }, yours, el("br"),
-      el("span", { class: m.edge >= 0.005 ? "wr-g" : m.edge <= -0.005 ? "wr-r" : "muted",
-                   title: `Contextual draft edge, not a duel win rate. ${m.games} opposing-team observations on this map; mechanical knowledge and capped data adjustments.` },
-        `Draft ${m.edge >= 0 ? "+" : ""}${scoreText(m.edge)} pts`)));
-}
-
 let winRateMap;
 function syncWinRateFocus() {
   const changed = winRateMap !== state.map;
@@ -685,16 +603,41 @@ function syncWinRateFocus() {
     }
   }
   winRateMap = state.map;
+  if (changed) renderBrawlerWinRates();
+}
+
+function winRateCells(record, showGames = false) {
+  const {games, wins, losses, draws} = record;
+  const rate = games ? wins / games : null;
+  const title = `${wins} wins, ${losses} losses, ${draws} draws · ${games} games. Win rate = wins / all games.`;
+  const sample = showGames || !games ? `${games} ${games === 1 ? 'game' : 'games'}`
+    : `${wins}–${losses}` + (draws ? `–${draws}` : '');
+  return [
+    el('span', {class:'winrate-value ' + (rate == null ? 'muted' : wrClass(rate)), title}, rate == null ? '—' : pct(rate)),
+    el('span', {class:'winrate-record', title}, sample),
+  ];
+}
+
+function renderBrawlerWinRates() {
+  $('brawlerWinRatesPanel').classList.toggle('hidden', !state.map);
+  if (!state.map) return;
+  $('brawlerWinRatesMap').textContent = state.map;
+  const map = (META.personal_records || []).flatMap(mode => mode.maps).find(row => row.name === state.map);
+  const rows = (map?.brawlers || []).map(record => {
+    const brawler = BRAWLERS[record.brawler];
+    const name = brawler?.label || record.brawler;
+    return el('li', {class:'brawler-winrate-row'},
+      el('span', {class:'brawler-winrate-name'}, img(brawler?.icon), el('span', {title:name}, name)),
+      ...winRateCells(record, true));
+  });
+  const list = $('brawlerWinRates');
+  list.replaceChildren(rows.length ? el('ol', {class:'brawler-winrate-list', role:'list'}, ...rows)
+    : el('div', {class:'muted'}, 'No saved Ranked games on this map.'));
+  list.scrollTop = 0;
 }
 
 function renderWinRates() {
   const rows = META.personal_records || [];
-  function recordCells(r) {
-    const rate = r.games ? r.wins / r.games : null;
-    const title = `${r.wins} wins, ${r.losses} losses, ${r.draws} draws · ${r.games} games. Win rate = wins / all games.`;
-    return [el('span', {class:'winrate-value ' + (rate == null ? 'muted' : wrClass(rate)), title}, rate == null ? '—' : pct(rate)),
-      el('span', {class:'winrate-record', title}, r.games ? recText(r) : '0 games')];
-  }
   $('winrates').replaceChildren(...rows.map(mode => el('details', {class:'winrate-mode'},
     el('summary', {onclick: e => {
       const group = e.currentTarget.parentElement;
@@ -703,65 +646,12 @@ function renderWinRates() {
         group.classList.remove('auto-map');
         group.open = true;
       }
-    }}, el('span', {class:'mode-name'}, img(mode.icon), mode.label), ...recordCells(mode.record)),
+    }}, el('span', {class:'mode-name'}, img(mode.icon), mode.label), ...winRateCells(mode.record)),
     ...mode.maps.map(map => el('div', {class:'winrate-map', 'data-map':map.name},
-      el('span', {}, map.name), ...recordCells(map.record))))));
+      el('span', {}, map.name), ...winRateCells(map.record))))));
   winRateMap = undefined;
   syncWinRateFocus();
   if (!rows.length) $('winrates').append(el('div', {class:'muted'}, 'No saved Ranked games yet.'));
-}
-
-function renderSpot(r) {
-  if (!META) { $("spot").classList.add("hidden"); return; }
-  const main = META.spotlight;
-  const name = lookupBrawler || main?.brawler;
-  const selected = BRAWLERS[name] || (main?.brawler === name ? main : null);
-  const box = $("spot"), content = $("spotContent");
-  box.classList.remove("hidden");
-  if (!selected) {
-    content.replaceChildren(el("div", {class:"muted"}, "Choose a spotlight brawler from the player menu, or search for a brawler above."));
-    return;
-  }
-  const showingMain = selected.name === main?.brawler || selected.brawler === main?.brawler;
-  const sp = showingMain ? r?.spotlight : null;
-  const row = showingMain ? null : r?.lookup;
-  const detail = sp || row;
-  const status = detail?.status || "available";
-  const pillText = { available: "available", banned: "banned", ours: "on our team", theirs: "enemy picked" }[status];
-  const mode = MAPS.find(m => m.name === state.map);
-  const fit = showingMain ? sp?.fit : row ? {score:row.score, opening_prior:row.opening_prior} : null;
-  const badge = fit ? draftScore(fit.score, 'pill spotlight-rating', fit.opening_prior)
-    : el('span', {class:'pill ' + status}, status !== 'available' ? pillText : detail?.team_complete ? 'Team complete' : '—');
-  if (showingMain && sp?.fit?.rank == null && sp?.fit) badge.title += ` Provisional: limited map data (${sp.evidence?.games ?? 0} appearances).`;
-  if (!state.map) badge.title = 'Choose a map to get a draft rating.';
-  const record = sp?.record || row?.record || (showingMain ? {overall:main.record} : {});
-  const ev = row?.evidence;
-  const skipped = !row || status !== 'available' ? null
-    : row.playable === false ? 'Personal recommendations require Power 11 on your roster.'
-    : ev && !ev.eligible ? `Too little data for personal recommendations (` + (ev.games < ev.min_games ? `${ev.games} appearances, needs ${ev.min_games}).` : `on under ${Math.round(ev.min_pick_rate * 100)}% of teams).`)
-    : null;
-  const kids = [
-    el("div", { class: "spot-head" }, img(selected.icon, selected.label),
-      el("div", {}, el("div", { class: "muted" }, "Brawler rating"), el("div", { class: "name" }, selected.label)),
-      badge),
-    ...(skipped ? [el("div", { class: "spot-note" }, skipped)] : []),
-    el("h4", {}, "Your Ranked record"),
-    el("div", { class: "stats" }, statEl("Overall", record.overall),
-      statEl(mode ? mode.mode_name : "Mode", record.mode), statEl(state.map || "Map", record.map)),
-  ];
-  if (!state.map) {
-    kids.push(el("div", { class: "muted", style: "margin-top:14px" }, `Choose a map to rate ${selected.label}.`));
-    return content.replaceChildren(...kids);
-  }
-  if (!detail) {
-    kids.push(el("div", { class: "muted", style: "margin-top:14px" }, `Loading ${selected.label}'s rating…`));
-    return content.replaceChildren(...kids);
-  }
-  if (showingMain && status !== "theirs") {
-    kids.push(el("h4", {}, "Vs their picks"));
-    kids.push(...(sp.vs.length ? sp.vs.map(matchupEl) : [el("div", { class: "muted" }, "No enemy picks yet.")]));
-  }
-  content.replaceChildren(...kids);
 }
 
 function renderNet(r) {
@@ -865,15 +755,14 @@ $('planOverlay').addEventListener('click', e => { if (e.target === $('planOverla
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && planOpenKey) closePlan(); });
 async function refresh() {
   const my = ++seq;
-  if (!state.map) { renderSugs(null); renderSpot(null); renderNet(null); syncPlan(); return; }
+  if (!state.map) { renderSugs(null); renderNet(null); syncPlan(); return; }
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, spotlight: savedSpotlight(), stack: stackTags(), quick: true, lookup: lookupBrawler, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
+    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, map: state.map, ours, theirs, bans: state.bans, we_first: true }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
   renderSugs(r);
-  renderSpot(r);
   renderNet(r);
   syncPlan();
 }
@@ -885,14 +774,11 @@ const DRAFT_FIELDS = [
 ];
 function resetDraft() {
   Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null});
-  lookupBrawler = META?.spotlight?.brawler || null;
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
   setMapPreview(null);
   for (const [, inputId, msgId] of DRAFT_FIELDS) { $(inputId).value = ''; $(msgId).textContent = ''; }
-  $('lookupInput').value = '';
-  $('lookupMsg').textContent = '';
   lastDraftInput = 'quickMap';
   ++seq;
   render();
@@ -970,7 +856,6 @@ for (const [side, id] of DRAFT_FIELDS) {
     $(TAB_NEXT[side]).focus();
   });
 }
-onCommit($("lookupInput"), chooseLookup);
 // Clicks in the draft workspace return focus to the last draft field the user used.
 let lastDraftInput = "quickMap";
 $("quickMap").addEventListener("focus", () => { lastDraftInput = "quickMap"; });
@@ -1050,50 +935,6 @@ function renderDraftPicks() {
       img(BRAWLERS[name]?.icon), (BRAWLERS[name]?.label || name)+' ×')));
   }
 }
-function renderSpotlightChoices() {
-  if (!META) return;
-  const query = norm($('spotlightSearch').value);
-  const playable = META.brawlers.filter(b => b.ranked_playable)
-    .sort((a, b) => a.label.localeCompare(b.label))
-    .filter(b => !query || norm(b.label).includes(query));
-  const current = savedSpotlight();
-  const list = $('spotlightList');
-  if (!META.brawlers.some(b => b.ranked_playable)) {
-    list.replaceChildren(el('div', {class:'placeholder'}, 'No Power 11 brawlers found. Sync this player’s data, then try again.'));
-    return;
-  }
-  const options = playable.map(b => el('button', {type:'button', class:`spotlight-option${b.name === current ? ' selected' : ''}`,
-      'aria-pressed':String(b.name === current), onclick:async () => {
-        try { localStorage.setItem(spotlightStorageKey(ACCOUNT), b.name); } catch {}
-        lookupBrawler = b.name;
-        await loadMeta();
-        $('spotlightPage').classList.add('hidden');
-        $('draftPage').classList.remove('hidden');
-        refresh();
-      }}, img(b.icon, b.label), el('span', {}, b.label)));
-  if (current) options.unshift(el('button', {type:'button', class:'spotlight-option', onclick:async () => {
-      try { localStorage.removeItem(spotlightStorageKey(ACCOUNT)); } catch {}
-      lookupBrawler = null;
-      await loadMeta();
-      $('spotlightPage').classList.add('hidden');
-      $('draftPage').classList.remove('hidden');
-      refresh();
-    }}, el('span', {style:'font-size:22px;width:38px;text-align:center'}, '×'), el('span', {}, 'Clear spotlight')));
-  list.replaceChildren(...(options.length ? options : [el('div', {class:'placeholder'}, 'No matching playable brawlers.') ]));
-}
-function openSpotlightPage() {
-  closeUserMenu();
-  $('draftPage').classList.add('hidden');
-  $('spotlightPage').classList.remove('hidden');
-  $('spotlightSearch').value = '';
-  renderSpotlightChoices();
-  $('spotlightSearch').focus();
-}
-function closeSpotlightPage() {
-  $('spotlightPage').classList.add('hidden');
-  $('draftPage').classList.remove('hidden');
-  $('quickMap').focus();
-}
 function closeUserMenu() {
   $('userMenu').classList.add('hidden'); $('userButton').setAttribute('aria-expanded','false');
 }
@@ -1101,9 +942,6 @@ $('userButton').onclick = () => {
   const open = $('userMenu').classList.toggle('hidden') === false;
   $('userButton').setAttribute('aria-expanded', String(open));
 };
-$('chooseSpotlight').onclick = openSpotlightPage;
-$('spotlightBack').onclick = closeSpotlightPage;
-$('spotlightSearch').addEventListener('input', renderSpotlightChoices);
 document.addEventListener('click', e => {
   if (!$('userControls').contains(e.target)) closeUserMenu();
 });

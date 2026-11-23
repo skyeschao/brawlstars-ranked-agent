@@ -93,6 +93,51 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(row["map_win_rate"], 1.0)
         self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], factor["pts"])
 
+    def test_personal_fang_map_ratings_replace_layout_prior_and_keep_saved_results(self):
+        m = self.m
+        m.roles["FANG"] = {"tags": ["assassin"]}
+        m.map_info["Safe Zone"] = {"type": "open"}
+        m.personal_pick_profile = {"brawler": "FANG", "ignore_map_population": True,
+                                   "map_ratings": {"Safe Zone": -0.04}}
+        key = ("heist", "Safe Zone")
+        m.my_fang_map[key] = m.my_fang_map_wins[key] = 2
+
+        row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True)
+        factors = {f["label"]: f for f in row["factors"]}
+        self.assertEqual(factors["Your Fang map preference"]["pts"], -0.04)
+        self.assertAlmostEqual(factors["Your Fang on this map"]["pts"], 0.5 * 2 / 32)
+        self.assertIn("2 games", factors["Your Fang on this map"]["detail"])
+        self.assertEqual(row["map_win_rate"], 1.0)
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], -0.04 + 0.5 * 2 / 32)
+        public_row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True, use_mine=False)
+        self.assertFalse(any(f["label"] == "Your Fang map preference" for f in public_row["factors"]))
+
+        m.personal_pick_profile["map_ratings"]["Safe Zone"] = 0.0
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], 0.5 * 2 / 32)
+
+    def test_personal_fang_map_matchup_bonus_and_aggro_credit(self):
+        m = self.m
+        m.roles["FANG"] = {"tags": ["assassin", "aggro"]}
+        m.map_mode.update({"Center Stage": "brawlBall", "Sneaky Fields": "brawlBall"})
+        m.personal_pick_profile = {
+            "brawler": "FANG", "ignore_map_population": True,
+            "map_ratings": {"Center Stage": 0.0, "Sneaky Fields": 0.0},
+            "map_matchup_bonus": {"Center Stage": 0.02},
+            "map_aggro_scale": {"Sneaky Fields": 0.5},
+            "matchups": {"PLAIN": 0.02, "GUARD": -0.04},
+        }
+
+        def factors(map_, enemy):
+            row = m.rate_brawler("FANG", map_, [], enemy, [], True)
+            return {f["label"]: f["pts"] for f in row["factors"]}
+
+        self.assertNotIn("Your Fang map preference", factors("Center Stage", []))
+        self.assertNotIn("Your Fang map preference", factors("Center Stage", ["PLAIN", "GUARD"]))
+        self.assertEqual(factors("Center Stage", ["PLAIN"])["Your Fang map preference"], 0.02)
+        self.assertAlmostEqual(m.net_rating("Center Stage", ["FANG"], ["PLAIN"])["parts"]["map"], 0.02)
+        self.assertAlmostEqual(factors("Sneaky Fields", [])["Aggro needed"],
+                               0.5 * factors("Center Stage", [])["Aggro needed"])
+
     def test_protected_threat_gives_no_counter_bonus(self):
         m = self.m
         m.roles["DIVER"]["tags"] = ["assassin", "anti_thrower"]
@@ -380,6 +425,9 @@ class DraftTest(unittest.TestCase):
         db.execute("CREATE TABLE battles (player_tag TEXT, type TEXT, mode TEXT, map TEXT, brawler TEXT, result TEXT, raw TEXT)")
         db.executemany("INSERT INTO battles VALUES (?,?,?,?,?,?,?)", [
             ("#ME", "soloRanked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
+            ("#ME", "soloRanked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
+            ("#ME", "soloRanked", "heist", "Safe Zone", "F1", "victory", "{}"),
+            ("#ME", "soloRanked", "heist", "Safe Zone", "F2", "draw", "{}"),
             ("#ME", "soloRanked", "heist", "Safe Zone", "TANKY", "defeat", "{}"),
             ("#ME", "soloRanked", "heist", "Other map", "PLAIN", "draw", "{}"),
             ("#OTHER", "soloRanked", "heist", "Safe Zone", "PLAIN", "victory", "{}"),
@@ -388,14 +436,21 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         self.m.my_db = path; self.m.my_tag = "#ME"; self.m.reload()
         modes = {row["mode"]: row for row in self.m.personal_records()}
-        self.assertEqual(modes["heist"]["record"], {"games": 3, "wins": 1, "losses": 1, "draws": 1})
-        maps = {row["name"]: row["record"] for row in modes["heist"]["maps"]}
-        self.assertEqual(maps["Safe Zone"], {"games": 2, "wins": 1, "losses": 1, "draws": 0})
+        self.assertEqual(modes["heist"]["record"], {"games": 6, "wins": 3, "losses": 1, "draws": 2})
+        maps = {row["name"]: row for row in modes["heist"]["maps"]}
+        self.assertEqual(maps["Safe Zone"]["record"], {"games": 5, "wins": 3, "losses": 1, "draws": 1})
+        self.assertEqual(maps["Safe Zone"]["brawlers"], [
+            {"brawler": "PLAIN", "games": 2, "wins": 2, "losses": 0, "draws": 0},
+            {"brawler": "F1", "games": 1, "wins": 1, "losses": 0, "draws": 0},
+            {"brawler": "F2", "games": 1, "wins": 0, "losses": 0, "draws": 1},
+            {"brawler": "TANKY", "games": 1, "wins": 0, "losses": 1, "draws": 0},
+        ])
         self.assertNotIn("Other map", maps)  # map rows are limited to this rotation
         self.m.my_tag = "#EMPTY"; self.m.reload()
         empty = self.m.personal_records()
         self.assertTrue(empty)
         self.assertTrue(all(row["record"]["games"] == 0 for row in empty))
+        self.assertTrue(all(not row["brawlers"] for mode in empty for row in mode["maps"]))
 
     def test_small_samples_are_shrunk(self):
         self.assertLess(self.m.wr_map("LUCKY", "Safe Zone"), 0.52)

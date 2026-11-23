@@ -445,16 +445,27 @@ class Meta:
         # records or generic matchup priors when personal evidence is absent.
         return observed_delta if observed_n else 0.0
 
+    def personal_fang_map_preference(self, map_, enemy):
+        profile = self.personal_pick_profile
+        preference = profile.get("map_ratings", {}).get(map_, 0.0)
+        bonus = profile.get("map_matchup_bonus", {}).get(map_, 0.0)
+        if bonus and sum(self.pick_matchup_edge("FANG", e, map_) for e in enemy) > 0:
+            return preference + bonus, "Your ratings favor Fang into the revealed enemy picks here"
+        return preference, "Your assessment of Fang on this map"
+
     def personal_fang_map_delta(self, map_):
-        """Estimate personal map strength, using open-map fit as a prior."""
+        """Estimate personal map performance from saved Ranked games."""
         mode = self.map_mode.get(map_)
         n = self.my_fang_map[(mode, map_)]
         wins = self.my_fang_map_wins[(mode, map_)]
         rate = wins / n if n else None
         layout = self.map_info.get(map_, {}).get("type")
+        rated = map_ in self.personal_pick_profile.get("map_ratings", {})
+        use_layout_prior = layout == "open" and not rated
         fit = sum(adj for tag, adj in MAP_TYPE_ADJ["open"].items()
-                  if tag in self.tags("FANG")) if layout == "open" else 0.0
-        prior_games = MIN_PICK_GAMES if fit else 10
+                  if tag in self.tags("FANG")) if use_layout_prior else 0.0
+        # Sparse results should have less influence once the player has rated a map.
+        prior_games = 30 if rated else MIN_PICK_GAMES if fit else 10
         delta = self._smooth(wins, n, 0.5 + fit, prior_games) - 0.5
         return max(-0.05, min(0.05, delta)), n, rate
 
@@ -686,10 +697,13 @@ class Meta:
 
         # 1. Map performance is useful generally, but not for this player's customized pick.
         personal_profile = self.uses_personal_pick_profile(x, use_mine)
+        profile = self.personal_pick_profile
         if personal_profile:
+            preference, preference_detail = self.personal_fang_map_preference(map_, enemy)
+            add(preference, f"Your {pretty(x)} map preference", preference_detail)
             map_delta, map_games, map_rate = self.personal_fang_map_delta(map_)
             detail = f"{map_rate:.0%} in {map_games} games" if map_games else "No personal games here"
-            if self.map_info.get(map_, {}).get("type") == "open":
+            if map_ not in profile.get("map_ratings", {}) and self.map_info.get(map_, {}).get("type") == "open":
                 detail += "; open layouts penalize Fang and small samples carry less weight"
             add(map_delta, f"Your {pretty(x)} on this map", detail)
             if map_games:
@@ -726,7 +740,6 @@ class Meta:
             add(opener, "Season opener priority", "strong first pick this season")
             reasons.append(f"+{opener * 100:.1f} draft pts: season-reviewed opener priority (assumes Buffie loadout)")
 
-        profile = self.personal_pick_profile
         if use_mine and x == str(profile.get("brawler", "")).upper():
             comfort = float(profile.get("flat_bonus", 0))
             if comfort:
@@ -778,10 +791,12 @@ class Meta:
                 add(0.025 * urgency, f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
         need = self.aggro_need(mode, team) if AGGRO_TAGS.intersection(tags) else 0.0
-        bonus = need * AGGRO_BOOST.get(picks_left_team, 0.0)
+        aggro_scale = profile.get("map_aggro_scale", {}).get(map_, 1.0) if personal_profile else 1.0
+        bonus = need * AGGRO_BOOST.get(picks_left_team, 0.0) * aggro_scale
         if bonus:
             add(bonus, "Aggro needed" if need >= 1 else "Aggro helps",
-                f"no aggro on our team; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left")
+                f"no aggro on our team; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left"
+                + (f"; reduced credit for your {pretty(x)} on this map" if aggro_scale < 1 else ""))
             reasons.append(f"+{bonus * 100:.1f} draft pts: {'aggro needed' if need >= 1 else 'aggro helps'} "
                            f"({mode_needs.get('aggro', 'team has no aggro yet')}; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left)")
         hedged_dive = False
@@ -1077,9 +1092,10 @@ class Meta:
         if map_ not in self.map_mode or not (ours or theirs):
             return None
         def map_strength(x, mine):
-            # A personal pick profile rates x from the player's own games on this map, as in pick ratings.
+            # Use the same map preference and personal record as the pick rating.
             if mine and self.uses_personal_pick_profile(x):
-                return self.personal_fang_map_delta(map_)[0]
+                preference, _ = self.personal_fang_map_preference(map_, theirs)
+                return preference + self.personal_fang_map_delta(map_)[0]
             return (self.wr_map(x, map_) - 0.5) * self.g_map[(map_, x)] / (self.g_map[(map_, x)] + MIN_PICK_GAMES)
         def edge(x, y):
             personal_edge = self.personal_matchup_edge(x, y, map_)
@@ -1180,7 +1196,7 @@ class Meta:
         return {"games": len(games), "wins": wins, "losses": losses, "draws": len(games) - wins - losses}
 
     def personal_records(self):
-        """Selected account's saved Ranked record; map rows are limited to this rotation."""
+        """Saved Ranked records by mode, map, and brawler on each map in the rotation."""
         rotation = {row["name"]: row["mode"] for row in self.maps()}
         catalog = defaultdict(set)
         for name, mode in rotation.items():
@@ -1191,9 +1207,18 @@ class Meta:
             by_mode[mode].append(game)
             if rotation.get(map_) == mode:
                 by_map[(mode, map_)].append(game)
+
+        def map_record(mode, name):
+            games = by_map[(mode, name)]
+            by_brawler = defaultdict(list)
+            for game in games:
+                by_brawler[game["brawler"]].append(game)
+            brawlers = [{"brawler": brawler, **self.record(results)} for brawler, results in by_brawler.items()]
+            brawlers.sort(key=lambda row: (-row["wins"] / row["games"], -row["games"], row["brawler"]))
+            return {"name": name, "record": self.record(games), "brawlers": brawlers}
+
         return [{"mode": mode, "record": self.record(by_mode[mode]),
-                 "maps": [{"name": name, "record": self.record(by_map[(mode, name)])}
-                          for name in sorted(catalog[mode])]}
+                 "maps": [map_record(mode, name) for name in sorted(catalog[mode])]}
                 for mode in sorted(catalog, key=lambda key: MODE_NAMES.get(key, key))]
 
     def spotlight(self, map_, ours, theirs, bans, we_first, order_known=True):
