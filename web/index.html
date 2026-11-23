@@ -32,7 +32,7 @@
   .muted { color:var(--muted); font-size:12px; }
   main { padding:12px; display:grid; gap:12px; align-items:start; }
   #draftPage {
-    --map-width:clamp(180px,14vw,216px);
+    --map-width:calc(clamp(180px,14vw,216px) * 1.12);
     --draft-width:704px;
     width:100%;
     max-width:1520px;
@@ -233,6 +233,10 @@
   .fx-row .l { flex:1; min-width:0; }
   .fx-row .p { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .fx-row.base { color:var(--muted); }
+  .fx-playstyle { margin:0 0 12px; padding:10px 12px; border-radius:8px; background:var(--panel2); font-size:12px; }
+  .fx-playstyle p { margin:0 0 8px; }
+  .fx-playstyle p:last-child { margin-bottom:0; }
+  .fx-playstyle strong { display:block; margin-bottom:2px; }
   .gp-note { margin-top:14px; font-size:12px; color:var(--muted); }
   @media(max-width:700px) { .gp-builds { grid-template-columns:1fr; } }
 </style>
@@ -881,6 +885,7 @@ function laneNote(s) {
 const signedPts = (v, digits) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits);
 function openFactors(s) {
   const b = BRAWLERS[s.brawler], label = b?.label || s.brawler;
+  const notes = b?.playstyle;
   const big = (s.factors || []).filter(f => Math.abs(f.pts * 100) >= 0.05);
   const small = (s.factors || []).filter(f => Math.abs(f.pts * 100) < 0.05).reduce((t, f) => t + f.pts, 0);
   const row = (name, detail, pts) => el('div', {class:'fx-row', title: detail || ''},
@@ -891,6 +896,9 @@ function openFactors(s) {
       el('div', {}, el('h2', {id:'factorTitle'}, label), el('div', {class:'muted'}, `Rating breakdown · ${state.map}`)),
       el('div', {class:'gp-net'}, draftScore(s.score, 'net-v', s.opening_prior), el('div', {class:'net-k'}, 'Rating')),
       el('button', {type:'button', class:'gp-close', 'aria-label':'Close', onclick: closeFactors}, '×')),
+    notes && el('div', {class:'fx-playstyle'},
+      el('p', {}, el('strong', {}, 'Draft fit'), notes.draft),
+      el('p', {}, el('strong', {}, 'How to play'), notes.play)),
     ...(big.length ? big.map(f => row(f.label, f.detail, f.pts)) : [el('div', {class:'fx-row base'}, 'No adjustments: neutral rating.')]),
     ...(Math.abs(small * 100) >= 0.05 || (small && !big.length) ? [row('Other small effects', '', small)] : []));
   $('factorOverlay').classList.remove('hidden');

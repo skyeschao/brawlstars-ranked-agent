@@ -822,6 +822,21 @@ class GameplanTest(unittest.TestCase):
         gameplan._cache.clear(); gameplan._calls.clear()
         return gameplan.prepare(self.m, {"map": "Safe Zone", "ours": ["PLAIN", "F1", "F2"], "theirs": ["TANKY", "F3", "F4"]})
 
+    def test_gameplan_context_includes_playstyles_for_both_teams(self):
+        profiles = {
+            "PLAIN": {"play": "Hold range.", "draft": "Needs a long lane.", "sources": ["https://example.com/plain"]},
+            "TANKY": {"play": "Approach under cover.", "draft": "Needs a covered entry.", "sources": ["https://example.com/tanky"]},
+        }
+        with open(os.path.join(self.tmp.name, "playstyles.json"), "w") as f:
+            json.dump({"brawlers": profiles}, f)
+        self.m.reload()
+
+        _, prep = self.prep()
+        for side, brawler in (("ours", "PLAIN"), ("theirs", "TANKY")):
+            player = prep["context"][side][0]
+            self.assertEqual(player["brawler"], brawler)
+            self.assertEqual(player["playstyle"], {k: profiles[brawler][k] for k in ("play", "draft")})
+
     def test_ai_reply_keeps_only_listed_items_and_picks(self):
         import gameplan
         base, prep = self.prep()

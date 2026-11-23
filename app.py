@@ -164,6 +164,7 @@ def meta_payload(tag=None):
         {"name": b, "label": pretty(b), "icon": brawler_icon(m, b),
          "class": m.roles.get(b, {}).get("class", "?"),
          "power": m.roster.get(b), "ranked_playable": m.ranked_playable(b),
+         "playstyle": m.playstyles.get(b),
          "tags": [TAG_LABELS.get(t, t) for t in m.roles.get(b, {}).get("tags", [])]}
         for b in m.all_brawlers()
     ]

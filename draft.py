@@ -163,6 +163,8 @@ class Meta:
     def reload(self):
         up = lambda d: {k.upper(): v for k, v in d.items() if not k.startswith("_")}
         self.roles = up(_load_json(self.roles_path, {}))
+        playstyles = up(_load_json(os.path.join(self.knowledge_dir, "playstyles.json"), {}).get("brawlers", {}))
+        self.playstyles = {b: {k: note[k] for k in ("play", "draft")} for b, note in playstyles.items()}
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
         self.opening_priors = tiers.get("opening_priors", {})

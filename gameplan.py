@@ -1,8 +1,7 @@
 """Post-draft game plan: builds for our three picks plus a short plan, written by Claude on Microsoft Foundry.
 
-The model only sees what the app already knows (map, both teams' roles, matchup edges and head-to-head records on
-this map, known counter notes, the net rating, and brawltime build stats from knowledge/builds.json) plus the map
-image, so it can place each brawler in a lane that suits it. It must pick builds from the listed items; anything
+The model uses the map image, both teams' roles and playstyles, map matchup records, the net rating,
+and build stats to assign lanes and recommend how to play the draft. It must pick builds from the listed items; anything
 else is replaced by the best item from the stats. With no Foundry key configured, the popup shows those
 data-only builds and no plan.
 
@@ -43,6 +42,8 @@ SYSTEM = (
     "(left, mid, right from our side): walls, bushes, water and open sightlines. Put each of our brawlers in the "
     "lane that suits its range and kit, against the enemy it beats or can hold there; matchup edges and records "
     "are for this map. "
+    "Use the playstyle notes to decide where each brawler can function, what starts a favorable fight, and "
+    "how that fight helps the objective. Use the revealed draft and map to decide when a general note applies. "
     "Pick every build item only from the options listed for that brawler; prefer items with a higher win rate edge "
     "(adv) unless the enemy team or map gives a clear reason. Each of our brawlers lanes a different enemy. "
     "Read each gadget's and star power's desc and choose for this mode and matchup, using win rate only to break "
@@ -140,6 +141,7 @@ def prepare(m, req):
     def team(xs):
         return [{"brawler": x, "class": m.roles.get(x, {}).get("class", "?"), "tags": sorted(m.tags(x)),
                  "breaks_walls": "wall_break" in m.tags(x),
+                 "playstyle": m.playstyles.get(x, {}),
                  "map_wr": round(m.wr_map(x, map_), 3), "map_games": m.g_map[(map_, x)]} for x in xs]
 
     matchups, edges = [], {}

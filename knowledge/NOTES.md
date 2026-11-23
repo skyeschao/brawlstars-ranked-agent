@@ -10,6 +10,7 @@ The researched knowledge behind True IGL's draft engine (`draft.py`). Everything
 | `meta_tiers.json` | Masters+ tier and win rate overall and per mode, plus recent nerfs and buffs | Starting point for each brawler's strength (S +2.5%, A +1.2%, published win rate when known; nerfed −1%) |
 | `counters.json` | 699 "X beats Y" pairs with confidence and reason: 221 hand-written, plus 478 `"auto"` pairs from `fetch_counters.py` covering every brawler on brawl-up.com | Enabled kit-based priors contribute draft points. Automatic mixed-source entries are retained as research only; disabled entries are ignored. Live contextual adjustments use selected-map opposing-team results, never isolated duels. |
 | `maps.json` | The 26 Ranked maps: id (for the map picture), mode, type (open/mixed/closed), top picks, most banned | Open maps favour long range; closed maps favour assassins and tanks. Recommended picks get +1.2% |
+| `playstyles.json` | Sourced lane, engagement, and draft-fit notes for each brawler | Shown in rating breakdowns and supplied to Game Plan for both teams |
 
 ## How knowledge and live data combine
 
