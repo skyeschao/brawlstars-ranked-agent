@@ -9,6 +9,13 @@
  ],
  "pairs": [
   {
+   "counter": "MELODIE",
+   "target": "NORI",
+   "confidence": "low",
+   "why": "Melodie can charge notes and dashes off Nori, then use a dash to leave his Super's impact area",
+   "source": "SpenLC's November 24, 2026 tier review, 34:17–34:32"
+  },
+  {
    "counter": "HANK",
    "target": "MELODIE",
    "confidence": "low",
@@ -1308,7 +1315,9 @@
    "target": "EDGAR",
    "confidence": "high",
    "why": "long-range burst before he lands",
-   "source": "BU:edgar 70.8% n2125"
+   "source": "BU:edgar 70.8% n2125",
+   "disabled": true,
+   "audit_note": "Nov 25: pooled data does not establish a hard counter. Mandy can be exposed to a late Edgar on a map that lets him reach her. Keep the map-specific results."
   },
   {
    "counter": "MAX",
@@ -1322,7 +1331,9 @@
    "target": "EDGAR",
    "confidence": "high",
    "why": "porters body-block and chip him",
-   "source": "BU:edgar 65.6% n1404"
+   "source": "BU:edgar 65.6% n1404",
+   "disabled": true,
+   "audit_note": "Nov 25: pooled data does not establish a hard counter. SpenLC calls Edgar a viable late answer when Mr. P lacks peel. Keep the map-specific results."
   },
   {
    "counter": "BROCK",

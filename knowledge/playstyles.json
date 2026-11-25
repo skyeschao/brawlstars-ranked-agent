@@ -1,12 +1,14 @@
 {
   "_about": "Researched play patterns and qualitative Ranked draft reads. The lane profiles specify effective opening range and strengths that interact with map terrain. Sources cover gameplay mechanics and strategy.",
-  "_reviewed": "2026-11-22",
+  "_reviewed": "2026-11-25",
   "brawlers": {
     "8-BIT": {
       "play": "Anchor a steady lane and plant the damage booster where allies can use it while protected from simple removal.",
-      "draft": "Good for sustained damage on a fixed lane or objective. A draft that has to rotate quickly exposes his mobility cost.",
+      "draft": "A Heist pick when he can plant the booster and get sustained shots on the safe. He can also anchor Gem Grab mid or a Hot Zone lane. A draft that needs quick rotations exposes his slow movement.",
       "sources": [
-        "https://brawl-up.com/brawlers/eight_bit"
+        "https://brawl-up.com/brawlers/eight_bit",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2156s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1540s"
       ]
     },
     "ALLI": {
@@ -22,17 +24,22 @@
       }
     },
     "AMBER": {
-      "play": "Sweep the fire stream across a route, and place oil where igniting it will disrupt a push or an objective hold.",
-      "draft": "Useful for sustained pressure when the lane gives her time to maintain the stream. Needs room to avoid sudden burst.",
+      "play": "Sweep the stream across a route. With Buffied Fire Starters, use the two barrels to place oil on approaches. With Dancing Flames, use the orbiting fire when a shield or close target needs to be cleared.",
+      "draft": "A strong sustained-pressure pick when she can keep firing. Check which gadget and Buffie are equipped before counting on barrel control or a close-range shield break.",
       "sources": [
-        "https://brawl-up.com/brawlers/amber"
+        "https://brawl-up.com/brawlers/amber",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1930s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=2739s",
+        "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-august-2026/",
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
       ]
     },
     "ANGELO": {
       "play": "Charge shots from a safe long angle, using water to hold space opponents cannot walk into. Reposition before a diver closes.",
-      "draft": "Best where water or clear sightlines create real range advantage. Forced short charges reduce damage.",
+      "draft": "Look for water and clear sightlines in Knockout, Bounty, and open Heist lanes. Forced short charges reduce damage, and an enemy can close if water gives Angelo no escape route.",
       "sources": [
-        "https://brawl-up.com/brawlers/angelo"
+        "https://brawl-up.com/brawlers/angelo",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1485s"
       ]
     },
     "ASH": {
@@ -55,25 +62,30 @@
       }
     },
     "BEA": {
-      "play": "Keep a mid-to-long range lane, prime the charged shot, and use a slow to make the important shot easier.",
-      "draft": "Useful against high-health runners when she can keep space. A missed shot or close dive can take away her tempo.",
+      "play": "Prime the charged shot, keep an open firing lane, and step sideways after the opposing sniper fires. Use the slow when it helps land the important shot.",
+      "draft": "Can play a ranged lane against snipers or high-health runners if she can keep space. A missed shot or close dive can take away her tempo.",
       "sources": [
-        "https://brawl-up.com/brawlers/bea"
+        "https://brawl-up.com/brawlers/bea",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1722s"
       ]
     },
     "BELLE": {
-      "play": "Mark an enemy teammates can keep shooting, and use bounces to discourage close spacing.",
-      "draft": "Long lanes make her a useful focus-fire pick. If an assassin can reach the backline, allocate protection.",
+      "play": "Mark an enemy teammates can keep shooting. Use a trap to cover a diver's approach and bounces to punish enemies who stand close together.",
+      "draft": "A flexible ranged pick in Bounty and Knockout. Her trap gives her a way to defend an approach while her mark helps teammates focus the same target.",
       "sources": [
-        "https://brawl-up.com/brawlers/belle"
+        "https://brawl-up.com/brawlers/belle",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1292s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1123s"
       ]
     },
     "BERRY": {
       "play": "Drop puddles where allies can fight and enemies have to cross. Dash along an angle that heals allies while establishing the next position.",
-      "draft": "Favors fights around fixed areas and allies who can use the healing. Needs cover from close dives.",
+      "draft": "Strong on covered Hot Zone and Heist maps when allies can fight in his healing or give him access to the safe. Wall break, anti-heal, and close pressure can keep him off the objective.",
       "sources": [
         "https://brawl-up.com/brawlers/berry",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=438s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1644s"
       ],
       "lane": {
         "working_range": "short",
@@ -116,11 +128,13 @@
       ]
     },
     "BROCK": {
-      "play": "Lead targets and use rocket splash to deny routes. Move with the Super barrage to clear the wall shielding their backline.",
-      "draft": "Use a long angle to get picks or open an important wall. In objectives that require a sustained hold, pair him with a controller for mid.",
+      "play": "Lead targets and use rocket splash to deny routes. Break the wall that shelters the enemy or blocks your team's best shot.",
+      "draft": "Strong on long Bounty and Knockout lanes. In Heist, consider him later if the enemy lacks enough pressure to run him down while he shoots at the safe.",
       "sources": [
         "https://brawl-up.com/brawlers/brock",
-        "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/"
+        "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1372s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1573s"
       ]
     },
     "BULL": {
@@ -171,11 +185,13 @@
       ]
     },
     "CHESTER": {
-      "play": "Track the bell cycle and the next Super shown on your HUD. Choose an engage that suits the next volley or Super effect.",
-      "draft": "Useful for short-range defense and flexible burst. Opponents who maintain distance can reduce both.",
+      "play": "Track the bell cycle and shown Super. Save a strong volley for an enemy trying to close. Prankster's Surprise can absorb shots and buy room to hold a lane.",
+      "draft": "An early answer to tanks and divers on maps where they must enter his range. Opponents who maintain distance can reduce his burst and make his Super harder to use.",
       "sources": [
         "https://brawl-up.com/brawlers/chester",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1871s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1732s"
       ],
       "lane": {
         "working_range": "short"
@@ -183,11 +199,13 @@
     },
     "CHUCK": {
       "play": "Use opening Super charges to link a route to the objective. Budget a dash and hit enemies to refill charges between runs.",
-      "draft": "Pick when teammates can cover setup and the route keeps earning space or safe damage. Predictable endpoints can be punished.",
+      "draft": "Use him when the post route gives repeatable safe damage or objective pressure. Against him in Heist, one defensive pick may only slow the next run. Draft enough sustained safe damage to race him.",
       "sources": [
         "https://brawl-up.com/brawlers/chuck",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
-        "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-august-2026/"
+        "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-august-2026/",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2126s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=622s"
       ]
     },
     "CLANCY": {
@@ -199,16 +217,20 @@
     },
     "COLETTE": {
       "play": "Reduce a healthy frontliner's health first and arrange allied follow-up. Use the two-pass dash for a finish or safe pressure.",
-      "draft": "Targets high-health teams and can contribute Heist damage with access to the safe. Wants help finishing low targets.",
+      "draft": "An answer to high-health teams who can also threaten the Heist safe with a two-pass dash. Against Chuck, use the openings his safe runs leave to charge Hypercharge or attack the other safe.",
       "sources": [
-        "https://brawl-up.com/brawlers/colette"
+        "https://brawl-up.com/brawlers/colette",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2156s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1797s"
       ]
     },
     "COLT": {
-      "play": "Track sideways movement through the burst. Use wall break on the obstacle that opens your team's best shooting angle.",
-      "draft": "Works when long lanes let him land several bullets or reach the safe. Needs protection against fast closes.",
+      "play": "Track sideways movement through the burst. Break a wall that protects an enemy thrower or opens a lane to the Heist safe.",
+      "draft": "Strong when he can keep a clear firing lane to the safe. He can cover a potential last-pick thrower on breakable maps and needs help if enemies can close fast.",
       "sources": [
-        "https://brawl-up.com/brawlers/colt"
+        "https://brawl-up.com/brawlers/colt",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=530s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1071s"
       ]
     },
     "CORDELIUS": {
@@ -227,9 +249,12 @@
     },
     "CROW": {
       "play": "Keep poison on multiple lanes to delay healing. Use the jump to finish a target or exit a bad fight.",
-      "draft": "Good into sustain if the team values persistent pressure. Fragile, so a direct engage needs an opening.",
+      "draft": "Use poison to deny healing and keep tanks from resetting. In Heist he can threaten the safe with Hypercharge, especially when the enemy gives him easy charge or relies on a healer such as Glowy.",
       "sources": [
-        "https://brawl-up.com/brawlers/crow"
+        "https://brawl-up.com/brawlers/crow",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=843s",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2156s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=411s"
       ]
     },
     "DAMIAN": {
@@ -241,9 +266,11 @@
     },
     "DARRYL": {
       "play": "Use a roll angle that reaches the target's side of a wall. Budget a second roll for the finish or exit.",
-      "draft": "A covered-lane pick when knockbacks and stuns cannot reliably stop the landing.",
+      "draft": "A late Knockout pick when the enemy lacks the damage or knockback to stop his roll. Wait for Super in cover and look for a landing the rest of the enemy cannot immediately punish.",
       "sources": [
-        "https://brawl-up.com/brawlers/darryl"
+        "https://brawl-up.com/brawlers/darryl",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2427s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=554s"
       ]
     },
     "DOUG": {
@@ -272,9 +299,10 @@
     },
     "EDGAR": {
       "play": "Wait for a vulnerable target and a spent escape or peel tool. Land close enough for the healing punches to matter.",
-      "draft": "Use late into fragile enemies with little immediate defense. Grouped teammates can protect the landing target.",
+      "draft": "A late Knockout answer to ranged picks such as Mandy, Mr. P, or Ruffs when the enemy has limited peel. Find an isolated landing after their interrupt or escape has been used.",
       "sources": [
-        "https://brawl-up.com/brawlers/edgar"
+        "https://brawl-up.com/brawlers/edgar",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1438s"
       ]
     },
     "EL PRIMO": {
@@ -302,11 +330,14 @@
       }
     },
     "FANG": {
-      "play": "Build Super with shoe poke, then punish a weakened target with a safe chain. Save Roundhouse Kick for a close interrupt when equipped.",
-      "draft": "Likes reachable fragile targets and allied chip. Check the landing for peel or burst before sending him in.",
+      "play": "Build Super with shoe poke and look for a safe chain on weakened targets. On New Horizons into Rico, use the open right side to take away his wall bounces. Save Roundhouse Kick for an interrupt when equipped.",
+      "draft": "A late pressure pick into fragile targets he can reach. Check crowd control and burst around the landing, and be ready to protect a gem lead if you take over the carry.",
       "sources": [
         "https://brawl-up.com/brawlers/fang",
-        "https://brawltime.ninja/tier-list/brawler/fang"
+        "https://brawltime.ninja/tier-list/brawler/fang",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=2252s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3164s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=218s"
       ]
     },
     "FINX": {
@@ -325,10 +356,12 @@
     },
     "GALE": {
       "play": "Save the pushback for an engage or objective clear. Use Twister for a close approach or North Wind Wall to redirect shots when equipped.",
-      "draft": "A defensive pick into teams that need to close. Can protect a ranged teammate without committing into the fight.",
+      "draft": "A defensive answer to tanks and dive. Use Twister to block a close approach, or North Wind Wall to contest shots on a more open map. Save Hypercharge for a committed push or an objective clear.",
       "sources": [
         "https://brawl-up.com/brawlers/gale",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=25s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1771s"
       ],
       "lane": {
         "strengths": [
@@ -365,10 +398,13 @@
       ]
     },
     "GRIFF": {
-      "play": "Hold a lane where advancing enemies take multiple coins. Aim the Super so the returning notes also cross the target.",
-      "draft": "Dependable close-to-midrange damage into approaches. Enemies who can trade entirely beyond the spread can keep him back.",
+      "play": "Hold a lane where advancing enemies take multiple coins. Aim the Super so the returning notes also cross their path. Break the wall that gives the enemy a protected approach when it opens a better shot.",
+      "draft": "Can protect a close Hot Zone lane or open shots to the Heist safe. Enemies who can trade entirely beyond his spread can keep him back.",
       "sources": [
-        "https://brawl-up.com/brawlers/griff"
+        "https://brawl-up.com/brawlers/griff",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=424s",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=309s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1159s"
       ]
     },
     "GROM": {
@@ -379,10 +415,13 @@
       ]
     },
     "GUS": {
-      "play": "Use balloons to trade at range and time the shield for the ally about to take the important fight.",
-      "draft": "Good behind a frontline that can convert shielding into territory. Spending the shield early leaves less peel for a dive.",
+      "play": "Trade at range and shield whoever is about to take the important fight. If carrying gems, keep an exit open and save your knockback for someone trying to reach you.",
+      "draft": "A reliable Gem Grab carrier who can also play the long lane in Bounty or Knockout. Pair him with enough sustained damage to stop a tank push.",
       "sources": [
-        "https://brawl-up.com/brawlers/gus"
+        "https://brawl-up.com/brawlers/gus",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1292s",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=885s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1399s"
       ],
       "lane": {
         "working_range": "long"
@@ -390,9 +429,11 @@
     },
     "HANK": {
       "play": "Charge the bubble behind a wall, then release it through the wall as enemies approach. Stay behind cover to avoid return fire.",
-      "draft": "Holds tight objectives behind intact walls, including into throwers he can pressure through cover. Wall break and high damage make it harder to keep that space.",
+      "draft": "Holds tight objectives while walls stay intact. He can pressure throwers through cover and punish Melodie if she dashes into a charged bubble. Wall break and high damage make the position harder to hold.",
       "sources": [
-        "https://brawl-up.com/brawlers/hank"
+        "https://brawl-up.com/brawlers/hank",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1272s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=2035s"
       ],
       "lane": {
         "strengths": [
@@ -413,17 +454,19 @@
       }
     },
     "JAE-YONG": {
-      "play": "Use speed as teammates start a push, then swap to sustain when they settle into the trade.",
-      "draft": "Good when allies can act together and use both tempo changes. Playing split reduces the value of team-wide buffs.",
+      "play": "Use speed when healthy teammates are about to cross a lane, pinch, or engage. Switch to healing when they need it to stay in the fight.",
+      "draft": "Works best with allies who can turn a short speed window into a better angle. Coordinate the timing with mobile picks such as Fang, especially when they need help crossing sniper lanes.",
       "sources": [
-        "https://brawl-up.com/brawlers/jae_yong"
+        "https://brawl-up.com/brawlers/jae_yong",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3249s"
       ]
     },
     "JANET": {
       "play": "Focus the shot when you have space, then use the flight to preserve a lead or escape a threat.",
-      "draft": "Useful when survival carries value, such as protecting gems. The team must still hold ground while she is airborne.",
+      "draft": "A Gem Grab mid who can carry gems and escape with her flight. Draft side lanes that can keep pressure while she is airborne or moving the gems back.",
       "sources": [
-        "https://brawl-up.com/brawlers/janet"
+        "https://brawl-up.com/brawlers/janet",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=806s"
       ]
     },
     "JESSIE": {
@@ -491,10 +534,12 @@
     },
     "LOU": {
       "play": "Build Frost through repeated hits. With Avalanche equipped, use it to complete a freeze once enough Frost is stacked. Use the ice zone to cut off the objective.",
-      "draft": "Good into frontlines that must spend time in one area. The zone can protect teammates even without an immediate freeze.",
+      "draft": "Strong on objective maps where tanks and divers must enter his freeze zone. On open Knockout lanes, enough enemy range can keep him from stacking Frost or protecting his teammates.",
       "sources": [
         "https://brawl-up.com/brawlers/lou",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1994s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1978s"
       ],
       "lane": {
         "strengths": [
@@ -518,17 +563,21 @@
     },
     "MANDY": {
       "play": "Hold Focus behind cover for longer, faster shots. Aim the Super through predictable routes or cover, and move before an enemy can close.",
-      "draft": "High payoff on long lanes where she can stop to aim. Frequent forced movement shortens her reach.",
+      "draft": "A range pick for long Bounty and Knockout lanes where she can stop to aim. Frequent forced movement shortens her reach. In Heist, make sure someone else brings sustained safe damage.",
       "sources": [
         "https://brawl-up.com/brawlers/mandy",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1660s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1249s"
       ]
     },
     "MAX": {
       "play": "Use speed to let multiple allies take a better angle, close together, or disengage on demand.",
-      "draft": "Fits teammates who can convert a brief speed window into position. Slows and area denial blunt the entry.",
+      "draft": "Pair her with a tank or another teammate who can take space during a short speed boost. If the team already has low damage, add someone who can win the fight after Max gets them into range.",
       "sources": [
-        "https://brawl-up.com/brawlers/max"
+        "https://brawl-up.com/brawlers/max",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1665s",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=353s"
       ]
     },
     "MEEPLE": {
@@ -550,10 +599,12 @@
       }
     },
     "MELODIE": {
-      "play": "Collect orbiting notes from range before dashing into contact. Budget a dash for the next objective angle or escape.",
-      "draft": "Good when there is a route for the notes to reach targets or the safe. Peel can break the dash window.",
+      "play": "Collect orbiting notes before dashing into contact. Keep one dash for the next angle or exit. If you take over gem carry, save that dash to get the gems out.",
+      "draft": "Strong into enemies she can charge notes and dashes off, including Nori when she can dodge his burst. Hank's charged bubble can punish the entry. Can pressure the safe if the draft gives her an approach.",
       "sources": [
-        "https://brawl-up.com/brawlers/melodie"
+        "https://brawl-up.com/brawlers/melodie",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=2021s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1525s"
       ]
     },
     "MICO": {
@@ -585,11 +636,12 @@
       ]
     },
     "MR. P": {
-      "play": "Aim the suitcase so its bounce carries it over a wall onto enemies behind cover. Protect the porter base, and save ammo for the next trade when using Porter Reinforcements.",
-      "draft": "Good against opponents who spend too much ammo clearing summons. Rapid or piercing fire can clear porters while maintaining pressure.",
+      "play": "Bounce the suitcase over a wall to build Super from safety. Protect the porter base and use porters to make single-shot enemies spend ammo.",
+      "draft": "Good on covered angles where he can land the bounce and cycle porters. A sniper such as Piper can stay out of range on open lanes, especially if wall break removes his best angle.",
       "sources": [
         "https://brawl-up.com/brawlers/mr_p",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1675s"
       ],
       "lane": {
         "strengths": [
@@ -599,9 +651,10 @@
     },
     "NAJIA": {
       "play": "Steer poison around a retreat path, then release snakes where they split attention or force enemies away from the objective.",
-      "draft": "Useful for drawn-out pressure against teams that cannot quickly clear summons. Needs protection from decisive rushes.",
+      "draft": "A long-lane Ranked option in Bounty and Knockout. Use snakes to force enemies out of cover or split their attention. A draft with decisive rushes can deny the time she needs.",
       "sources": [
-        "https://brawl-up.com/brawlers/najia"
+        "https://brawl-up.com/brawlers/najia",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1200s"
       ]
     },
     "NANI": {
@@ -619,10 +672,13 @@
       ]
     },
     "NORI": {
-      "play": "Use the hook to choose an angle and build fish before placing the delayed Super where the target must move.",
-      "draft": "Good against backliners who cannot escape the hook approach. Teams that leave the impact area quickly reduce the payoff.",
+      "play": "Use the hook to find an angle and build fish from a safe target before committing. In Heist, look for a window to reach the safe with Hypercharge while defenders are delayed.",
+      "draft": "A major safe-damage threat in Heist. Defend his approach before he reaches the safe. Melodie can charge off him and dash out of his impact area.",
       "sources": [
-        "https://brawl-up.com/brawlers/nori"
+        "https://brawl-up.com/brawlers/nori",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1879s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=2064s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1352s"
       ]
     },
     "OLLIE": {
@@ -634,9 +690,11 @@
     },
     "OTIS": {
       "play": "Hold silence for the target whose attack or escape makes the fight. Apply it as that target commits.",
-      "draft": "Good into a pivotal diver or carry the team can follow up on. A blocked or missed Super leaves him playing a normal damage lane.",
+      "draft": "A solid anti-tank early in objective drafts when he can hold a midrange lane. Use the silence to stop a diver before their next attack or escape, and keep the target in range for allied follow-up.",
       "sources": [
-        "https://brawl-up.com/brawlers/otis"
+        "https://brawl-up.com/brawlers/otis",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1871s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1330s"
       ]
     },
     "PAM": {
@@ -648,9 +706,10 @@
     },
     "PEARL": {
       "play": "Let Heat build before the important trade, then use burst and displacement to protect space.",
-      "draft": "Wants cover and room to reset between fights. Sustained pressure can make her spend Heat on low-value shots.",
+      "draft": "Useful in Knockout and as a Gem Grab mid when cover gives her time to build Heat. If enemies can keep pressing, they can force her to spend Heat on small trades.",
       "sources": [
-        "https://brawl-up.com/brawlers/pearl"
+        "https://brawl-up.com/brawlers/pearl",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=826s"
       ]
     },
     "PENNY": {
@@ -669,9 +728,11 @@
     },
     "PIPER": {
       "play": "Take the longest sightline available. Keep the escape jump until a diver commits or repositioning protects the lead.",
-      "draft": "Use long sightlines to get picks, especially in Bounty or Knockout. Controllers are generally better at holding mid in objective modes.",
+      "draft": "Use long Bounty or Knockout lanes to get picks. Open sightlines help her trade into Brock or stay out of Mr. P's bounce range. Draft cover from divers if the enemy can cross the lane.",
       "sources": [
-        "https://brawl-up.com/brawlers/piper"
+        "https://brawl-up.com/brawlers/piper",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1142s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1690s"
       ]
     },
     "POCO": {
@@ -699,10 +760,11 @@
       ]
     },
     "RICO": {
-      "play": "Hold a side lane with a repeatable bank shot. Aim the piercing Super along corridors, where both walls keep shots in play.",
-      "draft": "Prioritize usable bounce angles. Heavy wall break can remove the position that made the pick strong.",
+      "play": "Hold a lane with a repeatable bank shot, and use the piercing Super along corridors. If opponents move to open ground, find a new bounce angle before committing to the fight.",
+      "draft": "Prioritize usable walls. On New Horizons opponents can rotate to the open right side to take away bank shots. Wall break can also remove the position that made him strong.",
       "sources": [
-        "https://brawl-up.com/brawlers/rico"
+        "https://brawl-up.com/brawlers/rico",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3164s"
       ]
     },
     "ROSA": {
@@ -726,9 +788,11 @@
     },
     "RUFFS": {
       "play": "Bank shots from cover and plan a safe spot for a teammate to collect the supply drop.",
-      "draft": "Gives a sturdy carry more value when that ally can stay alive. Walls with playable bounce angles make his own lane easier.",
+      "draft": "Useful when his bank shots provide consistent lane damage and a teammate can keep the supply buff alive. Aggro can punish him if it closes without crossing his bounce angles.",
       "sources": [
-        "https://brawl-up.com/brawlers/colonel_ruffs"
+        "https://brawl-up.com/brawlers/colonel_ruffs",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1595s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1455s"
       ]
     },
     "SAM": {
@@ -823,16 +887,20 @@
     },
     "STU": {
       "play": "Land a shot before engaging, then chain short dashes to change the angle as projectiles come in.",
-      "draft": "Best where a mobile lane can dodge and keep recharging. Reliable burst or crowd control can end the cycle.",
+      "draft": "A strong duelist where he can keep dashing and recharging. Pair him with sustained damage, especially if the other teammate is a low-damage pick like Gus or Meeple.",
       "sources": [
-        "https://brawl-up.com/brawlers/stu"
+        "https://brawl-up.com/brawlers/stu",
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=884s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1512s"
       ]
     },
     "SURGE": {
-      "play": "Farm the first upgrades from safe trades. Preserve the jump when it is your answer to a close engage.",
-      "draft": "Useful against opponents who have to enter his range. Avoid routes that leave the initial form outranged before it can upgrade.",
+      "play": "Farm safe hits for early upgrades and save his jump to punish a close commit. Build upgrades normally and use Hypercharge for the close-range burst.",
+      "draft": "Useful against brawlers that have to enter his range. Long lanes can keep his first stage outranged before he upgrades.",
       "sources": [
-        "https://brawl-up.com/brawlers/surge"
+        "https://brawl-up.com/brawlers/surge",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1819s",
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
       ],
       "lane": {
         "working_range": "short"
@@ -889,10 +957,12 @@
       ]
     },
     "WILLOW": {
-      "play": "Poke from cover and reserve mind control for a carry or an objective moment. Redirect a target where allies can exploit it.",
-      "draft": "Needs walls and an angle for the control shot. A mobile dive can pressure her before she creates a useful swing.",
+      "play": "Poke from cover. Use Dive to survive a close commit when equipped, then use mind control to send the attacker away or create an opening for your team.",
+      "draft": "A thrower who can help answer a tank that has to come close. Longer-range throwers can win from cover without giving her a good mind-control target.",
       "sources": [
-        "https://brawl-up.com/brawlers/willow"
+        "https://brawl-up.com/brawlers/willow",
+        "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=399s",
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=935s"
       ]
     },
     "ZIGGY": {

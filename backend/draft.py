@@ -84,6 +84,7 @@ THREAT_ANSWER = {threat: answer for threat, answer, _ in THREATS}
 OPEN_WEIGHT_FLOOR = 0.002
 # Brawlers that count as the team's aggro.
 AGGRO_TAGS = {"aggro", "assassin"}
+COMFORT_BONUS = 0.03
 # First aggro bonus by picks left in every mode except Knockout.
 AGGRO_BOOST = {3: 0.01, 2: 0.03, 1: 0.06}
 # Dive counters also counter aggro: each one on their team caps an aggro's matchup at this, and each enemy pick left
@@ -182,6 +183,7 @@ class Meta:
         self.playstyles = {b: {k: note[k] for k in ("play", "draft")} for b, note in playstyles.items()}
         self.lane_profiles = {b: note["lane"] for b, note in playstyles.items() if "lane" in note}
         self.lane_maps = _load_json(os.path.join(self.knowledge_dir, "lanes.json"), {}).get("maps", {})
+        self.comfort_catalog = _load_json(os.path.join(self.knowledge_dir, "comfort_jobs.json"), {}).get("jobs", {})
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
         self.opening_priors = tiers.get("opening_priors", {})
@@ -747,8 +749,29 @@ class Meta:
                              lane_assignments=lane_assignments)
         return None
 
+    def comfort_jobs(self):
+        return [{"id": job, "label": data["label"], "detail": data["detail"],
+                 "brawlers": data["brawlers"]}
+                for job, data in self.comfort_catalog.items()]
+
+    def comfort_pool(self, selections):
+        """Index this player's valid comfort choices by brawler for this request."""
+        pool = defaultdict(list)
+        if not isinstance(selections, dict):
+            return pool
+        for job, data in self.comfort_catalog.items():
+            selected = selections.get(job)
+            if isinstance(selected, str):
+                selected = [selected]
+            if not isinstance(selected, list):
+                continue
+            for x in dict.fromkeys(name.upper() for name in selected if isinstance(name, str)):
+                if x in data["brawlers"] and self.ranked_playable(x):
+                    pool[x].append(data["label"])
+        return pool
+
     def score_pick(self, x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine=True, last_word=False, safe_pick=False,
-                   open_roles=None, factors=None, own_record=False, lane_fit=None, future_counters=None):
+                   open_roles=None, factors=None, own_record=False, lane_fit=None, future_counters=None, comfort_pool=None):
         """(score, reasons). Pass a list as factors to get each score change as {label, detail, pts}."""
         mode = self.map_mode.get(map_)
         tags = self.pick_tags(x, use_mine)
@@ -834,11 +857,15 @@ class Meta:
             add(opener, "Season opener priority", "strong first pick this season")
             reasons.append(f"+{opener * 100:.1f} draft pts: season-reviewed opener priority (assumes Buffie loadout)")
 
-        if use_mine and x == str(profile.get("brawler", "")).upper():
-            comfort = float(profile.get("flat_bonus", 0))
+        if use_mine:
+            jobs = (comfort_pool or {}).get(x, ())
+            comfort = float(profile.get("flat_bonus", 0)) if x == str(profile.get("brawler", "")).upper() else 0.0
+            if jobs:
+                comfort = max(comfort, COMFORT_BONUS)
             if comfort:
-                add(comfort, "Comfort pick", f"your personal {pretty(x)} bonus")
-                reasons.append(f"+{comfort * 100:.1f} draft pts: your personal {pretty(x)} comfort bonus")
+                detail = ", ".join(jobs) if jobs else f"your personal {pretty(x)} bonus"
+                add(comfort, "Comfort pick", detail)
+                reasons.append(f"{comfort * 100:+.1f} draft pts: your personal {pretty(x)} comfort bonus")
 
         # 2. Matchups vs the brawlers they already picked; synergy with ours.
         tank = "tank" in tags
@@ -1153,7 +1180,7 @@ class Meta:
                 "min_games": self.min_pick_games, "min_pick_rate": self.min_pick_rate}
 
     def suggest_picks(self, map_, team, enemy, bans, team_is_first, limit=8, use_mine=True, exclude=(),
-                      order_known=True, require_evidence=True, own_record=False, lane_assignments=None):
+                      order_known=True, require_evidence=True, own_record=False, lane_assignments=None, comfort_pool=None):
         unavailable = set(bans) | set(team) | set(enemy)
         own_slots = [i for i, side in enumerate(PICK_ORDER) if (side == "first") == team_is_first]
         picks_left_team = len(own_slots) - len(team)
@@ -1172,7 +1199,7 @@ class Meta:
             lane_fit = lanes.with_pick(x) if lanes else None
             s, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team, enemy_left, use_mine, last_word, safe_pick=not order_known,
                                          open_roles=open_roles, factors=factors, own_record=own_record, lane_fit=lane_fit,
-                                         future_counters=counter_pool)
+                                         future_counters=counter_pool, comfort_pool=comfort_pool)
             out.append({"brawler": x, "score": s, "reasons": reasons, "factors": factors, "lane_fit": lane_fit,
                         "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
                         "experience": self.experience(x, own_record) if use_mine else None})
@@ -1180,7 +1207,7 @@ class Meta:
         return out[:limit]
 
     def rate_brawler(self, brawler, map_, team, enemy, bans, team_is_first,
-                     use_mine=True, order_known=True, lane_assignments=None):
+                     use_mine=True, order_known=True, lane_assignments=None, comfort_selections=None):
         """Return a contextual diagnostic rating for one searched brawler."""
         x = brawler.upper()
         if x not in self.all_brawlers() or map_ not in self.map_mode:
@@ -1202,7 +1229,8 @@ class Meta:
         score, reasons = self.score_pick(x, map_, team, enemy, pool, picks_left_team,
                                          enemy_left, use_mine, last_word, safe_pick=not order_known,
                                          open_roles=self.open_roles(map_, unavailable), factors=factors, lane_fit=lane_fit,
-                                         future_counters=self.team_counter_pool(map_, team, available, use_mine) if enemy_left else ())
+                                         future_counters=self.team_counter_pool(map_, team, available, use_mine) if enemy_left else (),
+                                         comfort_pool=self.comfort_pool(comfort_selections))
         personal = [game for game in self.my_games if game["brawler"] == x]
         mode = self.map_mode.get(map_)
         return {"brawler": x, "score": score, "reasons": reasons, "factors": factors, "lane_fit": lane_fit,
@@ -1322,7 +1350,8 @@ class Meta:
         return {"win_prob": 1 / (1 + math.exp(-NET_SLOPE * sum(parts.values()))), "parts": parts,
                 "ours": len(ours), "theirs": len(theirs)}
 
-    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True, lane_assignments=None):
+    def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True, lane_assignments=None,
+              comfort_by_player=None):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
         bans = [b.upper() for b in bans if b]
@@ -1345,6 +1374,7 @@ class Meta:
                 player_picks[player.my_tag] = player.suggest_picks(
                     map_, ours, theirs, bans, we_first, limit=20, use_mine=use_mine,
                     order_known=order_known, own_record=True, lane_assignments=lane_assignments,
+                    comfort_pool=player.comfort_pool((comfort_by_player or {}).get(player.my_tag)),
                     exclude={x for x in player.all_brawlers() if not player.ranked_playable(x)})
             if len(players) < 3:
                 teammates = self.suggest_picks(

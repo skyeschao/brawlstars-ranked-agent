@@ -55,6 +55,52 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         self.m.reload()
 
+    def test_video_based_comfort_picks_apply_once_to_the_player_who_selected_them(self):
+        from backend.app import _draft_payload
+
+        m = self.m
+        with open(os.path.join(KNOWLEDGE, "comfort_jobs.json")) as source, \
+                open(os.path.join(self.tmp.name, "comfort_jobs.json"), "w") as fixture:
+            fixture.write(source.read())
+        m.reload()
+        m.roster = {"BROCK": 11, "GUS": 11, "CROW": 11, "PIPER": 10}
+        m.roles.update({"BROCK": {"tags": []}, "GUS": {"tags": []},
+                        "CROW": {"tags": ["long_range"]}, "PIPER": {"tags": ["sniper"]}})
+        mate = Meta(meta_db=m.meta_db, my_db=m.my_db, my_tag="#MATE", knowledge_dir=self.tmp.name,
+                    min_pick_games=0, min_pick_rate=0)
+        mate.roles = m.roles
+        mate.roster = {"BROCK": 11, "GUS": 11}
+        m.stack = [mate]
+        galleries = {job["id"]: job["brawlers"] for job in m.comfort_jobs()}
+        self.assertTrue({"ANGELO", "BROCK", "GUS", "PIPER"}.issubset(galleries["range"]))
+        self.assertNotIn("CROW", galleries["range"])
+        self.assertTrue({"BROCK", "CROW"}.issubset(galleries["heist"]))
+        self.assertIn("GUS", galleries["mid"])
+        self.assertIn("CROW", galleries["defend"])
+        req = {"map": "Safe Zone", "lookup": "BROCK", "comfort_picks": {
+            m.my_tag: {"range": ["Brock", "GUS", "BROCK", "PIPER", "CROW", None], "heist": "BROCK", "mid": "BROCK"},
+            mate.my_tag: {"mid": "GUS"},
+        }}
+
+        def bonus(rows, name):
+            row = next(row for row in rows if row["brawler"] == name)
+            return next((f["pts"] for f in row["factors"] if f["label"] == "Comfort pick"), 0)
+
+        result = _draft_payload(m, req)
+        self.assertEqual(bonus(result["ours"], "BROCK"), 0.03)
+        self.assertEqual(bonus([result["lookup"]], "BROCK"), 0.03)
+        self.assertEqual(bonus(result["ours"], "GUS"), 0.03)
+        self.assertEqual(bonus(result["ours"], "CROW"), 0)
+        self.assertEqual(m.comfort_pool(req["comfort_picks"][m.my_tag])["BROCK"],
+                         ["Win a long lane", "Damage the safe and break walls"])
+        self.assertNotIn("PIPER", m.comfort_pool(req["comfort_picks"][m.my_tag]))
+        self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "GUS"), 0.03)
+        self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "BROCK"), 0)
+        self.assertEqual(bonus(result["teammates"], "BROCK"), 0)
+        m.personal_pick_profile = {"brawler": "BROCK", "flat_bonus": 0.03}
+        self.assertEqual(bonus(_draft_payload(m, req)["ours"], "BROCK"), 0.03)
+        self.assertEqual(bonus(_draft_payload(m, {**req, "use_mine": False})["ours"], "BROCK"), 0)
+
     def test_rating_factors_add_up_to_the_score(self):
         self.m.roster = {"PLAIN": 11}
         r = self.m.draft("Safe Zone", ["F1"], ["TANKY", "DIVER"], ["F4"], we_first=True)

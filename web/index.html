@@ -81,10 +81,36 @@
   #userButton svg { width:22px; height:22px; }
   .user-menu { position:absolute; z-index:20; right:0; top:46px; width:260px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 12px 32px #0006; }
   .user-menu select { display:block; width:100%; min-width:0; margin-bottom:8px; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  .menu-comfort { display:block; width:100%; margin-bottom:8px; }
   .menu-help { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .menu-help a { display:flex; align-items:center; justify-content:center; gap:6px; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--panel2); color:var(--text); text-decoration:none; font-size:12px; font-weight:650; white-space:nowrap; }
   .menu-help a:hover { border-color:var(--us); }
   .menu-help-icon { display:grid; place-items:center; width:16px; height:16px; border:1px solid var(--line); border-radius:50%; color:var(--us); font-weight:700; }
+  .comfort-dialog { width:min(790px, calc(100% - 24px)); max-height:calc(100dvh - 32px); padding:20px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+  .comfort-dialog::backdrop { background:#050b15bd; }
+  .comfort-header, .comfort-job-header { display:flex; align-items:start; justify-content:space-between; gap:12px; }
+  .comfort-header h2, .comfort-job-header h3 { margin:0; }
+  .comfort-header p, .comfort-job-header p { margin:4px 0 0; }
+  .comfort-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:16px; margin-top:16px; }
+  .comfort-jobs { display:grid; align-content:start; gap:8px; }
+  .comfort-job { display:grid; gap:4px; padding:9px 11px; text-align:left; white-space:normal; }
+  .comfort-job[aria-pressed=true], .comfort-card[aria-pressed=true] { border-color:var(--us); background:#233d59; }
+  .comfort-job span:first-child { font-weight:650; }
+  .comfort-selection { display:flex; align-items:center; gap:6px; }
+  .comfort-selection img { width:19px; height:19px; object-fit:contain; }
+  .comfort-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:8px; margin-top:10px; }
+  .comfort-card { display:grid; grid-template-rows:42px auto; justify-items:center; gap:5px; align-content:start; padding:8px 4px; white-space:normal; font-size:12px; }
+  .comfort-card img { width:42px; height:42px; object-fit:contain; align-self:center; }
+  .comfort-card .comfort-card-name { grid-row:2; }
+  .comfort-card:disabled { cursor:not-allowed; border-color:var(--line); color:var(--muted); opacity:.55; }
+  .comfort-card:disabled img { filter:grayscale(1); }
+  .comfort-dialog :focus-visible { outline:2px solid var(--us); outline-offset:2px; }
+  #comfortSearch { margin-top:12px; }
+  @media(max-width:610px) {
+    .comfort-dialog { padding:14px; }
+    .comfort-layout { grid-template-columns:1fr; gap:12px; }
+    .comfort-jobs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
   .err { color:var(--bad); font-size:12px; min-height:16px; margin-top:4px; }
   .hidden { display:none !important; }
 
@@ -282,6 +308,7 @@
       </button>
       <div class="user-menu hidden" id="userMenu">
         <select id="account" aria-label="Switch player account"></select>
+        <button type="button" id="comfortButton" class="menu-comfort" aria-haspopup="dialog">Comfort picks</button>
         <nav class="menu-help" aria-label="Draft help">
           <a href="/info"><span class="menu-help-icon" aria-hidden="true">i</span> Draft logic</a>
           <a href="/guide"><span class="menu-help-icon" aria-hidden="true">?</span> User guide</a>
@@ -348,6 +375,31 @@
 <div class="gp-overlay hidden" id="factorOverlay">
   <div class="gp-modal fx-modal" id="factorModal" role="dialog" aria-modal="true" aria-labelledby="factorTitle" tabindex="-1"></div>
 </div>
+<dialog class="comfort-dialog" id="comfortDialog" aria-labelledby="comfortTitle">
+  <div class="comfort-header">
+    <div>
+      <h2 id="comfortTitle">Comfort picks</h2>
+      <p class="muted" id="comfortSummary"></p>
+    </div>
+    <button class="gp-close" id="closeComfort" type="button" aria-label="Close comfort picks">×</button>
+  </div>
+  <div class="comfort-layout">
+    <div class="comfort-jobs" id="comfortJobs" role="group" aria-label="Draft jobs"></div>
+    <div>
+      <div class="comfort-job-header">
+        <div>
+          <h3 id="comfortJobTitle"></h3>
+          <p class="muted" id="comfortJobDetail"></p>
+        </div>
+        <button id="clearComfort" type="button" class="hidden">Clear this job</button>
+      </div>
+      <input type="text" id="comfortSearch" placeholder="Search brawlers…" aria-label="Search comfort brawlers" autocomplete="off">
+      <p id="comfortUnavailable" class="muted hidden" role="status"></p>
+      <div id="comfortGallery" class="comfort-gallery" role="group" aria-labelledby="comfortJobTitle"></div>
+      <p id="comfortEmpty" class="muted hidden" role="status"></p>
+    </div>
+  </div>
+</dialog>
 
 
 <script>
@@ -520,6 +572,7 @@ async function loadMeta(refreshRank=false) {
   $('playerName').title = ACCOUNT;
   $('userButton').title = `Player: ${player?.name || ACCOUNT}`;
   $('userButton').disabled = false;
+  $('comfortButton').disabled = !META.comfort_jobs?.length;
   loadPlayerRank(refreshRank);
   BRAWLERS = Object.fromEntries(META.brawlers.map(b => [b.name, b]));
   MAPS = META.maps;
@@ -528,6 +581,7 @@ async function loadMeta(refreshRank=false) {
   renderStack();
   renderWinRates();
   render();
+  if ($('comfortDialog').open) renderComfort();
   return true;
 }
 
@@ -919,9 +973,11 @@ async function refresh() {
   const my = ++seq;
   if (!state.map) { renderSugs(null); renderNet(null); syncPlan(); return; }
   const ours = state.ours, theirs = state.enemies;
+  const stack = stackTags();
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, map: state.map, ours, theirs,
-      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments }) });
+    body: JSON.stringify({ account: ACCOUNT, stack, quick: true, map: state.map, ours, theirs,
+      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments,
+      comfort_picks: Object.fromEntries(stack.map(tag => [tag, comfortChoices(tag)])) }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -1143,6 +1199,96 @@ function renderDraftPicks() {
 function closeUserMenu() {
   $('userMenu').classList.add('hidden'); $('userButton').setAttribute('aria-expanded','false');
 }
+
+const comfortStorageKey = tag => `comfort-picks:${tag}`;
+let activeComfortJob = '';
+function comfortChoices(tag) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(comfortStorageKey(tag)));
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
+    return Object.fromEntries(Object.entries(stored).map(([job, names]) => [job,
+      typeof names === 'string' ? [names] : Array.isArray(names) ? names.filter(name => typeof name === 'string') : []]));
+  } catch { return {}; }
+}
+
+const comfortPickAvailable = (job, name) => job.brawlers.includes(name) && BRAWLERS[name]?.ranked_playable;
+
+function renderComfortGallery() {
+  const job = META.comfort_jobs.find(job => job.id === activeComfortJob);
+  const selected = new Set(comfortChoices(ACCOUNT)[job.id] || []);
+  const query = norm($('comfortSearch').value);
+  const brawlers = job.brawlers.map(name => BRAWLERS[name]).filter(b => b && norm(b.label).includes(query))
+    .sort((a, b) => Number(b.ranked_playable) - Number(a.ranked_playable));
+  $('comfortGallery').replaceChildren(...brawlers.map(b => {
+    const reason = !META.roster_synced ? 'Roster not synced'
+      : b.power ? `Power ${b.power} · Ranked requires Power 11` : 'Not owned';
+    return el('button', {
+      class:'comfort-card', type:'button', value:b.name,
+      'aria-pressed':String(b.ranked_playable && selected.has(b.name)),
+      ...(b.ranked_playable ? {onclick:() => setComfortPick(b.name)} : {
+        disabled:'', title:reason, 'aria-label':`${b.label}, ${reason}`
+      })
+    }, img(b.icon), el('span', {class:'comfort-card-name'}, b.label));
+  }));
+  $('comfortEmpty').classList.toggle('hidden', brawlers.length > 0);
+  $('comfortEmpty').textContent = 'No brawlers match your search.';
+}
+
+function renderComfort() {
+  const choices = comfortChoices(ACCOUNT);
+  const jobs = META.comfort_jobs;
+  const active = jobs.find(job => job.id === activeComfortJob) || jobs[0];
+  activeComfortJob = active.id;
+  $('comfortSummary').textContent = `Choose your best brawlers for each job. Each gets +${META.rating_rules.comfort_bonus} draft points.`;
+  $('comfortJobs').replaceChildren(...jobs.map(job => {
+    const picks = (choices[job.id] || []).filter(name => comfortPickAvailable(job, name)).map(name => BRAWLERS[name]);
+    const first = picks[0];
+    const summary = first ? first.label + (picks.length > 1 ? ` +${picks.length - 1}` : '') : 'Choose brawlers';
+    return el('button', {class:'comfort-job', type:'button', 'aria-pressed':String(job.id === active.id), onclick:() => {
+      activeComfortJob = job.id;
+      $('comfortSearch').value = '';
+      renderComfort();
+      $('comfortJobs').querySelector('[aria-pressed=true]').focus();
+    }}, el('span', {}, job.label), el('span', {class:'comfort-selection muted', title:picks.map(b => b.label).join(', ')},
+      img(first?.icon), summary));
+  }));
+  $('comfortJobTitle').textContent = active.label;
+  $('comfortJobDetail').textContent = active.detail;
+  $('clearComfort').classList.toggle('hidden', !choices[active.id]?.length);
+  const unavailable = (choices[active.id] || []).filter(name => !comfortPickAvailable(active, name));
+  $('comfortUnavailable').classList.toggle('hidden', !unavailable.length);
+  $('comfortUnavailable').textContent = unavailable.length
+    ? `${unavailable.map(name => BRAWLERS[name]?.label || name).join(', ')} unavailable for this job.` : '';
+  renderComfortGallery();
+}
+
+function setComfortPick(name) {
+  const choices = comfortChoices(ACCOUNT);
+  const job = META.comfort_jobs.find(job => job.id === activeComfortJob);
+  const selected = new Set(name ? (choices[activeComfortJob] || []).filter(pick => job.brawlers.includes(pick)) : []);
+  if (name && !selected.delete(name)) selected.add(name);
+  if (selected.size) choices[activeComfortJob] = [...selected];
+  else delete choices[activeComfortJob];
+  localStorage.setItem(comfortStorageKey(ACCOUNT), JSON.stringify(choices));
+  renderComfort();
+  const clicked = [...$('comfortGallery').children].find(button => button.value === name);
+  (clicked || $('comfortSearch')).focus();
+  refresh();
+}
+
+$('comfortButton').onclick = () => {
+  if (META?.account !== ACCOUNT || !META.comfort_jobs?.length) return;
+  closeUserMenu();
+  $('comfortSearch').value = '';
+  renderComfort();
+  $('comfortDialog').showModal();
+  $('comfortJobs').querySelector('[aria-pressed=true]').focus();
+};
+$('closeComfort').onclick = () => $('comfortDialog').close();
+$('clearComfort').onclick = () => setComfortPick(null);
+$('comfortSearch').addEventListener('input', renderComfortGallery);
+$('comfortDialog').addEventListener('close', () => $('userButton').focus());
+
 $('userButton').onclick = () => {
   const open = $('userMenu').classList.toggle('hidden') === false;
   $('userButton').setAttribute('aria-expanded', String(open));

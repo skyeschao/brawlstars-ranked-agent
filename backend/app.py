@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
                        load_accounts, norm_tag, open_db, pretty_mode, sync, sync_roster)
-from .draft import AGGRO_BOOST, EXP_CAP, EXP_GAME_WEIGHT, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
+from .draft import AGGRO_BOOST, COMFORT_BONUS, EXP_CAP, EXP_GAME_WEIGHT, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 from . import gameplan
 from .lanes import MAX_LANE_DELTA
 from .meta_collect import data_branches, load_season
@@ -188,7 +188,9 @@ def meta_payload(tag=None):
     playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
+            "comfort_jobs": m.comfort_jobs(),
             "rating_rules": {"aggro_bonus": [100 * AGGRO_BOOST[picks] for picks in (3, 2, 1)],
+                             "comfort_bonus": 100 * COMFORT_BONUS,
                              "lane_cap": 100 * MAX_LANE_DELTA, "record_cap": 100 * EXP_CAP,
                              "record_weight": EXP_GAME_WEIGHT},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
@@ -221,10 +223,14 @@ def _draft_payload(m, req):
             order_known = True
     params = dict(use_mine=bool(req.get("use_mine", True)), order_known=order_known,
                   lane_assignments=req.get("lane_assignments"))
-    r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, **params)
+    comfort = req.get("comfort_picks")
+    if not isinstance(comfort, dict):
+        comfort = {}
+    r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, comfort_by_player=comfort, **params)
     lookup = req.get("lookup")
     if isinstance(lookup, str) and lookup and req.get("map"):
-        r["lookup"] = m.rate_brawler(lookup, req["map"], ours, theirs, bans, we_first, **params)
+        r["lookup"] = m.rate_brawler(lookup, req["map"], ours, theirs, bans, we_first,
+                                     comfort_selections=comfort.get(m.my_tag), **params)
     sp = r["spotlight"]
     rows = [sp, *sp["vs"]] if sp else []
     if r.get("lookup"):
