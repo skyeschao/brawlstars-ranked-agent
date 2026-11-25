@@ -8,6 +8,29 @@
   ],
   "_merge_rule": "overall tier = judgement across Brawlzone + BrawlMetrics (S in one and A+ in the other -> S; S/A mixes -> A). wr = Brawlzone.",
 
+  "season_review": {
+    "season": "ranked-51",
+    "reviewed": "2026-11-24",
+    "source": "https://www.youtube.com/watch?v=DlSPufar1j0",
+    "basis": "SpenLC's post-World Finals tier chart and commentary, using competitive play, scrims and Pro Ranked. Mode overrides reflect the commentary. Thunder Frogs were unavailable in Ranked at recording; Gigi's pro tier was explicitly lower than her Ranked strength.",
+    "overall": {
+      "S": ["VINCE", "MELODIE", "LOU", "AMBER", "RICO", "NORI", "SURGE"],
+      "A": ["COLETTE", "GALE", "CHESTER", "MR. P", "MANDY", "BERRY", "RUFFS", "BROCK", "8-BIT", "MINA", "STU", "ANGELO", "LUMI", "EDGAR", "GUS", "EMZ", "OTIS"],
+      "B": ["GRAY", "HANK", "SQUEAK", "ASH", "NAJIA", "MAX", "GRIFF", "PIPER", "BELLE", "BYRON", "GENE", "COLT", "KAZE", "LARRY & LAWRIE", "MOE", "FINX", "GLOWY", "PIERCE", "WILLOW", "CORDELIUS", "ALLI", "R-T", "SIRIUS", "KIT", "PEARL", "JANET", "MORTIS"],
+      "C": ["MAISIE", "BARLEY", "CARL", "SPIKE", "BUZZ", "JUJU", "COSMO", "PENNY", "CHUCK", "DRACO", "DAMIAN", "STARR NOVA", "JAE-YONG", "DARRYL", "MEEPLE", "CHARLIE", "LOLA", "SPROUT", "LEON", "KENJI", "ZIGGY", "NITA", "EL PRIMO", "CROW", "OLLIE", "SHADE", "EVE"],
+      "D": ["BIBI", "LILY", "BOLT", "NANI", "BUSTER", "POCO", "TICK", "FANG", "SANDY", "PAM", "TARA", "SHELLY", "DOUG", "FRANK", "ROSA", "BULL", "MEG", "BO", "TRUNK", "BONNIE", "CLANCY"],
+      "F": ["WENDY", "SAM", "DYNAMIKE", "JACKY", "GROM", "MICO", "JESSIE", "BEA"]
+    },
+    "modes": {
+      "brawlBall": {"BROCK": "B", "MOE": "A"},
+      "gemGrab": {"BROCK": "B", "JANET": "A"},
+      "heist": {"VINCE": "B", "NORI": "S", "8-BIT": "S", "CHUCK": "S", "BROCK": "B"},
+      "bounty": {"BROCK": "A", "MANDY": "S", "NAJIA": "A", "LEON": "B"},
+      "hotZone": {"BROCK": "B", "CHUCK": "A"},
+      "knockout": {"ANGELO": "S", "BROCK": "A", "MANDY": "S", "NAJIA": "A", "EDGAR": "S", "PEARL": "A", "R-T": "A", "DARRYL": "B", "LEON": "B"}
+    }
+  },
+
   "overall": {
     "NORI": {"tier": "S", "wr": 0.548},
     "CHUCK": {"tier": "S", "wr": 0.545},

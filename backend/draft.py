@@ -128,6 +128,7 @@ def has_frontline_damage(tags):
 
 
 TIER_BONUS = {"S": 0.025, "A": 0.012, "B": 0.0, "C": -0.012, "D": -0.025}
+SEASON_TIER_POINTS = {"S": 0.055, "A": 0.0275, "B": 0.0, "C": -0.02, "D": -0.045, "F": -0.06}
 PAIR_DELTA = {"high": 0.04, "med": 0.03, "low": 0.02}
 BALANCE_ADJ = {"nerf": -0.01, "buff": 0.006}
 MAP_PICK_BONUS = 0.012
@@ -209,10 +210,17 @@ class Meta:
         if self.season:
             self.map_info = {name: dict(self.map_info.get(name, {}), mode=mode)
                              for name, mode in self.season["maps"].items()}
+        review = tiers.get("season_review", {})
+        if not self.season or review.get("season") != self.season["id"]:
+            review = {}
+        self.reviewed_overall = {name.upper(): tier for tier, names in review.get("overall", {}).items()
+                                 for name in names}
+        self.reviewed_modes = {mode: up(ratings) for mode, ratings in review.get("modes", {}).items()}
 
         self.g = Counter(); self.w = Counter()
         self.g_mode = Counter(); self.w_mode = Counter()
         self.g_map = Counter(); self.w_map = Counter()
+        self.current_g_map = Counter()
         self.bans_map = Counter()
         self.g_vs = Counter(); self.w_vs = Counter()
         self.g_vs_map = Counter(); self.w_vs_map = Counter()
@@ -231,7 +239,7 @@ class Meta:
                 # Carry-over seasons keep counting; rows are still limited to the current map pool below.
                 windows = [self.season] + self.season.get("carry_over", [])
                 rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner "
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season "
                     "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
                     "WHERE e.min_rank>=? AND e.max_rank<=? AND ("
                     + " OR ".join(["(e.season=? AND battle_time>=? AND battle_time<?)"] * len(windows)) + ")",
@@ -241,12 +249,15 @@ class Meta:
                 rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
             else:
                 rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner FROM battles WHERE avg_rank >= ?",
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, NULL FROM battles WHERE avg_rank >= ?",
                     (self.min_rank,),
                 ).fetchall()
             db.close()
-            for mode, map_, a1, a2, a3, b1, b2, b3, ab, bb, winner in rows:
-                self._add(mode, map_, [a1, a2, a3], [b1, b2, b3], ab, bb, winner)
+            for mode, map_, a1, a2, a3, b1, b2, b3, ab, bb, winner, season_id in rows:
+                a, b = [a1, a2, a3], [b1, b2, b3]
+                self._add(mode, map_, a, b, ab, bb, winner)
+                if self.season and season_id == self.season["id"]:
+                    self.current_g_map.update((map_, x) for x in a + b)
         for name, info in self.map_info.items():
             if info.get("mode"):
                 self.map_mode.setdefault(name, info["mode"])
@@ -358,6 +369,15 @@ class Meta:
     def mode_tier(self, x, mode):
         return self.tier_mode.get(mode, {}).get(x, {})
 
+    def reviewed_tier(self, x, mode):
+        return self.reviewed_modes.get(mode, {}).get(x, self.reviewed_overall.get(x))
+
+    def season_strength(self, x, map_):
+        """Current expert draft points, reduced as this season's map sample grows."""
+        tier = self.reviewed_tier(x, self.map_mode.get(map_))
+        games = self.current_g_map[(map_, x)]
+        return SEASON_TIER_POINTS.get(tier, 0.0) * (0.6 + 0.4 * K_MAP / (K_MAP + games))
+
     def prior_mode(self, x, mode):
         base = self.wr_global(x)
         t = self.mode_tier(x, mode)
@@ -384,7 +404,8 @@ class Meta:
         key = ("p", x, map_)
         if key not in self._cache:
             mode = self.map_mode.get(map_)
-            prior = (self.wr_mode(x, mode) if mode else self.wr_global(x)) + self.map_fit(x, map_)
+            base = self.wr_mode(x, mode) if mode else self.wr_global(x)
+            prior = base + self.map_fit(x, map_)
             self._cache[key] = self._smooth(self.w_map[(map_, x)], self.g_map[(map_, x)], prior, K_MAP)
         return self._cache[key]
 
@@ -601,7 +622,8 @@ class Meta:
     def likely_pool(self, map_, unavailable, n=15):
         """The brawlers the enemy is most likely to pick next: strongest + most popular still available."""
         pool = [y for y in self.all_brawlers() if y not in unavailable]
-        pool.sort(key=lambda y: -(self.wr_map(y, map_) + 0.15 * self.meta_pressure(y, map_)["pick_rate_when_available"]))
+        pool.sort(key=lambda y: -(self.wr_map(y, map_) + self.season_strength(y, map_)
+                                 + 0.15 * self.meta_pressure(y, map_)["pick_rate_when_available"]))
         return pool[:n]
 
     def open_roles(self, map_, unavailable):
@@ -679,9 +701,13 @@ class Meta:
             if x in unavailable:
                 continue
             wr, pr, br = self.wr_map(x, map_), self.pick_rate(x, map_), self.ban_rate(x, map_)
-            threat = (wr - 0.5) * (pr + br + 0.05) ** 0.5 + 0.01 * br
+            season = self.season_strength(x, map_)
+            threat = (wr - 0.5 + season) * (pr + br + 0.05) ** 0.5 + 0.01 * br
+            reasons = [f"{wr:.0%} est. win rate here", f"picked {pr:.0%}", f"banned {br:.0%}"]
+            if season:
+                reasons.append(f"{season * 100:+.1f} draft pts from the season review")
             out.append({"brawler": x, "score": threat,
-                        "reasons": [f"{wr:.0%} est. win rate here", f"picked {pr:.0%}", f"banned {br:.0%}"]})
+                        "reasons": reasons})
         out.sort(key=lambda r: -r["score"])
         return out[:limit]
 
@@ -768,10 +794,19 @@ class Meta:
         else:
             base = self.wr_map(x, map_)
             n = self.g_map[(map_, x)]
+            detail = f"{base:.0%} est. win rate here, {n} games (less weight on small samples)"
             # Confidence discounts optimistic estimates even after the eligibility gate.
-            add((base - 0.5) * n / (n + MIN_PICK_GAMES), "Map strength",
-                f"{base:.0%} est. win rate here, {n} games (less weight on small samples)")
+            add((base - 0.5) * n / (n + MIN_PICK_GAMES), "Map strength", detail)
             reasons.append(f"{base:.0%} estimated map win rate ({n} appearances; on {self.pick_rate(x, map_):.1%} of teams)")
+        tier = self.reviewed_tier(x, mode)
+        if tier:
+            detail = f"{tier} tier in SpenLC's season review"
+            add(self.season_strength(x, map_), "Season strength", detail)
+            reasons.append(detail)
+        elif not personal_profile:
+            previous = self.mode_tier(x, mode).get("tier")
+            if previous in ("S", "A"):
+                reasons.append(f"{previous} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
         if lane_fit:
             lane = next(slot for slot in lane_fit["lineup"] if slot["brawler"] == x)
             lane_terrain = self.lane_maps[map_][lane["position"]]["terrain"]
@@ -779,9 +814,6 @@ class Meta:
             if abs(lane_fit["delta"]) >= 0.005:
                 positions = " or ".join(lane_fit["positions"])
                 reasons.append(f"{lane_fit['delta'] * 100:+.1f} draft pts for {positions} lane fit")
-        t = self.mode_tier(x, mode).get("tier")
-        if t in ("S", "A"):
-            reasons.append(f"{t} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
         if x in {p.upper() for p in self.map_info.get(map_, {}).get("picks", [])}:
             reasons.append("recommended on this map")
         if x in self.balance:
@@ -843,7 +875,7 @@ class Meta:
                 if min(allies) <= -0.025 and max(allies) < 0.02:
                     protects.append(e)
         if protects:
-            add(0.02, "Covers a teammate", "Can take on " + ", ".join(pretty(e) for e in protects))
+            add(0.04, "Covers a teammate", "Can take on " + ", ".join(pretty(e) for e in protects))
         spawners = [e for e in enemy if "spawn_pressure" in self.tags(e)]
         if spawners and "piercing" in tags:
             add(0.02, "Clears spawns", "piercing attacks vs " + ", ".join(pretty(e) for e in spawners))
@@ -863,10 +895,10 @@ class Meta:
         if team and (mode in AGGRO_MODES or enemy_push) and not any(has_frontline_damage(role) for role in allied_roles):
             adds_damage = has_frontline_damage(tags)
             if adds_damage and not hard_countered:
-                add(0.03 if picks_left_team == 1 else 0.015, "Adds missing damage",
+                add(0.06 if picks_left_team == 1 else 0.035, "Adds missing damage",
                     "Our current picks have limited damage to stop an enemy push")
             elif picks_left_team == 1 and not adds_damage and (enemy_left or enemy_push):
-                add(-0.02, "Little team damage", "This would leave us with limited damage to stop an enemy push")
+                add(-0.04, "Little team damage", "This would leave us with limited damage to stop an enemy push")
         if tank:
             sheltered = bool({"cover", "bush"}.intersection(lane_terrain))
             cover_tank = "cover_tank" in tags and "cover" in lane_terrain
@@ -880,7 +912,7 @@ class Meta:
                 if cover_tank:
                     add(0.027 * len(enemy) / 3, "Can hold cover", "revealed picks have limited ways to contest this lane's cover")
                 if sheltered and not tank_damage:
-                    add(0.036 * len(enemy) / 3, "Enemy lacks tank damage", "revealed picks show little burst or sustained damage")
+                    add(0.05 * len(enemy) / 3, "Enemy lacks tank damage", "revealed picks show little burst or sustained damage")
                 if "space_maker" not in tags and enemy_tags["space_maker"] and not enemy_tags["anti_tank"]:
                     add(0.018, "Stops their push", "A healthy frontline can hold off their mobile picks")
         if ("sustain" in tags and len(enemy) >= 2 and not tank_damage
@@ -890,18 +922,24 @@ class Meta:
         mode_needs = dict(MODE_NEEDS.get(mode, []))
         for need, why in mode_needs.items():
             if need != "aggro" and need in tags and not have[need] and not (need == "tank" and hard_countered):
-                add(0.025 * urgency, f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
+                add((0.05 if need == "safe_damage" else 0.025) * urgency,
+                    f"{MODE_NAMES.get(mode, mode)} needs {TAG_LABELS[need]}", why)
                 reasons.append(f"fills {TAG_LABELS[need]} ({why})")
         if (mode in AGGRO_MODES and "anti_tank" in tags and not have["anti_tank"]
-                and not tags & {"sniper", "thrower"} and len(team) + len(enemy) <= 2):
-            add(0.025 if not team and not enemy else 0.015, "Early anti-tank",
+                and not tags & {"sniper", "thrower"} and len(team) + len(enemy) <= 2 and not hard_countered):
+            add(0.05 if not team and not enemy else 0.035, "Early anti-tank",
                 "Gives our team a safe answer to tanks and lets us pick a frontline later")
         if (mode in {"bounty", "knockout"} and not team and not enemy
-                and tags & {"long_range", "control"} and tags & {"anti_dive", "support"}
+                and (x == "BELLE" or (tags & {"long_range", "control"} and tags & {"anti_dive", "support"}))
                 and not tags & {"thrower", "assassin", "tank"}):
-            add(0.015, "Safe ranged opener", "Can fight from range and help the team handle pressure")
+            add(0.04, "Safe ranged opener", "Can fight from range and help the team handle pressure")
         if mode == "heist" and "CHUCK" in enemy and "safe_damage" in tags and have["safe_damage"] < 2:
-            add(0.02, "Races Chuck", "Pressure their safe while Chuck attacks ours")
+            add(0.04, "Races Chuck", "Pressure their safe while Chuck attacks ours")
+        if (picks_left_team == 1 and not enemy_left and "thrower" in tags and not have["thrower"]
+                and "cover" in lane_terrain and not hard_countered
+                and not any(enemy_tags[t] for t in ("space_maker", "assassin", "anti_thrower"))
+                and not (enemy_tags["wall_break"] and "breakable" in lane_terrain)):
+            add(0.05, "Open thrower lane", "Their draft is complete and has little reach into this lane's cover")
         fills_aggro = bool(AGGRO_TAGS.intersection(tags)) and self.aggro_need(mode, team)
         aggro_scale = profile.get("map_aggro_scale", {}).get(map_, 1.0) if personal_profile else 1.0
         bonus = AGGRO_BOOST.get(picks_left_team, 0.0) * aggro_scale if fills_aggro else 0.0
@@ -994,14 +1032,14 @@ class Meta:
                     next_risk *= 1 - cover_loss
                 if next_risk > after:
                     after, new_threat = next_risk, foe
-            delta = (before - after) * (1.5 if last_word or enemy_left == 1 else 1.0)
+            delta = (before - after) * (3.0 if last_word or enemy_left == 1 else 1.5)
             if delta > 0:
                 detail = f"Reduces the risk from {pretty(old_threat)}."
                 if after_without_break > after:
                     detail += " Wall break can expose throwers on this map."
-                add(min(delta, 0.035), "Covers an open counter", detail)
+                add(min(delta, 0.065), "Covers an open counter", detail)
             elif delta < 0:
-                add(max(delta, -0.035), "Leaves a team weakness", f"{pretty(new_threat)} can punish multiple teammates")
+                add(max(delta, -0.065), "Leaves a team weakness", f"{pretty(new_threat)} can punish multiple teammates")
             for t, w in (("thrower", 0.015), ("assassin", 0.02), ("tank", 0.012 if safe_pick else 0.0)):
                 # Personalized Fang already gets explicit, player-specific counter
                 # exposure below. Don't charge him a second generic assassin penalty.

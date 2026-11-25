@@ -9,6 +9,13 @@
  ],
  "pairs": [
   {
+   "counter": "HANK",
+   "target": "MELODIE",
+   "confidence": "low",
+   "why": "Hank can punish Melodie for dashing into his bubble, including through nearby walls",
+   "source": "SpenLC's November 24, 2026 tier review, 21:46 and 33:55"
+  },
+  {
    "counter": "LOU",
    "target": "NORI",
    "confidence": "high",

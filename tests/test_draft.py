@@ -249,11 +249,13 @@ class DraftTest(unittest.TestCase):
     def test_personal_pick_profile_rates_pick_and_net_from_the_same_inputs(self):
         self.m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
                                         "matchups": {"TANKY": 0.04}}
+        self.m.reviewed_overall["PLAIN"] = "D"
         row = self.m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True)
         labels = [f["label"] for f in row["factors"]]
         self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
         self.assertIn("Comfort pick", labels)
         self.assertNotIn("Map strength", labels)
+        self.assertEqual(next(f["pts"] for f in row["factors"] if f["label"] == "Season strength"), -0.045)
         parts = self.m.net_rating("Safe Zone", ["PLAIN"], [])["parts"]
         self.assertEqual(parts["map"], 0.0)
         self.assertEqual(parts["record"], 0.03)
@@ -428,6 +430,42 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
         m.roster = {"LUCKY": 9}
         self.assertFalse(m.ranked_playable("LUCKY"))
+
+    def test_season_review_scores_by_mode_and_expires_at_rollover(self):
+        m = self.m
+        with open(os.path.join(self.tmp.name, "meta_tiers.json"), "w") as f:
+            json.dump({"overall": {"PLAIN": {"tier": "A"}}, "season_review": {
+                "season": "fixture-season", "overall": {"S": ["PLAIN"]}, "modes": {"heist": {"PLAIN": "B"}},
+            }}, f)
+        season_file = os.path.join(self.tmp.name, "ranked_season.json")
+        season = {"id": "fixture-season", "start": "20261119", "end": "20261217", "min_rank": 16,
+                  "max_rank": 22, "maps": {"Safe Zone": "heist", "Open Business": "hotZone"},
+                  "carry_over": [{"id": "previous-season", "start": "20261015", "end": "20261119"}]}
+        with open(season_file, "w") as f:
+            json.dump(season, f)
+        db = sqlite3.connect(m.meta_db)
+        with db:
+            db.executemany("UPDATE battles SET battle_time=? WHERE id=?", [("20261119", "f0"), ("20261118", "f1")])
+            db.executemany("INSERT INTO battle_evidence VALUES (?, ?, 20, 20, 'test', '{}')",
+                           [("f0", "fixture-season"), ("f1", "previous-season")])
+        db.close()
+        m.reload()
+        self.assertEqual(m.g_map["Safe Zone", "PLAIN"], 2)
+        self.assertEqual(m.current_g_map["Safe Zone", "PLAIN"], 1)
+        self.assertEqual(m.season_strength("PLAIN", "Safe Zone"), 0)
+        row = m.rate_brawler("PLAIN", "Open Business", [], [], [], True)
+        self.assertEqual(next(f["pts"] for f in row["factors"] if f["label"] == "Season strength"), 0.055)
+        self.assertIsNone(m.reviewed_tier("F1", "hotZone"))
+        m.g_map[("Open Business", "PLAIN")] = 2000
+        self.assertEqual(m.season_strength("PLAIN", "Open Business"), 0.055)
+        m.current_g_map[("Open Business", "PLAIN")] = 2000
+        self.assertGreater(m.season_strength("PLAIN", "Open Business"), 0.03)
+        self.assertLess(m.season_strength("PLAIN", "Open Business"), 0.04)
+        season["id"] = "next-season"
+        with open(season_file, "w") as f:
+            json.dump(season, f)
+        m.reload()
+        self.assertEqual(m.season_strength("PLAIN", "Open Business"), 0)
 
     def test_favorites_rate_sparse_negative_but_reject_unplayable_candidates(self):
         m = self.m
@@ -636,11 +674,31 @@ class DraftTest(unittest.TestCase):
         all_breakable = coverage("Open Business")
         self.assertIn("Barley", all_breakable["detail"])
         self.assertIn("Wall break", all_breakable["detail"])
+        self.assertGreater(all_breakable["pts"], 0.025)
         self.assertGreater(all_breakable["pts"], coverage("Pinball Dreams")["pts"])
         self.assertIsNone(coverage("Hard Rock Mine"))
         self.assertIsNone(coverage("Open Business", team=["GENE", "BROCK"]))
         self.assertIsNone(coverage("Open Business", bans=["BARLEY"]))
         self.assertIsNone(coverage("Open Business", enemy=["F1", "F2", "F3"]))
+
+    def test_final_thrower_gets_a_boost_only_if_enemy_cannot_open_or_reach_cover(self):
+        m = self.m
+        m.roles.update({"BARLEY": {"tags": ["thrower"]}, "KAZE": {"tags": ["assassin", "space_maker"]},
+                        "COLT": {"tags": ["wall_break"]}})
+        with open(os.path.join(KNOWLEDGE, "lanes.json")) as file:
+            m.lane_maps = json.load(file)["maps"]
+        m.map_mode.update({"Belle's Rock": "knockout", "Shooting Star": "bounty"})
+        m.counter = lambda *args: 0.0
+
+        def factor(map_, enemy=("F2", "F3", "F4")):
+            result = m.rate_brawler("BARLEY", map_, ["PLAIN", "F1"], enemy, [], False)
+            return next((f["pts"] for f in result["factors"] if f["label"] == "Open thrower lane"), 0)
+
+        self.assertEqual(factor("Belle's Rock"), 0.05)
+        self.assertEqual(factor("Belle's Rock", ["F2", "F3"]), 0)
+        self.assertEqual(factor("Belle's Rock", ["F2", "F3", "KAZE"]), 0)
+        self.assertEqual(factor("Belle's Rock", ["F2", "F3", "COLT"]), 0)
+        self.assertEqual(factor("Shooting Star"), 0)
 
     def test_draft_adds_damage_when_gus_and_stu_leave_a_gap(self):
         m = self.m
@@ -652,16 +710,16 @@ class DraftTest(unittest.TestCase):
             result = m.rate_brawler(brawler, "Safe Zone", team, enemy, [], True)
             return {f["label"]: f["pts"] for f in result["factors"]}
 
-        self.assertEqual(factors("RICO", team=["GUS"])["Adds missing damage"], 0.015)
-        self.assertEqual(factors("RICO")["Adds missing damage"], 0.03)
-        self.assertEqual(factors("GENE")["Little team damage"], -0.02)
+        self.assertEqual(factors("RICO", team=["GUS"])["Adds missing damage"], 0.035)
+        self.assertEqual(factors("RICO")["Adds missing damage"], 0.06)
+        self.assertEqual(factors("GENE")["Little team damage"], -0.04)
         self.assertNotIn("Adds missing damage", factors("CHUCK"))
         self.assertNotIn("Adds missing damage", factors("CROW"))
         self.assertNotIn("Little team damage", factors("GENE", team=["GUS", "RICO"]))
         self.assertNotIn("Adds missing damage", factors("COLT", team=["GUS", "RICO"]))
         m.map_mode["Safe Zone"] = "knockout"
         self.assertNotIn("Adds missing damage", factors("RICO"))
-        self.assertEqual(factors("RICO", enemy=["F1", "TANKY"])["Adds missing damage"], 0.03)
+        self.assertEqual(factors("RICO", enemy=["F1", "TANKY"])["Adds missing damage"], 0.06)
         m.counter = lambda x, y, *_: -0.04 if (x, y) == ("RICO", "TANKY") else 0.0
         self.assertNotIn("Adds missing damage", factors("RICO", enemy=["F1", "TANKY"]))
 
@@ -671,19 +729,22 @@ class DraftTest(unittest.TestCase):
             "COLT": {"tags": ["wall_break", "high_dps", "safe_damage"]},
             "CHUCK": {"tags": ["safe_damage"]},
             "GENE": {"tags": ["control", "support"]},
+            "BELLE": {"tags": ["sniper", "long_range", "anti_tank"]},
         })
 
         def factors(brawler, enemies=(), allies=()):
             return {f["label"]: f["pts"]
                     for f in m.rate_brawler(brawler, "Safe Zone", allies, enemies, [], True)["factors"]}
 
-        self.assertEqual(factors("COUNTER")["Early anti-tank"], 0.025)
+        self.assertEqual(factors("COUNTER")["Early anti-tank"], 0.05)
         self.assertNotIn("Early anti-tank", factors("COUNTER", allies=["F1", "F2"], enemies=["F3"]))
-        self.assertEqual(factors("COLT", ["CHUCK"])["Races Chuck"], 0.02)
+        self.assertEqual(factors("COLT", ["CHUCK"])["Races Chuck"], 0.04)
+        self.assertEqual(factors("COLT", allies=["F1", "F2"])["Heist needs safe damage"], 0.05)
         self.assertNotIn("Races Chuck", factors("GENE", ["CHUCK"]))
         m.map_mode["Safe Zone"] = "knockout"
         self.assertNotIn("Early anti-tank", factors("COUNTER"))
-        self.assertEqual(factors("GENE")["Safe ranged opener"], 0.015)
+        self.assertEqual(factors("GENE")["Safe ranged opener"], 0.04)
+        self.assertEqual(factors("BELLE")["Safe ranged opener"], 0.04)
 
     def test_personal_records_use_account_ranked_history_across_brawlers(self):
         path = os.path.join(self.tmp.name, "personal.db")

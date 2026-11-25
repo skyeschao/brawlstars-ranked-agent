@@ -28,6 +28,10 @@ Each number is a weighted average of this knowledge and real games:
 - **Format:** Mythic and above is best-of-3. Masters and above is solo queue only.
 - **Ranks:** Legendary 16–18, **Masters 19–21**, Pro 22.
 
+## Ranked Season 51 tier review
+
+Ranked Season 51 scores SpenLC's Nov 24 tiers directly, from +5.5 points for S to −6 for F. A mode-specific tier takes priority over the overall tier. The review also applies to personal picks, and only verified current-season map games reduce its weight. [SpenLC's tier review](https://www.youtube.com/watch?v=DlSPufar1j0)
+
 ## Historical research snapshot (Masters+)
 
 These published/mixed-source rates are research context, not isolated duel results
@@ -84,8 +88,8 @@ Notes:
 
 ## Draft heuristics (built into the scoring)
 
-- Bobby's draft guide informs the early anti-tank bonus in objective modes, safer ranged openers in Bounty and Knockout, and the check for enemy picks that beat several of our brawlers. The role updates separate mobile space makers from tanks and mark brawlers with specific safe damage or healing. Map results and the current draft still determine individual rankings. [Bobby's draft guide](https://www.youtube.com/watch?v=Vn13u4Uggqc)
-- SpenLC's guide adds a damage check for objective modes and drafts facing tanks or dive. The final team slot gets extra credit for filling the gap. Wall break reduces the risk from a possible last-pick thrower in proportion to how much of the mapped cover can be broken. [SpenLC's draft guide](https://www.youtube.com/watch?v=k4Jw221WZlI)
+- Bobby's draft guide gives early anti-tanks up to +5 in objective modes and safe ranged openers +4 in Bounty and Knockout. A final thrower pick gets +5 when its lane has cover the completed enemy team has little way to reach or remove. [Bobby's draft guide](https://www.youtube.com/watch?v=Vn13u4Uggqc)
+- SpenLC's guide gives +6 for filling a damage gap with the final team slot in objective modes or against tanks or dive. Covering a counter that can beat several allies can score up to +6.5, with more weight when the enemy has the final pick. Wall break reduces thrower risk in proportion to how much of the mapped cover can be broken. [SpenLC's draft guide](https://www.youtube.com/watch?v=k4Jw221WZlI)
 - On Gem Grab, Brawl Ball, and Hot Zone, prefer controllers to hold mid. Aggro, anti-aggro, and controllers can take side lanes. Kill-focused snipers need favorable sightlines and are generally better suited to Bounty, Knockout, or Heist.
 - Tanks can hold favorable space when revealed picks lack damage or hard counters. Throwers and wall break usually make their covered lanes harder to hold. Hank can play into throwers and still loses value when enemies can break his walls.
 - Don't blind first-pick an assassin or thrower; they're easy to counter. Take pure counters last.
