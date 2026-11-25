@@ -84,6 +84,8 @@ Notes:
 
 ## Draft heuristics (built into the scoring)
 
+- Bobby's draft guide informs the early anti-tank bonus in objective modes, safer ranged openers in Bounty and Knockout, and the check for enemy picks that beat several of our brawlers. The role updates separate mobile space makers from tanks and mark brawlers with specific safe damage or healing. Map results and the current draft still determine individual rankings. [Bobby's draft guide](https://www.youtube.com/watch?v=Vn13u4Uggqc)
+- SpenLC's guide adds a damage check for objective modes and drafts facing tanks or dive. The final team slot gets extra credit for filling the gap. Wall break reduces the risk from a possible last-pick thrower in proportion to how much of the mapped cover can be broken. [SpenLC's draft guide](https://www.youtube.com/watch?v=k4Jw221WZlI)
 - On Gem Grab, Brawl Ball, and Hot Zone, prefer controllers to hold mid. Aggro, anti-aggro, and controllers can take side lanes. Kill-focused snipers need favorable sightlines and are generally better suited to Bounty, Knockout, or Heist.
 - Tanks can hold favorable space when revealed picks lack damage or hard counters. Throwers and wall break usually make their covered lanes harder to hold. Hank can play into throwers and still loses value when enemies can break his walls.
 - Don't blind first-pick an assassin or thrower; they're easy to counter. Take pure counters last.

@@ -146,6 +146,18 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(duplicate["lineup"][0]["brawler"], "F1")
         self.assertIn("F3", [slot["brawler"] for slot in duplicate["lineup"][1:]])
 
+    def test_quick_draft_uses_pick_order_when_entries_match_it(self):
+        from backend.app import _draft_payload
+
+        req = {"map": "Safe Zone", "ours": ["F1", "F2"], "theirs": ["F3", "F4"],
+               "lookup": "TANKY", "quick": True}
+        result = _draft_payload(self.m, {**req, "first_pick": "ours"})
+        self.assertTrue(any("(they pick last)" in reason for reason in result["lookup"]["reasons"]))
+        result = _draft_payload(self.m, {**req, "first_pick": "enemies"})
+        self.assertFalse(any("(they pick last)" in reason for reason in result["lookup"]["reasons"]))
+        result = _draft_payload(self.m, {**req, "theirs": [], "first_pick": "ours"})
+        self.assertTrue(any("(enemy picks still unknown)" in reason for reason in result["lookup"]["reasons"]))
+
     def test_opening_lanes_use_brawler_mechanics_and_relative_enemy_positions(self):
         m = Meta(meta_db=self.m.meta_db, my_db=self.m.my_db, knowledge_dir=KNOWLEDGE)
         shooting_star = m.lane_draft("Shooting Star", ["MR. P"], [])
@@ -588,6 +600,91 @@ class DraftTest(unittest.TestCase):
         self.assertFalse(any("thrower counter for their Mr. P" in reason for r in rows for reason in r["reasons"]))
         self.assertFalse(any("head-to-head" in reason for r in rows for reason in r["reasons"]))
 
+    def test_draft_scores_team_exposure_to_an_available_thrower(self):
+        m = self.m
+        with open(os.path.join(KNOWLEDGE, "roles.json")) as file:
+            roles = json.load(file)
+        for name in ("RUFFS", "PIERCE", "BIBI", "MELODIE", "NITA", "KAZE", "BARLEY"):
+            m.roles[name] = roles[name]
+        m.counter = lambda *args: 0.0
+        team, enemy = ["RUFFS", "PIERCE"], ["BIBI", "MELODIE"]
+
+        def factors(brawler, bans, opponents=enemy):
+            row = m.rate_brawler(brawler, "Safe Zone", team, opponents, bans, True, order_known=False)
+            return {factor["label"]: factor for factor in row["factors"]}
+
+        self.assertIn("Barley", factors("NITA", [])["Leaves a team weakness"]["detail"])
+        self.assertIn("Barley", factors("KAZE", [])["Covers an open counter"]["detail"])
+        self.assertNotIn("Leaves a team weakness", factors("NITA", ["BARLEY"]))
+        self.assertNotIn("Covers an open counter", factors("KAZE", ["BARLEY"]))
+        self.assertNotIn("Covers an open counter", factors("KAZE", [], [*enemy, "F1"]))
+
+    def test_wall_break_covers_a_possible_thrower_only_where_it_opens_the_map(self):
+        m = self.m
+        with open(os.path.join(KNOWLEDGE, "roles.json")) as file:
+            roles = json.load(file)
+        m.roles.update({name: roles[name] for name in ("GENE", "GUS", "COLT", "BROCK", "BARLEY")})
+        with open(os.path.join(KNOWLEDGE, "lanes.json")) as file:
+            m.lane_maps = json.load(file)["maps"]
+        m.map_mode.update({"Open Business": "hotZone", "Pinball Dreams": "brawlBall", "Hard Rock Mine": "gemGrab"})
+        m.counter = lambda *args: 0.0
+
+        def coverage(map_, team=("GENE", "GUS"), bans=(), enemy=("F1", "F2")):
+            result = m.rate_brawler("COLT", map_, team, enemy, bans, True)
+            return next((f for f in result["factors"] if f["label"] == "Covers an open counter"), None)
+
+        all_breakable = coverage("Open Business")
+        self.assertIn("Barley", all_breakable["detail"])
+        self.assertIn("Wall break", all_breakable["detail"])
+        self.assertGreater(all_breakable["pts"], coverage("Pinball Dreams")["pts"])
+        self.assertIsNone(coverage("Hard Rock Mine"))
+        self.assertIsNone(coverage("Open Business", team=["GENE", "BROCK"]))
+        self.assertIsNone(coverage("Open Business", bans=["BARLEY"]))
+        self.assertIsNone(coverage("Open Business", enemy=["F1", "F2", "F3"]))
+
+    def test_draft_adds_damage_when_gus_and_stu_leave_a_gap(self):
+        m = self.m
+        with open(os.path.join(KNOWLEDGE, "roles.json")) as file:
+            roles = json.load(file)
+        m.roles.update({name: roles[name] for name in ("GUS", "STU", "RICO", "GENE", "CHUCK", "CROW", "COLT")})
+
+        def factors(brawler, team=("GUS", "STU"), enemy=("F1", "F2")):
+            result = m.rate_brawler(brawler, "Safe Zone", team, enemy, [], True)
+            return {f["label"]: f["pts"] for f in result["factors"]}
+
+        self.assertEqual(factors("RICO", team=["GUS"])["Adds missing damage"], 0.015)
+        self.assertEqual(factors("RICO")["Adds missing damage"], 0.03)
+        self.assertEqual(factors("GENE")["Little team damage"], -0.02)
+        self.assertNotIn("Adds missing damage", factors("CHUCK"))
+        self.assertNotIn("Adds missing damage", factors("CROW"))
+        self.assertNotIn("Little team damage", factors("GENE", team=["GUS", "RICO"]))
+        self.assertNotIn("Adds missing damage", factors("COLT", team=["GUS", "RICO"]))
+        m.map_mode["Safe Zone"] = "knockout"
+        self.assertNotIn("Adds missing damage", factors("RICO"))
+        self.assertEqual(factors("RICO", enemy=["F1", "TANKY"])["Adds missing damage"], 0.03)
+        m.counter = lambda x, y, *_: -0.04 if (x, y) == ("RICO", "TANKY") else 0.0
+        self.assertNotIn("Adds missing damage", factors("RICO", enemy=["F1", "TANKY"]))
+
+    def test_draft_prioritizes_opener_roles_and_heist_objective(self):
+        m = self.m
+        m.roles.update({
+            "COLT": {"tags": ["wall_break", "high_dps", "safe_damage"]},
+            "CHUCK": {"tags": ["safe_damage"]},
+            "GENE": {"tags": ["control", "support"]},
+        })
+
+        def factors(brawler, enemies=(), allies=()):
+            return {f["label"]: f["pts"]
+                    for f in m.rate_brawler(brawler, "Safe Zone", allies, enemies, [], True)["factors"]}
+
+        self.assertEqual(factors("COUNTER")["Early anti-tank"], 0.025)
+        self.assertNotIn("Early anti-tank", factors("COUNTER", allies=["F1", "F2"], enemies=["F3"]))
+        self.assertEqual(factors("COLT", ["CHUCK"])["Races Chuck"], 0.02)
+        self.assertNotIn("Races Chuck", factors("GENE", ["CHUCK"]))
+        m.map_mode["Safe Zone"] = "knockout"
+        self.assertNotIn("Early anti-tank", factors("COUNTER"))
+        self.assertEqual(factors("GENE")["Safe ranged opener"], 0.015)
+
     def test_personal_records_use_account_ranked_history_across_brawlers(self):
         path = os.path.join(self.tmp.name, "personal.db")
         db = sqlite3.connect(path)
@@ -677,8 +774,9 @@ class DraftTest(unittest.TestCase):
         m.synergy = lambda *args: 0.0
         m.roles["F1"]["tags"] = ["anti_dive"]
         m.roles["F2"]["tags"] = ["anti_dive"]
-        def score(x, team, enemy):
-            return m.score_pick(x, "Safe Zone", team, enemy, [], 3 - len(team), 3 - len(enemy), use_mine=False)
+        def score(x, team, enemy, factors=None):
+            return m.score_pick(x, "Safe Zone", team, enemy, [], 3 - len(team), 3 - len(enemy), use_mine=False,
+                                factors=factors)
         def guard_edge(team, enemy):
             return score("GUARD", team, enemy)[0] - score("BLANK", team, enemy)[0]
         # No dive counter yet and they can still pick a dive: insure against it.
@@ -701,7 +799,9 @@ class DraftTest(unittest.TestCase):
         with_aggro = score("TANKY", ["DIVER"], [])[0]
         self.assertAlmostEqual(no_aggro - with_aggro, 0.03)
         self.assertTrue(any("aggro bonus" in r for r in no_aggro_reasons))
-        self.assertAlmostEqual(score("TANKY", ["PLAIN", "BLANK"], [])[0] - no_aggro, 0.06 - 0.03)
+        factors = []
+        score("TANKY", ["PLAIN", "BLANK"], [], factors=factors)
+        self.assertEqual(next(f["pts"] for f in factors if f["label"] == "Aggro Bonus"), 0.06)
         # Dive counters also counter aggro: once picked, and as a risk while they're still open.
         countered, countered_reasons = score("TANKY", [], ["F1"])
         # (Picking F1 also takes a dive counter out of their pool, so the remaining risk shrinks a little.)

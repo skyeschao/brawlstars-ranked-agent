@@ -208,22 +208,23 @@ def draft_payload(req):
 
 
 def _draft_payload(m, req):
-    r = m.draft(req.get("map", ""), req.get("ours", []), req.get("theirs", []), req.get("bans", []),
-                bool(req.get("we_first", True)), use_mine=bool(req.get("use_mine", True)),
-                order_known=not bool(req.get("quick")), lane_assignments=req.get("lane_assignments"))
-    if req.get("quick") and m.spotlight_name:
-        r["spotlight"] = m.spotlight(req.get("map", ""), req.get("ours", []), req.get("theirs", []),
-                                     req.get("bans", []), True, order_known=False,
-                                     lane_assignments=req.get("lane_assignments"))
+    ours, theirs, bans = req.get("ours", []), req.get("theirs", []), req.get("bans", [])
+    we_first = bool(req.get("we_first", True))
+    order_known = not req.get("quick")
+    first_pick = req.get("first_pick")
+    if not order_known and first_pick in ("ours", "enemies"):
+        own_count, enemy_count = sum(bool(b) for b in ours), sum(bool(b) for b in theirs)
+        first_count = own_count if first_pick == "ours" else enemy_count
+        entered = own_count + enemy_count
+        if 0 < entered <= len(PICK_ORDER) and PICK_ORDER[:entered].count("first") == first_count:
+            we_first = first_pick == "ours"
+            order_known = True
+    params = dict(use_mine=bool(req.get("use_mine", True)), order_known=order_known,
+                  lane_assignments=req.get("lane_assignments"))
+    r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, **params)
     lookup = req.get("lookup")
     if isinstance(lookup, str) and lookup and req.get("map"):
-        r["lookup"] = m.rate_brawler(lookup, req.get("map", ""),
-                                     req.get("ours", []),
-                                     req.get("theirs", []), req.get("bans", []),
-                                     bool(req.get("we_first", True)),
-                                     use_mine=bool(req.get("use_mine", True)),
-                                     order_known=not bool(req.get("quick")),
-                                     lane_assignments=req.get("lane_assignments"))
+        r["lookup"] = m.rate_brawler(lookup, req["map"], ours, theirs, bans, we_first, **params)
     sp = r["spotlight"]
     rows = [sp, *sp["vs"]] if sp else []
     if r.get("lookup"):

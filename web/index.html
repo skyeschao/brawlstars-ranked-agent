@@ -680,7 +680,7 @@ function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
   if (state.map !== m.name) {
-    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], laneAssignments:{}});
+    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], firstPick:null, laneAssignments:{}});
   }
   state.map = m.name;
   $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
@@ -921,7 +921,7 @@ async function refresh() {
   const ours = state.ours, theirs = state.enemies;
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, stack: stackTags(), quick: true, map: state.map, ours, theirs,
-      bans: state.bans, we_first: true, lane_assignments: state.laneAssignments }) });
+      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
