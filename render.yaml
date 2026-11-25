@@ -14,7 +14,7 @@ services:
         value: "3.12.8"
       - key: PYTHONUNBUFFERED
         value: "1"
-      - key: DATA_TOKEN # read-only GitHub token for this private repo (leave blank if the repo is public)
+      - key: DATA_TOKEN # GitHub token for this private repo: Contents read (data) and write (saves comfort picks to the player-data branch)
         sync: false
       - key: BRAWLSTARS_API_KEY # required for on-demand in-app player sync
         sync: false

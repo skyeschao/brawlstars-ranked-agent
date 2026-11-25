@@ -77,10 +77,11 @@ class DraftTest(unittest.TestCase):
         self.assertTrue({"BROCK", "CROW"}.issubset(galleries["heist"]))
         self.assertIn("GUS", galleries["mid"])
         self.assertIn("CROW", galleries["defend"])
-        req = {"map": "Safe Zone", "lookup": "BROCK", "comfort_picks": {
-            m.my_tag: {"range": ["Brock", "GUS", "BROCK", "PIPER", "CROW", None], "heist": "BROCK", "mid": "BROCK"},
-            mate.my_tag: {"mid": "GUS"},
-        }}
+        mine = {"range": ["Brock", "GUS", "BROCK", "PIPER", "CROW", None], "heist": "BROCK", "mid": "BROCK", "nope": ["BROCK"]}
+        self.assertEqual(m.clean_comfort(mine), {"range": ["BROCK", "GUS", "PIPER"], "heist": ["BROCK"]})
+        m.comfort_selections, mate.comfort_selections = m.clean_comfort(mine), {"mid": ["GUS"]}
+        # Picks come from each player's saved selections; a request can't supply them.
+        req = {"map": "Safe Zone", "lookup": "BROCK", "comfort_picks": {m.my_tag: {}, mate.my_tag: {"mid": ["BROCK"]}}}
 
         def bonus(rows, name):
             row = next(row for row in rows if row["brawler"] == name)
@@ -91,9 +92,9 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(bonus([result["lookup"]], "BROCK"), 0.03)
         self.assertEqual(bonus(result["ours"], "GUS"), 0.03)
         self.assertEqual(bonus(result["ours"], "CROW"), 0)
-        self.assertEqual(m.comfort_pool(req["comfort_picks"][m.my_tag])["BROCK"],
+        self.assertEqual(m.comfort_pool(m.comfort_selections)["BROCK"],
                          ["Win a long lane", "Damage the safe and break walls"])
-        self.assertNotIn("PIPER", m.comfort_pool(req["comfort_picks"][m.my_tag]))
+        self.assertNotIn("PIPER", m.comfort_pool(m.comfort_selections))
         self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "GUS"), 0.03)
         self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "BROCK"), 0)
         self.assertEqual(bonus(result["teammates"], "BROCK"), 0)

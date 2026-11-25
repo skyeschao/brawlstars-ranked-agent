@@ -7,4 +7,6 @@ meta.db
 meta.db.tmp
 meta-archive/
 player_data.db
+db/comfort_picks.json
+db/comfort_picks.json.tmp
 .env

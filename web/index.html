@@ -397,6 +397,7 @@
       <p id="comfortUnavailable" class="muted hidden" role="status"></p>
       <div id="comfortGallery" class="comfort-gallery" role="group" aria-labelledby="comfortJobTitle"></div>
       <p id="comfortEmpty" class="muted hidden" role="status"></p>
+      <p id="comfortStatus" class="muted" role="status"></p>
     </div>
   </div>
 </dialog>
@@ -581,6 +582,7 @@ async function loadMeta(refreshRank=false) {
   renderStack();
   renderWinRates();
   render();
+  migrateLocalComfort();
   if ($('comfortDialog').open) renderComfort();
   return true;
 }
@@ -976,8 +978,7 @@ async function refresh() {
   const stack = stackTags();
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, stack, quick: true, map: state.map, ours, theirs,
-      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments,
-      comfort_picks: Object.fromEntries(stack.map(tag => [tag, comfortChoices(tag)])) }) });
+      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -1200,22 +1201,45 @@ function closeUserMenu() {
   $('userMenu').classList.add('hidden'); $('userButton').setAttribute('aria-expanded','false');
 }
 
+// Comfort picks are saved per player on the server (shared by every device and the stack).
+// Older versions kept them in this browser; those are uploaded once and then removed.
 const comfortStorageKey = tag => `comfort-picks:${tag}`;
 let activeComfortJob = '';
-function comfortChoices(tag) {
+const comfortChoices = () => structuredClone(META?.comfort_picks || {});
+function migrateLocalComfort() {
+  const key = comfortStorageKey(ACCOUNT);
+  let stored;
+  try { stored = JSON.parse(localStorage.getItem(key)); } catch { stored = null; }
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return localStorage.removeItem(key);
+  if (Object.keys(META.comfort_picks || {}).length) return localStorage.removeItem(key);
+  saveComfort(stored).then(ok => { if (ok) localStorage.removeItem(key); });
+}
+let comfortSaveSeq = 0;
+async function saveComfort(choices) {
+  const account = ACCOUNT, my = ++comfortSaveSeq;
+  $('comfortStatus').textContent = 'Saving…';
   try {
-    const stored = JSON.parse(localStorage.getItem(comfortStorageKey(tag)));
-    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
-    return Object.fromEntries(Object.entries(stored).map(([job, names]) => [job,
-      typeof names === 'string' ? [names] : Array.isArray(names) ? names.filter(name => typeof name === 'string') : []]));
-  } catch { return {}; }
+    const res = await fetch('/api/comfort', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account, choices }) });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || 'Couldn\'t save comfort picks.');
+    if (my !== comfortSaveSeq) return true;
+    if (META?.account === account) META.comfort_picks = r.choices;
+    $('comfortStatus').textContent = r.warning || 'Saved to your player account.';
+    if ($('comfortDialog').open) renderComfort();
+    refresh();
+    return true;
+  } catch (e) {
+    $('comfortStatus').textContent = e.message || 'Couldn\'t save comfort picks.';
+    return false;
+  }
 }
 
 const comfortPickAvailable = (job, name) => job.brawlers.includes(name) && BRAWLERS[name]?.ranked_playable;
 
 function renderComfortGallery() {
   const job = META.comfort_jobs.find(job => job.id === activeComfortJob);
-  const selected = new Set(comfortChoices(ACCOUNT)[job.id] || []);
+  const selected = new Set(comfortChoices()[job.id] || []);
   const query = norm($('comfortSearch').value);
   const brawlers = job.brawlers.map(name => BRAWLERS[name]).filter(b => b && norm(b.label).includes(query))
     .sort((a, b) => Number(b.ranked_playable) - Number(a.ranked_playable));
@@ -1235,7 +1259,7 @@ function renderComfortGallery() {
 }
 
 function renderComfort() {
-  const choices = comfortChoices(ACCOUNT);
+  const choices = comfortChoices();
   const jobs = META.comfort_jobs;
   const active = jobs.find(job => job.id === activeComfortJob) || jobs[0];
   activeComfortJob = active.id;
@@ -1263,23 +1287,24 @@ function renderComfort() {
 }
 
 function setComfortPick(name) {
-  const choices = comfortChoices(ACCOUNT);
+  const choices = comfortChoices();
   const job = META.comfort_jobs.find(job => job.id === activeComfortJob);
   const selected = new Set(name ? (choices[activeComfortJob] || []).filter(pick => job.brawlers.includes(pick)) : []);
   if (name && !selected.delete(name)) selected.add(name);
   if (selected.size) choices[activeComfortJob] = [...selected];
   else delete choices[activeComfortJob];
-  localStorage.setItem(comfortStorageKey(ACCOUNT), JSON.stringify(choices));
+  META.comfort_picks = choices;
   renderComfort();
   const clicked = [...$('comfortGallery').children].find(button => button.value === name);
   (clicked || $('comfortSearch')).focus();
-  refresh();
+  saveComfort(choices);
 }
 
 $('comfortButton').onclick = () => {
   if (META?.account !== ACCOUNT || !META.comfort_jobs?.length) return;
   closeUserMenu();
   $('comfortSearch').value = '';
+  $('comfortStatus').textContent = '';
   renderComfort();
   $('comfortDialog').showModal();
   $('comfortJobs').querySelector('[aria-pressed=true]').focus();

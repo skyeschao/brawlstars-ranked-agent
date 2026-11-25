@@ -4,8 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import os
+import subprocess
 
-from backend import app
+from backend import app, comfort_store
 from backend.bs_ranked import open_db
 
 
@@ -37,3 +39,53 @@ class DataRefreshTest(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT power FROM roster").fetchall(), [(11,)])
                 battles = db.execute("SELECT battle_time FROM battles ORDER BY battle_time").fetchall()
                 self.assertEqual(battles, [("github-battle",), ("local-battle",)])
+
+
+class ComfortStoreTest(unittest.TestCase):
+    """Comfort picks are saved per player on a data branch, so every device and teammate sees them."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        origin = os.path.join(self.tmp.name, "origin.git")
+        subprocess.run(["git", "init", "--quiet", "--bare", origin], check=True)
+        self.clones = []
+        for name in ("laptop", "phone"):
+            clone = os.path.join(self.tmp.name, name)
+            subprocess.run(["git", "clone", "--quiet", origin, clone], check=True, capture_output=True)
+            self.clones.append(clone)
+        env = {"DATA_TOKEN": "", "GITHUB_TOKEN": "", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        patcher = patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(comfort_store._unshared.clear)
+
+    def on(self, clone):
+        return patch.object(comfort_store, "ROOT", clone)
+
+    def test_saved_picks_reach_other_devices_and_keep_other_players(self):
+        laptop, phone = self.clones
+        with self.on(laptop):
+            self.assertEqual(comfort_store.save("#A", {"mid": ["GUS"]}), ({"#A": {"mid": ["GUS"]}}, None))
+        with self.on(phone):
+            self.assertEqual(comfort_store.refresh(), {"#A": {"mid": ["GUS"]}})
+            comfort_store.save("#B", {"range": ["PIPER"]})
+        with self.on(laptop):
+            data, warning = comfort_store.save("#A", {})   # clearing removes the player
+            self.assertIsNone(warning)
+            self.assertEqual(data, {"#B": {"range": ["PIPER"]}})
+            self.assertEqual(comfort_store.load(), data)
+        # Saving never touches the checked-out branch.
+        self.assertEqual(subprocess.run(["git", "-C", laptop, "status", "--porcelain"], capture_output=True,
+                                        text=True).stdout.strip(), "?? db/")
+
+    def test_unreachable_github_keeps_the_pick_on_this_server(self):
+        laptop, _ = self.clones
+        with self.on(laptop):
+            with patch.object(comfort_store, "_read_remote", side_effect=OSError("offline")):
+                data, warning = comfort_store.save("#A", {"mid": ["GUS"]})
+            self.assertEqual(data, {"#A": {"mid": ["GUS"]}})
+            self.assertIn("offline", warning)
+            self.assertEqual(comfort_store.refresh(), {"#A": {"mid": ["GUS"]}})   # a download doesn't erase it
+

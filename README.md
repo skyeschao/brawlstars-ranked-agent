@@ -90,6 +90,8 @@ Build stats come from [brawltime.ninja](https://brawltime.ninja), and item descr
 
 The Render service downloads `db/battles.db` and `db/meta.db` from GitHub at startup and every 30 minutes. Add `DATA_TOKEN` and `BRAWLSTARS_API_KEY` in the service's **Environment** settings; `BRAWLSTARS_API_BASE` is set in `render.yaml`. For the AI game plan, also set `FOUNDRY_ENDPOINT` (`https://<resource>.services.ai.azure.com/anthropic`), `FOUNDRY_API_KEY`, and `FOUNDRY_MODEL` (deployment name, default `claude-sonnet-4-6`). A browser reload syncs the selected player's latest data into the running service without waiting for a commit. The free service filesystem is temporary, so GitHub Actions remains the durable source for shared database updates.
 
+**Comfort picks** are saved per player, not per browser: they follow each player to any device and count for whoever has them in their stack. The app keeps them in `comfort_picks.json` on the repo's `player-data` branch (not main, so saving never redeploys the app or conflicts with `git pull`). On Render, `DATA_TOKEN` needs **Contents: Read and write** access to save them; a local run without a token saves with your own git login. If GitHub can't be reached, the picks are kept on that server only and the dialog says so. Picks a browser saved before this change are uploaded once from that browser.
+
 To keep a free Render service awake, add an [UptimeRobot](https://uptimerobot.com) HTTP monitor on its URL every 5 minutes. The monitor does not run the app's JavaScript and will not reset the draft or trigger a player sync.
 
 ## Useful commands

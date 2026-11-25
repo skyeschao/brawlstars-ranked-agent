@@ -300,7 +300,9 @@ sequenceDiagram
 
 ## Hosted app (Render)
 
-The same `backend/app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `db/battles.db` and the season archive through the GitHub API, using the read-only `DATA_TOKEN` because the repo is private, and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
+The same `backend/app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `db/battles.db` and the season archive through the GitHub API, using `DATA_TOKEN` because the repo is private (it also needs write access to save comfort picks), and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
+
+Comfort picks are per player and live outside the browser. `backend/comfort_store.py` keeps `{tag: {job: [brawlers]}}` in `db/comfort_picks.json` (gitignored) and on the one-file `player-data` branch. With a token it uses the GitHub contents API (creating the branch on first save); in a local clone without one it builds a commit with `git hash-object`/`mktree`/`commit-tree` and pushes it, without touching the working tree. Each save re-reads the branch and replaces only that player's entry, retrying once if someone saved at the same moment. If GitHub can't be reached, the pick stays on that server (and survives later downloads) and `POST /api/comfort` returns a warning. The branch is downloaded at startup, on each refresh, and on `/api/meta` at most once a minute. `Meta.clean_comfort()` keeps only real jobs and brawlers from each job's list. `/api/draft` ignores any picks in the request and uses each stack member's saved `comfort_selections`.
 
 ```mermaid
 flowchart LR
@@ -330,6 +332,7 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 | `backend/meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
 | `backend/draft.py` | the draft engine (`Meta`) |
 | `backend/gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
+| `backend/comfort_store.py` | each player's comfort picks, saved on the `player-data` branch so every device and stack shares them |
 | `backend/build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
 | `backend/app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |

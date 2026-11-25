@@ -170,6 +170,7 @@ class Meta:
         self.min_pick_rate = min_pick_rate
         self.spotlight_setting = (spotlight or "").upper()
         self.personal_pick_profile = {}
+        self.comfort_selections = {}  # this player's saved comfort picks ({job: [brawlers]}), shared across devices
         # Other accounts queued with this one for the current request (set by the app per draft request).
         self.stack = []
         self.reload()
@@ -753,6 +754,22 @@ class Meta:
         return [{"id": job, "label": data["label"], "detail": data["detail"],
                  "brawlers": data["brawlers"]}
                 for job, data in self.comfort_catalog.items()]
+
+    def clean_comfort(self, selections):
+        """Keep real jobs and brawlers from each job's list (saved even before they're Ranked-ready)."""
+        out = {}
+        if not isinstance(selections, dict):
+            return out
+        for job, data in self.comfort_catalog.items():
+            selected = selections.get(job)
+            if isinstance(selected, str):
+                selected = [selected]
+            if isinstance(selected, list):
+                names = [x for x in dict.fromkeys(n.upper() for n in selected if isinstance(n, str))
+                         if x in data["brawlers"]]
+                if names:
+                    out[job] = names
+        return out
 
     def comfort_pool(self, selections):
         """Index this player's valid comfort choices by brawler for this request."""

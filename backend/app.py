@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
                        load_accounts, norm_tag, open_db, pretty_mode, sync, sync_roster)
 from .draft import AGGRO_BOOST, COMFORT_BONUS, EXP_CAP, EXP_GAME_WEIGHT, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
-from . import gameplan
+from . import comfort_store, gameplan
 from .lanes import MAX_LANE_DELTA
 from .meta_collect import data_branches, load_season
 from .meta_archive import install as install_meta_archive
@@ -42,6 +42,8 @@ PLAYER_RANK_CACHE = {}
 PLAYER_PROFILE_INFLIGHT = {}
 PLAYER_PROFILE_EXECUTOR = ThreadPoolExecutor(max_workers=4)
 PLAYER_RANK_CACHE_TTL = 600
+COMFORT_REFRESH_SECONDS = 60  # how often a page load re-reads everyone's comfort picks from GitHub
+COMFORT_FETCHED = 0.0
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
 # (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch,
 # builds.json on main (daily). Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
@@ -188,7 +190,7 @@ def meta_payload(tag=None):
     playable = len(m.all_brawlers()) - len(m.unplayable()) if m.roster else None
     return {"maps": maps, "brawlers": brawlers, "battles": m.battles, "min_rank": m.min_rank,
             "pick_policy": {"min_games": m.min_pick_games, "min_pick_rate": m.min_pick_rate},
-            "comfort_jobs": m.comfort_jobs(),
+            "comfort_jobs": m.comfort_jobs(), "comfort_picks": m.comfort_selections,
             "rating_rules": {"aggro_bonus": [100 * AGGRO_BOOST[picks] for picks in (3, 2, 1)],
                              "comfort_bonus": 100 * COMFORT_BONUS,
                              "lane_cap": 100 * MAX_LANE_DELTA, "record_cap": 100 * EXP_CAP,
@@ -223,9 +225,8 @@ def _draft_payload(m, req):
             order_known = True
     params = dict(use_mine=bool(req.get("use_mine", True)), order_known=order_known,
                   lane_assignments=req.get("lane_assignments"))
-    comfort = req.get("comfort_picks")
-    if not isinstance(comfort, dict):
-        comfort = {}
+    # Comfort picks are saved per player on the server, so every stack member's picks count from any device.
+    comfort = {p.my_tag: p.comfort_selections for p in (m, *m.stack)}
     r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, comfort_by_player=comfort, **params)
     lookup = req.get("lookup")
     if isinstance(lookup, str) and lookup and req.get("map"):
@@ -280,6 +281,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, player_rank_payload(tag, force=force))
         if url.path == "/api/meta":
             params = urllib.parse.parse_qs(url.query, keep_blank_values=True)
+            if time.time() - COMFORT_FETCHED > COMFORT_REFRESH_SECONDS:
+                sync_comfort()
             tag = params.get("account", [""])[0]
             with LOCK:
                 with spotlight_override(meta_for(tag), params.get("spotlight", [None])[0]):
@@ -291,6 +294,8 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
             return self.send(400, {"error": "bad json"})
+        if self.path == "/api/comfort":
+            return self.send(*save_comfort(req))
         if self.path == "/api/gameplan":
             # The model call takes seconds, so only the prep holds LOCK; drafting stays responsive meanwhile.
             with LOCK:
@@ -439,7 +444,35 @@ def load_metas(args):
         metas[a["tag"]].personal_pick_profile = a.get("personal_pick_profile", {})
         metas[a["tag"]].recommendation_name = a.get("recommendation_name", "")
         metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]
+    comfort = comfort_store.load()
+    for tag, m in metas.items():
+        m.comfort_selections = m.clean_comfort(comfort.get(tag))
     return metas
+
+
+def apply_comfort(data):
+    with LOCK:
+        for tag, m in METAS.items():
+            m.comfort_selections = m.clean_comfort(data.get(tag))
+
+
+def sync_comfort():
+    """Pick up comfort picks saved from other devices (the network call runs outside LOCK)."""
+    global COMFORT_FETCHED
+    COMFORT_FETCHED = time.time()
+    apply_comfort(comfort_store.refresh())
+
+
+def save_comfort(req):
+    tag = req.get("account")
+    tag = norm_tag(tag) if isinstance(tag, str) and tag else ""
+    if tag not in METAS:
+        return 404, {"error": "Unknown player account."}
+    with LOCK:
+        choices = METAS[tag].clean_comfort(req.get("choices"))
+    data, warning = comfort_store.save(tag, choices)
+    apply_comfort(data)
+    return 200, {"choices": choices, "warning": warning}
 
 
 def refresh_loop(args):
@@ -449,6 +482,7 @@ def refresh_loop(args):
         try:
             with DATA_REFRESH_LOCK:
                 if pull_latest(args.source):
+                    comfort_store.refresh()
                     metas = load_metas(args)
                     with LOCK:
                         METAS.clear(); METAS.update(metas)
@@ -509,6 +543,7 @@ def main():
 
     if args.pull:
         pull_latest(args.source)
+    comfort_store.refresh()
     METAS.update(load_metas(args))
     for m in METAS.values():
         print(f"  {m.player_name or m.my_tag}: main {pretty(m.spotlight_name) or '-'}, "
