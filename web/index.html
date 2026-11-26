@@ -576,7 +576,15 @@ let metaSeq = 0;
 async function loadMeta(refreshRank=false) {
   const version = ++metaSeq;
   const metadataUrl = "/api/meta?account=" + encodeURIComponent(ACCOUNT);
-  const metadata = await (await fetch(metadataUrl)).json();
+  let res = await fetch(metadataUrl);
+  // Right after a deploy the server answers before its data is loaded; wait and retry.
+  while (res.status === 503) {
+    $('playerName').textContent = 'Server starting…';
+    await new Promise(r => setTimeout(r, 3000));
+    if (version !== metaSeq) return false;
+    res = await fetch(metadataUrl);
+  }
+  const metadata = await res.json();
   if (version !== metaSeq) return false;
   META = metadata;
   ACCOUNT = META.account;

@@ -15,6 +15,7 @@ import sqlite3
 import subprocess
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,6 +33,9 @@ from .paths import META_DB, ROOT
 
 METAS = {}  # player tag -> Meta (same meta data, each account's own roster / history / main), accounts.json order
 LOCK = threading.Lock()
+# Set once the startup data download and model build finish; until then the API answers 503 "starting".
+READY = threading.Event()
+STARTING = {"error": "The server is starting up (loading data). Try again in a moment.", "starting": True}
 DATA_REFRESH_LOCK = threading.Lock()
 PLAYER_SYNC_LOCK = threading.Lock()
 PLAYER_SYNC_STATE = {"running": False, "finished": None, "error": None}
@@ -269,6 +273,8 @@ class Handler(BaseHTTPRequestHandler):
         if asset_type:
             with open(os.path.join(ROOT, "web", url.path.lstrip("/")), "rb") as f:
                 return self.send(200, f.read(), asset_type)
+        if url.path.startswith("/api/") and not READY.is_set():
+            return self.send(503, STARTING)
         if url.path == "/api/sync/status":
             with PLAYER_SYNC_LOCK:
                 return self.send(200, dict(PLAYER_SYNC_STATE))
@@ -294,6 +300,8 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
             return self.send(400, {"error": "bad json"})
+        if not READY.is_set():
+            return self.send(503, STARTING)
         if self.path == "/api/comfort":
             return self.send(*save_comfort(req))
         if self.path == "/api/gameplan":
@@ -491,6 +499,27 @@ def refresh_loop(args):
             print(f"  refresh failed: {e}")
 
 
+def startup(args):
+    try:
+        if args.pull:
+            pull_latest(args.source)
+        comfort_store.refresh()
+        metas = load_metas(args)
+    except Exception:
+        # Without data the site can't work; exit so the host restarts the service and shows the failure.
+        traceback.print_exc()
+        os._exit(1)
+    with LOCK:
+        METAS.update(metas)
+    for m in METAS.values():
+        print(f"  {m.player_name or m.my_tag}: main {pretty(m.spotlight_name) or '-'}, "
+              f"{len(m.my_games)} Ranked games, {len(m.all_brawlers()) - len(m.unplayable())} playable brawlers")
+    print(f"{meta_for(None).battles} meta battles loaded (rank {args.min_rank}+). Ready.")
+    READY.set()
+    if args.refresh > 0:
+        threading.Thread(target=refresh_loop, args=(args,), daemon=True).start()
+
+
 def lan_ip():
     """This computer's address on the local network (a UDP 'connect' picks the route; nothing is sent)."""
     try:
@@ -541,18 +570,12 @@ def main():
                     help="re-download the data every N minutes while running (0 = only at startup)")
     args = ap.parse_args()
 
-    if args.pull:
-        pull_latest(args.source)
-    comfort_store.refresh()
-    METAS.update(load_metas(args))
-    for m in METAS.values():
-        print(f"  {m.player_name or m.my_tag}: main {pretty(m.spotlight_name) or '-'}, "
-              f"{len(m.my_games)} Ranked games, {len(m.all_brawlers()) - len(m.unplayable())} playable brawlers")
-    if args.refresh > 0:
-        threading.Thread(target=refresh_loop, args=(args,), daemon=True).start()
-    url = f"http://127.0.0.1:{args.port}"
-    print(f"{meta_for(None).battles} meta battles loaded (rank {args.min_rank}+). True IGL: {url}  (Ctrl+C to stop)")
+    # Open the port before the slow data download and model build: hosts like Render stop the deploy
+    # if nothing listens within their port-scan window. The API answers 503 until startup() finishes.
     server = ThreadingHTTPServer((args.host, args.port), Handler)
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"True IGL listening on {url}, loading data...  (Ctrl+C to stop)")
+    threading.Thread(target=startup, args=(args,), daemon=True).start()
     if args.host not in ("127.0.0.1", "localhost") and args.source == "git":
         ip = lan_ip()
         if ip:

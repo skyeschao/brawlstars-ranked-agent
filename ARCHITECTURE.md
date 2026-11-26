@@ -321,7 +321,7 @@ flowchart LR
     FRIEND <-->|"HTTPS"| APP
 ```
 
-The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
+The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. The server opens its port before that download and the model build (`startup()` runs on a background thread), because Render cancels a deploy if no port is open within its port-scan window. Until loading finishes, every `/api/*` request gets 503 `{"starting": true}` and the page shows "Server starting…" and retries every 3 seconds; if loading fails, the process exits so Render restarts it. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
 
 ## Files
 
