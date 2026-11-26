@@ -1321,6 +1321,32 @@ class Meta:
         return {x for x in self.all_brawlers()
                 if all(p.roster.get(x, 0) < need for p in self.players())}
 
+    def unanswered_threats(self, map_, team, enemy):
+        """[(threat, enemy picks)] the team has no answer to: no brawler with the answer tag and none that strongly
+        counters every such pick."""
+        out = []
+        for threat, answer, _ in THREATS:
+            targets = [y for y in enemy if threat in self.tags(y)]
+            if targets and not any(answer in self.tags(x) or all(self.matchup_edge(x, y, map_) >= 0.025 for y in targets)
+                                   for x in team):
+                out.append((threat, targets))
+        return out
+
+    def draft_gaps(self, map_, ours, theirs):
+        """Big composition holes in a finished draft, for each side: no aggro, or no answer to a tank, dive or thrower
+        the other team picked."""
+        mode = self.map_mode.get(map_)
+        def gaps(team, enemy):
+            out = []
+            if self.aggro_need(mode, team):
+                out.append({"label": "No aggro", "detail": dict(MODE_NEEDS.get(mode, [])).get(
+                    "aggro", "nobody to push and take space")})
+            for threat, targets in self.unanswered_threats(map_, team, enemy):
+                out.append({"label": f"No answer to {TAG_LABELS[threat]}",
+                            "detail": ", ".join(pretty(y) for y in targets)})
+            return out
+        return {"ours": gaps(ours, theirs), "theirs": gaps(theirs, ours)}
+
     def net_rating(self, map_, ours, theirs):
         """Rough chance our known picks beat theirs on this map. Partial drafts rate only the picks made so far."""
         if map_ not in self.map_mode or not (ours or theirs):
@@ -1346,14 +1372,7 @@ class Meta:
         def synergy(team):
             return sum(0.5 * self.synergy(a, b) for i, a in enumerate(team) for b in team[i + 1:])
         def holes(team, enemy):
-            # A threat is answered by a brawler with the answer tag or one that strongly counters every such pick.
-            count = 0
-            for threat, answer, _ in THREATS:
-                targets = [y for y in enemy if threat in self.tags(y)]
-                if targets and not any(answer in self.tags(x) or all(self.matchup_edge(x, y, map_) >= 0.025 for y in targets)
-                                       for x in team):
-                    count += 1
-            return count
+            return len(self.unanswered_threats(map_, team, enemy))
         parts = {
             "map": strength(ours, True) - strength(theirs, False),
             # Each pair counts from both sides, averaged over the three lanes.

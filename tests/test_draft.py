@@ -1245,16 +1245,13 @@ class GameplanTest(unittest.TestCase):
                                         "gears": ["speed", "made up"]}],
                             "lanes": [{"ours": "PLAIN", "theirs": "F3", "where": "Left"},
                                       {"ours": "F1", "theirs": "TANKY", "where": "mid"},
-                                      {"ours": "F2", "theirs": "F4", "where": "right"}],
-                            "gameplan": ["F1 breaks the walls.", "Hold mid.", 3, "Rush safe.", "Too many."]})
+                                      {"ours": "F2", "theirs": "F4", "where": "right"}]})
         r = gameplan.finish(base, prep, ai=lambda ctx: "Sure! " + reply)
         b = r["builds"][0]
         self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Best Sp"))
         self.assertEqual([g["name"] for g in b["gears"]], ["Speed", "Shield"])   # invented gear refilled from stats
         self.assertEqual([x["lane"] for x in r["builds"]], ["F3", "TANKY", "F4"])
         self.assertEqual([x["where"] for x in r["builds"]], ["left", "mid", "right"])
-        # At most two points, and none where a brawler that can't break walls breaks them.
-        self.assertEqual(r["gameplan"], ["Hold mid.", "Rush safe."])
         # Lanes that don't pair everyone with a different enemy are ignored.
         gameplan._cache.clear()
         bad = json.dumps({"lanes": [{"ours": "PLAIN", "theirs": "F3"}, {"ours": "F1", "theirs": "F3"},
@@ -1266,6 +1263,15 @@ class GameplanTest(unittest.TestCase):
                                      for x, y in (("PLAIN", "F3"), ("F1", "TANKY"), ("F2", "F4"))]})
         r = gameplan.finish(base, prep, ai=lambda ctx: same)
         self.assertEqual([(x["lane"], x["where"]) for x in r["builds"]], [("F3", None), ("TANKY", None), ("F4", None)])
+
+    def test_draft_gaps_flag_missing_aggro_and_unanswered_threats_for_both_teams(self):
+        gaps = self.m.draft_gaps("Safe Zone", ["F1", "F2", "F3"], ["TANKY", "DIVER", "GUARD"])
+        self.assertEqual([g["label"] for g in gaps["ours"]],
+                         ["No aggro", "No answer to tank", "No answer to assassin/dive"])
+        self.assertEqual(gaps["ours"][1]["detail"], "Tanky")
+        self.assertEqual(gaps["theirs"], [])
+        base, _ = self.prep()
+        self.assertEqual(base["gaps"], self.m.draft_gaps("Safe Zone", ["PLAIN", "F1", "F2"], ["TANKY", "F3", "F4"]))
 
     def test_heist_always_takes_the_safe_damage_item(self):
         from backend import gameplan

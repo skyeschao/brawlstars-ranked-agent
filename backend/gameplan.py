@@ -35,26 +35,22 @@ MAX_TOKENS = 600
 # Brawlify's "borderless" item icons are missing for newer brawlers (Glowy, Vince, ...); "regular" has them all.
 ICONS = {"gadgets": "gadgets/regular", "star_powers": "star-powers/regular", "gears": "gears/regular"}
 SYSTEM = (
-    "You are a Masters-level Brawl Stars Ranked coach. The draft is locked. Give our team builds, who each of our "
-    "brawlers lanes against, and our win condition for this exact map and these six brawlers. The win condition is "
-    "1 or 2 points, each at most 12 words, readable in one second: how this draft wins the objective, not who lanes "
-    "whom (lanes are shown separately). Examples: 'Ignore Pam on our safe, all-in their safe', 'Hold mid, score only "
-    "after Gale's super is down'. No generic advice, no explanations. "
+    "You are a Masters-level Brawl Stars Ranked coach. The draft is locked. Give our team builds and who each of "
+    "our brawlers lanes against for this exact map and these six brawlers. No explanations. "
     "The image is the map from above: our team spawns at the bottom (blue), theirs at the top (red). Read its lanes "
     "(left, mid, right from our side): walls, bushes, water and open sightlines. Put each of our brawlers in the "
     "lane that suits its range and kit, against the enemy it beats or can hold there; matchup edges and records "
     "are for this map. "
     "Honor any manual opening lane assignments from the draft. "
-    "Use the playstyle notes to decide where each brawler can function, what starts a favorable fight, and "
-    "how that fight helps the objective. Use the revealed draft and map to decide when a general note applies. "
+    "Use the playstyle notes to decide where each brawler can function. "
     "Pick every build item only from the options listed for that brawler; prefer items with a higher win rate edge "
     "(adv) unless the enemy team or map gives a clear reason. Each of our brawlers lanes a different enemy. "
     "Read each gadget's and star power's desc and choose for this mode and matchup, using win rate only to break "
-    "ties: e.g. in Heist, extra damage to non-Brawlers hits the safe. Only state abilities the data gives: only the "
-    "brawlers in wall_breakers can break walls; never say anyone else breaks or opens walls. "
+    "ties: e.g. in Heist, extra damage to non-Brawlers hits the safe. Only the brawlers in wall_breakers can break "
+    "walls. "
     "Reply with JSON only, no prose, in this shape:\n"
     '{"builds":[{"brawler":"NAME","gadget":"ITEM","star_power":"ITEM","gears":["ITEM","ITEM"]}],'
-    '"lanes":[{"ours":"NAME","theirs":"NAME","where":"left|mid|right"}],"gameplan":["win condition point"]}'
+    '"lanes":[{"ours":"NAME","theirs":"NAME","where":"left|mid|right"}]}'
 )
 
 # Items that always win in a mode, found by what they do: in Heist, extra damage to non-Brawlers hits the safe.
@@ -185,10 +181,9 @@ def prepare(m, req):
         "map": map_, "mode": mode, "net_rating": net,
         "builds": [dict(data_build(x, options[x]), lane=y, **({"where": positions[x]} if positions else {}))
                    for x, y in zip(ours, lanes)],
-        "gameplan": [], "ai": False,
+        "gaps": m.draft_gaps(map_, ours, theirs), "ai": False,
     }
     return base, {"context": context, "options": options, "ours": ours, "theirs": theirs,
-                  "wall_breakers": [x for x in ours + theirs if "wall_break" in m.tags(x)],
                   "lane_assignments": pinned,
                   "cache_key": (map_, tuple(sorted(ours)), tuple(sorted(theirs)), tuple(sorted(bans)),
                                 tuple(sorted(pinned.items())))}
@@ -276,18 +271,7 @@ def merge(base, prep, reply):
         for row in out["builds"]:
             row["lane"] = lanes[row["brawler"]]
             row["where"] = where[row["brawler"]] if valid_positions else None
-    points = [p.strip()[:140] for p in reply.get("gameplan", []) if isinstance(p, str) and p.strip()]
-    out["gameplan"] = [p for p in points if not false_wall_claim(p, prep)][:2]
     return out
-
-
-def false_wall_claim(point, prep):
-    """A point that has only non-wall-breakers breaking walls (the model sometimes invents it)."""
-    if not (re.search(r"wall", point, re.I) and re.search(r"break|broke|destroy|blow|blast|open|clear|smash", point, re.I)):
-        return False
-    named = [x for x in prep["ours"] + prep["theirs"] if key(pretty(x)) and re.search(
-        r"(?<![a-z0-9])" + re.escape(pretty(x).lower()) + r"(?![a-z0-9])", point.lower())]
-    return bool(named) and not any(x in prep["wall_breakers"] for x in named)
 
 
 def _allow_call():
