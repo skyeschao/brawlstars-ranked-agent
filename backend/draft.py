@@ -40,6 +40,9 @@ MATCHUP_DATA_CAP = 0.01
 MIN_META_MATCHES = 100
 MAX_META_BONUS = 0.04
 RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
+# High-rank battle stats that don't depend on the account; Meta(stats_from=...) shares them.
+BATTLE_STATS = ("g", "w", "g_mode", "w_mode", "g_map", "w_map", "current_g_map", "bans_map", "g_vs", "w_vs",
+                "g_vs_map", "w_vs_map", "g_with", "w_with", "map_games", "mode_games", "t_n", "t_w", "battles")
 
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
 PICK_ORDER = ["first", "second", "second", "first", "first", "second"]
@@ -85,22 +88,39 @@ OPEN_WEIGHT_FLOOR = 0.002
 # Brawlers that count as the team's aggro.
 AGGRO_TAGS = {"aggro", "assassin"}
 COMFORT_BONUS = 0.03
+# Modes where each comfort job is a team need (missing = every mode; "pressure" follows the aggro need).
+COMFORT_JOB_MODES = {"mid": {"gemGrab", "brawlBall", "hotZone"}, "range": {"bounty", "knockout"}, "heist": {"heist"}}
 # First aggro bonus by picks left in every mode except Knockout.
 AGGRO_BOOST = {3: 0.01, 2: 0.03, 1: 0.06}
-# Dive counters also counter aggro: each one on their team caps an aggro's matchup at this, and each enemy pick left
-# costs AGGRO_RISK while dive counters are still open to them. Dives keep their own, larger numbers.
+# An aggro a revealed enemy already hard-counters keeps this share of the boost per counter, so counters outweigh need.
+AGGRO_BOOST_COUNTERED = 0.5
+# Share of a pick's positive general strength (map, tier, lane, contest, comfort, record) each revealed hard counter
+# removes: a pick into two of its counters rates on the matchups alone. Expected future counters cut it the same way.
+COUNTERED_STRENGTH_CUT = 0.5
+GENERAL_STRENGTH = {"Map strength", "Season strength", "Lane fit", "Contested on this map", "Season opener priority",
+                    "Comfort pick"}
+# Future counter-picks: the enemy is expected to field (picks left x share of its likely pool that counters x) of
+# them, at most two. Each costs what it would once revealed (its edge plus the general-strength cut). Every brawler in
+# the pool weighs at least COUNTER_POOL_FLOOR so rare but available counters still count.
+COUNTER_POOL_FLOOR = 0.01
+# When they pick after all our picks they see x and pick against it on purpose: each pick they have left lands one of
+# its open counters at least this often (they may still prefer to counter a teammate).
+LAST_WORD_COUNTER_CHANCE = 0.5
+# Dive counters also counter aggro: a dive counter caps an aggro's matchup at this (revealed or expected).
 AGGRO_COUNTER = -0.025
-AGGRO_RISK = 0.007
 # Net rating: each threat a team leaves unanswered (they have a tank, we have no tank counter) costs this much,
 # and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
 NET_HOLE = 0.015
 NET_SLOPE = 4
-# Personal record: a stack member's own Ranked games on a brawler, wins and losses. Each counts like EXP_GAME_WEIGHT
-# meta games in the same confidence formula as map strength (n / (n + MIN_PICK_GAMES)), so a handful of your games
-# outweighs hundreds of high-rank meta games. The win rate is lightly smoothed (EXP_PRIOR phantom games at 50%).
-EXP_GAME_WEIGHT = 10
+# Personal data only nudges the objective rating. Personal record: a stack member's own Ranked games on a brawler,
+# each counting like EXP_GAME_WEIGHT meta games in the map-strength confidence formula, smoothed with EXP_PRIOR
+# phantom games at 50%, and capped at EXP_CAP. A personal pick profile nudges map strength by up to PERSONAL_MAP_SWAY
+# and each matchup by up to PERSONAL_MATCHUP_SWAY.
+EXP_GAME_WEIGHT = 3
 EXP_PRIOR = 4
-EXP_CAP = 0.10
+EXP_CAP = 0.05
+PERSONAL_MAP_SWAY = 0.05
+PERSONAL_MATCHUP_SWAY = 0.03
 # Favorites panel: the account's most-played Ranked brawlers (main excluded; it has its own panel).
 FAVORITE_MIN_GAMES = 5
 FAVORITE_LIMIT = 8
@@ -129,10 +149,17 @@ def has_frontline_damage(tags):
 
 
 TIER_BONUS = {"S": 0.025, "A": 0.012, "B": 0.0, "C": -0.012, "D": -0.025}
+# An opinion averaged over the mode, sized like a strong measured map strength.
 SEASON_TIER_POINTS = {"S": 0.055, "A": 0.0275, "B": 0.0, "C": -0.02, "D": -0.045, "F": -0.06}
 PAIR_DELTA = {"high": 0.04, "med": 0.03, "low": 0.02}
 BALANCE_ADJ = {"nerf": -0.01, "buff": 0.006}
 MAP_PICK_BONUS = 0.012
+# A pick an expert creator recommended on the map (smaller than data-backed picks; doesn't stack with them).
+EXPERT_PICK_BONUS = 0.006
+# Persistent spawns against a revealed enemy team with no piercing attacks to clear them.
+SPAWN_UNANSWERED = 0.02
+# Ban priority for strong aggro/assassins when the enemy holds the final pick and can counter-pick with them.
+LATE_AGGRO_BAN = 0.004
 MAP_TYPE_ADJ = {
     "open": {"long_range": 0.012, "assassin": -0.012, "tank": -0.01},
     "closed": {"assassin": 0.012, "tank": 0.01, "burst": 0.006, "long_range": -0.012},
@@ -158,7 +185,7 @@ def _clamp(x, lo=0.44, hi=0.58):
 class Meta:
     def __init__(self, meta_db=None, roles_path=None, my_db=None, my_tag="#G0229CR0", min_rank=16,
                  knowledge_dir=None, spotlight=SPOTLIGHT, min_power=0,
-                 min_pick_games=MIN_PICK_GAMES, min_pick_rate=MIN_PICK_RATE):
+                 min_pick_games=MIN_PICK_GAMES, min_pick_rate=MIN_PICK_RATE, stats_from=None):
         self.meta_db = meta_db or existing_meta_db()
         self.knowledge_dir = knowledge_dir or KNOWLEDGE
         self.roles_path = roles_path or os.path.join(self.knowledge_dir, "roles.json")
@@ -173,11 +200,16 @@ class Meta:
         self.comfort_selections = {}  # this player's saved comfort picks ({job: [brawlers]}), shared across devices
         # Other accounts queued with this one for the current request (set by the app per draft request).
         self.stack = []
-        self.reload()
+        self.reload(stats_from)
 
     # ---------- loading ----------
 
-    def reload(self):
+    def reload(self, stats_from=None):
+        """Load knowledge and high-rank battle stats, then this account's games.
+
+        stats_from: another Meta already loaded from the same meta.db and min_rank. Its battle stats don't
+        depend on the account, so they're shared (read-only) instead of counting every battle again.
+        """
         up = lambda d: {k.upper(): v for k, v in d.items() if not k.startswith("_")}
         self.roles = up(_load_json(self.roles_path, {}))
         playstyles = up(_load_json(os.path.join(self.knowledge_dir, "playstyles.json"), {}).get("brawlers", {}))
@@ -201,8 +233,13 @@ class Meta:
             if p.get("disabled"):
                 continue
             key = (p["counter"].upper(), p["target"].upper())
+            # Hand-written pairs take precedence over automatic ones, whatever their order in the file.
             if p.get("auto"):
+                if key in self.pairs and key not in self.auto_pairs:
+                    continue
                 self.auto_pairs.add(key)
+            else:
+                self.auto_pairs.discard(key)
             self.pairs[key] = (PAIR_DELTA.get(p.get("confidence", "med"), 0.03), p.get("why", ""))
 
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
@@ -220,6 +257,22 @@ class Meta:
                                  for name in names}
         self.reviewed_modes = {mode: up(ratings) for mode, ratings in review.get("modes", {}).items()}
 
+        if stats_from is not None and (stats_from.meta_db, stats_from.min_rank, stats_from.season) == (
+                self.meta_db, self.min_rank, self.season):
+            for field in BATTLE_STATS:
+                setattr(self, field, getattr(stats_from, field))
+            # Small dicts tests and callers may edit per account; the big counters stay shared.
+            self.map_mode, self.brawler_ids = dict(stats_from.map_mode), dict(stats_from.brawler_ids)
+        else:
+            self._load_battle_stats()
+        for name, info in self.map_info.items():
+            if info.get("mode"):
+                self.map_mode.setdefault(name, info["mode"])
+
+        self.reload_personal()
+        self._cache = {}
+
+    def _load_battle_stats(self):
         self.g = Counter(); self.w = Counter()
         self.g_mode = Counter(); self.w_mode = Counter()
         self.g_map = Counter(); self.w_map = Counter()
@@ -256,17 +309,7 @@ class Meta:
                     (self.min_rank,),
                 ).fetchall()
             db.close()
-            for mode, map_, a1, a2, a3, b1, b2, b3, ab, bb, winner, season_id in rows:
-                a, b = [a1, a2, a3], [b1, b2, b3]
-                self._add(mode, map_, a, b, ab, bb, winner)
-                if self.season and season_id == self.season["id"]:
-                    self.current_g_map.update((map_, x) for x in a + b)
-        for name, info in self.map_info.items():
-            if info.get("mode"):
-                self.map_mode.setdefault(name, info["mode"])
-
-        self.reload_personal()
-        self._cache = {}
+            self._count_battles(rows)
 
     def reload_personal(self):
         """Refresh only this account's battles, roster and main from battles.db."""
@@ -323,30 +366,76 @@ class Meta:
         return [p["brawler"]["name"].upper() for team in teams
                 if not any(p.get("tag") == self.my_tag for p in team) for p in team]
 
-    def _add(self, mode, map_, a, b, a_bans, b_bans, winner):
-        self.battles += 1
-        self.map_games[map_] += 1
-        self.mode_games[mode] += 1
-        self.map_mode[map_] = mode
-        score_a = {"a": 1.0, "b": 0.0, "draw": 0.5}[winner]
-        for team, enemy, s in ((a, b, score_a), (b, a, 1.0 - score_a)):
-            team_tags = {t for x in team for t in self.tags(x)}
-            for threat, _answer, _label in THREATS:
-                if threat in team_tags:
-                    for scope in (None, ("mode", mode), ("map", map_)):
-                        self.t_n[(scope, threat)] += 1; self.t_w[(scope, threat)] += s
-            for x in team:
-                self.g[x] += 1; self.w[x] += s
-                self.g_mode[(mode, x)] += 1; self.w_mode[(mode, x)] += s
-                self.g_map[(map_, x)] += 1; self.w_map[(map_, x)] += s
-                for y in enemy:
-                    self.g_vs[(x, y)] += 1; self.w_vs[(x, y)] += s
-                    self.g_vs_map[(map_, x, y)] += 1; self.w_vs_map[(map_, x, y)] += s
-                for y in team:
-                    if y != x:
-                        self.g_with[(x, y)] += 1; self.w_with[(x, y)] += s
-        for x in set(filter(None, (a_bans or "").split(",") + (b_bans or "").split(","))):
-            self.bans_map[(map_, x)] += 1
+    def _count_battles(self, rows, chunk=20000):
+        """Tally games and results per brawler, mode, map, matchup, teammate pair and threat.
+
+        Only three tables are counted, keys gathered per chunk of battles and counted with one Counter.update (C
+        code) each: matchups by (mode, map, x, enemy), teammate pairs, and threats by (mode, map, threat). Every
+        per-brawler, per-mode and per-map total is derived from those: each appearance of x meets exactly three
+        enemy slots. Wins, losses and draws are counted separately and combined at the end; every result is a
+        multiple of 0.5, so the totals are exactly what per-battle float sums give.
+        """
+        current = self.season["id"] if self.season else object()
+        tag_of = {}
+        threat_names = [threat for threat, _answer, _label in THREATS]
+        names = ("vs", "with", "threat")
+        counted = {kind: {name: Counter() for name in names} for kind in ("wins", "losses", "draws")}
+        self.current_g_map = Counter(); self.bans_map = Counter()
+
+        for start in range(0, len(rows), chunk):
+            pending = {kind: {name: [] for name in names} for kind in counted}
+            current_keys, ban_keys = [], []
+            for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id in rows[start:start + chunk]:
+                self.map_mode[map_] = mode
+                for side, team, enemy in (("a", (a1, a2, a3), (b1, b2, b3)), ("b", (b1, b2, b3), (a1, a2, a3))):
+                    team_tags = set()
+                    for x in team:
+                        if x not in tag_of:
+                            tag_of[x] = self.tags(x)
+                        team_tags |= tag_of[x]
+                    keys = (("vs", [(mode, map_, x, y) for x in team for y in enemy]),
+                            ("with", [(x, y) for x in team for y in team if y != x]),
+                            ("threat", [(mode, map_, t) for t in threat_names if t in team_tags]))
+                    result = pending["draws" if winner == "draw" else "wins" if winner == side else "losses"]
+                    for name, k in keys:
+                        result[name].extend(k)
+                if season_id == current:
+                    current_keys.extend((map_, x) for x in (a1, a2, a3, b1, b2, b3))
+                ban_keys.extend((map_, x) for x in set(filter(None, (a_bans or "").split(",") + (b_bans or "").split(","))))
+            for kind, tables in pending.items():
+                for name, keys in tables.items():
+                    counted[kind][name].update(keys)
+            self.current_g_map.update(current_keys)
+            self.bans_map.update(ban_keys)
+
+        derived = {}
+        for kind, tables in counted.items():
+            g, g_mode, g_map, g_vs, g_vs_map = Counter(), Counter(), Counter(), Counter(), Counter()
+            for (mode, map_, x, y), n in tables["vs"].items():
+                g_vs[(x, y)] += n; g_vs_map[(map_, x, y)] += n
+                g[x] += n; g_mode[(mode, x)] += n; g_map[(map_, x)] += n
+            for appearances in (g, g_mode, g_map):  # three enemy slots per appearance
+                for key in appearances:
+                    appearances[key] //= 3
+            t_n = Counter()
+            for (mode, map_, threat), n in tables["threat"].items():
+                for scope in (None, ("mode", mode), ("map", map_)):
+                    t_n[(scope, threat)] += n
+            derived[kind] = {"g": g, "g_mode": g_mode, "g_map": g_map, "g_vs": g_vs, "g_vs_map": g_vs_map,
+                             "g_with": tables["with"], "t_n": t_n}
+
+        self.battles = len(rows)
+        self.map_games = Counter(row[1] for row in rows)
+        self.mode_games = Counter(row[0] for row in rows)
+        for name in derived["wins"]:
+            games = derived["wins"][name] + derived["losses"][name] + derived["draws"][name]
+            weighted = Counter(dict.fromkeys(games, 0.0))
+            for key, n in derived["wins"][name].items():
+                weighted[key] += n
+            for key, n in derived["draws"][name].items():
+                weighted[key] += 0.5 * n
+            setattr(self, name, games)
+            setattr(self, "t_w" if name == "t_n" else "w" + name[1:], weighted)
 
     # ---------- win-rate estimates (knowledge prior + live data) ----------
 
@@ -395,13 +484,27 @@ class Meta:
         return self._cache[key]
 
     def map_fit(self, x, map_):
-        """Knowledge-based adjustment for this specific map: map type and recommended picks."""
+        """Knowledge-based adjustment for this specific map: map type, recommended and expert picks."""
         info = self.map_info.get(map_, {})
         tags = self.tags(x)
         adj = sum(v for t, v in MAP_TYPE_ADJ.get(info.get("type"), {}).items() if t in tags)
         if x in {p.upper() for p in info.get("picks", [])}:
             adj += MAP_PICK_BONUS
+        elif x in self.expert_picks(map_):
+            adj += EXPERT_PICK_BONUS
         return adj
+
+    def season_active(self, season_id):
+        """Whether knowledge scoped to season_id applies (the current season or one it carries over)."""
+        return bool(self.season) and season_id in (
+            self.season["id"], *(s["id"] for s in self.season.get("carry_over", [])))
+
+    def expert_picks(self, map_):
+        """Brawlers an expert creator recommended on this map, while that advice's season still applies."""
+        expert = self.map_info.get(map_, {}).get("expert_picks", {})
+        if not self.season_active(expert.get("season")):
+            return set()
+        return {p.upper() for p in expert.get("brawlers", [])}
 
     def wr_map(self, x, map_):
         key = ("p", x, map_)
@@ -471,11 +574,13 @@ class Meta:
         return (use_mine and bool(profile.get("ignore_map_population"))
                 and x == str(profile.get("brawler", "")).upper())
 
-    def personal_matchup_edge(self, x, y, map_, use_mine=True):
-        """Player-specific matchup assessment, separate from global matchup knowledge."""
+    def personal_matchup_edge(self, x, y, map_, use_mine=True, objective=None):
+        """The objective matchup, nudged by this player's own assessment and results (None if no profile)."""
         profile = self.personal_pick_profile
         if not use_mine or x != str(profile.get("brawler", "")).upper():
             return None
+        if objective is None:
+            objective = self.matchup_edge(x, y, map_)
         matchups = {str(name).upper(): value for name, value in profile.get("matchups", {}).items()}
         prior = matchups.get(y)
         # Add only this player's observed Fang results. Same-map results take
@@ -496,10 +601,22 @@ class Meta:
             # Personal results refine the user's matchup ratings, but a tiny
             # sample must not invent a worse counter than their own profile says.
             worst_profile_edge = min((float(value) for value in matchups.values()), default=-0.05)
-            return max(worst_profile_edge, min(0.08, float(prior) + observed_delta))
-        # For this account's Fang, don't fall through to shared meta matchup
-        # records or generic matchup priors when personal evidence is absent.
-        return observed_delta if observed_n else 0.0
+            personal = max(worst_profile_edge, min(0.08, float(prior) + observed_delta))
+        elif observed_n:
+            personal = objective + observed_delta
+        else:
+            return objective
+        return max(-0.05, objective + max(-PERSONAL_MATCHUP_SWAY, min(PERSONAL_MATCHUP_SWAY, personal - objective)))
+
+    def personal_map_sway(self, map_, enemy):
+        """(points, games, win rate, detail): the profile's map view plus its saved games, as a small nudge."""
+        preference, _ = self.personal_fang_map_preference(map_, enemy)
+        delta, games, rate = self.personal_fang_map_delta(map_)
+        sway = max(-PERSONAL_MAP_SWAY, min(PERSONAL_MAP_SWAY, preference + delta))
+        detail = f"{rate:.0%} in {games} games" if games else "No personal games here"
+        if map_ not in self.personal_pick_profile.get("map_ratings", {}) and self.map_info.get(map_, {}).get("type") == "open":
+            detail += "; open layouts penalize Fang and small samples carry less weight"
+        return sway, games, rate, detail
 
     def personal_fang_map_preference(self, map_, enemy):
         profile = self.personal_pick_profile
@@ -541,15 +658,26 @@ class Meta:
         edge = personal if personal is not None else self.matchup_edge(x, y, map_)
         return max(-0.05, edge)
 
-    def counter_coverage(self, x, map_, pool, use_mine=False):
-        """Weighted share of the available enemy pool with a strong answer.
+    def future_edge(self, x, y, map_, use_mine=True):
+        """x's matchup into a brawler the enemy could still pick, with the same aggro cap as a revealed one."""
+        edge = self.pick_matchup_edge(x, y, map_, use_mine)
+        tags = self.pick_tags(x, use_mine)
+        if AGGRO_TAGS.intersection(tags) and "assassin" not in tags and "anti_dive" in self.tags(y):
+            edge = min(edge, AGGRO_COUNTER)
+        return edge
 
-        This is an exposure proxy, not the probability of an enemy counterpick.
-        """
-        weighted = [(self.meta_pressure(y, map_)["pick_rate_when_available"],
-                     self.pick_matchup_edge(x, y, map_, use_mine)) for y in pool if y != x]
-        total = sum(weight for weight, _ in weighted)
-        return sum(weight for weight, edge in weighted if edge <= -0.025) / total if total else 0.0
+    def counter_exposure(self, x, map_, pool, use_mine=True):
+        """(share, mean edge, top names): how much of the likely enemy pool counters x, weighted by how often each is
+        picked when available, and how hard those counters hit."""
+        weighted = [(self.meta_pressure(y, map_)["pick_rate_when_available"] + COUNTER_POOL_FLOOR,
+                     self.future_edge(x, y, map_, use_mine), y) for y in pool if y != x]
+        total = sum(w for w, _, _ in weighted)
+        hits = [(w, e, y) for w, e, y in weighted if e <= -0.025]
+        hit_weight = sum(w for w, _, _ in hits)
+        if not total or not hit_weight:
+            return 0.0, 0.0, []
+        names = [y for _, _, y in sorted(hits, key=lambda h: h[0] * h[1])[:3]]
+        return hit_weight / total, sum(w * e for w, e, _ in hits) / hit_weight, names
 
     def counter_explanation(self, x, y, edge=None):
         for pair, label in (((x, y), f"{pretty(x)} pressures {pretty(y)}"),
@@ -698,17 +826,23 @@ class Meta:
 
     # ---------- suggestions ----------
 
-    def suggest_bans(self, map_, unavailable, limit=6):
+    def suggest_bans(self, map_, unavailable, limit=6, enemy_last=False):
+        """Ban threats on this map. When the enemy holds the final pick, strong aggro gets extra priority:
+        they can take it after seeing our whole team."""
         out = []
         for x in self.all_brawlers():
             if x in unavailable:
                 continue
             wr, pr, br = self.wr_map(x, map_), self.pick_rate(x, map_), self.ban_rate(x, map_)
             season = self.season_strength(x, map_)
-            threat = (wr - 0.5 + season) * (pr + br + 0.05) ** 0.5 + 0.01 * br
+            strength = wr - 0.5 + season
+            threat = strength * (pr + br + 0.05) ** 0.5 + 0.01 * br
             reasons = [f"{wr:.0%} est. win rate here", f"picked {pr:.0%}", f"banned {br:.0%}"]
             if season:
                 reasons.append(f"{season * 100:+.1f} draft pts from the season review")
+            if enemy_last and strength > 0 and AGGRO_TAGS.intersection(self.tags(x)):
+                threat += LATE_AGGRO_BAN
+                reasons.append("they pick last and could counter-pick this aggro")
             out.append({"brawler": x, "score": threat,
                         "reasons": reasons})
         out.sort(key=lambda r: -r["score"])
@@ -716,8 +850,7 @@ class Meta:
 
     def opening_bonus(self, x, team, enemy):
         """Season-scoped expert opener prior, before either team is known."""
-        if team or enemy or not self.season or self.opening_priors.get("season") not in (
-                self.season["id"], *(s["id"] for s in self.season.get("carry_over", []))):
+        if team or enemy or not self.season_active(self.opening_priors.get("season")):
             return 0.0
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
@@ -749,6 +882,20 @@ class Meta:
                              mode=self.map_mode.get(map_), profiles=self.lane_profiles,
                              lane_assignments=lane_assignments)
         return None
+
+    def needed_jobs(self, mode, team, use_mine=True):
+        """Comfort jobs (label -> brawlers) that fit this mode and no teammate fills yet."""
+        out = {}
+        for job, data in self.comfort_catalog.items():
+            members = set(data["brawlers"])
+            if job == "pressure":
+                if not self.aggro_need(mode, team):
+                    continue
+            elif COMFORT_JOB_MODES.get(job) and mode not in COMFORT_JOB_MODES[job]:
+                continue
+            if not members.intersection(team):
+                out[data["label"]] = members
+        return out
 
     def comfort_jobs(self):
         return [{"id": job, "label": data["label"], "detail": data["detail"],
@@ -815,35 +962,30 @@ class Meta:
             share = 1 - open_roles[tag]
             return f"; {share:.0%} of {TAG_LABELS[tag]} picks here banned/taken" if share >= 0.005 else ""
 
-        # 1. Map performance is useful generally, but not for this player's customized pick.
         personal_profile = self.uses_personal_pick_profile(x, use_mine)
         profile = self.personal_pick_profile
         lane_terrain = ()
+        # 1. Map performance from high-rank data is the baseline for every pick, personal or not.
+        base = self.wr_map(x, map_)
+        n = self.g_map[(map_, x)]
+        detail = f"{base:.0%} est. win rate here, {n} games (less weight on small samples)"
+        # Confidence discounts optimistic estimates even after the eligibility gate.
+        add((base - 0.5) * n / (n + MIN_PICK_GAMES), "Map strength", detail)
+        reasons.append(f"{base:.0%} estimated map win rate ({n} appearances; on {self.pick_rate(x, map_):.1%} of teams)")
         if personal_profile:
-            preference, preference_detail = self.personal_fang_map_preference(map_, enemy)
-            add(preference, f"Your {pretty(x)} map preference", preference_detail)
-            map_delta, map_games, map_rate = self.personal_fang_map_delta(map_)
-            detail = f"{map_rate:.0%} in {map_games} games" if map_games else "No personal games here"
-            if map_ not in profile.get("map_ratings", {}) and self.map_info.get(map_, {}).get("type") == "open":
-                detail += "; open layouts penalize Fang and small samples carry less weight"
-            add(map_delta, f"Your {pretty(x)} on this map", detail)
+            # The player's own view and games on this map only nudge the objective rating.
+            sway, map_games, map_rate, detail = self.personal_map_sway(map_, enemy)
+            add(sway, f"Your {pretty(x)} on this map", detail)
             if map_games:
                 reasons.append(f"your {pretty(x)}: {map_rate:.0%} on this map ({map_games} games)")
             else:
                 reasons.append(f"your {pretty(x)}: no games on this map yet")
-        else:
-            base = self.wr_map(x, map_)
-            n = self.g_map[(map_, x)]
-            detail = f"{base:.0%} est. win rate here, {n} games (less weight on small samples)"
-            # Confidence discounts optimistic estimates even after the eligibility gate.
-            add((base - 0.5) * n / (n + MIN_PICK_GAMES), "Map strength", detail)
-            reasons.append(f"{base:.0%} estimated map win rate ({n} appearances; on {self.pick_rate(x, map_):.1%} of teams)")
         tier = self.reviewed_tier(x, mode)
         if tier:
             detail = f"{tier} tier in SpenLC's season review"
             add(self.season_strength(x, map_), "Season strength", detail)
             reasons.append(detail)
-        elif not personal_profile:
+        else:
             previous = self.mode_tier(x, mode).get("tier")
             if previous in ("S", "A"):
                 reasons.append(f"{previous} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
@@ -854,14 +996,14 @@ class Meta:
             if abs(lane_fit["delta"]) >= 0.005:
                 positions = " or ".join(lane_fit["positions"])
                 reasons.append(f"{lane_fit['delta'] * 100:+.1f} draft pts for {positions} lane fit")
-        if x in {p.upper() for p in self.map_info.get(map_, {}).get("picks", [])}:
+        if x in {p.upper() for p in self.map_info.get(map_, {}).get("picks", [])} | self.expert_picks(map_):
             reasons.append("recommended on this map")
         if x in self.balance:
             kind, note = self.balance[x]
             reasons.append(f"{'nerfed' if kind == 'nerf' else 'buffed'} {note}")
 
         pressure = self.meta_pressure(x, map_)
-        meta = 0.0 if personal_profile else self.meta_bonus(x, map_, team, enemy)
+        meta = self.meta_bonus(x, map_, team, enemy)
         if meta:
             add(meta, "Contested on this map", f"{pressure['ban_rate']:.0%} banned, "
                 f"{pressure['pick_rate_when_available']:.0%} picked when available")
@@ -875,42 +1017,49 @@ class Meta:
             reasons.append(f"+{opener * 100:.1f} draft pts: season-reviewed opener priority (assumes Buffie loadout)")
 
         if use_mine:
-            jobs = (comfort_pool or {}).get(x, ())
-            comfort = float(profile.get("flat_bonus", 0)) if x == str(profile.get("brawler", "")).upper() else 0.0
+            # Comfort only counts for a job the team still needs on this mode.
+            needed = self.needed_jobs(mode, team, use_mine)
+            jobs = [job for job in (comfort_pool or {}).get(x, ()) if job in needed]
+            profile_jobs = [label for label in needed if x in needed[label]]
+            comfort = (float(profile.get("flat_bonus", 0))
+                       if x == str(profile.get("brawler", "")).upper() and profile_jobs else 0.0)
             if jobs:
                 comfort = max(comfort, COMFORT_BONUS)
             if comfort:
-                detail = ", ".join(jobs) if jobs else f"your personal {pretty(x)} bonus"
+                detail = ", ".join(jobs or profile_jobs)
                 add(comfort, "Comfort pick", detail)
-                reasons.append(f"{comfort * 100:+.1f} draft pts: your personal {pretty(x)} comfort bonus")
+                reasons.append(f"{comfort * 100:+.1f} draft pts: your {pretty(x)} comfort pick fills a needed role ({detail})")
 
         # 2. Matchups vs the brawlers they already picked; synergy with ours.
         tank = "tank" in tags
-        hard_countered = False
+        hard_counters = []
         protects = []
         for e in enemy:
-            personal_edge = self.personal_matchup_edge(x, e, map_, use_mine)
             role_notes = []
-            c = personal_edge if personal_edge is not None else self.matchup_edge(x, e, map_, role_notes=role_notes)
+            c = self.matchup_edge(x, e, map_, role_notes=role_notes)
             enemy_tags = self.tags(e)
             disadvantage = None
-            if personal_edge is None and AGGRO_TAGS.intersection(tags) and "assassin" not in tags and "anti_dive" in enemy_tags:
+            if AGGRO_TAGS.intersection(tags) and "assassin" not in tags and "anti_dive" in enemy_tags:
                 c = min(c, AGGRO_COUNTER)
                 disadvantage = f"{pretty(e)} counters aggro"
-            if personal_edge is None and tank and "anti_tank" in enemy_tags:
+            if tank and "anti_tank" in enemy_tags:
                 c = min(c, -0.04)
                 disadvantage = f"{pretty(e)} has anti-tank tools"
-            if personal_edge is None and "assassin" in tags and "anti_dive" in enemy_tags:
+            if "assassin" in tags and "anti_dive" in enemy_tags:
                 c = min(c, -0.05)
                 disadvantage = f"{pretty(e)} punishes dives"
-            hard_countered |= c <= -0.04
+            personal_edge = self.personal_matchup_edge(x, e, map_, use_mine, objective=c)
+            if personal_edge is not None:
+                c = personal_edge
+            if c <= -0.04:
+                hard_counters.append(e)
             if personal_edge is not None and personal_profile:
                 matchup_games, matchup_rate, scope = self.personal_fang_matchup_record(e, map_)
-                why = (f"your matchup assessment; {matchup_rate:.0%} in {matchup_games} games {scope}"
-                       if matchup_games else "your matchup assessment")
+                why = disadvantage or next(iter(role_notes), None) or self.counter_explanation(x, e, c)
+                why = (f"{why}; nudged by your assessment, {matchup_rate:.0%} in {matchup_games} games {scope}"
+                       if matchup_games else f"{why}; nudged by your assessment")
             else:
-                why = disadvantage or next(iter(role_notes), None) or ("your matchup assessment" if personal_edge is not None
-                                       else self.counter_explanation(x, e, c))
+                why = disadvantage or next(iter(role_notes), None) or self.counter_explanation(x, e, c)
             add(c, f"vs {pretty(e)}", "from match data" if why.startswith("small ") else why)
             if abs(c) >= 0.008:
                 reasons.append(f"{c * 100:+.1f} draft pts vs {pretty(e)} ({why})")
@@ -920,10 +1069,14 @@ class Meta:
                     protects.append(e)
         if protects:
             add(0.04, "Covers a teammate", "Can take on " + ", ".join(pretty(e) for e in protects))
+        hard_countered = bool(hard_counters)
         spawners = [e for e in enemy if "spawn_pressure" in self.tags(e)]
         if spawners and "piercing" in tags:
             add(0.02, "Clears spawns", "piercing attacks vs " + ", ".join(pretty(e) for e in spawners))
             reasons.append("+2.0 draft pts: piercing attacks clear spawns without blocking lane damage")
+        if "spawn_pressure" in tags and len(enemy) >= 2 and not any("piercing" in self.tags(e) for e in enemy):
+            add(SPAWN_UNANSWERED, "Spawns go unanswered", "no revealed enemy has piercing attacks to clear them")
+            reasons.append(f"+{SPAWN_UNANSWERED * 100:.1f} draft pts: no revealed enemy can pierce through spawns")
         for a in team:
             s = 0.5 * self.synergy(x, a)
             add(s, f"Synergy with {pretty(a)}", "from match data")
@@ -986,11 +1139,15 @@ class Meta:
             add(0.05, "Open thrower lane", "Their draft is complete and has little reach into this lane's cover")
         fills_aggro = bool(AGGRO_TAGS.intersection(tags)) and self.aggro_need(mode, team)
         aggro_scale = profile.get("map_aggro_scale", {}).get(map_, 1.0) if personal_profile else 1.0
+        if hard_countered:
+            aggro_scale *= AGGRO_BOOST_COUNTERED ** len(hard_counters)
         bonus = AGGRO_BOOST.get(picks_left_team, 0.0) * aggro_scale if fills_aggro else 0.0
         if bonus:
             add(bonus, "Aggro Bonus",
                 f"no aggro on our team; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left"
-                + (f"; reduced credit for your {pretty(x)} on this map" if aggro_scale < 1 else ""))
+                + (f"; reduced credit for your {pretty(x)} on this map" if personal_profile and aggro_scale < 1
+                   and not hard_countered else "")
+                + ("; reduced because revealed enemies counter it" if hard_countered else ""))
             reasons.append(f"+{bonus * 100:.1f} draft pts: aggro bonus "
                            f"({mode_needs.get('aggro', 'team has no aggro yet')}; {picks_left_team} pick{'s' if picks_left_team > 1 else ''} left)")
         hedged_dive = False
@@ -1057,7 +1214,7 @@ class Meta:
                 add(-0.01, f"Second {TAG_LABELS[t]}", "we already have one")
                 reasons.append(f"second {TAG_LABELS[t]}")
 
-        # 4. Counter-pick risk while the enemy still has picks to answer x.
+        # 4. Team weakness: whether x covers or opens a counter that could punish several of us.
         if enemy_left > 0:
             counter_pool = future_counters if future_counters is not None else self.team_counter_pool(
                 map_, team, pool, use_mine)
@@ -1084,49 +1241,6 @@ class Meta:
                 add(min(delta, 0.065), "Covers an open counter", detail)
             elif delta < 0:
                 add(max(delta, -0.065), "Leaves a team weakness", f"{pretty(new_threat)} can punish multiple teammates")
-            for t, w in (("thrower", 0.015), ("assassin", 0.02), ("tank", 0.012 if safe_pick else 0.0)):
-                # Personalized Fang already gets explicit, player-specific counter
-                # exposure below. Don't charge him a second generic assassin penalty.
-                if personal_profile and t == "assassin":
-                    continue
-                # The risk is their answer to this role; banned/taken answers can't punish it.
-                w *= open_roles[THREAT_ANSWER[t]]
-                if t == "thrower" and have["anti_dive"]:
-                    w *= 0.5
-                if t in tags and w >= 0.0005:
-                    add(-w * enemy_left, f"Risky {TAG_LABELS[t]}",
-                        f"{enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left to answer it")
-                    reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left ({TAG_LABELS[t]}{gone(THREAT_ANSWER[t])})")
-            if AGGRO_TAGS.intersection(tags) and "assassin" not in tags:
-                w = AGGRO_RISK * open_roles["anti_dive"]
-                if w >= 0.0005:
-                    add(-w * enemy_left, "Risky aggro",
-                        f"{enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left; a dive counter could answer it")
-                    reasons.append(f"risky with {enemy_left} enemy pick{'s' if enemy_left > 1 else ''} left (aggro{gone('anti_dive')})")
-            def exposure(y):
-                # Unknown future picks matter in proportion to their map frequency.
-                weight = min(1.0, self.meta_pressure(y, map_)["pick_rate_when_available"] / 0.10) if safe_pick and self.map_games[map_] else 1.0
-                return self.pick_matchup_edge(x, y, map_, use_mine) * weight
-            worst = sorted((exposure(y), y) for y in (pool if safe_pick else pool[:12]) if y != x)[:2]
-            risk = min((c for c, _ in worst), default=0) if safe_pick else sum(c for c, _ in worst) / max(1, len(worst))
-            if risk < 0:
-                # If they pick after all our remaining picks, their last pick sees x and can hard-counter it
-                # with no answer from us: full exposure, however few picks they have left.
-                add(risk * (1.25 if safe_pick else 0.5 * (1.0 if last_word else enemy_left / 3)), "Counter-pick risk",
-                    "by " + ", ".join(pretty(y) for c, y in worst if c < 0)
-                    + (" (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""))
-                if risk <= -0.008:
-                    reasons.append("counterable by " + ", ".join(pretty(y) for c, y in worst if c < -0.005)
-                                   + (" (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""))
-
-            coverage = self.counter_coverage(x, map_, pool, use_mine)
-            # Favor flexible first picks; counter exposure fades as enemy picks
-            # become visible, leaving narrow counters valuable later in the draft.
-            breadth_penalty = 0.12 * coverage * min(enemy_left, 3) / 3
-            if breadth_penalty:
-                add(-breadth_penalty, "Counter-pick risk", f"{coverage:.0%} of likely enemy picks counter it")
-                reasons.append(f"-{breadth_penalty * 100:.1f} draft pts: multiple available answers "
-                               f"({coverage:.0%} of frequency-weighted enemy pool)")
 
         # 5. Personal record: the stack member with the best Ranked record on x (wins and losses both count).
         # A personal pick profile already rates x from these same games, so don't count them twice.
@@ -1137,6 +1251,30 @@ class Meta:
                 f"each game counts like {EXP_GAME_WEIGHT} meta games")
             reasons.append(f"{'+' if exp['bonus'] >= 0 else '-'}{abs(exp['bonus']) * 100:.1f} draft pts: "
                            f"{who.lower()} record {exp['wins']}-{exp['losses']} on {pretty(x)} (experience)")
+
+        # 6. Map, tier, lane and record strength are averages over the matchups x usually gets. Into hard counters
+        # that average doesn't hold, so each one removes half of it: two counters leave none. Revealed counters cut
+        # it now; counters the enemy can still pick cost their expected matchup and cut.
+        general = sum(f["pts"] for f in factors if f["pts"] > 0 and (
+            f["label"] in GENERAL_STRENGTH or f["label"].endswith(" record") or f["label"].startswith("Your ")))
+        revealed = min(1.0, COUNTERED_STRENGTH_CUT * len(hard_counters))
+        if hard_counters and general > 0:
+            add(-general * revealed, "Into its counters", f"{', '.join(pretty(e) for e in hard_counters)} hard-counter "
+                "it, so its general strength counts for less")
+            reasons.append(f"-{general * revealed * 100:.1f} draft pts: general strength counts for less into revealed hard counters")
+        if enemy_left > 0:
+            share, edge, names = self.counter_exposure(x, map_, pool[:15], use_mine)
+            expected = min(2.0, enemy_left * (max(share, LAST_WORD_COUNTER_CHANCE) if share and last_word else share))
+            if expected:
+                severity = min(1.0, -edge / 0.05)
+                cut = min(1.0, revealed + COUNTERED_STRENGTH_CUT * expected * severity) - revealed
+                risk = expected * -edge + max(0.0, general) * cut
+                suffix = " (enemy picks still unknown)" if safe_pick else " (they pick last)" if last_word else ""
+                add(-risk, "Counter-pick risk", f"{share:.0%} of likely enemy picks counter it, e.g. "
+                    + ", ".join(pretty(y) for y in names) + suffix)
+                if risk >= 0.008:
+                    reasons.append(f"-{risk * 100:.1f} draft pts: counterable by {', '.join(pretty(y) for y in names)}"
+                                   f" ({share:.0%} of likely enemy picks){suffix}")
         return score, reasons
 
     def players(self):
@@ -1218,7 +1356,7 @@ class Meta:
                                          open_roles=open_roles, factors=factors, own_record=own_record, lane_fit=lane_fit,
                                          future_counters=counter_pool, comfort_pool=comfort_pool)
             out.append({"brawler": x, "score": s, "reasons": reasons, "factors": factors, "lane_fit": lane_fit,
-                        "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
+                        "strong_into": self.favorable_matchups(x, enemy, map_, use_mine), "opening_prior": self.opening_bonus(x, team, enemy), "meta_pressure": self.meta_pressure(x, map_), "meta_adjustment": self.meta_bonus(x, map_, team, enemy), "evidence": self.pick_evidence(x, map_, use_mine),
                         "experience": self.experience(x, own_record) if use_mine else None})
         out.sort(key=lambda r: (-r["score"], -r["evidence"]["games"], r["brawler"]))
         return out[:limit]
@@ -1257,7 +1395,7 @@ class Meta:
                 "strong_into": self.favorable_matchups(x, enemy, map_),
                 "opening_prior": self.opening_bonus(x, team, enemy),
                 "meta_pressure": self.meta_pressure(x, map_),
-                "meta_adjustment": 0.0 if self.uses_personal_pick_profile(x, use_mine) else self.meta_bonus(x, map_, team, enemy),
+                "meta_adjustment": self.meta_bonus(x, map_, team, enemy),
                 "map_win_rate": (self.personal_fang_map_delta(map_)[2]
                                  if self.uses_personal_pick_profile(x, use_mine)
                                  else self.wr_map(x, map_)),
@@ -1352,21 +1490,22 @@ class Meta:
         if map_ not in self.map_mode or not (ours or theirs):
             return None
         def map_strength(x, mine):
-            # Use the same map preference and personal record as the pick rating.
+            # Same as the pick rating: objective map strength, nudged by a personal profile.
+            objective = (self.wr_map(x, map_) - 0.5) * self.g_map[(map_, x)] / (self.g_map[(map_, x)] + MIN_PICK_GAMES)
             if mine and self.uses_personal_pick_profile(x):
-                preference, _ = self.personal_fang_map_preference(map_, theirs)
-                return preference + self.personal_fang_map_delta(map_)[0]
-            return (self.wr_map(x, map_) - 0.5) * self.g_map[(map_, x)] / (self.g_map[(map_, x)] + MIN_PICK_GAMES)
+                return objective + self.personal_map_sway(map_, theirs)[0]
+            return objective
         def edge(x, y):
-            personal_edge = self.personal_matchup_edge(x, y, map_)
-            if personal_edge is not None:
-                return 2 * max(-0.05, personal_edge)
-            return self.matchup_edge(x, y, map_) - self.matchup_edge(y, x, map_)
+            objective = self.matchup_edge(x, y, map_)
+            personal_edge = self.personal_matchup_edge(x, y, map_, objective=objective)
+            nudge = personal_edge - objective if personal_edge is not None else 0.0
+            return objective + nudge - self.matchup_edge(y, x, map_)
         def strength(team, mine):
             return sum(map_strength(x, mine) for x in team)
         def record(x):
+            # A personal profile's games already nudge its map strength.
             if self.uses_personal_pick_profile(x):
-                return float(self.personal_pick_profile.get("flat_bonus", 0))
+                return 0.0
             exp = self.experience(x)
             return exp["bonus"] if exp else 0.0
         def synergy(team):
@@ -1432,7 +1571,7 @@ class Meta:
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "lineup": lanes.current_lineup() if lanes else [],
-            "bans": self.suggest_bans(map_, unavailable),
+            "bans": self.suggest_bans(map_, unavailable, enemy_last=order_known and we_first),
             "ours": player_picks.pop(self.my_tag),
             "stack_picks": player_picks,
             "teammates": teammates,

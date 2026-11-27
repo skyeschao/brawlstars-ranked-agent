@@ -1,12 +1,13 @@
 {
- "_about": "Per-map knowledge. type (open/mixed/closed) shifts brawler priors: open favours long range, closed favours assassins/tanks. picks get a small bonus. break_walls is a rule of thumb (closed maps). Edit freely.",
- "_updated": "2026-11-16 (Season 50 Ranked pool)",
+ "_about": "Per-map knowledge. type (open/mixed/closed) shifts brawler priors: open favours long range, closed favours assassins/tanks. picks get a small bonus. break_walls is a rule of thumb (closed maps). Edit freely. expert_picks get a smaller bonus than data-backed picks (no stacking) and only while their season or a season carrying it over is active.",
+ "_updated": "2026-11-26 (Season 50 Ranked pool; expert picks added)",
  "_sources": [
   "type: smartdraftassistant.com (Oct 16 2026); unknown = null",
   "picks 'ranked': brawltime.ninja/tier-list/ranked top-3 per map (Ranked-only, 7.2M battles, Nov 16)",
   "picks 'mix': brawltime.ninja map pages (ladder+ranked mix, ladder-heavy picks like Damian/Starr Nova/Trunk removed) - lower confidence",
   "most_banned: brawltime.ninja 'most banned in Ranked' per map",
-  "id: Supercell event.id from this season's soloRanked battle logs (map images: cdn.brawlify.com/maps/regular/<id>.png)"
+  "id: Supercell event.id from this season's soloRanked battle logs (map images: cdn.brawlify.com/maps/regular/<id>.png)",
+  "expert_picks: Ash Brawl Stars Legendary 1 to Masters walkthrough (Nov 10 2026, Season 50, before the Nov 11 nerfs). Timestamps are in each note."
  ],
  "Double Swoosh": {
   "id": 15000115,
@@ -32,7 +33,17 @@
    "BOLT"
   ],
   "picks_source": "ranked",
-  "most_banned": "MR. P 50%"
+  "most_banned": "MR. P 50%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "CHESTER",
+    "SURGE",
+    "SPIKE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Assassin-heavy map; Surge counters the assassins (33:54, 34:32)"
+  }
  },
  "Hard Rock Mine": {
   "id": 15000007,
@@ -56,7 +67,17 @@
    "BOLT"
   ],
   "picks_source": "mix",
-  "most_banned": "MR. P 52%"
+  "most_banned": "MR. P 52%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "AMBER",
+    "MELODIE",
+    "PEARL"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Amber, Pearl and Melodie: two assassin counters plus an aggro (1:09:10)"
+  }
  },
  "Bridge Too Far": {
   "id": 15000072,
@@ -69,7 +90,16 @@
    "EVE"
   ],
   "picks_source": "ranked",
-  "most_banned": "MANDY 47%"
+  "most_banned": "MANDY 47%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "COLT",
+    "KAZE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Colt is a strong early pick on any Heist map; Kaze carried (1:24:48)"
+  }
  },
  "Hot Potato": {
   "id": 15000053,
@@ -95,7 +125,16 @@
    "NORI"
   ],
   "picks_source": "ranked",
-  "most_banned": "MELODIE 47%"
+  "most_banned": "MELODIE 47%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "AMBER",
+    "COLT"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Amber is the best first pick here; Colt is a strong early Heist pick (1:06, 54:57)"
+  }
  },
  "Safe Zone": {
   "id": 15000019,
@@ -121,7 +160,16 @@
    "BOLT"
   ],
   "picks_source": "ranked",
-  "most_banned": "MR. P 62%"
+  "most_banned": "MR. P 62%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "BROCK",
+    "BYRON"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Brock is a reliable Bounty opener; Byron carried into Mortis (22:34, 23:06)"
+  }
  },
  "Hideout": {
   "id": 15000022,
@@ -160,7 +208,16 @@
    "MR. P"
   ],
   "picks_source": "mix",
-  "most_banned": "MANDY 60%"
+  "most_banned": "MANDY 60%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "NANI",
+    "NAJIA"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Nani is the strongest first pick on this open map and beats Mandy, Piper and Pierce; Najia is the other recommended sharpshooter (28:48, 29:21, 30:29)"
+  }
  },
  "Center Stage": {
   "id": 15000132,
@@ -173,7 +230,16 @@
    "MR. P"
   ],
   "picks_source": "ranked",
-  "most_banned": "RICO 63%"
+  "most_banned": "RICO 63%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "MELODIE",
+    "MOE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Bo is weak here, so punish him with fast aggro; Melodie and Moe carried (16:38, 49:55)"
+  }
  },
  "Pinball Dreams": {
   "id": 15000118,
@@ -186,7 +252,16 @@
    "JACKY"
   ],
   "picks_source": "ranked",
-  "most_banned": "LOU 45%"
+  "most_banned": "LOU 45%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "EDGAR",
+    "SURGE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Surge into Mortis; Edgar as the last-pick carry (1:19:39, 1:20:48)"
+  }
  },
  "Sneaky Fields": {
   "id": 15000050,
@@ -237,7 +312,15 @@
    "BO"
   ],
   "picks_source": "ranked",
-  "most_banned": "LOU 64%"
+  "most_banned": "LOU 64%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "LARRY & LAWRIE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Larry & Lawrie counter Mr. P (2:07:25)"
+  }
  },
  "Parallel Plays": {
   "id": 15000293,
@@ -263,7 +346,16 @@
    "ASH"
   ],
   "picks_source": "mix",
-  "most_banned": "LOU 66%"
+  "most_banned": "LOU 66%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "AMBER",
+    "GALE"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Bo and Amber are the best first picks; Gale's North Wind gadget holds the zone (10:53, 1:01:48, 1:02:55)"
+  }
  },
  "Belle's Rock": {
   "id": 15000368,
@@ -289,7 +381,16 @@
    "PEARL"
   ],
   "picks_source": "ranked",
-  "most_banned": "MR. P 62%"
+  "most_banned": "MR. P 62%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "BROCK",
+    "NAJIA"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Brock, Najia and Pearl are the best first picks (2:12:04)"
+  }
  },
  "Flowing Springs": {
   "id": 15000502,
@@ -328,7 +429,17 @@
    "DOUG"
   ],
   "picks_source": "mix",
-  "most_banned": "MR. P 61%"
+  "most_banned": "MR. P 61%",
+  "expert_picks": {
+   "season": "ranked-50",
+   "brawlers": [
+    "ANGELO",
+    "MAX",
+    "BROCK"
+   ],
+   "source": "https://www.youtube.com/watch?v=szNuzbvsZ9Y",
+   "note": "Angelo and Max abuse speed on this open map; Brock opens it up (1:42:04, 2:00:01)"
+  }
  },
  "Out in the Open": {
   "id": 15000548,

@@ -1,11 +1,12 @@
 {
  "_about": "Counter priors are heuristic draft-score points, not duel win rates. Disabled entries remain for audit and are ignored. Automatic mixed-source pairs are not used as mechanical priors; contextual team-result adjustments are capped.",
- "_updated": "2026-11-16",
+ "_updated": "2026-11-26",
  "_sources": [
   "BU = brawl-up.com/brawlers/<target> head-to-head win rates (ranked + high trophy, Nov 16 2026)",
   "Confidence: high = n>=250 & >=58%; med = n>=100 & >=54%; low = otherwise",
   "Reasons are kit-based inference; Lou/Gale/Vince look like counters to almost everyone - they are generically strong (and often banned).",
-  "auto pairs (478): fetch_counters.py crawl of brawl-up.com on 2026-11-16. Kept when the counter wins (>= 50%, >= 30 games) by more than overall strength predicts; confidence by that edge: high >= 8 pts & n >= 250, med >= 4 & n >= 100, low otherwise"
+  "auto pairs (478): fetch_counters.py crawl of brawl-up.com on 2026-11-16. Kept when the counter wins (>= 50%, >= 30 games) by more than overall strength predicts; confidence by that edge: high >= 8 pts & n >= 250, med >= 4 & n >= 100, low otherwise",
+  "Ash Brawl Stars Legendary 1 to Masters walkthrough (Nov 10 2026, before the Nov 11 nerfs): 26 hand-written pairs from his draft commentary. Most are low confidence because they come from one creator in Legendary lobbies. Claims that conflict with existing hand-written pairs or large-sample data were skipped (see ash_legendary_to_masters.md)."
  ],
  "pairs": [
   {
@@ -41,7 +42,7 @@
    "target": "NORI",
    "confidence": "med",
    "why": "burst up close kills diver",
-   "source": "BU:nori 57.4% n331"
+   "source": "BU:nori 57.4% n331; corroborated by Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 56:06"
   },
   {
    "counter": "VINCE",
@@ -405,7 +406,7 @@
    "target": "MELODIE",
    "confidence": "high",
    "why": "slows, wins lane",
-   "source": "BU:melodie 60.0% n983"
+   "source": "BU:melodie 60.0% n983; corroborated by Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 49:55"
   },
   {
    "counter": "GALE",
@@ -650,9 +651,10 @@
   {
    "counter": "MOE",
    "target": "GALE",
-   "confidence": "low",
+   "confidence": "med",
    "why": "dig dive",
-   "source": "BU:gale 52.1% n209"
+   "source": "BU:gale 52.1% n209; corroborated by Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 49:55",
+   "audit_note": "Nov 26: raised low to med after an independent expert agreed (Ash, 49:55)."
   },
   {
    "counter": "LARRY & LAWRIE",
@@ -1203,7 +1205,7 @@
    "target": "FANG",
    "confidence": "high",
    "why": "porters body-block and chip him from range",
-   "source": "BU:fang 77.9% n493"
+   "source": "BU:fang 77.9% n493; corroborated by Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:17:11"
   },
   {
    "counter": "8-BIT",
@@ -1600,6 +1602,188 @@
    "confidence": "med",
    "why": "closes the gap and bursts",
    "source": "BU:brock 57.0% n861"
+  },
+  {
+   "counter": "AMBER",
+   "target": "MICO",
+   "confidence": "low",
+   "why": "Barrels and fire puddles placed on Mico's jump-in spots burn him as he lands",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 2:50, 6:17"
+  },
+  {
+   "counter": "AMBER",
+   "target": "EMZ",
+   "confidence": "low",
+   "why": "Called a direct counter: Amber's sustained stream wins the mid-range trade against Emz",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:09:10"
+  },
+  {
+   "counter": "EDGAR",
+   "target": "SIRIUS",
+   "confidence": "low",
+   "why": "Edgar can jump onto Sirius; a team built around Sirius, Mortis and Mr. P was easy for him",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:20:48"
+  },
+  {
+   "counter": "EDGAR",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Edgar wins the close-range fight against Shade",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:32:54"
+  },
+  {
+   "counter": "SURGE",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Surge's knockback and split shots punish Mortis dashing in",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:19:39"
+  },
+  {
+   "counter": "MELODIE",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Melodie's dashes get past porters to pressure Mr. P",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:09:44"
+  },
+  {
+   "counter": "MELODIE",
+   "target": "TICK",
+   "confidence": "med",
+   "why": "Tick's slow mines rarely hit Melodie's dashes",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 21:21; BU 81% n571"
+  },
+  {
+   "counter": "NANI",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Nani's burst wins the long-range trade against Pierce",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 29:21"
+  },
+  {
+   "counter": "NANI",
+   "target": "MANDY",
+   "confidence": "med",
+   "why": "Nani's angled burst wins the open-map trade against Mandy",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 28:48; BU 70% n2,055"
+  },
+  {
+   "counter": "NANI",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Nani's angled burst wins the open-map trade against Piper",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 28:48"
+  },
+  {
+   "counter": "BYRON",
+   "target": "MORTIS",
+   "confidence": "low",
+   "why": "Booster Shots gives an instant Super; dropping it on himself heals Byron while it damages the diver",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 24:44"
+  },
+  {
+   "counter": "BYRON",
+   "target": "EDGAR",
+   "confidence": "low",
+   "why": "The same Booster Shots heal-and-damage Super answers Edgar",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:49:07"
+  },
+  {
+   "counter": "MOE",
+   "target": "CHESTER",
+   "confidence": "low",
+   "why": "Moe is good into Chester",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 49:55"
+  },
+  {
+   "counter": "MOE",
+   "target": "LOU",
+   "confidence": "low",
+   "why": "Moe is good into Lou",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 49:55"
+  },
+  {
+   "counter": "MOE",
+   "target": "SHADE",
+   "confidence": "low",
+   "why": "Moe is good into Shade",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 50:28"
+  },
+  {
+   "counter": "SQUEAK",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Squeak's sticky bombs land over walls to clear porters",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 35:37"
+  },
+  {
+   "counter": "MR. P",
+   "target": "PIERCE",
+   "confidence": "low",
+   "why": "Pierce's single-target shots can't clear porters",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:17:11"
+  },
+  {
+   "counter": "MR. P",
+   "target": "GALE",
+   "confidence": "low",
+   "why": "Gale's shots don't pierce, so porters keep blocking them",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:17:11"
+  },
+  {
+   "counter": "LARRY & LAWRIE",
+   "target": "MR. P",
+   "confidence": "low",
+   "why": "Lobbed attacks reach Mr. P behind cover, and their spawners trade with porters",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 2:09:45"
+  },
+  {
+   "counter": "EVE",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Eve is better than Piper on the Kaboom Canyon Heist draft",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 55:32"
+  },
+  {
+   "counter": "EVE",
+   "target": "ALLI",
+   "confidence": "low",
+   "why": "Eve is better than Alli on the Kaboom Canyon Heist draft",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 55:32"
+  },
+  {
+   "counter": "NORI",
+   "target": "PIPER",
+   "confidence": "low",
+   "why": "Piper is one of Nori's best hook targets",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 56:42"
+  },
+  {
+   "counter": "NORI",
+   "target": "ALLI",
+   "confidence": "low",
+   "why": "Alli is one of Nori's best hook targets",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 56:42"
+  },
+  {
+   "counter": "BROCK",
+   "target": "RICO",
+   "confidence": "low",
+   "why": "Brock's rockets destroy the walls Rico needs for bounce shots",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 41:49"
+  },
+  {
+   "counter": "PIPER",
+   "target": "SQUEAK",
+   "confidence": "low",
+   "why": "Squeak doesn't have the range to fight Piper",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 2:14:24"
+  },
+  {
+   "counter": "KAZE",
+   "target": "VINCE",
+   "confidence": "low",
+   "why": "Vince can't stop Kaze and doesn't do enough damage to matter",
+   "source": "Ash Brawl Stars, Legendary 1 to Masters walkthrough (Nov 10 2026), https://www.youtube.com/watch?v=szNuzbvsZ9Y at 1:27:07"
   },
   {
    "counter": "CHESTER",
@@ -2722,14 +2906,6 @@
    "auto": true
   },
   {
-   "counter": "MOE",
-   "target": "CHESTER",
-   "confidence": "low",
-   "why": "Moe wins 52% of 312 head-to-head games",
-   "source": "BU:moe 51.5% n312 edge+2.3",
-   "auto": true
-  },
-  {
    "counter": "SPROUT",
    "target": "CHESTER",
    "confidence": "low",
@@ -3418,14 +3594,6 @@
    "auto": true
   },
   {
-   "counter": "PIPER",
-   "target": "EVE",
-   "confidence": "med",
-   "why": "Piper wins 51% of 172 head-to-head games",
-   "source": "BU:eve 51.2% n172 edge+7.9",
-   "auto": true
-  },
-  {
    "counter": "SQUEAK",
    "target": "EVE",
    "confidence": "low",
@@ -3551,14 +3719,6 @@
    "confidence": "low",
    "why": "Cosmo wins 53% of 81 head-to-head games",
    "source": "BU:cosmo 53.3% n81 edge+6.6",
-   "auto": true
-  },
-  {
-   "counter": "MR. P",
-   "target": "GALE",
-   "confidence": "med",
-   "why": "Mr. P wins 52% of 953 head-to-head games",
-   "source": "BU:gale 51.8% n953 edge+4.6",
    "auto": true
   },
   {
@@ -4106,14 +4266,6 @@
    "auto": true
   },
   {
-   "counter": "NANI",
-   "target": "MANDY",
-   "confidence": "med",
-   "why": "Nani wins 70% of 2,055 head-to-head games",
-   "source": "BU:nani 70.3% n2055 edge+5.5",
-   "auto": true
-  },
-  {
    "counter": "SANDY",
    "target": "MANDY",
    "confidence": "med",
@@ -4650,14 +4802,6 @@
    "auto": true
   },
   {
-   "counter": "MR. P",
-   "target": "PIERCE",
-   "confidence": "low",
-   "why": "Mr. P wins 63% of 441 head-to-head games",
-   "source": "BU:pierce 62.8% n441 edge+1.8",
-   "auto": true
-  },
-  {
    "counter": "BROCK",
    "target": "PIERCE",
    "confidence": "low",
@@ -4751,14 +4895,6 @@
    "confidence": "low",
    "why": "El Primo wins 55% of 384 head-to-head games",
    "source": "BU:el_primo 55.2% n384 edge+1.1",
-   "auto": true
-  },
-  {
-   "counter": "NORI",
-   "target": "PIPER",
-   "confidence": "low",
-   "why": "Nori wins 58% of 311 head-to-head games",
-   "source": "BU:nori 58.4% n311 edge+0.5",
    "auto": true
   },
   {
@@ -5359,14 +5495,6 @@
    "confidence": "low",
    "why": "Colt wins 73% of 570 head-to-head games",
    "source": "BU:colt 72.9% n570 edge+1.6",
-   "auto": true
-  },
-  {
-   "counter": "MELODIE",
-   "target": "TICK",
-   "confidence": "low",
-   "why": "Melodie wins 81% of 571 head-to-head games",
-   "source": "BU:melodie 81.3% n571 edge+0.5",
    "auto": true
   },
   {

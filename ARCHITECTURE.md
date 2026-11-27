@@ -201,7 +201,7 @@ erDiagram
 
 ## Draft engine (`backend/draft.py`)
 
-One `Meta` instance per account. They share `db/meta.db` and `knowledge/`, but each has its own history, roster and main.
+One `Meta` instance per account. They share `db/meta.db` and `knowledge/`, but each has its own history, roster and main. The high-rank battle stats don't depend on the account, so `load_metas()` counts them once and passes them to the other accounts with `Meta(stats_from=...)` (read-only; `/api/reload` does the same). `_count_battles()` counts only three tables in bulk with `Counter.update`: matchups by (mode, map, brawler, enemy), teammate pairs, and threats by (mode, map). It derives every per-brawler, per-mode and per-map total from those, since each appearance meets exactly three enemy slots. Wins, losses and draws are counted separately, so the totals match per-battle sums exactly.
 
 ```mermaid
 flowchart TD
@@ -216,15 +216,16 @@ flowchart TD
         S3b{"Enemy picks after<br/>our last pick?"}
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map × open_roles()"]
         S3d["No hedge: we can answer<br/>after they show it"]
-        S4["4. Counter-pick risk<br/>while enemy picks remain<br/>(full weight when they pick last)<br/>role risks × open share of their answers"]
-        S5["5. Personal record<br/>best Ranked record on that brawler across the stack<br/>each game weighs like 10 meta games, ±10 cap<br/>(skipped for a personal pick profile brawler)"]
+        S4["4. Team weakness<br/>covers or opens a counter<br/>that punishes several allies"]
+        S5["5. Personal record (small nudge)<br/>best Ranked record on that brawler across the stack<br/>each game weighs like 3 meta games, ±5 cap<br/>(skipped for a personal pick profile brawler)"]
+        S6["6. Counters<br/>revealed hard counters cut half the general strength each<br/>expected future counters (picks left × countering share<br/>of their 15 likely picks, ≥50% when they pick last)<br/>cost their edge plus the same cut"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
         S3b -- no --> S3d --> S4
-        S4 --> S5
+        S4 --> S5 --> S6
     end
 
-    S5 --> TOP["Quick view: top 8 eligible picks<br/>Advanced: top 3 + ties with #1"]
+    S6 --> TOP["Quick view: top 8 eligible picks<br/>Advanced: top 3 + ties with #1"]
     M --> AN["analyze(): team holes / risks<br/>for both teams"]
     M --> SP["spotlight(): your main's records,<br/>draft fit, matchups vs their picks"]
     M --> BANS["suggest_bans / enemy predictions<br/>(enemy may use any brawler)"]
@@ -268,7 +269,7 @@ sequenceDiagram
     Ready->>App: app.main(args)
     App->>Git: git pull --ff-only (db/battles.db, knowledge, accounts.json)
     App->>Git: git fetch configured season branch → verify parts → db/meta.db
-    App->>App: build one Meta per account
+    App->>App: build one Meta per account (battle stats counted once, shared)
     App->>UI: open http://127.0.0.1:8765
     UI->>App: GET /api/meta?account=TAG (maps, brawlers, accounts, main)
     loop each pick / ban / account switch
@@ -321,7 +322,7 @@ flowchart LR
     FRIEND <-->|"HTTPS"| APP
 ```
 
-The free plan spins down after 15 idle minutes and takes about a minute to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. The server opens its port before that download and the model build (`startup()` runs on a background thread), because Render cancels a deploy if no port is open within its port-scan window. Until loading finishes, every `/api/*` request gets 503 `{"starting": true}` and the page shows "Server starting…" and retries every 3 seconds; if loading fails, the process exits so Render restarts it. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
+The free plan spins down after 15 idle minutes and takes a while to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. The server opens its port before that download and the model build (`startup()` runs on a background thread), because Render cancels a deploy if no port is open within its port-scan window. Until loading finishes, every `/api/*` request gets 503 `{"starting": true}` and the page shows "Server starting…" and retries every 3 seconds; if loading fails, the process exits so Render restarts it. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
 
 ## Files
 
@@ -347,19 +348,15 @@ The free plan spins down after 15 idle minutes and takes about a minute to wake.
 
 The normal recommendation gate requires 100 verified map appearances and a 1% available-team pick
 rate before scoring, with no low-sample fallback. The first account's personalized Fang is an
-explicit exception: he bypasses the map evidence gate and does not use shared meta map or matchup
-results, map appearances, or pick/ban rates in his rating. Instead, map and matchup evidence is
-computed from that account's own Ranked Fang games in `db/battles.db`. On maps the player has rated,
-the map preference replaces the generic open-layout prior. The saved map record adds a separate
-adjustment shrunk toward 50% by `games/(games+30)` on rated maps and capped at ±5 points. Center Stage gets a
-slight map bonus with net favorable revealed matchups, and Sneaky Fields gives Fang half the
-usual aggro bonus. Matchup performance measures the matchup win rate
-against the account's overall Fang win rate, is shrunk by `games/(games+5)`, and is capped at ±4
-points; same-map samples are used at two or more games, otherwise all-map samples are used. These
-observed adjustments are added to the account's configured matchup assessments, but cannot make a
-matchup worse than its strongest configured counter. In quick mode, Fang's personal matchup edge
-uses the same generic worst-counter multiplier as every other Brawler. Every individual matchup
-edge is floored at −5 points before the quick-mode 1.25 multiplier. Other explicitly
+explicit exception to that gate only. His rating starts from the same objective inputs as every
+Brawler (map strength, season tier, contest pressure, matchups); personal data only nudges it.
+`personal_map_sway()` adds the player's map rating, the Center Stage matchup bonus, and the saved
+map record (shrunk toward 50% by `games/(games+30)` on rated maps) as one row capped at
+`PERSONAL_MAP_SWAY` (±5 points). `personal_matchup_edge(objective=...)` moves each objective
+matchup (after the anti-tank/anti-dive/aggro caps) toward the account's configured assessment plus
+observed Fang results (shrunk by `games/(games+5)`, ±4 points, same-map at two or more games),
+by at most `PERSONAL_MATCHUP_SWAY` (±3 points). Sneaky Fields gives Fang half the usual aggro
+bonus. Every individual matchup edge is floored at −5 points. Other explicitly
 selected spotlight Brawlers receive diagnostic scores, labelled provisional and without a recommendation rank when evidence is insufficient. Enemy predictions remain unrestricted:
 an enemy can pick a brawler our recommendation filter would reject. Evidence
 is returned in recommendation rows and the policy in `/api/meta`.
@@ -421,20 +418,20 @@ breakdown popup (`#factorOverlay`). `score_pick(..., factors=list)` records ever
 score change through one `add(delta, label, detail)` helper, so the factors always
 sum to `score − 0.5`; `suggest_picks()` and `rate_brawler()` return them as each
 row's `factors` (`{label, detail, pts}`) and the popup shows `pts × 100`. Changes
-with the same label merge into one row (the worst-counter risk and the
-share-of-answers risk both show as "Counter-pick risk"). The popup shows only
+with the same label merge into one row (e.g. a personal map rating and record show as one "Your Fang on this map" row). The popup shows only
 labels and points; `detail` is a hover tooltip. Bans
 are only typed into the **Bans** field below the map and shown as removable
 chips. The list is local draft state and resets when the page is reloaded; it
 never modifies collected match records.
 
 `matchup_edge()` shares anti-tank/anti-dive disadvantages between known enemies
-and available future counters. `counter_coverage()` divides the conditional-pick
-frequency of strong answers by total available-pool frequency. With unseen enemy
-slots, this breadth proxy contributes up to twelve extra risk points scaled by
-slots/3, in addition to worst-counter exposure and stronger early assassin,
-thrower and tank commitment penalties. These penalties fade as enemy picks are
-entered, preserving narrow counterpicks for later in the draft.
+and available future counters. `counter_exposure()` weighs each of the 15 likeliest enemy picks by
+conditional pick rate (plus a small floor) and returns the share that counters x (edge ≤ −2.5,
+with the aggro cap vs dive counters) and their mean edge. The expected counters are
+`min(2, enemy picks left × share)`, with the share raised to at least 50% when the enemy picks
+after all our picks. Each expected counter costs its mean edge plus the same general-strength cut
+a revealed hard counter applies ("Into its counters": half of the positive map, tier, lane,
+contest, comfort and record points per counter). Both show at the end of the factor list.
 It is not interpreted as a literal counterpick probability. All-three-known
 comparisons ignore unpicked counters. The header username is derived from the
 same selected-account metadata used by the user menu.

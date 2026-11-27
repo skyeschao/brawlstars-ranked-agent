@@ -4,7 +4,8 @@ import sqlite3
 import tempfile
 import unittest
 import unittest.mock
-from backend.draft import KNOWLEDGE, Meta, enemy_answers_last
+from backend.draft import (EXP_CAP, KNOWLEDGE, PERSONAL_MAP_SWAY, PERSONAL_MATCHUP_SWAY, Meta,
+                           enemy_answers_last)
 from backend.meta_collect import open_meta
 
 ROLES = {
@@ -55,6 +56,30 @@ class DraftTest(unittest.TestCase):
         db.commit(); db.close()
         self.m.reload()
 
+    def test_battle_counts_handle_draws_and_mirrors_and_are_shared_across_accounts(self):
+        db = sqlite3.connect(self.m.meta_db)
+        db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   ("d0", "t", "heist", "Safe Zone", "TANKY", "F1", "PLAIN", "TANKY", "F3", "F4", "", "", "draw", 20))
+        db.commit(); db.close()
+        m = self.m
+        m.reload()
+        # TANKY: 40 filler games (won 20) plus both sides of the drawn mirror.
+        self.assertEqual((m.g["TANKY"], m.w["TANKY"]), (42, 21.0))
+        self.assertEqual((m.g_map[("Safe Zone", "TANKY")], m.w_map[("Safe Zone", "TANKY")]), (42, 21.0))
+        self.assertEqual((m.g_vs[("TANKY", "TANKY")], m.w_vs[("TANKY", "TANKY")]), (2, 1.0))
+        self.assertEqual((m.g_with[("TANKY", "F1")], m.w_with[("TANKY", "F1")]), (1, 0.5))
+        self.assertIsInstance(m.w_vs_map[("Safe Zone", "F1", "TANKY")], float)
+
+        mate = Meta(meta_db=m.meta_db, roles_path=m.roles_path, my_db=m.my_db, my_tag="#MATE",
+                    knowledge_dir=self.tmp.name, stats_from=m)
+        self.assertIs(mate.g_vs_map, m.g_vs_map)
+        self.assertIsNot(mate.map_mode, m.map_mode)
+        self.assertEqual(mate.wr_map("TANKY", "Safe Zone"), m.wr_map("TANKY", "Safe Zone"))
+        # Stats from a different rank filter aren't reused.
+        stricter = Meta(meta_db=m.meta_db, roles_path=m.roles_path, my_db=m.my_db, knowledge_dir=self.tmp.name,
+                        min_rank=21, stats_from=m)
+        self.assertEqual(stricter.battles, 0)
+
     def test_video_based_comfort_picks_apply_once_to_the_player_who_selected_them(self):
         from backend.app import _draft_payload
 
@@ -90,14 +115,22 @@ class DraftTest(unittest.TestCase):
         result = _draft_payload(m, req)
         self.assertEqual(bonus(result["ours"], "BROCK"), 0.03)
         self.assertEqual(bonus([result["lookup"]], "BROCK"), 0.03)
-        self.assertEqual(bonus(result["ours"], "GUS"), 0.03)
+        # Comfort only counts for a role the mode needs: long lanes and holding mid aren't Heist jobs.
+        self.assertEqual(bonus(result["ours"], "GUS"), 0)
         self.assertEqual(bonus(result["ours"], "CROW"), 0)
         self.assertEqual(m.comfort_pool(m.comfort_selections)["BROCK"],
                          ["Win a long lane", "Damage the safe and break walls"])
         self.assertNotIn("PIPER", m.comfort_pool(m.comfort_selections))
-        self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "GUS"), 0.03)
+        self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "GUS"), 0)
         self.assertEqual(bonus(result["stack_picks"][mate.my_tag], "BROCK"), 0)
         self.assertEqual(bonus(result["teammates"], "BROCK"), 0)
+        mate.map_mode["Ball Test"] = "brawlBall"
+        def mid_comfort(team):
+            row = mate.rate_brawler("GUS", "Ball Test", team, [], [], True, comfort_selections={"mid": ["GUS"]})
+            return bonus([row], "GUS")
+        self.assertEqual(mid_comfort([]), 0.03)
+        # A teammate already holds mid.
+        self.assertEqual(mid_comfort(["GENE"]), 0)
         m.personal_pick_profile = {"brawler": "BROCK", "flat_bonus": 0.03}
         self.assertEqual(bonus(_draft_payload(m, req)["ours"], "BROCK"), 0.03)
         self.assertEqual(bonus(_draft_payload(m, {**req, "use_mine": False})["ours"], "BROCK"), 0)
@@ -293,20 +326,32 @@ class DraftTest(unittest.TestCase):
         self.assertNotIn("Can hold cover", countered)
         self.assertNotIn("Hot Zone needs tank", countered)
 
-    def test_personal_pick_profile_rates_pick_and_net_from_the_same_inputs(self):
-        self.m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
-                                        "matchups": {"TANKY": 0.04}}
-        self.m.reviewed_overall["PLAIN"] = "D"
-        row = self.m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True)
-        labels = [f["label"] for f in row["factors"]]
-        self.assertAlmostEqual(0.5 + sum(f["pts"] for f in row["factors"]), row["score"], places=9)
-        self.assertIn("Comfort pick", labels)
-        self.assertNotIn("Map strength", labels)
-        self.assertEqual(next(f["pts"] for f in row["factors"] if f["label"] == "Season strength"), -0.045)
-        parts = self.m.net_rating("Safe Zone", ["PLAIN"], [])["parts"]
-        self.assertEqual(parts["map"], 0.0)
-        self.assertEqual(parts["record"], 0.03)
-        self.assertAlmostEqual(self.m.net_rating("Safe Zone", ["PLAIN"], ["TANKY"])["parts"]["matchups"], 2 * 0.04 / 6)
+    def test_personal_pick_profile_only_nudges_the_objective_rating(self):
+        m = self.m
+        m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
+                                   "matchups": {"TANKY": 0.08}, "map_ratings": {"Safe Zone": 0.2}}
+        m.comfort_catalog = {"pressure": {"label": "Take space", "detail": "", "brawlers": ["PLAIN", "TANKY"]}}
+        m.reviewed_overall["PLAIN"] = "D"
+        row = m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True)
+        pts = {f["label"]: f["pts"] for f in row["factors"]}
+        self.assertAlmostEqual(0.5 + sum(pts.values()), row["score"], places=9)
+        # Objective map data and the season review stay the baseline; personal views are capped nudges.
+        self.assertIn("Map strength", pts)
+        self.assertEqual(pts["Season strength"], -0.045)
+        self.assertEqual(pts["Your Plain on this map"], PERSONAL_MAP_SWAY)
+        objective = m.matchup_edge("PLAIN", "TANKY", "Safe Zone")
+        self.assertAlmostEqual(pts["vs Tanky"], objective + PERSONAL_MATCHUP_SWAY)
+        # The profile's comfort bonus only counts while the team still needs its role.
+        self.assertEqual(pts["Comfort pick"], 0.03)
+        with_aggro = m.rate_brawler("PLAIN", "Safe Zone", ["TANKY"], [], [], True)
+        self.assertNotIn("Comfort pick", {f["label"] for f in with_aggro["factors"]})
+        public = m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True, use_mine=False)
+        self.assertNotIn("Your Plain on this map", {f["label"] for f in public["factors"]})
+        parts = m.net_rating("Safe Zone", ["PLAIN"], [])["parts"]
+        self.assertAlmostEqual(parts["map"], pts["Map strength"] + PERSONAL_MAP_SWAY)
+        self.assertEqual(parts["record"], 0.0)
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["PLAIN"], ["TANKY"])["parts"]["matchups"],
+                               (objective + PERSONAL_MATCHUP_SWAY - m.matchup_edge("TANKY", "PLAIN", "Safe Zone")) / 6)
 
     def test_small_personal_fang_sample_does_not_override_open_map_fit(self):
         m = self.m
@@ -334,16 +379,16 @@ class DraftTest(unittest.TestCase):
 
         row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True)
         factors = {f["label"]: f for f in row["factors"]}
-        self.assertEqual(factors["Your Fang map preference"]["pts"], -0.04)
-        self.assertAlmostEqual(factors["Your Fang on this map"]["pts"], 0.5 * 2 / 32)
+        self.assertAlmostEqual(factors["Your Fang on this map"]["pts"], -0.04 + 0.5 * 2 / 32)
         self.assertIn("2 games", factors["Your Fang on this map"]["detail"])
         self.assertEqual(row["map_win_rate"], 1.0)
         self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], -0.04 + 0.5 * 2 / 32)
         public_row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True, use_mine=False)
-        self.assertFalse(any(f["label"] == "Your Fang map preference" for f in public_row["factors"]))
+        self.assertFalse(any(f["label"] == "Your Fang on this map" for f in public_row["factors"]))
 
-        m.personal_pick_profile["map_ratings"]["Safe Zone"] = 0.0
-        self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], 0.5 * 2 / 32)
+        m.personal_pick_profile["map_ratings"]["Safe Zone"] = 0.04
+        # A +4 rating plus 2-0 here would be +7.1, but the personal map view is capped at a +5 nudge.
+        self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], PERSONAL_MAP_SWAY)
 
     def test_personal_fang_map_matchup_bonus_and_aggro_credit(self):
         m = self.m
@@ -361,9 +406,9 @@ class DraftTest(unittest.TestCase):
             row = m.rate_brawler("FANG", map_, [], enemy, [], True)
             return {f["label"]: f["pts"] for f in row["factors"]}
 
-        self.assertNotIn("Your Fang map preference", factors("Center Stage", []))
-        self.assertNotIn("Your Fang map preference", factors("Center Stage", ["PLAIN", "GUARD"]))
-        self.assertEqual(factors("Center Stage", ["PLAIN"])["Your Fang map preference"], 0.02)
+        self.assertNotIn("Your Fang on this map", factors("Center Stage", []))
+        self.assertNotIn("Your Fang on this map", factors("Center Stage", ["PLAIN", "GUARD"]))
+        self.assertEqual(factors("Center Stage", ["PLAIN"])["Your Fang on this map"], 0.02)
         self.assertAlmostEqual(m.net_rating("Center Stage", ["FANG"], ["PLAIN"])["parts"]["map"], 0.02)
         self.assertAlmostEqual(factors("Sneaky Fields", [])["Aggro Bonus"],
                                0.5 * factors("Center Stage", [])["Aggro Bonus"])
@@ -395,19 +440,21 @@ class DraftTest(unittest.TestCase):
         m.g_map[("Safe Zone", "DIVER")] = 10000
         one = ["F1", "F3"]
         several = ["F1", "F2", "F3"]
-        self.assertGreater(m.counter_coverage("DIVER", "Safe Zone", several),
-                           m.counter_coverage("DIVER", "Safe Zone", one))
+        self.assertGreater(m.counter_exposure("DIVER", "Safe Zone", several)[0],
+                           m.counter_exposure("DIVER", "Safe Zone", one)[0])
         def score(name, enemies, pool):
             return m.score_pick(name, "Safe Zone", [], enemies, pool, 3, 3-len(enemies), safe_pick=True)
         one_score, _ = score("DIVER", [], one)
         several_score, reasons = score("DIVER", [], several)
         self.assertLess(several_score, one_score)
+        # Strong map numbers don't save a blind pick most of their likely picks counter.
+        self.assertLess(several_score, 0.5)
         self.assertLess(several_score, score("PLAIN", [], several)[0])
-        self.assertTrue(any("multiple available answers" in reason for reason in reasons))
+        self.assertTrue(any("counterable by" in reason for reason in reasons))
         # Once all enemies are known, unused available counters cannot affect fit.
         final, final_reasons = score("DIVER", ["F3", "F4", "BLANK"], several)
         self.assertGreater(final, several_score)
-        self.assertFalse(any("multiple available answers" in reason for reason in final_reasons))
+        self.assertFalse(any("counterable by" in reason for reason in final_reasons))
         self.assertEqual(final, score("DIVER", ["F3", "F4", "BLANK"], [])[0])
         self.assertLess(score("DIVER", ["F1", "F4", "BLANK"], [])[0], final)
 
@@ -642,6 +689,46 @@ class DraftTest(unittest.TestCase):
         edge = m.counter("TANKY", "PLAIN", "Safe Zone")
         self.assertLess(edge, 0)
         self.assertIn("Plain pressures Tanky", m.counter_explanation("TANKY", "PLAIN", edge))
+
+    def test_hand_written_counter_pair_beats_auto_pair_in_any_file_order(self):
+        manual = {"counter": "F1", "target": "F2", "confidence": "high", "why": "expert"}
+        auto = {"counter": "F1", "target": "F2", "confidence": "low", "why": "crawl", "auto": True}
+        for pairs in ([auto, manual], [manual, auto]):
+            with open(os.path.join(self.tmp.name, "counters.json"), "w") as f:
+                json.dump({"pairs": pairs}, f)
+            self.m.reload()
+            self.assertNotIn(("F1", "F2"), self.m.auto_pairs)
+            self.assertEqual(self.m.pairs[("F1", "F2")], (0.04, "expert"))
+
+    def test_expert_map_picks_are_season_scoped_and_do_not_stack_with_data_picks(self):
+        m = self.m
+        m.map_info["Safe Zone"] = {"picks": ["PLAIN"],
+                                   "expert_picks": {"season": "old", "brawlers": ["LUCKY", "PLAIN"]}}
+        m.season = {"id": "current", "carry_over": [{"id": "old"}]}
+        self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0.006)
+        self.assertEqual(m.map_fit("PLAIN", "Safe Zone"), 0.012)
+        self.assertEqual(m.map_fit("F1", "Safe Zone"), 0)
+        m.season = {"id": "next"}
+        self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0)
+
+    def test_spawner_gets_credit_only_when_no_revealed_enemy_pierces(self):
+        m = self.m
+        m.roles["F4"] = {"tags": ["spawn_pressure"]}
+        m.roles["F3"] = {"tags": ["piercing"]}
+        def labels(enemy):
+            return {f["label"] for f in m.rate_brawler("F4", "Safe Zone", [], enemy, [], True)["factors"]}
+        self.assertIn("Spawns go unanswered", labels(["F1", "F2"]))
+        self.assertNotIn("Spawns go unanswered", labels(["F1", "F3"]))
+        self.assertNotIn("Spawns go unanswered", labels(["F1"]))
+
+    def test_ban_priority_for_aggro_rises_only_when_enemy_picks_last(self):
+        m = self.m
+        m.wr_map = lambda x, map_: 0.55
+        def scores(enemy_last):
+            return {b["brawler"]: b["score"] for b in m.suggest_bans("Safe Zone", set(), 99, enemy_last=enemy_last)}
+        base, late = scores(False), scores(True)
+        self.assertAlmostEqual(late["TANKY"] - base["TANKY"], 0.004)
+        self.assertAlmostEqual(late["PLAIN"], base["PLAIN"])
 
     def test_known_enemy_punishes_tanks_even_after_all_picks_are_known(self):
         m = self.m
@@ -910,12 +997,33 @@ class DraftTest(unittest.TestCase):
         factors = []
         score("TANKY", ["PLAIN", "BLANK"], [], factors=factors)
         self.assertEqual(next(f["pts"] for f in factors if f["label"] == "Aggro Bonus"), 0.06)
+        # A needed aggro still gets a boost into a revealed hard counter, but only half, so the counter outweighs it.
+        factors = []
+        score("DIVER", ["PLAIN", "BLANK"], ["F1"], factors=factors)
+        pts = {f["label"]: f["pts"] for f in factors}
+        self.assertEqual(pts["Aggro Bonus"], 0.03)
+        self.assertLess(pts["vs F1"] + pts["Aggro Bonus"], 0)
+        factors = []
+        two_counters = score("DIVER", ["PLAIN", "BLANK"], ["F1", "F2"], factors=factors)[0]
+        self.assertAlmostEqual(next(f["pts"] for f in factors if f["label"] == "Aggro Bonus"), 0.015)
+        # Strong general numbers don't carry a pick into two revealed hard counters.
+        m.wr_map = lambda x, map_: 0.6
+        m.g_map[("Safe Zone", "DIVER")] = 10000
+        factors = []
+        two_counters = score("DIVER", ["PLAIN", "BLANK"], ["F1", "F2"], factors=factors)[0]
+        pts = {f["label"]: f["pts"] for f in factors}
+        self.assertAlmostEqual(pts["Into its counters"], -pts["Map strength"])
+        self.assertLess(two_counters, 0.5)
+        one_counter = score("DIVER", ["PLAIN", "BLANK"], ["F1", "F3"])[0]
+        self.assertGreater(one_counter, two_counters)
+        m.wr_map = lambda x, map_: 0.5
         # Dive counters also counter aggro: once picked, and as a risk while they're still open.
         countered, countered_reasons = score("TANKY", [], ["F1"])
         # (Picking F1 also takes a dive counter out of their pool, so the remaining risk shrinks a little.)
         self.assertLess(countered - score("TANKY", [], ["F3"])[0], -0.015)
         self.assertTrue(any("counters aggro" in r for r in countered_reasons))
-        self.assertTrue(any(r.startswith("risky") and "(aggro" in r for r in score("TANKY", [], [])[1]))
+        open_f1 = m.score_pick("TANKY", "Safe Zone", [], [], ["F1", "F3"], 3, 3, use_mine=False)[1]
+        self.assertTrue(any("counterable by F1" in r for r in open_f1))
 
     def test_bans_remove_threats_and_answers(self):
         m = self.m
@@ -935,10 +1043,11 @@ class DraftTest(unittest.TestCase):
         # Banning half the dive weight lands in between.
         self.assertTrue(guard_edge(["DIVER", "DIVER2"]) < guard_edge(["DIVER"]) < guard_edge([]))
         # Banning the only dive counter makes a dive safer to pick into their remaining picks.
+        m.meta_pressure = lambda *args: {"pick_rate_when_available": 0.25, "bonus": 0.0, "ban_rate": 0.0}
         open_dive, banned_guard = rows([])["DIVER"], rows(["GUARD"])["DIVER"]
         self.assertGreater(banned_guard["score"], open_dive["score"])
-        self.assertTrue(any(r.startswith("risky") for r in open_dive["reasons"]))
-        self.assertFalse(any(r.startswith("risky") for r in banned_guard["reasons"]))
+        self.assertTrue(any("counterable by Guard" in r for r in open_dive["reasons"]))
+        self.assertFalse(any("counterable by" in r for r in banned_guard["reasons"]))
         # Dive counters are flagged as needed while they field more dives than we can answer.
         flag = lambda ours, theirs: {r["brawler"]: r["anti_dive_needed"]
                                      for r in m.draft("Safe Zone", ours, theirs, [], True)["teammates"]}.get("GUARD")
@@ -991,10 +1100,14 @@ class DraftTest(unittest.TestCase):
         def rows(enemies):
             return {r["brawler"]: r for r in self.m.suggest_picks(
                 "Safe Zone", [], enemies, [], True, limit=None, use_mine=False, order_known=False)}
-        for enemies in ([], ["F1"], ["F1", "F2"]):
-            picks = rows(enemies)
-            self.assertGreater(picks["COUNTER"]["score"], picks["TANKY"]["score"])
-            self.assertTrue(any("counterable by" in r for r in picks["TANKY"]["reasons"]))
+        self.assertGreater(rows([])["COUNTER"]["score"], rows([])["TANKY"]["score"])
+        for enemies in ([], ["F1"]):
+            self.assertTrue(any("counterable by" in r for r in rows(enemies)["TANKY"]["reasons"]))
+        # An unseen counter never costs more than the same counter once revealed.
+        unseen = rows(["F1", "F2"])["TANKY"]
+        self.assertTrue(any("counterable by" in r for r in unseen["reasons"]))
+        revealed = rows(["F1", "F2", "PLAIN"])["TANKY"]
+        self.assertGreaterEqual(unseen["score"], revealed["score"])
         final = rows(["F1", "F2", "F3"])
         self.assertGreater(final["TANKY"]["score"], final["COUNTER"]["score"])
         self.assertFalse(any("counterable by" in r or "risky with" in r for r in final["TANKY"]["reasons"]))
@@ -1098,7 +1211,9 @@ class DraftTest(unittest.TestCase):
         me, mate = Meta(my_tag="#ME", **kw), Meta(my_tag="#MATE", **kw)
         solo = {p["brawler"]: p for p in me.draft("Safe Zone", [], [], [], False)["ours"]}
         self.assertNotIn("COUNTER", solo)
-        self.assertLess(solo["GUARD"]["experience"]["bonus"], -0.02)
+        # A losing record subtracts, but only as a small nudge on the objective rating.
+        self.assertLess(solo["GUARD"]["experience"]["bonus"], -0.01)
+        self.assertGreaterEqual(solo["GUARD"]["experience"]["bonus"], -EXP_CAP)
         self.assertIsNone(solo["PLAIN"]["experience"])
         mate.my["GUARD"] = (20, 18)
         me.stack = [mate]
@@ -1112,8 +1227,9 @@ class DraftTest(unittest.TestCase):
         del mate.my["GUARD"]
         exp = me.experience("COUNTER")
         self.assertEqual((exp["tag"], exp["wins"], exp["losses"]), ("#MATE", 8, 2))
-        # 10 personal games outweigh a 100-game meta sample: well above the old +3 cap.
-        self.assertTrue(0.05 < exp["bonus"] <= 0.10)
+        # A strong personal record only nudges the objective rating.
+        self.assertGreater(exp["bonus"], 0.025)
+        self.assertLessEqual(exp["bonus"], EXP_CAP)
         # The net rating counts the same records, so a record-boosted pick raises it.
         net = me.net_rating("Safe Zone", ["COUNTER", "GUARD"], [])
         self.assertAlmostEqual(net["parts"]["record"], exp["bonus"] + solo["GUARD"]["experience"]["bonus"])

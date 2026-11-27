@@ -88,6 +88,11 @@ Notes:
 
 ## Draft heuristics (built into the scoring)
 
+- **Weight hierarchy.** The ratings are an objective guide; personal data only nudges them.
+  1. Objective core: the season tier review (+5.5 to −6), measured map strength, team-composition needs, counter-pick risk from enemy picks still to come, matchups against revealed enemies (a hard counter is −5), lane fit (±4.5), map contest pressure, synergy, and comfort picks for a role the team still needs.
+  2. Personal sway: your stack's Ranked record (±5; a game counts like 3 high-rank games), and a personal pick profile's map view and results (±5 on top of map strength) and matchup ratings (±3 on top of each objective matchup).
+
+  Map strength, the tier review, lane fit, contest pressure, comfort and personal record are averages over a pick's usual matchups, so each hard counter removes half of their positive total; a pick into two of its counters rates on the matchups alone. Revealed counters show as "Into its counters". Counters the enemy can still pick show as "Counter-pick risk": the expected number of counters (enemy picks left × the pick-rate-weighted share of their 15 likely picks that counter x, at most two) costs its average edge plus the same strength cut. When they pick after all our picks, each of their picks lands a counter at least half the time, because they see x. A blind Edgar on Hard Rock Mine (65% of likely picks counter him) therefore rates negative despite strong map numbers. A needed aggro keeps its boost into revealed hard counters, but the boost halves for each one. Comfort applies only when one of the player's jobs for that brawler fits the mode (mid: Gem Grab, Brawl Ball, Hot Zone; long lane: Bounty, Knockout; safe damage: Heist; pressure: while the team needs aggro; stop tanks/dive: always) and no teammate fills it yet. The final-slot holes (aggro bonus +6, adds missing damage +6) intentionally exceed a single matchup, because the last pick is the only chance to fill them.
 - Bobby's draft guide gives early anti-tanks up to +5 in objective modes and safe ranged openers +4 in Bounty and Knockout. A final thrower pick gets +5 when its lane has cover the completed enemy team has little way to reach or remove. [Bobby's draft guide](https://www.youtube.com/watch?v=Vn13u4Uggqc)
 - SpenLC's guide gives +6 for filling a damage gap with the final team slot in objective modes or against tanks or dive. Covering a counter that can beat several allies can score up to +6.5, with more weight when the enemy has the final pick. Wall break reduces thrower risk in proportion to how much of the mapped cover can be broken. [SpenLC's draft guide](https://www.youtube.com/watch?v=k4Jw221WZlI)
 - On Gem Grab, Brawl Ball, and Hot Zone, prefer controllers to hold mid. Aggro, anti-aggro, and controllers can take side lanes. Kill-focused snipers need favorable sightlines and are generally better suited to Bounty, Knockout, or Heist.
@@ -109,6 +114,8 @@ Notes:
   - Tanks beat assassins.
   - Throwers beat controllers and anti-tanks.
   - Controllers (Lou, Gale) beat tanks and assassins.
+- Spawners (Eve, Mr. P) get +2 "Spawns go unanswered" once at least two enemies are revealed and none has piercing attacks. This mirrors the existing "Clears spawns" bonus for piercing brawlers.
+- When the pick order is known and the enemy holds the final pick, ban suggestions add +0.004 threat to aggro and assassins that are already a positive threat on the map. Ash's reasoning: a late pick sees our whole team and can take a strong aggro safely.
 
 ## Sources
 
@@ -118,6 +125,7 @@ Notes:
 - **brawltime.ninja** `/tier-list/ranked` (Ranked-only, 7.2M battles) and map pages: per-map top picks and ban rates.
 - **smartdraftassistant.com** (Oct 16 2026): map types and role lists.
 - **Official balance notes** for Nov 3 and Nov 11 2026.
+- **Ash Brawl Stars** Legendary 1 → Masters walkthrough (Nov 10 2026, Season 50, recorded before the Nov 11 nerfs): draft and gameplay digest in `ash_legendary_to_masters.md`. Used in scoring through low-weight, sourced inputs (see "Ash walkthrough inputs — Nov 26" below).
 
 Where sources disagree:
 - Map picks labelled `"picks_source": "mix"` come from ladder plus Ranked data and are lower confidence.
@@ -176,3 +184,40 @@ check uses available teams. Empirical popularity alone never creates a lane hint
 The earlier Lou/Mr. P/Mandy manual opener weights have been reduced to +0.5 points
 each; observed map pressure now carries the primary meta signal. Neither ban
 frequency nor these residual priors establish a calibrated win probability.
+
+## Ash walkthrough inputs — Nov 26
+
+Ash's Legendary 1 → Masters walkthrough (digest: `ash_legendary_to_masters.md`)
+now feeds scoring through small, sourced inputs. They inform the score but never override it:
+
+- `counters.json`: 26 new hand-written pairs, mostly `low` confidence, each with a
+  timestamped source. Four existing hand-written pairs cite it as corroboration
+  (Moe > Gale raised from low to med). Seven automatic pairs that collided with
+  these were removed, matching `fetch_counters.py`'s rule that hand-written pairs win.
+  The loader now applies that rule regardless of file order.
+- `maps.json` `expert_picks`: Ash's map picks get +0.6 points in the map prior.
+  That is half the data-backed `picks` bonus, and the two don't stack. The prior
+  washes out as map samples grow. The picks are scoped to `ranked-50` and apply
+  only while that season is current or carried over, so they expire automatically.
+- `playstyles.json`: Ash's play and draft tips are appended to the notes for 16
+  brawlers. These are display-only.
+- Spawner and late-aggro-ban rules (see Draft heuristics).
+
+**Footage review (Nov 26):** the whole video was frame-sampled (one frame every
+15 s plus 1080p stills at key moments) to check drafts, loadouts, positioning,
+result screens and terrain against the transcript reading. That review:
+- corrected the digest game log, added a "Verified from footage" section, and
+  confirmed the source for each counter pair and expert pick;
+- swapped Byron for Najia in the Shooting Star expert picks and fixed one pair's
+  timestamp;
+- added footage-based tips for 18 brawlers in `playstyles.json`, including
+  objective-first Heist play, opening tempo, battle-to-battle adjustments,
+  spacing against splash, and wall-break draft order;
+- marked the Flaring Phoenix side lanes `breakable` in `lanes.json` and clarified
+  the New Horizons mid description. Its terrain stays open because the official
+  diagram puts the wall-and-bush blocks beside the centre line.
+The on-screen tier list was too small to read reliably and was not imported.
+Claims that were not applied because they conflict with existing hand-written
+pairs, role rules, or large opposing-team samples are listed in the digest.
+The video predates the Nov 11 nerfs to Vince, Chester, Lou, Gale, Mr. P, Wendy,
+Amber and Mandy, so tier lists were left to the newer SpenLC season review.

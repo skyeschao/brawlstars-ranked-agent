@@ -327,8 +327,10 @@ class Handler(BaseHTTPRequestHandler):
                 code, body = start_player_sync(norm_tag(tag))
                 return self.send(code, body)
             if self.path == "/api/reload":
+                shared = None
                 for m in METAS.values():
-                    m.reload()
+                    m.reload(stats_from=shared)
+                    shared = m
                 return self.send(200, {"battles": meta_for(None).battles})
         self.send(404, {"error": "not found"})
 
@@ -445,10 +447,12 @@ def pull_latest(source):
 
 def load_metas(args):
     metas = {}
+    shared = None  # high-rank battle stats are the same for every account: count them once
     # accounts.json is read after the pull so a newly added account shows up right away.
     for a in load_accounts():
         spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "")
-        metas[a["tag"]] = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight, min_power=args.min_power)
+        metas[a["tag"]] = shared = Meta(my_tag=a["tag"], min_rank=args.min_rank, spotlight=spotlight,
+                                        min_power=args.min_power, stats_from=shared)
         metas[a["tag"]].personal_pick_profile = a.get("personal_pick_profile", {})
         metas[a["tag"]].recommendation_name = a.get("recommendation_name", "")
         metas[a["tag"]].initials = str(a.get("initials") or "").strip().upper()[:3]

@@ -119,13 +119,13 @@
       "right": {"sightline": "mixed", "terrain": ["cover", "bank", "breakable", "wall_contact", "choke"], "description": "Staggered outer walls give bounce and artillery angles.", "path": [[83, 84], [78, 72], [82, 65], [75, 54]]}
     },
     "Flaring Phoenix": {
-      "left": {"sightline": "short", "terrain": ["bush", "cover", "water", "wall_contact", "choke"], "description": "Bush and pool shape a short side approach.", "path": [[17, 84], [13, 74], [16, 64], [18, 53]]},
+      "left": {"sightline": "short", "terrain": ["bush", "cover", "water", "breakable", "wall_contact", "choke"], "description": "Bush, pool, and breakable crates and barrels shape a short side approach.", "path": [[17, 84], [13, 74], [16, 64], [18, 53]]},
       "mid": {"sightline": "mixed", "terrain": ["cover", "breakable"], "description": "Covered approach leads to the open star pocket.", "path": [[50, 87], [62, 87], [62, 74], [53, 66], [49, 54]]},
-      "right": {"sightline": "short", "terrain": ["bush", "cover", "water", "wall_contact", "choke"], "description": "Bush and pool shape a short side approach.", "path": [[84, 84], [88, 73], [85, 63], [80, 50]]}
+      "right": {"sightline": "short", "terrain": ["bush", "cover", "water", "breakable", "wall_contact", "choke"], "description": "Bush, pool, and breakable crates and barrels shape a short side approach.", "path": [[84, 84], [88, 73], [85, 63], [80, 50]]}
     },
     "New Horizons": {
       "left": {"sightline": "mixed", "terrain": ["bush", "cover", "bank", "water", "wall_contact"], "description": "Short side wall pockets and pools interrupt open approaches.", "path": [[16, 84], [16, 73], [16, 64], [18, 52]]},
-      "mid": {"sightline": "long", "terrain": [], "description": "Clear center line between the two side structures.", "path": [[50, 85], [50, 73], [50, 63], [50, 50]]},
+      "mid": {"sightline": "long", "terrain": [], "description": "Clear center line between the two side structures. Their inner wall-and-bush blocks flank the line and hide enemies until a wall breaker removes them.", "path": [[50, 85], [50, 73], [50, 63], [50, 50]]},
       "right": {"sightline": "mixed", "terrain": ["bush", "cover", "bank", "water", "wall_contact"], "description": "Short side wall pockets and pools interrupt open approaches.", "path": [[84, 84], [84, 73], [84, 64], [82, 52]]}
     },
     "Out in the Open": {
