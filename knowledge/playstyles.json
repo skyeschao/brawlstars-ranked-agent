@@ -1,6 +1,6 @@
 {
   "_about": "Researched play patterns and qualitative Ranked draft reads. The lane profiles specify effective opening range and strengths that interact with map terrain. Sources cover gameplay mechanics and strategy.",
-  "_reviewed": "2026-11-26",
+  "_reviewed": "2026-11-27",
   "brawlers": {
     "8-BIT": {
       "play": "Anchor a steady lane and plant the damage booster where allies can use it while protected from simple removal.",
@@ -64,11 +64,14 @@
       }
     },
     "BEA": {
-      "play": "Prime the charged shot, keep an open firing lane, and step sideways after the opposing sniper fires. Use the slow when it helps land the important shot.",
+      "play": "Prime the charged shot, keep an open firing lane, and step sideways after the opposing sniper fires. Use the slow when it helps land the important shot. In Heist, hold mid behind cover, trade with enemies, and save the charged shot to finish the safe. In Knockout, sit behind walls in one lane and pre-aim where divers will land.",
       "draft": "Can play a ranged lane against snipers or high-health runners if she can keep space. A missed shot or close dive can take away her tempo.",
       "sources": [
         "https://brawl-up.com/brawlers/bea",
-        "https://www.youtube.com/watch?v=cQz2TNese28&t=1722s"
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1722s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=2928s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3000s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=836s"
       ]
     },
     "BELLE": {
@@ -346,14 +349,16 @@
       }
     },
     "FANG": {
-      "play": "Build Super with shoe poke and look for a safe chain on weakened targets. On New Horizons into Rico, use the open right side to take away his wall bounces. Save Roundhouse Kick for an interrupt when equipped.",
+      "play": "Build Super with shoe poke and look for a safe chain on weakened targets. On New Horizons into Rico, use the open right side to take away his wall bounces. Save Roundhouse Kick for an interrupt when equipped. Wait behind walls at full health and keep the Hypercharge for the closing gas in Knockout. If he takes the gems, walk back to spawn on the countdown.",
       "draft": "A late pressure pick into fragile targets he can reach. Check crowd control and burst around the landing, and be ready to protect a gem lead if you take over the carry.",
       "sources": [
         "https://brawl-up.com/brawlers/fang",
         "https://brawltime.ninja/tier-list/brawler/fang",
         "https://www.youtube.com/watch?v=cQz2TNese28&t=2252s",
         "https://www.youtube.com/watch?v=cQz2TNese28&t=3164s",
-        "https://www.youtube.com/watch?v=DlSPufar1j0&t=218s"
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=218s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3337s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=2672s"
       ]
     },
     "FINX": {
@@ -472,11 +477,12 @@
       }
     },
     "JAE-YONG": {
-      "play": "Use speed when healthy teammates are about to cross a lane, pinch, or engage. Switch to healing when they need it to stay in the fight.",
+      "play": "Use speed when healthy teammates are about to cross a lane, pinch, or engage. Switch to healing when they need it to stay in the fight. Next to a diver such as Fang, stay in speed rather than heal. He has little health, so never walk into the middle of three enemies.",
       "draft": "Works best with allies who can turn a short speed window into a better angle. Coordinate the timing with mobile picks such as Fang, especially when they need help crossing sniper lanes.",
       "sources": [
         "https://brawl-up.com/brawlers/jae_yong",
-        "https://www.youtube.com/watch?v=cQz2TNese28&t=3249s"
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3249s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=3100s"
       ]
     },
     "JANET": {
@@ -624,14 +630,16 @@
       }
     },
     "MELODIE": {
-      "play": "Collect orbiting notes before dashing into contact. Keep one dash for the next angle or exit. If you take over gem carry, save that dash to get the gems out. Her Buffie keeps one Super on death, so respawn and dash straight back into the ball or gems. Retreat with gems instead of dying deep. Take a side lane and rotate across rather than standing in the open middle. When carrying gems in the countdown, fall back instead of using the Hypercharge to chase.",
+      "play": "Collect orbiting notes before dashing into contact. Keep one dash for the next angle or exit. If you take over gem carry, save that dash to get the gems out. Her Buffie keeps one Super on death, so respawn and dash straight back into the ball or gems. Retreat with gems instead of dying deep. Take a side lane and rotate across rather than standing in the open middle. When carrying gems in the countdown, fall back instead of using the Hypercharge to chase. Dash in for the kill, then back off to heal before the next one; she wins by not dying. Save hypercharge plus Super for the safe dive or the deciding push.",
       "draft": "Strong into enemies she can charge notes and dashes off, including Nori when she can dodge his burst. Hank's charged bubble can punish the entry. Can pressure the safe if the draft gives her an approach. One of the best aggro playmakers and Brawl Ball scorers. She counters Mr. P and makes short-range enemy picks risky. Avoid her into Lou.",
       "sources": [
         "https://brawl-up.com/brawlers/melodie",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=2021s",
         "https://www.youtube.com/watch?v=cQz2TNese28&t=1525s",
         "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=1037s",
-        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=4325s"
+        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=4325s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=275s",
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=306s"
       ]
     },
     "MICO": {
