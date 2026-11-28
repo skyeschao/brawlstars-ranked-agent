@@ -6,7 +6,7 @@ Format: one "## Mode" heading per mode (matching the mode name), then "- " bulle
 ## Gem Grab
 - Losing lane worse than losing mid
 - Run Vision in a lane against a bush assassin
-- No gems and low HP: die and respawn rather than walk back to heal
+- No gems + low HP: die instead of heal
 
 ## Heist
 - Race safe damage, not kills

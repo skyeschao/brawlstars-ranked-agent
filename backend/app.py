@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
                        load_accounts, norm_tag, open_db, pretty_mode, sync, sync_roster)
 from .draft import AGGRO_BOOST, COMFORT_BONUS, EXP_CAP, EXP_GAME_WEIGHT, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
-from . import comfort_store, gameplan
+from . import comfort_store, gameplan, speech
 from .lanes import MAX_LANE_DELTA
 from .meta_collect import data_branches, load_season
 from .meta_archive import install as install_meta_archive
@@ -59,6 +59,7 @@ WEB_ASSETS = {
     "/assets/ui.css": "text/css; charset=utf-8",
     "/assets/help.css": "text/css; charset=utf-8",
     "/assets/draft-info.js": "text/javascript; charset=utf-8",
+    "/assets/voice.js": "text/javascript; charset=utf-8",
 }
 
 
@@ -273,6 +274,8 @@ class Handler(BaseHTTPRequestHandler):
         if asset_type:
             with open(os.path.join(ROOT, "web", url.path.lstrip("/")), "rb") as f:
                 return self.send(200, f.read(), asset_type)
+        if url.path == "/api/speech":
+            return self.send(200, speech.token_payload())
         if url.path.startswith("/api/") and not READY.is_set():
             return self.send(503, STARTING)
         if url.path == "/api/sync/status":

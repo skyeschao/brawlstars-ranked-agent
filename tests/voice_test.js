@@ -1,0 +1,53 @@
+// Run with: node tests/voice_test.js (pytest runs it via tests/test_voice.py).
+const assert = require('assert');
+const voice = require('../web/assets/voice.js');
+
+const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Colt', 'Edgar', 'El Primo', 'Gus',
+  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mortis', 'Mr. P', 'Piper', 'R-T', 'Sandy', 'Starr Nova']
+  .map(label => ({ label, name: label.toUpperCase() }));
+const maps = ['Hard Rock Mine', "Belle's Rock", 'Out in the Open', 'Hideout', 'Gem Fort'].map(name => ({ name }));
+
+const parse = text => voice.parse(text, brawlers, maps).commands.map(c =>
+  [c.type, c.side, c.brawler && c.brawler.label, c.map && c.map.name].filter(x => x !== undefined).join(' '));
+
+const cases = {
+  'ban Mortis, Edgar and Kenji': ['add bans Mortis', 'add bans Edgar', 'add bans Kenji'],
+  'Mortis and Edgar are banned': ['add bans Mortis', 'add bans Edgar'],
+  'ban mortis we pick gus they pick piper and byron':
+    ['add bans Mortis', 'add ours Gus', 'add enemies Piper', 'add enemies Byron'],
+  'Gus for us': ['add ours Gus'],
+  'the other team took Piper': ['add enemies Piper'],
+  "they're first pick": ['first enemies'],
+  'we first pick Gus': ['first ours', 'add ours Gus'],
+  'Sandy': ['add  Sandy'],
+  // Spoken forms and misspellings.
+  'mister p and eight bit': ['add  Mr. P', 'add  8-Bit'],
+  'ban ape': ['add bans 8-Bit'],
+  'we pick a bit': ['add ours 8-Bit'],
+  'eight bet': ['add  8-Bit'],
+  'more this': ['add  Mortis'],
+  'gas': ['add  Gus'],
+  'jay young': ['add  Jae-Yong'],
+  'larry and lawrie': ['add  Larry & Lawrie'],
+  'star nova': ['add  Starr Nova'],
+  'r t': ['add  R-T'],
+  // Maps, including names with command words or brawler names in them.
+  'map hard rock mine': ['map Hard Rock Mine'],
+  'Hard Rock Mine': ['map Hard Rock Mine'],
+  'bells rock': ["map Belle's Rock"],
+  'out in the open': ['map Out in the Open'],
+  'map hide out': ['map Hideout'],
+  'undo': ['undo'],
+  'remove gus': ['remove Gus'],
+  'new draft': ['reset'],
+};
+for (const [text, expected] of Object.entries(cases)) assert.deepStrictEqual(parse(text), expected, text);
+
+// Short words aren't fuzzy-matched to names.
+assert.deepStrictEqual(parse('okay so yeah'), []);
+assert.deepStrictEqual(voice.parse('blah ban crow', brawlers, maps).unknown, ['blah', 'crow']);
+
+// The alternative that reads most like a draft command wins.
+assert.strictEqual(voice.best(['bam more tea', 'ban mortis'], brawlers, maps).text, 'ban mortis');
+
+console.log('voice parser ok');

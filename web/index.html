@@ -80,6 +80,14 @@
   .player-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; }
   #userButton { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; padding:0; }
   #userButton svg { width:22px; height:22px; }
+  #voiceButton { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; padding:0; color:var(--muted); }
+  #voiceButton svg { width:20px; height:20px; }
+  #voiceButton[aria-pressed=true] { border-color:var(--them); background:#ff718822; color:var(--them); animation:voice-pulse 1.4s ease-in-out infinite; }
+  @keyframes voice-pulse { 50% { box-shadow:0 0 0 5px #ff718833; } }
+  .voice-status { position:fixed; z-index:40; left:50%; bottom:22px; transform:translateX(-50%); max-width:min(640px,92vw); padding:9px 14px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 10px 28px #0008; font-size:13px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+  .voice-status .heard { color:var(--muted); font-style:italic; }
+  .voice-status .done { color:var(--good); font-weight:600; }
+  .voice-status .fail { color:var(--bad); font-weight:600; }
   .user-menu { position:absolute; z-index:20; right:0; top:46px; width:260px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 12px 32px #0006; }
   .user-menu select { display:block; width:100%; min-width:0; margin-bottom:8px; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
   .menu-comfort { display:block; width:100%; margin-bottom:8px; }
@@ -313,6 +321,9 @@
   <div class="season-info" id="seasonInfo"></div>
   <div class="rank-progress hidden" id="rankProgress" aria-label="Rank progress"></div>
   <div class="header-player" id="headerPlayer">
+    <button type="button" id="voiceButton" class="hidden" aria-pressed="false" aria-label="Voice draft input (Alt+V)" title="Voice draft input (Alt+V)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
     <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
     <div class="user-controls" id="userControls">
       <span class="player-name" id="playerName"></span>
@@ -421,7 +432,8 @@
   </div>
 </dialog>
 
-
+<div class="voice-status hidden" id="voiceStatus" role="status" aria-live="polite"></div>
+<script src="/assets/voice.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -1395,6 +1407,121 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
 }, true);
+// Voice draft input (assets/voice.js): the mic button or Alt+V toggles listening; each sentence is applied
+// as it's heard. Names with no "ban" / "we" / "they" go to bans until a pick or first pick is known, then to
+// whoever picks next. "Undo" reverts the last spoken entry.
+const voice = { engine: null, on: false, starting: false, undo: [], idle: null };
+const VOICE_IDLE_MS = 90000;
+const VOICE_SIDE_TEXT = { bans: 'Ban', ours: 'Our', enemies: 'Enemy' };
+function showVoice(heard, results = [], live = false) {
+  const box = $('voiceStatus');
+  clearTimeout(showVoice.timer);
+  box.replaceChildren(...[heard && el('span', {class:'heard'}, live ? heard : `“${heard}”`),
+    ...results.map(([ok, text]) => el('span', {class: ok ? 'done' : 'fail'}, text))].filter(Boolean));
+  box.classList.toggle('hidden', !box.childElementCount);
+  if (!live) showVoice.timer = setTimeout(() => { if (!voice.on) box.classList.add('hidden'); }, 7000);
+}
+const draftSnapshot = () => structuredClone({map: state.map, ours: state.ours, enemies: state.enemies, bans: state.bans,
+  firstPick: state.firstPick, lineup: state.lineup, laneAssignments: state.laneAssignments});
+function restoreDraft(snapshot) {
+  Object.assign(state, structuredClone(snapshot));
+  if (state.map) return setMap(state.map);   // same map, so the restored picks are kept
+  $('quickMap').value = ''; $('quickMapIcon').classList.add('hidden'); setMapPreview(null);
+  render(); refresh();
+}
+function voiceSide() {
+  if (!state.ours.length && !state.enemies.length && !state.firstPick && state.bans.length < 6) return 'bans';
+  return nextPickSide();
+}
+function applyVoice(parsed) {
+  const results = [], before = draftSnapshot();
+  let changed = false;
+  for (const c of parsed.commands) {
+    if (c.type === 'undo') {
+      const prev = voice.undo.pop();
+      if (prev) restoreDraft(prev);
+      results.push(prev ? [true, 'Undone'] : [false, 'Nothing to undo']);
+      continue;
+    }
+    changed = true;
+    if (c.type === 'reset') { resetDraft(); results.push([true, 'New draft']); continue; }
+    if (c.type === 'map') { setMap(c.map.name); results.push([true, `Map: ${c.map.name}`]); continue; }
+    if (c.type === 'first') {
+      if (state.ours.length || state.enemies.length) { results.push([false, 'Pick order is already set']); continue; }
+      state.firstPick = c.side; render(); refresh();
+      results.push([true, c.side === 'ours' ? 'We pick first' : 'They pick first']);
+      continue;
+    }
+    const {name, label} = c.brawler;
+    if (c.type === 'remove') {
+      const side = ['ours', 'enemies', 'bans'].find(s => state[s].includes(name));
+      if (!side) { results.push([false, `${label} isn't in the draft`]); continue; }
+      state[side].splice(state[side].indexOf(name), 1);
+      delete state.laneAssignments[name];
+      render(); refresh();
+      results.push([true, `Removed ${label}`]);
+      continue;
+    }
+    const side = c.side || voiceSide();
+    const [, , , max, full] = DRAFT_FIELDS.find(f => f[0] === side) || [];
+    if (!side) results.push([false, `${label}: the draft is full`]);
+    else if (taken().has(name)) results.push([false, `${label} is already in`]);
+    else if (state[side].length >= max) results.push([false, full]);
+    else if (addDraftBrawler(label, side)) results.push([true, `${VOICE_SIDE_TEXT[side]} ${label}`]);
+  }
+  if (changed) { voice.undo.push(before); voice.undo = voice.undo.slice(-20); }
+  if (!parsed.commands.length) results.push([false, 'No brawler or map heard']);
+  showVoice(parsed.text, results);
+}
+const voiceHandlers = {
+  onInterim: text => showVoice(text, [], true),
+  onResult: alternatives => {
+    clearTimeout(voice.idle);
+    voice.idle = setTimeout(() => voice.engine?.stop(), VOICE_IDLE_MS);
+    const parsed = META && TrueVoice.best(alternatives, META.brawlers, MAPS);
+    if (parsed) applyVoice(parsed);
+  },
+  onState: on => {
+    voice.on = on;
+    $('voiceButton').setAttribute('aria-pressed', String(on));
+    clearTimeout(voice.idle);
+    if (on) {
+      voice.idle = setTimeout(() => voice.engine?.stop(), VOICE_IDLE_MS);
+      showVoice('Listening… e.g. “ban Mortis and Edgar”, “we pick Gus”, “they have Piper”, “undo”', [], true);
+    } else if (!$('voiceStatus').querySelector('.done, .fail')) $('voiceStatus').classList.add('hidden');
+  },
+  onError: message => showVoice('', [[false, message]]),
+};
+const voicePhrases = () => [...META.brawlers.map(b => b.label), ...MAPS.map(m => m.name),
+  'ban', 'we pick', 'they pick', 'first pick', 'undo', 'remove', 'Eight Bit'];
+async function toggleVoice() {
+  if (voice.starting) return;
+  if (voice.on) return voice.engine.stop();
+  voice.starting = true;
+  try {
+    if (!META) await firstLoad;
+    voice.engine = voice.engine || await TrueVoice.createEngine(voiceHandlers, voicePhrases());
+    if (!voice.engine) return showVoice('', [[false, 'Voice input needs Chrome or Edge.']]);
+    try { await voice.engine.start(); }
+    catch (e) {
+      // Azure unreachable or misconfigured: use the browser's recogniser instead.
+      const fallback = voice.engine.name === 'azure' && TrueVoice.browserEngine(voiceHandlers);
+      if (!fallback) throw e;
+      voice.engine = fallback;
+      voice.engine.start();
+    }
+  } catch (e) {
+    showVoice('', [[false, e.message || 'Couldn\'t start voice input.']]);
+  } finally {
+    voice.starting = false;
+  }
+}
+$('voiceButton').addEventListener('click', toggleVoice);
+document.addEventListener('keydown', e => {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyV') { e.preventDefault(); toggleVoice(); }
+});
+if (TrueVoice.browserSupported()) $('voiceButton').classList.remove('hidden');
+else fetch('/api/speech').then(r => r.json()).then(r => { if (r.enabled) $('voiceButton').classList.remove('hidden'); }).catch(() => {});
 const helpDraftKey = 'draft-before-help';
 const draftInputIds = ['quickMap', ...DRAFT_FIELDS.map(([, id]) => id)];
 document.querySelector('.menu-help').addEventListener('click', e => {

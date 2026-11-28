@@ -299,6 +299,22 @@ sequenceDiagram
     GP-->>UI: validated plan (or stats-only + note)
 ```
 
+### Voice input (`web/assets/voice.js`, `backend/speech.py`, `/api/speech`)
+
+The mic button (or Alt+V) starts continuous recognition. Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
+- **Tokens.** It lowercases the text and splits it into words.
+- **Side words.** These set the target for the names that follow. `ban`, `banned` and `band` mean bans; `we`, `our` and `us` mean ours; `they`, `their` and `enemy` mean enemies. A side word at the end ("Gus for us") applies to the names just before it.
+- **Name matching.** At each word it tries the longest phrase first, up to five words.
+  - Map names count only when they match closely. A one-word map counts only after "map" or when it matches exactly. Map names may contain side words, as in "Hard Rock Mine".
+  - Brawler names match by an alias table of common mishearings ("more this" → Mortis, "mister p" → Mr. P), then by edit distance. Names of 5 to 7 letters allow 1 edit and names of 8 or more allow 2; shorter names must match exactly.
+  - Last, for longer phrases, it tries a sound-alike key, which must point to exactly one brawler.
+- **Other commands.** It also recognises "undo", "remove X", "new draft" and "they're first pick".
+- **Scoring.** `best()` keeps the alternative with the most commands and the fewest unknown words.
+
+The page applies the commands in order through `setMap()` and `addDraftBrawler()`. Names with no side word go to bans while there are no picks and no known first pick; after that they go to `nextPickSide()`. Before each sentence that changes the draft, the page saves a snapshot to an undo stack.
+
+`createEngine()` asks `/api/speech` whether Azure is configured. If it is, the page loads the Speech SDK from jsDelivr and recognises with a `PhraseListGrammar` of every brawler and map name, reading the alternatives from the detailed `NBest` output. Otherwise it uses the browser's `SpeechRecognition` (Chrome and Edge), which it restarts after Chrome's pause timeout. `backend/speech.py` exchanges `AZURE_SPEECH_KEY` for a 10-minute token from `https://{region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, caches it for 9 minutes, and returns `{enabled:false}` when the key or region is missing. The key never reaches the page. Listening stops after 90 seconds with no speech.
+
 ## Hosted app (Render)
 
 The same `backend/app.py` also runs as a free Render web service (`render.yaml`), so a friend can use True IGL from a link. There's no git on the server. `--source github` downloads `db/battles.db` and the season archive through the GitHub API, using `DATA_TOKEN` because the repo is private (it also needs write access to save comfort picks), and `--refresh 30` repeats the download every 30 minutes. Each refresh builds new `Meta` objects first and then swaps them in under the lock, so in-flight drafts never see half-loaded data.
@@ -334,6 +350,8 @@ The free plan spins down after 15 idle minutes and takes a while to wake. Its di
 | `backend/draft.py` | the draft engine (`Meta`) |
 | `backend/gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
 | `backend/comfort_store.py` | each player's comfort picks, saved on the `player-data` branch so every device and stack shares them |
+| `backend/speech.py` | short-lived Azure Speech tokens for voice input (optional) |
+| `web/assets/voice.js` | voice input: speech-to-draft-command parser and the browser / Azure recognition engines |
 | `backend/build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
 | `backend/app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |
@@ -342,7 +360,7 @@ The free plan spins down after 15 idle minutes and takes a while to wake. Its di
 | `accounts.json` | accounts and their mains |
 | `knowledge/` | researched meta (editable) |
 | `.github/workflows/sync.yml`, `meta.yml`, `builds.yml` | scheduled data collection (battles hourly, meta every 2 h, build stats daily) |
-| `tests/test_draft.py`, `tests/test_meta_collect.py`, `tests/test_meta_archive.py` | engine, collection, retention and archive tests (`python3 -m unittest`) |
+| `tests/test_draft.py`, `tests/test_meta_collect.py`, `tests/test_meta_archive.py`, `tests/test_voice.py` | engine, collection, retention, archive and voice tests (`python3 -m unittest`; the voice parser test runs `tests/voice_test.js` with node) |
 
 ### Recommendation confidence policy
 
