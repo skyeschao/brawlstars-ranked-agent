@@ -1401,6 +1401,17 @@ class GameplanTest(unittest.TestCase):
         b = gameplan.finish(base, prep, ai=lambda ctx: reply)["builds"][0]
         self.assertEqual((b["gadget"]["name"], b["star_power"]["name"]), ("Ok Gadget", "Safe Sp"))
 
+    def test_gameplan_includes_notes_for_the_maps_mode(self):
+        from backend import gameplan
+        path = os.path.join(self.tmp.name, "gamemode_notes.md")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("# Notes\n\n## Gem Grab\n- Gem tip\n\n## Heist\n- Heist tip A\n- Heist tip B\n")
+        self.addCleanup(setattr, gameplan, "NOTES_PATH", gameplan.NOTES_PATH)
+        gameplan.NOTES_PATH = path
+        base, prep = self.prep()
+        self.assertEqual(base["mode_notes"], ["Heist tip A", "Heist tip B"])
+        self.assertEqual(gameplan.finish(base, prep, ai=lambda ctx: "{}")["mode_notes"], ["Heist tip A", "Heist tip B"])
+
     def test_without_key_or_over_limit_falls_back_to_stats(self):
         from backend import gameplan
         base, prep = self.prep()

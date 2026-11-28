@@ -28,6 +28,7 @@ from .lanes import normalize_lane_assignments
 from .paths import ROOT
 
 BUILDS_PATH = os.path.join(ROOT, "knowledge", "builds.json")
+NOTES_PATH = os.path.join(ROOT, "knowledge", "gamemode_notes.md")
 DEFAULT_MODEL = "claude-sonnet-4-6"
 TIMEOUT = 60
 # Short replies are what make the plan fast: generation time grows with the reply length.
@@ -59,6 +60,7 @@ MODE_ITEMS = {"heist": re.compile(r"non[- ]?brawlers?", re.I)}
 LANES = ("left", "mid", "right")
 
 _builds = {"mtime": None, "data": {}}
+_notes = {"mtime": None, "data": {}}
 _cache, _calls, _images = {}, [], {}
 _state_lock = threading.Lock()
 
@@ -81,6 +83,28 @@ def load_builds():
             data = {}
         _builds.update(mtime=mtime, data=data)
     return _builds["data"]
+
+
+def load_mode_notes():
+    """knowledge/gamemode_notes.md as {mode key: [note, ...]}, from its "## Mode" headings and "- " bullets."""
+    try:
+        mtime = os.path.getmtime(NOTES_PATH)
+    except OSError:
+        return {}
+    if mtime != _notes["mtime"]:
+        data, mode = {}, None
+        try:
+            with open(NOTES_PATH, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("## "):
+                        mode = key(line[3:])
+                    elif mode and line.startswith("- "):
+                        data.setdefault(mode, []).append(line[2:].strip())
+        except OSError:
+            data = {}
+        _notes.update(mtime=mtime, data=data)
+    return _notes["data"]
 
 
 def brawler_options(builds, brawler, map_, mode=""):
@@ -182,6 +206,7 @@ def prepare(m, req):
         "builds": [dict(data_build(x, options[x]), lane=y, **({"where": positions[x]} if positions else {}))
                    for x, y in zip(ours, lanes)],
         "gaps": m.draft_gaps(map_, ours, theirs), "ai": False,
+        "mode_notes": load_mode_notes().get(key(mode), []),
     }
     return base, {"context": context, "options": options, "ours": ours, "theirs": theirs,
                   "lane_assignments": pinned,

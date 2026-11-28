@@ -267,13 +267,17 @@
   .gp-build { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
   .gp-build .head { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; font-size:15px; }
   .gp-build .head img { width:40px; height:40px; object-fit:contain; }
-  .gp-item { display:flex; align-items:center; gap:7px; margin-top:5px; font-size:12px; }
-  .gp-item img { width:26px; height:26px; object-fit:contain; flex-shrink:0; }
+  .gp-items { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
+  .gp-item { display:inline-flex; align-items:center; font-size:12px; cursor:help; }
+  .gp-item img { width:34px; height:34px; object-fit:contain; flex-shrink:0; }
   .gp-item .v { min-width:0; }
   .gp-lane { display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:12px; color:var(--muted); }
   .gp-lane img { width:22px; height:22px; object-fit:contain; }
   .gp-lane .them { color:var(--them); font-weight:700; font-size:13px; }
-  .gp-where { font-weight:600; }
+  .gp-where { font-size:12px; font-weight:700; }
+  .gp-modal h3.gp-win-title { color:var(--us); }
+  .gp-notes { margin:0; padding:12px 14px 12px 30px; background:var(--panel2); border:1px solid var(--us); border-radius:10px; font-size:15px; font-weight:600; }
+  .gp-notes li + li { margin-top:6px; }
   .gp-plan-modal { width:min(1180px,100%); }
   .gp-layout { display:grid; grid-template-columns:minmax(240px,340px) minmax(0,1fr); gap:20px; align-items:start; }
   .gp-map .map-preview { border-radius:10px; overflow:hidden; }
@@ -952,12 +956,16 @@ function closePlan() {
   renderMapLaneMarkers();
 }
 function planItem(item) {
-  const icon = item?.icon ? el('img', {src: item.icon, alt: '', referrerpolicy: 'no-referrer'}) : null;
-  if (icon) icon.addEventListener('error', () => icon.style.visibility = 'hidden');
-  return el('div', {class:'gp-item'}, icon,
-    el('span', {class:'v', title: item?.wr != null ? `${pct(item.wr)} win rate with it` +
-      (item.adv != null ? `, ${item.adv >= 0 ? '+' : '−'}${Math.abs(item.adv * 100).toFixed(1)} vs. none` : '') +
-      (item.map_wr != null ? `, ${pct(item.map_wr)} on this map` : '') : ''}, item?.name || '—'));
+  if (!item) return null;
+  const stats = item.wr != null ? ` · ${pct(item.wr)} win rate with it` +
+    (item.adv != null ? `, ${item.adv >= 0 ? '+' : '−'}${Math.abs(item.adv * 100).toFixed(1)} vs. none` : '') +
+    (item.map_wr != null ? `, ${pct(item.map_wr)} on this map` : '') : '';
+  const box = el('span', {class:'gp-item', role:'img', title: item.name + stats, 'aria-label': item.name});
+  const icon = item.icon ? el('img', {src: item.icon, alt: '', referrerpolicy: 'no-referrer'}) : null;
+  // Without an icon, fall back to the name so the slot isn't blank.
+  if (icon) icon.addEventListener('error', () => icon.replaceWith(el('span', {class:'v'}, item.name)));
+  box.append(icon || el('span', {class:'v'}, item.name));
+  return box;
 }
 function gapSide(who, gaps, cls) {
   return el('div', {class:'gp-side'}, el('div', {class:'who'}, who),
@@ -978,15 +986,17 @@ function renderPlan(key) {
   } else if (!plan?.builds) {
     kids.push(el('div', {class:'muted', style:'padding:20px 0'}, 'Loading…'));
   } else {
+    if (plan.mode_notes?.length) kids.push(el('h3', {class:'gp-win-title'}, 'Win condition'),
+      el('ul', {class:'gp-notes'}, ...plan.mode_notes.map(n => el('li', {}, n))));
     if (plan.gaps) kids.push(el('h3', {}, 'Draft gaps'), el('div', {class:'gp-gaps'},
       gapSide('Our draft', plan.gaps.ours, 'wr-r'), gapSide('Their draft', plan.gaps.theirs, 'wr-g')));
     kids.push(el('h3', {}, plan.loading ? 'Builds · updating…' : 'Builds'), el('div', {class:'gp-builds'}, ...plan.builds.map(b =>
       el('div', {class:'gp-build'},
-        el('div', {class:'head'}, img(b.icon, b.label), b.label),
-        b.lane ? el('div', {class:'gp-lane'}, 'vs', img(BRAWLERS[b.lane]?.icon, label(b.lane)), el('span', {class:'them'}, label(b.lane)),
-          b.where ? el('span', {class:'gp-where'}, `· ${b.where[0].toUpperCase() + b.where.slice(1)} lane`) : null) : null,
+        el('div', {class:'head'}, img(b.icon, b.label), b.label,
+          b.where ? el('span', {class:'gp-where', style:`color:${laneColors[b.where]}`}, laneName[b.where]) : null),
+        b.lane ? el('div', {class:'gp-lane'}, 'vs', img(BRAWLERS[b.lane]?.icon, label(b.lane)), el('span', {class:'them'}, label(b.lane))) : null,
         b.has_data ? null : el('div', {class:'muted'}, 'No build stats yet.'),
-        ...(b.has_data ? [b.gadget, b.star_power, ...b.gears].map(planItem) : [])))));
+        ...(b.has_data ? [el('div', {class:'gp-items'}, ...[b.gadget, b.star_power, ...b.gears].map(planItem))] : [])))));
     if (plan.note) kids.push(el('div', {class:'gp-note'}, plan.note));
   }
   $('planBody').replaceChildren(...kids);
