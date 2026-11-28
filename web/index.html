@@ -270,6 +270,31 @@
   .gp-net .net-v { font-size:28px; font-weight:800; }
   .gp-net .net-k { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
   .gp-close { width:34px; height:34px; padding:0; font-size:18px; line-height:1; }
+  .intro-modal { width:min(480px,100%); padding:22px 24px 18px; }
+  .intro-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .intro-logo { width:40px; height:40px; object-fit:contain; }
+  .intro-head h2 { margin:0; font-size:20px; }
+  .intro-list { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .intro-list li { display:grid; grid-template-columns:24px 1fr; gap:12px; align-items:start; }
+  .intro-list li strong { display:block; font-size:14px; line-height:24px; }
+  .intro-list li.done strong { color:var(--muted); }
+  .intro-list p { margin:2px 0 0; font-size:12px; line-height:1.4; }
+  .intro-check { width:22px; height:22px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:12px; font-weight:800; }
+  .intro-check.done { border-color:var(--good); background:var(--good); color:#08101c; }
+  .intro-accounts { display:grid; gap:6px; margin-top:8px; }
+  .intro-accounts button { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:8px 12px; font-weight:600; }
+  .intro-accounts button.current { border-color:var(--us); }
+  .intro-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .intro-actions a { display:inline-block; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font-size:13px; text-decoration:none; }
+  .intro-actions a:hover { border-color:var(--us); }
+  .intro-actions a.done { border-color:var(--good); }
+  .intro-footer { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+  .intro-skip { border:0; background:none; padding:4px 0; color:var(--bad); text-decoration:underline; font-weight:600; }
+  .intro-skip:hover { border:0; filter:brightness(1.2); }
+  .intro-continue { border-color:var(--us); background:var(--us); color:#08101c; font-weight:700; padding:9px 22px; }
+  .intro-continue:hover:not(:disabled) { border-color:var(--text); }
+  .intro-continue:disabled { background:var(--line); border-color:var(--line); color:var(--muted); cursor:not-allowed; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
   .gp-modal h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
   .gp-builds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   .gp-build { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }
@@ -404,6 +429,12 @@
 </div>
 <div class="gp-overlay hidden" id="factorOverlay">
   <div class="gp-modal fx-modal" id="factorModal" role="dialog" aria-modal="true" aria-labelledby="factorTitle" tabindex="-1"></div>
+</div>
+<div class="gp-overlay intro-overlay hidden" id="introOverlay">
+  <div class="gp-modal intro-modal" role="dialog" aria-modal="true" aria-labelledby="introTitle" tabindex="-1">
+    <div class="intro-head"><img class="intro-logo" src="/assets/masters-rank.png" alt=""><h2 id="introTitle">Welcome to True IGL</h2></div>
+    <div id="introBody"></div>
+  </div>
 </div>
 <dialog class="comfort-dialog" id="comfortDialog" aria-labelledby="comfortTitle">
   <div class="comfort-header">
@@ -1180,13 +1211,14 @@ $("draftPage").addEventListener("click", e => {
       || document.querySelector('.gp-overlay:not(.hidden)')) return;
   $(lastDraftInput).focus();
 });
-$("account").onchange = async e => {
+async function selectAccount(tag) {
   ++seq; lastDraft = null;
   closeUserMenu();
-  ACCOUNT = e.target.value;
+  ACCOUNT = tag;
   localStorage.setItem("account", ACCOUNT);
   if (await loadMeta()) refresh();
-};
+}
+$("account").onchange = e => selectAccount(e.target.value);
 const laneName = {left:'Left', mid:'Mid', right:'Right'};
 const brawlerName = name => BRAWLERS[name]?.label || name;
 function laneFitLabel(slots) {
@@ -1395,7 +1427,68 @@ $('comfortButton').onclick = () => {
 $('closeComfort').onclick = () => $('comfortDialog').close();
 $('clearComfort').onclick = () => setComfortPick(null);
 $('comfortSearch').addEventListener('input', renderComfortGallery);
-$('comfortDialog').addEventListener('close', () => $('userButton').focus());
+$('comfortDialog').addEventListener('close', () => {
+  if (introAfterComfort) { introAfterComfort = false; markIntro('comfort'); return showIntro('comfort'); }
+  $('userButton').focus();
+});
+
+// Intro: shown once per browser, as a checklist: choose an account, open comfort picks, open both help pages.
+// Continue unlocks when all are done; Skip closes it anyway. Progress is kept for the tab, so returning
+// from a help page reopens the checklist where it was.
+const INTRO_SEEN = 'intro-seen', INTRO_PROGRESS = 'intro-progress';
+let introAfterComfort = false;
+const introProgress = () => { try { return JSON.parse(sessionStorage.getItem(INTRO_PROGRESS)) || {}; } catch { return {}; } };
+function markIntro(key) {
+  sessionStorage.setItem(INTRO_PROGRESS, JSON.stringify({...introProgress(), [key]: true}));
+}
+function showIntro(focusKey) {
+  const done = introProgress();
+  if (!META.comfort_jobs?.length) done.comfort = true;
+  sessionStorage.setItem(INTRO_PROGRESS, JSON.stringify(done));
+  const check = ok => el('span', {class: 'intro-check' + (ok ? ' done' : ''), 'aria-hidden': 'true'}, ok ? '✓' : '');
+  const item = (ok, title, ...body) => el('li', {class: ok ? 'done' : ''}, check(ok),
+    el('div', {}, el('strong', {}, title), el('span', {class:'sr-only'}, ok ? ' (done)' : ''), ...body));
+  const help = (key, href, text) => el('a', {href, 'data-key': key, class: done[key] ? 'done' : '',
+    onclick: () => markIntro(key)}, done[key] ? '✓ ' : '', text);
+  const all = done.account && done.comfort && done.info && done.guide;
+  $('introBody').replaceChildren(
+    el('ol', {class:'intro-list'},
+      item(done.account, 'Choose your account',
+        el('div', {class:'intro-accounts'}, ...META.accounts.map(a => el('button', {type:'button', 'data-key': 'account:' + a.tag,
+          class: done.account && a.tag === ACCOUNT ? 'current' : '', 'aria-pressed': String(!!done.account && a.tag === ACCOUNT),
+          onclick: async () => {
+            markIntro('account');
+            if (a.tag !== ACCOUNT) await selectAccount(a.tag);
+            showIntro('account:' + a.tag);
+          }}, a.name || a.tag, el('span', {class:'muted'}, a.tag))))),
+      item(done.comfort, 'Set your comfort picks',
+        el('p', {class:'muted'}, `Your best brawlers for each job get +${META.rating_rules.comfort_bonus} in your recommendations.`),
+        el('div', {class:'intro-actions'}, el('button', {type:'button', 'data-key': 'comfort', onclick: () => {
+          $('introOverlay').classList.add('hidden');
+          introAfterComfort = true;
+          $('comfortButton').click();
+          if (!$('comfortDialog').open) { introAfterComfort = false; showIntro('comfort'); }
+        }}, 'Comfort picks'))),
+      item(done.info && done.guide, 'Learn how it works',
+        el('div', {class:'intro-actions'}, help('info', '/info', 'Draft logic'), help('guide', '/guide', 'User guide')))),
+    el('div', {class:'intro-footer'},
+      el('button', {type:'button', class:'intro-skip', 'data-key': 'skip', onclick: finishIntro}, 'Skip'),
+      el('button', {type:'button', class:'intro-continue', 'data-key': 'continue', onclick: finishIntro,
+        ...(all ? {} : {disabled: '', title: 'Finish the checklist first'})}, 'Continue')));
+  $('introOverlay').classList.remove('hidden');
+  const target = focusKey && $('introBody').querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
+  (all ? $('introBody').querySelector('.intro-continue') : target || $('introBody').querySelector('button')).focus();
+}
+function finishIntro() {
+  localStorage.setItem(INTRO_SEEN, '1');
+  sessionStorage.removeItem(INTRO_PROGRESS);
+  $('introOverlay').classList.add('hidden');
+  $(lastDraftInput).focus();
+}
+function maybeShowIntro() {
+  if (META && (sessionStorage.getItem(INTRO_PROGRESS) || !localStorage.getItem(INTRO_SEEN))) showIntro();
+}
+addEventListener('pageshow', e => { if (e.persisted) maybeShowIntro(); });
 
 $('userButton').onclick = () => {
   const open = $('userMenu').classList.toggle('hidden') === false;
@@ -1549,7 +1642,7 @@ firstLoad.then(() => {
     draftInputIds.forEach((id, i) => { $(id).value = saved.inputs[i]; });
     $(saved.lastDraftInput).focus();
   } else if (document.activeElement === document.body) $('quickMap').focus();
-});
+}).then(maybeShowIntro);
 </script>
 </body>
 </html>

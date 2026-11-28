@@ -90,6 +90,8 @@ By default it uses the browser's speech recognition, which works in Chrome and E
 
 [`accounts.json`](accounts.json) lists the player tags. Each account has separate Ranked battles, roster, and win rates in `db/battles.db`. On reload, the app syncs the selected account through the Brawl Stars API.
 
+The first time a browser opens the app, an intro checklist asks you to choose your account, set comfort picks, and open the Draft logic and User guide pages. Continue unlocks once all three are checked; Skip closes it at any time.
+
 `db/meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the configured current rotation. The season and map pool are defined in [`knowledge/ranked_season.json`](knowledge/ranked_season.json). Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
 
 ## Deploy on Render
