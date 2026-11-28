@@ -68,10 +68,15 @@ sequenceDiagram
 
     Cron->>BS: python -m backend.bs_ranked sync
     loop each account in accounts.json
-        BS->>API: GET /players/{tag}/battlelog (last 25 battles)
-        BS->>API: GET /players/{tag} (name + brawlers + power)
-        BS->>DB: INSERT OR IGNORE battles (key = tag + battle_time, no duplicates)
-        BS->>DB: rewrite roster / players only if changed
+        BS->>API: GET /players/{tag} (name + brawlers + power + rankedElo)
+        alt rankedElo same as last sync (table ranked_elo)
+            BS-->>BS: skip account (no new ranked games, battles.db unchanged)
+        else elo changed
+            BS->>API: GET /players/{tag}/battlelog (last 25 battles)
+            BS->>DB: rewrite roster / players only if changed
+            BS->>DB: INSERT OR IGNORE battles (key = tag + battle_time, no duplicates)
+            BS->>DB: save rankedElo
+        end
     end
     Cron->>BS: python -m backend.bs_ranked report --format markdown --out REPORT.md
     BS->>Git: REPORT.md (1st account), REPORT-TAG.md (others)

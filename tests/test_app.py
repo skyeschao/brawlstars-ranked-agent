@@ -41,6 +41,48 @@ class DataRefreshTest(unittest.TestCase):
                 self.assertEqual(battles, [("github-battle",), ("local-battle",)])
 
 
+class SyncSkipTest(unittest.TestCase):
+    """The hourly sync leaves battles.db untouched (so nothing is committed) while ranked elo is unchanged."""
+
+    def test_sync_skips_accounts_whose_elo_has_not_changed(self):
+        from backend import bs_ranked
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "battles.db")
+            elo = {"value": 1000}
+            battle = {"battleTime": "20260101T000000.000Z", "battle": {"type": "soloRanked", "result": "victory"},
+                      "event": {"mode": "gemGrab", "map": "Hard Rock Mine"}}
+            log = patch.object(bs_ranked, "fetch_battlelog", return_value=[battle])
+
+            def run(*extra):
+                conns = []
+                def opened():
+                    conns.append(open_db(path))
+                    return conns[-1]
+                with patch.object(bs_ranked, "open_db", opened), \
+                        patch.object(bs_ranked, "fetch_player", lambda tag, key: {"name": "Me", "rankedElo": elo["value"]}), \
+                        patch.dict(os.environ, {"BRAWLSTARS_API_KEY": "k"}), \
+                        patch("sys.argv", ["bs_ranked", "sync", "--tag", "#ME", *extra]), \
+                        patch("builtins.print"):
+                    bs_ranked.main()
+                for c in conns:
+                    c.close()
+
+            with log as fetched:
+                run()
+                self.assertEqual(fetched.call_count, 1)
+                before = Path(path).read_bytes()
+                run()
+                self.assertEqual(fetched.call_count, 1)
+                self.assertEqual(Path(path).read_bytes(), before)
+                run("--force")
+                self.assertEqual(fetched.call_count, 2)
+                elo["value"] = 1020
+                run()
+                self.assertEqual(fetched.call_count, 3)
+            with closing(open_db(path)) as db:
+                self.assertEqual(db.execute("SELECT elo FROM ranked_elo").fetchall(), [(1020,)])
+
+
 class ComfortStoreTest(unittest.TestCase):
     """Comfort picks are saved per player on a data branch, so every device and teammate sees them."""
 

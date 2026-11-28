@@ -12,6 +12,7 @@ Usage:
 
 Battles are keyed by (player tag, battle timestamp), so re-syncing never adds duplicates.
 `sync` also stores each account's brawler roster and power levels (table `roster`) for True IGL.
+It skips an account whose ranked elo matches the last sync (table `ranked_elo`); `--force` syncs anyway.
 Accounts come from accounts.json (`--tag` picks one); each account's data is kept separate by tag.
 """
 
@@ -87,7 +88,21 @@ def open_db(path=BATTLES_DB):
             PRIMARY KEY (player_tag, brawler))"""
     )
     db.execute("CREATE TABLE IF NOT EXISTS players (player_tag TEXT PRIMARY KEY, name TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS ranked_elo (player_tag TEXT PRIMARY KEY, elo INTEGER)")
     return db
+
+
+def elo_unchanged(db, tag, player):
+    """True when the account's ranked elo matches the last sync, i.e. no new ranked games to store."""
+    elo = player.get("rankedElo")
+    row = db.execute("SELECT elo FROM ranked_elo WHERE player_tag=?", (tag,)).fetchone()
+    return elo is not None and row is not None and row[0] == elo
+
+
+def save_elo(db, tag, player):
+    if player.get("rankedElo") is not None:
+        db.execute("INSERT OR REPLACE INTO ranked_elo VALUES (?,?)", (tag, player["rankedElo"]))
+        db.commit()
 
 
 def sync_roster(db, tag, player):
@@ -385,6 +400,7 @@ def main():
     ap.add_argument("--out", help="write the report to this file (UTF-8) instead of stdout; "
                                   "extra accounts get e.g. REPORT-2LLPU8LLRQ.md next to it")
     ap.add_argument("--from-file", help="sync from a saved battlelog JSON instead of the API")
+    ap.add_argument("--force", action="store_true", help="sync even when an account's ranked elo hasn't changed")
     args = ap.parse_args()
 
     tags = [norm_tag(args.tag)] if args.tag else [a["tag"] for a in load_accounts()]
@@ -398,9 +414,14 @@ def main():
         if not key:
             sys.exit("Set BRAWLSTARS_API_KEY first (create one at developer.brawlstars.com).")
         for tag in tags:
-            items = fetch_battlelog(tag, key)
-            sync_roster(db, tag, fetch_player(tag, key))
-            sync(db, tag, items)
+            player = fetch_player(tag, key)
+            # Same elo as last sync means no new ranked games, so leave battles.db untouched (no commit).
+            if not args.force and elo_unchanged(db, tag, player):
+                print(f"Elo unchanged ({player['rankedElo']}) for {tag}; skipping.")
+                continue
+            sync_roster(db, tag, player)
+            sync(db, tag, fetch_battlelog(tag, key))
+            save_elo(db, tag, player)
     else:
         for i, tag in enumerate(tags):
             out = args.out
