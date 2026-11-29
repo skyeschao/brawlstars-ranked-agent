@@ -28,7 +28,9 @@ const cases = {
     ['add bans 8-Bit', 'add bans Mico', 'add bans Chuck', 'add bans Pierce', 'add bans Nori'],
   // "I banned Vince" heard as "I been Vince".
   'I been Vince': ['add bans Vince'],
-  'they have been picking Piper': ['add enemies Piper'],
+  // "we banned 8-Bit" heard as "we've been a bit"; "been" always means ban.
+  "I\u201c we've been a bit": ['add bans 8-Bit'],
+  'we have been Mortis and Edgar': ['add bans Mortis', 'add bans Edgar'],
   'we pick a bit': ['add ours 8-Bit'],
   'eight bet': ['add  8-Bit'],
   'more this': ['add  Mortis'],
@@ -55,69 +57,5 @@ assert.deepStrictEqual(voice.parse('blah ban crow', brawlers, maps).unknown, ['b
 
 // The alternative that reads most like a draft command wins.
 assert.strictEqual(voice.best(['bam more tea', 'ban mortis'], brawlers, maps).text, 'ban mortis');
-
-// Browser engine: on-device recognition with boosted names when Chrome has (or is fetching) the speech pack.
-(async () => {
-  const made = [], calls = [];
-  let status = 'available';
-  class FakeSR {
-    constructor() { made.push(this); }
-    start() { calls.push(['start', this.processLocally === true]); }
-    stop() { this.onend(); }
-    static available() { return Promise.resolve(status); }
-    static install() { calls.push(['install']); return Promise.resolve(true); }
-  }
-  globalThis.SpeechRecognition = FakeSR;
-  globalThis.SpeechRecognitionPhrase = class { constructor(phrase, boost) { Object.assign(this, { phrase, boost }); } };
-  const handlers = { onResult() {}, onInterim() {}, onState() {}, onError(m) { throw new Error(m); } };
-
-  let engine = voice.browserEngine(handlers, ['Mico', 'Nori']);
-  await engine.start();
-  assert.strictEqual(engine.local, true);
-  assert.deepStrictEqual(made[0].phrases.map(p => p.phrase), ['Mico', 'Nori']);
-  // Chrome refusing on-device recognition falls back to the cloud recogniser and keeps listening.
-  made[0].onerror({ error: 'phrases-not-supported' });
-  made[0].onend();
-  assert.strictEqual(engine.local, false);
-  assert.deepStrictEqual(calls.at(-1), ['start', false]);
-
-  // Pack not downloaded yet: the mic waits for the one-time download, then listens on the device.
-  status = 'downloadable'; made.length = 0; calls.length = 0;
-  const notices = [];
-  engine = voice.browserEngine({ ...handlers, onNotice: m => notices.push(m) }, ['Mico']);
-  await engine.start();
-  assert.deepStrictEqual(calls, [['install'], ['start', true]]);
-  assert.strictEqual(notices.length, 1);
-
-  // A failed download falls back to the cloud recogniser; the next start retries the download.
-  FakeSR.install = () => { calls.push(['install']); return Promise.resolve(false); };
-  calls.length = 0;
-  engine = voice.browserEngine(handlers, ['Mico']);
-  await engine.start();
-  assert.deepStrictEqual(calls, [['install'], ['start', false]]);
-  engine.stop();
-  await engine.start();
-  assert.deepStrictEqual(calls.slice(2), [['install'], ['start', false]]);
-
-  // The page's first click starts the download without waiting.
-  calls.length = 0;
-  assert.strictEqual(await voice.prepareLocal(), false);
-  assert.deepStrictEqual(calls, [['install']]);
-
-  // Slow download: listen right away, then switch to on-device mid-session when it finishes.
-  let finish;
-  FakeSR.install = () => { calls.push(['install']); return new Promise(r => { finish = r; }); };
-  calls.length = 0;
-  const states = [];
-  engine = voice.browserEngine({ ...handlers, onState: s => states.push([s, engine.local, engine.pending]) }, ['Mico'], 20);
-  await engine.start();
-  assert.deepStrictEqual(calls, [['install'], ['start', false]]);
-  assert.deepStrictEqual(states.at(-1), [true, false, true]);
-  finish(true);
-  await new Promise(r => setTimeout(r, 0));
-  assert.deepStrictEqual(calls.at(-1), ['start', true]);
-  assert.deepStrictEqual(states.at(-1), [true, true, false]);
-  console.log('voice engine ok');
-})().catch(e => { console.error(e); process.exit(1); });
 
 console.log('voice parser ok');

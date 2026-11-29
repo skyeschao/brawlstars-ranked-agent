@@ -1581,13 +1581,10 @@ const voiceHandlers = {
     clearTimeout(voice.idle);
     if (on) {
       voice.idle = setTimeout(() => voice.engine?.stop(), VOICE_IDLE_MS);
-      const boosted = voice.engine?.name === 'azure' || voice.engine?.local;
-      const tag = boosted ? ' (names boosted)' : voice.engine?.pending ? ' (name boost still downloading)' : '';
-      showVoice(`Listening${tag}… e.g. “ban Mortis and Edgar”, “we pick Gus”, “they have Piper”, “undo”`, [], true);
+      showVoice('Listening… e.g. “ban Mortis and Edgar”, “we pick Gus”, “they have Piper”, “undo”', [], true);
     } else if (!$('voiceStatus').querySelector('.done, .fail')) $('voiceStatus').classList.add('hidden');
   },
   onError: message => showVoice('', [[false, message]]),
-  onNotice: message => showVoice(message, [], true),
 };
 const voicePhrases = () => [...META.brawlers.map(b => b.label), ...MAPS.map(m => m.name),
   'ban', 'banned', 'we pick', 'they pick', 'first pick', 'undo', 'remove', 'Eight Bit'];
@@ -1602,10 +1599,10 @@ async function toggleVoice() {
     try { await voice.engine.start(); }
     catch (e) {
       // Azure unreachable or misconfigured: use the browser's recogniser instead.
-      const fallback = voice.engine.name === 'azure' && TrueVoice.browserEngine(voiceHandlers, voicePhrases());
+      const fallback = voice.engine.name === 'azure' && TrueVoice.browserEngine(voiceHandlers);
       if (!fallback) throw e;
       voice.engine = fallback;
-      await voice.engine.start();
+      voice.engine.start();
     }
   } catch (e) {
     showVoice('', [[false, e.message || 'Couldn\'t start voice input.']]);
@@ -1617,18 +1614,7 @@ $('voiceButton').addEventListener('click', toggleVoice);
 document.addEventListener('keydown', e => {
   if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyV') { e.preventDefault(); toggleVoice(); }
 });
-if (TrueVoice.browserSupported()) {
-  $('voiceButton').classList.remove('hidden');
-  // Chrome only downloads its on-device speech pack after a user gesture; fetch it on the first one so the
-  // name-boosted recogniser is ready before the mic is used.
-  const primeVoice = () => {
-    removeEventListener('pointerdown', primeVoice, true);
-    removeEventListener('keydown', primeVoice, true);
-    TrueVoice.prepareLocal();
-  };
-  addEventListener('pointerdown', primeVoice, true);
-  addEventListener('keydown', primeVoice, true);
-}
+if (TrueVoice.browserSupported()) $('voiceButton').classList.remove('hidden');
 else fetch('/api/speech').then(r => r.json()).then(r => { if (r.enabled) $('voiceButton').classList.remove('hidden'); }).catch(() => {});
 const helpDraftKey = 'draft-before-help';
 const draftInputIds = ['quickMap', ...DRAFT_FIELDS.map(([, id]) => id)];
