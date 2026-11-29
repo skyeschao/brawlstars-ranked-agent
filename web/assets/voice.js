@@ -6,7 +6,8 @@
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
   const SIDE_WORDS = {
-    bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands', 'ben', 'bens', 'bin', 'bann', 'bahn', 'bend', 'banz'],
+    bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands', 'ben', 'bens', 'bin', 'bann', 'bahn', 'bend', 'banz',
+      'been', 'bent', 'bane', 'bang', 'banged'],
     ours: ['we', 'our', 'ours', 'us', 'i', 'my', 'me', 'mine', 'blue'],
     enemies: ['they', 'their', 'theirs', 'them', 'enemy', 'enemies', 'enemys', 'opponent', 'opponents', 'opposing', 'other', 'red'],
   };
@@ -17,7 +18,7 @@
   const UNDO_PHRASES = [['undo'], ['scratch', 'that'], ['take', 'that', 'back'], ['go', 'back']];
   const RESET_PHRASES = [['new', 'draft'], ['reset', 'draft'], ['reset', 'the', 'draft'], ['clear', 'draft'],
     ['clear', 'the', 'draft'], ['start', 'over']];
-  const STOP = new Set(('a an and the is are am was were be been being has have had got get gets with then also '
+  const STOP = new Set(('a an and the is are am was were be being has have had got get gets with then also '
     + 'um uh uhm er ah oh hmm okay ok alright so on for to of in at it its that this those these there here '
     + 'pick picks picked picking took take takes taking chose choose chosen choosing going gonna go lock locked '
     + 'locking select selected selecting plus too as team side now next last second third player players brawler '
@@ -163,6 +164,8 @@
       if (undo) { commands.push({ type: 'undo' }); i += undo.length; continue; }
       const reset = RESET_PHRASES.find(p => startsWith(tokens, i, p));
       if (reset) { commands.push({ type: 'reset' }); i += reset.length; continue; }
+      // "banned" is often heard as "been"; "have been" is just grammar.
+      if (t === 'been' && ['have', 'has', 'had'].includes(tokens[i - 1])) { i++; continue; }
       if (t in SIDE_OF) { side = SIDE_OF[t]; mode = null; sideAt = commands.length; i++; continue; }
       if (REMOVE_WORDS.has(t)) { mode = 'remove'; i++; continue; }
       if (MAP_WORDS.has(t)) { mode = 'map'; i++; continue; }
@@ -206,13 +209,46 @@
   // Both expose start()/stop() and call handlers.onInterim(text), onResult([alternatives]), onState(bool),
   // onError(message). Listening is continuous until stop().
 
-  function browserEngine(handlers) {
+  // Chrome can recognise on the device with a boosted phrase list (brawler and map names), which fixes most
+  // misheard names without an account. Chrome's English speech pack is a one-time download per browser; the
+  // page starts it on the first click or key press (Chrome requires one), and the mic waits for it if needed.
+  const LOCAL_ERRORS = new Set(['phrases-not-supported', 'language-not-supported', 'service-not-allowed']);
+  const LOCAL_OPTS = { langs: ['en-US'], processLocally: true };
+  const LOCAL_WAIT_MS = 10000;
+  const speechClass = () => root.SpeechRecognition || root.webkitSpeechRecognition;
+  let installing = null;
+  function installLocal(SR) {
+    installing = installing || SR.install(LOCAL_OPTS).catch(() => false).finally(() => { installing = null; });
+    return installing;
+  }
+  // Resolves true when on-device recognition can be used now; with wait, waits for a pending download first.
+  async function localSpeechReady(SR, wait, onWait) {
+    if (!SR || !SR.available || !SR.install || !root.SpeechRecognitionPhrase) return false;
+    try {
+      const status = await SR.available(LOCAL_OPTS);
+      if (status === 'available') return true;
+      if (status !== 'downloadable' && status !== 'downloading') return false;
+      const done = installLocal(SR);
+      if (!wait) return false;
+      if (onWait) onWait();
+      return await done;
+    } catch { return false; }
+  }
+  const prepareLocal = () => localSpeechReady(speechClass(), false);
+
+  function browserEngine(handlers, phrases, waitMs = LOCAL_WAIT_MS) {
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!SR) return null;
-    let rec = null, wanted = false;
+    let rec = null, wanted = false, local = false, localRefused = false, pending = false;
     const make = () => {
       const r = new SR();
       r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+      if (local) {
+        try {
+          r.processLocally = true;
+          r.phrases = phrases.map(p => new root.SpeechRecognitionPhrase(p, 5.0));
+        } catch { local = false; localRefused = true; return make(); }
+      }
       r.onresult = e => {
         for (let k = e.resultIndex; k < e.results.length; k++) {
           const res = e.results[k];
@@ -222,16 +258,39 @@
       };
       r.onerror = e => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
+        // On-device recognition refused: drop back to the cloud recogniser (onend restarts it).
+        if (local && LOCAL_ERRORS.has(e.error)) { local = false; localRefused = true; rec = null; return; }
         wanted = false;
         handlers.onError(e.error === 'not-allowed' ? 'Microphone access was blocked.' : `Speech error: ${e.error}`);
       };
       // Chrome ends a session after a pause; keep listening until the user turns the mic off.
-      r.onend = () => { if (wanted) { try { r.start(); } catch { wanted = false; handlers.onState(false); } } else handlers.onState(false); };
+      r.onend = () => {
+        if (!wanted) return handlers.onState(false);
+        try { rec = rec || make(); rec.start(); } catch { wanted = false; handlers.onState(false); }
+      };
       return r;
     };
     return {
       name: 'browser',
-      start() { wanted = true; rec = rec || make(); rec.start(); handlers.onState(true); },
+      get local() { return local; },
+      get pending() { return pending; },
+      async start() {
+        if (!local && !localRefused && phrases && phrases.length) {
+          const ready = localSpeechReady(SR, true, () => handlers.onNotice && handlers.onNotice('Getting voice ready (one-time download)…'));
+          const ok = await Promise.race([ready, new Promise(r => setTimeout(() => r(null), waitMs))]);
+          if (ok) { local = true; rec = null; }
+          // Download still running: listen now and switch to on-device as soon as it's done.
+          else if (ok === null) { pending = true; ready.then(done => {
+            pending = false;
+            if (!done || !wanted || local || localRefused) return;
+            local = true;
+            const old = rec; rec = null;
+            if (old) old.stop(); // its onend starts the on-device recogniser
+            handlers.onState(true);
+          }); }
+        }
+        wanted = true; rec = rec || make(); rec.start(); handlers.onState(true);
+      },
       stop() { wanted = false; if (rec) rec.stop(); },
     };
   }
@@ -303,10 +362,10 @@
     try {
       if (await speechToken()) return azureEngine(handlers, phrases);
     } catch {}
-    return browserEngine(handlers);
+    return browserEngine(handlers, phrases);
   }
 
-  const api = { parse, best, tokenize, index, phon, lev, createEngine, browserEngine, browserSupported: () => !!(root.SpeechRecognition || root.webkitSpeechRecognition) };
+  const api = { parse, best, tokenize, index, phon, lev, createEngine, browserEngine, prepareLocal, browserSupported: () => !!(root.SpeechRecognition || root.webkitSpeechRecognition) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TrueVoice = api;
 })(typeof window !== 'undefined' ? window : globalThis);
