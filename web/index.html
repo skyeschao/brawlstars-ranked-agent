@@ -212,6 +212,7 @@
   .winrate-record { color:var(--muted); font-size:11px; }
   .role-radar svg { display:block; width:100%; height:auto; margin-top:6px; }
   .role-radar .ring { fill:none; stroke:var(--line); }
+  .role-radar .ring.par { stroke:var(--muted); stroke-dasharray:3 3; }
   .role-radar .axis { stroke:var(--line); }
   .role-radar .axis-label { fill:var(--text); font-size:12px; font-weight:600; }
   .role-radar .area { fill:var(--c); fill-opacity:.16; stroke:var(--c); stroke-width:2; stroke-linejoin:round; }
@@ -414,7 +415,7 @@
       <div class="winrate-list" id="winrates"></div>
     </section>
     <section class="winrates" id="roleRadarPanel" aria-labelledby="roleRadarTitle">
-      <h2 id="roleRadarTitle">Class Mastery</h2>
+      <h2 id="roleRadarTitle" title="How much more often you win on each role's brawlers than the meta expects for those picks on those maps at your lobby rank. Dashed ring = as expected; further out = better. Roles with few games are pulled toward the dashed ring; hollow dots have under 8 games.">Class Mastery</h2>
       <div id="roleRadar" class="role-radar"></div>
     </section>
   </aside>
@@ -914,8 +915,8 @@ function winRateCells(record, showGames = false) {
   ];
 }
 
-// Radar of how each stack member's saved Ranked wins spread across the comfort roles, overlaid in stack colours.
-// Every player is scaled to their own best role (the outer ring), so fewer games doesn't mean a smaller shape.
+// Radar of how far each stack member wins above the meta's expectation on each comfort role, overlaid in stack colours.
+// Everyone shares one symmetric scale: the dashed middle ring is "as expected", further out is better.
 const svgEl = (tag, attrs = {}, ...kids) => {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -927,7 +928,7 @@ function renderRoleRadar() {
   const jobs = META?.comfort_jobs || [];
   const players = stackTags().map(tag => META.accounts.find(a => a.tag === tag)).filter(a => a?.role_mastery);
   if (!jobs.length || !players.length) return box.replaceChildren(el('div', {class:'muted'}, 'No saved Ranked games yet.'));
-  const recordOf = (player, job) => player.role_mastery.roles.find(r => r.id === job.id) || {games:0, wins:0, losses:0, draws:0};
+  const recordOf = (player, job) => player.role_mastery.roles.find(r => r.id === job.id) || {games:0, wins:0, losses:0, draws:0, edge:0};
   // Two-word labels on the side axes wrap onto two lines so the chart can use more of the panel width.
   const W = 300, H = 224, cx = W / 2, cy = 122, R = 100, GAP = 7, LINE = 13;
   const angle = i => -Math.PI / 2 + i * 2 * Math.PI / jobs.length;
@@ -936,8 +937,13 @@ function renderRoleRadar() {
   const recordText = r => `${r.wins}\u2013${r.losses}${r.draws ? '\u2013' + r.draws : ''}, ${r.games} ${r.games === 1 ? 'game' : 'games'}`;
   const nameOf = p => p.name || p.tag;
   const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img',
-    'aria-label':`Games won by role for ${players.map(nameOf).join(', ')}`});
-  for (let k = 1; k <= 4; k++) svg.append(svgEl('polygon', {class:'ring', points: points(jobs.map(() => R * k / 4))}));
+    'aria-label':`Role mastery for ${players.map(nameOf).join(', ')}`});
+  // Scale reaches ±span percentage points: the largest edge shown, rounded up to 5, at least 5.
+  const edges = players.flatMap(p => p.role_mastery.roles.map(r => Math.abs(r.edge || 0) * 100));
+  const span = Math.max(5, Math.ceil(Math.max(0, ...edges) / 5) * 5);
+  const radiusOf = edge => R * Math.min(1, Math.max(0, (edge * 100 + span) / (2 * span)));
+  const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1);
+  for (let k = 1; k <= 4; k++) svg.append(svgEl('polygon', {class: k === 2 ? 'ring par' : 'ring', points: points(jobs.map(() => R * k / 4))}));
   jobs.forEach((job, i) => {
     const [x, y] = at(i, R), [lx, ly] = at(i, R + GAP), cos = Math.cos(angle(i)), sin = Math.sin(angle(i));
     const side = Math.abs(sin) < 0.5, lines = side ? job.label.split(' ') : [job.label];
@@ -949,14 +955,14 @@ function renderRoleRadar() {
   });
   for (const p of players) {
     const records = jobs.map(job => recordOf(p, job));
-    const best = Math.max(1, ...records.map(r => r.wins));
-    const rs = records.map(r => R * r.wins / best);
+    const minGames = p.role_mastery.min_games || 1;
+    const rs = records.map(r => radiusOf(r.edge || 0));
     const g = svgEl('g', {style:`--c:${playerColor(p.tag)}`});
     g.append(svgEl('polygon', {class:'area', points: points(rs)}));
     records.forEach((r, i) => {
       const [x, y] = at(i, rs[i]);
-      g.append(svgEl('circle', {class: r.wins ? 'dot' : 'dot empty', cx:x.toFixed(1), cy:y.toFixed(1), r:3.5},
-        svgEl('title', {}, `${nameOf(p)} \u00b7 ${jobs[i].label}: ${r.games ? r.wins + ' won (' + recordText(r) + ')' : 'no games'}`)));
+      g.append(svgEl('circle', {class: r.games >= minGames ? 'dot' : 'dot empty', cx:x.toFixed(1), cy:y.toFixed(1), r:3.5},
+        svgEl('title', {}, `${nameOf(p)} \u00b7 ${jobs[i].label}: ${r.games ? `${signed(r.edge)} pts vs expected (${pct(r.rate)} won, ${pct(r.expected)} expected; ${recordText(r)})` : 'no games'}`)));
     });
     svg.append(g);
   }

@@ -44,11 +44,10 @@ RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
 BATTLE_STATS = ("g", "w", "g_mode", "w_mode", "g_map", "w_map", "current_g_map", "bans_map", "g_vs", "w_vs",
                 "g_vs_map", "w_vs_map", "g_with", "w_with", "map_games", "mode_games", "t_n", "t_w", "battles",
                 "g_rank", "w_rank")
-# Role mastery: a role needs this many of the player's own Ranked games before it's compared with their elo.
+# Role mastery: roles under this many of the player's Ranked games are shown as low-sample.
 ROLE_MASTERY_MIN_GAMES = 8
-# The player's elo = average lobby rank tier of their latest saved Ranked games; peers = battles within one tier.
-ROLE_MASTERY_RECENT_GAMES = 25
-RANK_LEAGUES = ("Bronze", "Silver", "Gold", "Diamond", "Mythic", "Legendary", "Masters")
+# Role mastery edge is shrunk toward 0 as if each role had this many extra games played exactly at expectation.
+ROLE_MASTERY_SHRINK = 20
 
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
 PICK_ORDER = ["first", "second", "second", "first", "first", "second"]
@@ -919,47 +918,34 @@ class Meta:
                  "brawlers": data["brawlers"]}
                 for job, data in self.comfort_catalog.items()]
 
-    @staticmethod
-    def rank_name(tier):
-        """API rank tier index -> name: Bronze I = 1 ... Legendary I = 16, Masters I = 19, Pro = 22."""
-        if not tier or tier < 1:
-            return None
-        tier = int(tier)
-        return "Pro" if tier >= 22 else f"{RANK_LEAGUES[(tier - 1) // 3]} {('I', 'II', 'III')[(tier - 1) % 3]}"
-
-    def elo_tier(self):
-        """The player's current elo as a rank tier: average lobby tier of their latest saved Ranked games."""
-        recent = sorted((g for g in self.my_games if g.get("rank")), key=lambda g: g.get("time") or "")
-        recent = recent[-ROLE_MASTERY_RECENT_GAMES:]
-        return round(sum(g["rank"] for g in recent) / len(recent)) if recent else None
+    def expected_score(self, game):
+        """Meta win rate for this pick: the brawler on this map, shifted by how it does in this game's lobby tier."""
+        b = game["brawler"]
+        expected = self.wr_map(b, game["map"])
+        if game.get("rank"):
+            tier = int(game["rank"] + 0.5)
+            games = self.g_rank[(tier, b)]
+            expected += (self.w_rank[(tier, b)] - games * self.wr_global(b)) / (games + K_GLOBAL)
+        return min(0.95, max(0.05, expected))
 
     def role_mastery(self):
-        """Win rate on each comfort role's brawlers vs high-rank battles in lobbies within one tier of this player.
+        """How far above the meta's expectation the player wins on each comfort role's brawlers.
 
-        Both rates count draws as half a win. A brawler in several roles counts for each of them. Roles with fewer
-        than ROLE_MASTERY_MIN_GAMES of the player's games aren't compared (the UI shows them as not enough games).
+        Each game's edge is its score (draw = 0.5) minus expected_score(). A role's edge is the summed edge over
+        (games + ROLE_MASTERY_SHRINK), so a role with few games stays near 0 instead of spiking. A brawler in several
+        roles counts for each of them.
         """
-        tier = self.elo_tier()
-        tiers = sorted({t for t, _ in self.g_rank})
-        band = tiers if tier is None else [t for t in tiers if abs(t - tier) <= 1]
-        if not band and tiers:
-            band = [min(tiers, key=lambda t: abs(t - tier))]
-        peers = None
-        if band:
-            low, high = self.rank_name(band[0]), self.rank_name(band[-1])
-            same_league = low.split()[0] == high.split()[0] and " " in high
-            peers = low if low == high else f"{low}\u2013{high.split()[-1] if same_league else high}"
         roles = []
         for job, data in self.comfort_catalog.items():
             brawlers = set(data["brawlers"])
             games = [g for g in self.my_games if g["brawler"] in brawlers]
-            peer_games = sum(self.g_rank[(t, b)] for t in band for b in brawlers)
-            peer_wins = sum(self.w_rank[(t, b)] for t in band for b in brawlers)
+            expected = [self.expected_score(g) for g in games]
+            residual = sum(g["score"] for g in games) - sum(expected)
             roles.append({"id": job, "label": data["label"], **self.record(games),
                           "rate": sum(g["score"] for g in games) / len(games) if games else None,
-                          "peer_rate": peer_wins / peer_games if peer_games else None,
-                          "peer_games": peer_games})
-        return {"tier": self.rank_name(tier), "peers": peers, "min_games": ROLE_MASTERY_MIN_GAMES, "roles": roles}
+                          "expected": sum(expected) / len(games) if games else None,
+                          "edge": residual / (len(games) + ROLE_MASTERY_SHRINK)})
+        return {"min_games": ROLE_MASTERY_MIN_GAMES, "shrink": ROLE_MASTERY_SHRINK, "roles": roles}
 
     def clean_comfort(self, selections):
         """Keep real jobs and brawlers from each job's list (saved even before they're Ranked-ready)."""

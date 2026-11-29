@@ -913,31 +913,37 @@ class DraftTest(unittest.TestCase):
         self.assertTrue(all(row["record"]["games"] == 0 for row in empty))
         self.assertTrue(all(not row["brawlers"] for mode in empty for row in mode["maps"]))
 
-    def test_role_mastery_compares_role_win_rate_with_lobbies_at_the_players_elo(self):
+    def test_role_mastery_measures_wins_above_the_metas_expectation_and_shrinks_small_samples(self):
         db = sqlite3.connect(self.m.meta_db)
-        for i in range(4):  # Legendary I lobbies (avg tier 16.4) where PLAIN's team always beats TANKY's
+        for i in range(40):  # Legendary I lobbies (avg tier 16.4) where PLAIN's team always beats TANKY's
             db.execute("INSERT INTO battles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (f"r{i}", "t", "heist", "Safe Zone", "PLAIN", "F1", "F2", "F3", "F4", "TANKY", "", "", "a", 16.4))
         db.commit(); db.close()
         self.m.reload()
-        game = lambda b, score, rank, time: {"brawler": b, "mode": "heist", "map": "Safe Zone", "score": score,
-                                             "rank": rank, "time": time}
-        # Older Masters II games don't move the elo; the latest 25 were in Legendary I lobbies.
-        self.m.my_games = ([game("F1", 0.0, 20, "1")] * 30 + [game("PLAIN", 1.0, 16, "2")] * 6
-                           + [game("PLAIN", 0.0, 16, "2")] * 2 + [game("PLAIN", 0.5, 16, "2")] + [game("F1", 1.0, 16, "2")] * 16)
+        game = lambda b, score, rank=16: {"brawler": b, "mode": "heist", "map": "Safe Zone", "score": score, "rank": rank}
+        # Lobby tier moves the expectation: PLAIN won every tier-16 battle. Without a lobby tier it's the map rate.
+        self.assertGreater(self.m.expected_score(game("PLAIN", 1.0)), self.m.wr_map("PLAIN", "Safe Zone"))
+        self.assertAlmostEqual(self.m.expected_score(game("PLAIN", 1.0, None)), self.m.wr_map("PLAIN", "Safe Zone"))
+        self.m.my_games = [game("PLAIN", 1.0)] * 6 + [game("PLAIN", 0.0)] * 2 + [game("PLAIN", 0.5)] + [game("TANKY", 1.0)]
         self.m.comfort_catalog = {
             "pressure": {"label": "Aggro", "detail": "", "brawlers": ["PLAIN"]},
             "range": {"label": "Sniper", "detail": "", "brawlers": ["TANKY"]},
+            "mid": {"label": "Control", "detail": "", "brawlers": ["F1"]},
         }
-        self.assertEqual(self.m.elo_tier(), 16)
         mastery = self.m.role_mastery()
-        self.assertEqual((mastery["tier"], mastery["peers"], mastery["min_games"]), ("Legendary I", "Legendary I", 8))
-        aggro, sniper = mastery["roles"]
-        # Peers only come from tier 15-17 lobbies, so the 42 tier-20 filler games with PLAIN don't count.
+        self.assertEqual((mastery["min_games"], mastery["shrink"]), (8, 20))
+        aggro, sniper, control = mastery["roles"]
         self.assertEqual((aggro["games"], aggro["wins"], aggro["losses"], aggro["draws"]), (9, 6, 2, 1))
         self.assertAlmostEqual(aggro["rate"], 6.5 / 9)
-        self.assertEqual((aggro["peer_rate"], aggro["peer_games"]), (1.0, 4))
-        self.assertEqual((sniper["games"], sniper["rate"], sniper["peer_rate"]), (0, None, 0.0))
+        expected = self.m.expected_score(game("PLAIN", 1.0))
+        self.assertAlmostEqual(aggro["expected"], expected)
+        # Summed edge is spread over the games plus 20 phantom games at expectation.
+        self.assertAlmostEqual(aggro["edge"], (6.5 - 9 * expected) / 29)
+        # TANKY lost every meta battle, so one win is far above expectation, but a single game barely moves the role.
+        self.assertGreater(sniper["rate"] - sniper["expected"], 0.4)
+        self.assertAlmostEqual(sniper["edge"], (1 - sniper["expected"]) / 21)
+        self.assertLess(sniper["edge"], 0.05)
+        self.assertEqual((control["games"], control["rate"], control["expected"], control["edge"]), (0, None, None, 0.0))
 
     def test_small_samples_are_shrunk(self):
         self.assertLess(self.m.wr_map("LUCKY", "Safe Zone"), 0.52)
