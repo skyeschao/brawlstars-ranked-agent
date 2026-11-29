@@ -320,7 +320,7 @@ The mic button (or Alt+V) starts continuous recognition. Each final sentence arr
 - **Other commands.** It also recognises "undo", "remove X", "new draft" and "they're first pick".
 - **Scoring.** `best()` keeps the alternative with the most commands and the fewest unknown words.
 
-The page applies the commands in order through `setMap()` and `addDraftBrawler()`. Names with no side word go to bans while there are no picks and no known first pick; after that they go to `nextPickSide()`. Before each sentence that changes the draft, the page saves a snapshot to an undo stack.
+The page applies the commands in order through `setMap()` and `addDraftBrawler()`. Names with no side word go to bans while there are no picks and fewer than 6 bans, even when first pick is already set; after that they go to `nextPickSide()`. Before each sentence that changes the draft, the page saves a snapshot to an undo stack.
 
 `createEngine()` asks `/api/speech` whether Azure is configured. If it is, the page loads the Speech SDK from jsDelivr and recognises with a `PhraseListGrammar` of every brawler and map name, reading the alternatives from the detailed `NBest` output. Otherwise it uses the browser's `SpeechRecognition` (Chrome and Edge), which it restarts after Chrome's pause timeout. `backend/speech.py` exchanges `AZURE_SPEECH_KEY` for a 10-minute token from `https://{region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, caches it for 9 minutes, and returns `{enabled:false}` when the key or region is missing. The key never reaches the page. Listening stops after 90 seconds with no speech.
 

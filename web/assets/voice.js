@@ -6,7 +6,7 @@
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
   const SIDE_WORDS = {
-    bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands'],
+    bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands', 'ben', 'bens', 'bin', 'bann', 'bahn', 'bend', 'banz'],
     ours: ['we', 'our', 'ours', 'us', 'i', 'my', 'me', 'mine', 'blue'],
     enemies: ['they', 'their', 'theirs', 'them', 'enemy', 'enemies', 'enemys', 'opponent', 'opponents', 'opposing', 'other', 'red'],
   };

@@ -2,8 +2,8 @@
 const assert = require('assert');
 const voice = require('../web/assets/voice.js');
 
-const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Colt', 'Edgar', 'El Primo', 'Gus',
-  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mortis', 'Mr. P', 'Piper', 'R-T', 'Sandy', 'Starr Nova']
+const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Chuck', 'Colt', 'Edgar', 'El Primo', 'Gus',
+  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mico', 'Mortis', 'Mr. P', 'Nori', 'Pierce', 'Piper', 'R-T', 'Sandy', 'Starr Nova']
   .map(label => ({ label, name: label.toUpperCase() }));
 const maps = ['Hard Rock Mine', "Belle's Rock", 'Out in the Open', 'Hideout', 'Gem Fort'].map(name => ({ name }));
 
@@ -23,6 +23,9 @@ const cases = {
   // Spoken forms and misspellings.
   'mister p and eight bit': ['add  Mr. P', 'add  8-Bit'],
   'ban ape': ['add bans 8-Bit'],
+  // "ban" misheard as "Ben" (an enemy-first-pick draft then spread these over both teams).
+  'Ben 8-bit Miko Chuck Pierce and Nori”':
+    ['add bans 8-Bit', 'add bans Mico', 'add bans Chuck', 'add bans Pierce', 'add bans Nori'],
   'we pick a bit': ['add ours 8-Bit'],
   'eight bet': ['add  8-Bit'],
   'more this': ['add  Mortis'],
