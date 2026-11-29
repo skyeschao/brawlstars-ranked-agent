@@ -8,7 +8,8 @@ services:
     buildCommand: echo "stdlib only - nothing to install"
     # Downloads shared data (incl. knowledge/builds.json) from GitHub at startup, then refreshes periodically. Player data can also sync directly on draft reset.
     startCommand: python -m backend.app --source github --pull --refresh 30 --no-browser
-    healthCheckPath: /
+    # Fails (503) until the data is loaded, so a deploy only goes live once it's ready.
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.8"

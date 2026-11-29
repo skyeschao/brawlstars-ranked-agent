@@ -7,7 +7,7 @@
 
   const SIDE_WORDS = {
     bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands', 'ben', 'bens', 'bin', 'bann', 'bahn', 'bend', 'banz',
-      'been', 'bent', 'bane', 'bang', 'banged'],
+      'been', 'bent', 'bane', 'bang', 'banged', 'banded', 'banding'],
     ours: ['we', 'our', 'ours', 'us', 'i', 'my', 'me', 'mine', 'blue'],
     enemies: ['they', 'their', 'theirs', 'them', 'enemy', 'enemies', 'enemys', 'opponent', 'opponents', 'opposing', 'other', 'red'],
   };
@@ -46,7 +46,9 @@
     'mazy': 'Maisie', 'mandie': 'Mandy', 'melody': 'Melodie', 'miko': 'Mico', 'meeko': 'Mico', 'mikko': 'Mico',
     'meena': 'Mina', 'mena': 'Mina', 'mo': 'Moe', 'mow': 'Moe', 'morethis': 'Mortis', 'mortise': 'Mortis',
     'mortice': 'Mortis', 'misterp': 'Mr. P', 'mrpee': 'Mr. P', 'misterpee': 'Mr. P', 'naja': 'Najia',
-    'najiya': 'Najia', 'nanny': 'Nani', 'nonny': 'Nani', 'neeta': 'Nita', 'norry': 'Nori', 'olly': 'Ollie',
+        'najiya': 'Najia', 'naija': 'Najia', 'nadia': 'Najia', 'nadja': 'Najia', 'najah': 'Najia', 'naia': 'Najia',
+        'nagia': 'Najia', 'nageah': 'Najia', 'ninja': 'Najia', 'najja': 'Najia', 'nahja': 'Najia',
+        'nanny': 'Nani', 'nonny': 'Nani', 'neeta': 'Nita', 'norry': 'Nori', 'olly': 'Ollie',
     'oli': 'Ollie', 'perl': 'Pearl', 'poko': 'Poco', 'art': 'R-T', 'aretea': 'R-T', 'ray': 'Rey', 'reco': 'Rico',
     'roughs': 'Ruffs', 'rufs': 'Ruffs', 'ruff': 'Ruffs', 'rough': 'Ruffs', 'shelley': 'Shelly', 'serious': 'Sirius',
     'cirrus': 'Sirius', 'squeek': 'Squeak', 'starnova': 'Starr Nova', 'stew': 'Stu', 'stoo': 'Stu',

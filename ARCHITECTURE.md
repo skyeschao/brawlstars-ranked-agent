@@ -128,9 +128,15 @@ assemble a temporary file, verify all checksums and SQLite integrity, then repla
 `db/meta.db` atomically. A failed restoration preserves the previous database.
 Readers also support older single-file snapshots.
 
+The workflow also publishes `meta-serving/`, a slim copy for the hosted app. It keeps
+`battles`, `brawlers` and `battle_evidence` with the raw battle JSON emptied, and it is gzipped
+and split the same way (format `sqlite-gzip-chunks-v1`, plus `db_sha256` of the unzipped
+database). It's about a tenth the size of the full archive, so Render starts much faster.
+The GitHub download tries `meta-serving/` first, then falls back to `meta-archive/`.
+
 Application code, workflows, documentation, and season configuration are pushed
 to `origin/main`; match snapshots are published to the configured season branch.
-Local `db/meta.db` and generated `meta-archive/` are ignored on the source branch.
+Local `db/meta.db` and generated `meta-archive/` and `meta-serving/` are ignored on the source branch.
 The initial audited snapshot contains 50,932 verified matches across 26 observed
 maps; [COLLECTION_REPORT.md](knowledge/COLLECTION_REPORT.md) records its coverage
 and research limitations.
@@ -201,6 +207,8 @@ erDiagram
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
 `Meta.personal_records()` groups the selected account's saved `soloRanked` games by mode and map across all brawlers. `/api/meta` returns these records with mode labels/icons for the compact sidebar above the main-brawler panel. Personal history remains separate from season-filtered meta statistics. Maps in the current pool with no saved account games show empty records; maps outside the current rotation are not listed.
+
+For every comfort role (`knowledge/comfort_jobs.json`: Anti-Aggro, Control, Aggro, Sniper, Safe Damage), `Meta.role_mastery()` returns the account's record and compares the account's saved Ranked win rate on the role's brawlers with those brawlers' win rate among the player's peers. A brawler in several roles counts for each of them. Peers are season battles in lobbies within one rank tier of the player's elo. `_count_battles()` also tallies appearances and wins by (lobby tier, brawler) into `g_rank`/`w_rank`, where lobby tier is `avg_rank` rounded. `Meta.elo_tier()` is the rounded average lobby tier of the account's latest 25 saved Ranked games. `reload_personal()` reads each game's lobby tier and time from the battle log; Ranked reports each player's tier as brawler `trophies`. Both win rates count draws as half a win. A role needs `ROLE_MASTERY_MIN_GAMES` (8) of the player's games before it's compared. `/api/meta` returns `role_mastery` in every account entry. The sidebar's **Class Mastery** radar overlays each Stack member's wins per role in their Stack colour without another request. Each player is scaled to their own most-won role, which sits on the outer ring. The four unlabelled rings mark quarters of that, so the shapes compare how wins spread across roles rather than total games. Side-axis labels wrap onto two lines to leave more width for the chart.
 
 `accounts.json` lists the accounts to sync and show in the selector. It also sets each account's main (`spotlight`: a brawler name, `"auto"` for most played, or `""` for none). Optional `initials` override the Stack bar and experience-badge label, which otherwise comes from the in-game name.
 
@@ -310,7 +318,7 @@ sequenceDiagram
 
 ### Voice input (`web/assets/voice.js`, `backend/speech.py`, `/api/speech`)
 
-The mic button (or Alt+V) starts continuous recognition. Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
+The mic button toggles continuous recognition; holding Alt+V is push-to-talk (start on `keydown`, stop on the `keyup` of V or Alt, or on window blur). Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
 - **Tokens.** It lowercases the text and splits it into words.
 - **Side words.** These set the target for the names that follow. `ban`, `banned` and `band` mean bans; `we`, `our` and `us` mean ours; `they`, `their` and `enemy` mean enemies. A side word at the end ("Gus for us") applies to the names just before it.
 - **Name matching.** At each word it tries the longest phrase first, up to five words.
@@ -347,7 +355,7 @@ flowchart LR
     FRIEND <-->|"HTTPS"| APP
 ```
 
-The free plan spins down after 15 idle minutes and takes a while to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. The server opens its port before that download and the model build (`startup()` runs on a background thread), because Render cancels a deploy if no port is open within its port-scan window. Until loading finishes, every `/api/*` request gets 503 `{"starting": true}` and the page shows "Server starting…" and retries every 3 seconds; if loading fails, the process exits so Render restarts it. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
+The free plan spins down after 15 idle minutes and takes a while to wake. Its disk is wiped on every restart. Ranked data and `knowledge/builds.json` are downloaded fresh at startup, so nothing needs persistent storage. The server opens its port before that download and the model build (`startup()` runs on a background thread), because Render cancels a deploy if no port is open within its port-scan window. Until loading finishes, every `/api/*` request gets 503 `{"starting": true}` and the page shows "Server starting…" and retries every 3 seconds. The health check path, `/healthz`, also returns 503 until then. Render only switches traffic to a new deploy once its health check passes (waiting up to 15 minutes), so during a deploy users keep the old version and the dashboard shows "In deployment" until the new one is fully loaded. If loading fails, the process exits so Render restarts it. `buildFilter` in `render.yaml` ignores the data files, so the hourly sync and daily build-stat commits don't trigger a redeploy. The optional `FOUNDRY_*` variables are set in the Render dashboard (`sync: false`); the model calls are billed by Azure.
 
 ## Files
 

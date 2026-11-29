@@ -9,32 +9,32 @@
   },
   "jobs": {
     "defend": {
-      "label": "Stop tanks and dive",
-      "detail": "Hold space when enemies rush your team.",
+      "label": "Anti-Aggro",
+      "detail": "Stop tanks and dive.",
       "brawlers": ["8-BIT", "CHARLIE", "CHESTER", "CLANCY", "COLETTE", "COLT", "CORDELIUS", "CROW", "EMZ", "FINX", "GALE", "GRIFF", "LOU", "LUMI", "MAISIE", "MEG", "MOE", "NITA", "OTIS", "RICO", "RUFFS", "SANDY", "SHELLY", "SPIKE", "SURGE", "TARA", "WILLOW"],
       "evidence": {"bobby_chart": "Anti-tank column of the Brawlers Role & Ability Map.", "bobby_draft": "Willow is a special anti-tank thrower at 6:39–7:10.", "spen_draft": "Gale used as the example of why draft jobs can differ from official classes near 0:25."}
     },
     "mid": {
-      "label": "Hold mid and carry gems",
-      "detail": "Control the middle and keep the gems safe.",
+      "label": "Control",
+      "detail": "Hold mid and carry gems.",
       "brawlers": ["8-BIT", "GENE", "GUS", "JANET", "LOU", "MELODIE", "MR. P", "PEARL"],
       "evidence": {"bobby_chart": "Gene and Mr. P are in the control column of the Brawlers Role & Ability Map.", "spen_tiers": "Janet and Pearl as Gem Grab mids at 13:26–14:02; Gus as a gem carrier at 23:19; 8-Bit in Gem Grab at 26:04; Mr. P's cover and range constraints at 28:21–28:44; Lou in Gem Grab at 33:33.", "arthur_solo": "At 25:25–26:45 Arthur switches Melodie into mid to carry gems when his team needs a carrier."}
     },
     "pressure": {
-      "label": "Take space and finish kills",
-      "detail": "Push a side lane and threaten exposed enemies.",
+      "label": "Aggro",
+      "detail": "Take space and confirm kills.",
       "brawlers": ["ALLI", "BIBI", "BULL", "BUZZ", "CARL", "CHUCK", "DARRYL", "EDGAR", "FANG", "GIGI", "KAZE", "KENJI", "LILY", "MELODIE", "MICO", "MINA", "MORTIS", "NORI", "OLLIE", "SAM", "SHADE"],
       "evidence": {"bobby_chart": "Space-maker column of the Brawlers Role & Ability Map.", "bobby_draft": "Space-making tools and mode specialists like Chuck at 11:53–13:15.", "spen_tiers": "Nori's pressure in Heist and ability to create a play at 31:19–32:05.", "arthur_solo": "Fang takes space while his teammates keep range at 51:45–52:05."}
     },
     "range": {
-      "label": "Win a long lane",
-      "detail": "Fight at range on open Bounty and Knockout maps.",
+      "label": "Sniper",
+      "detail": "Win a long lane.",
       "brawlers": ["ANGELO", "BEA", "BELLE", "BROCK", "BYRON", "GUS", "MANDY", "NAJIA", "NANI", "PIERCE", "PIPER", "R-T"],
       "evidence": {"bobby_chart": "Sniper column of the Brawlers Role & Ability Map.", "bobby_draft": "Safer ranged options discussed at 20:52–23:28.", "spen_tiers": "Najia in Ranked Bounty and Knockout near 20:00; Brock and Mandy's strongest modes at 26:13 and 27:32.", "arthur_solo": "Bea pressures Brock at range near 28:42–30:15."}
     },
     "heist": {
-      "label": "Damage the safe and break walls",
-      "detail": "Pressure the safe or open a lane for your team in Heist.",
+      "label": "Safe Damage",
+      "detail": "Damage the safe and break walls.",
       "brawlers": ["8-BIT", "BERRY", "BROCK", "BULL", "CHUCK", "COLETTE", "COLT", "CROW", "DARRYL", "GRIFF", "KAZE", "MELODIE", "MICO", "MOE", "NITA", "NORI"],
       "evidence": {"bobby_draft": "Berry at 7:18–7:50; Crow and Bull safe pressure at 14:04–15:40; Brock as a conditional Heist pick at 22:52; safe damage picks at 34:55–37:06.", "spen_draft": "Wall break as a way to open the map at 8:50–9:18; meaningful safe damage and defense at 9:50–10:40.", "spen_tiers": "Griff in Heist at 19:19; Colt's safe damage and wall break at 17:51; Chuck, 8-Bit, and Nori at 10:22, 25:40, and 31:19.", "arthur_solo": "Nori is the safe damage threat Arthur prioritizes on Bridge Too Far at 22:32–25:07."}
     }

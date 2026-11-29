@@ -210,11 +210,13 @@
   .winrate-map.selected { background:var(--panel2); box-shadow:inset 2px 0 var(--us); }
   .winrate-value, .winrate-record { text-align:right; font-variant-numeric:tabular-nums; }
   .winrate-record { color:var(--muted); font-size:11px; }
-  .brawler-winrate-list { display:grid; gap:4px; list-style:none; margin:0; padding:0; }
-  .brawler-winrate-row { display:grid; grid-template-columns:minmax(0,1fr) 42px 54px; gap:6px; align-items:center; min-height:36px; padding:5px 8px; border-radius:6px; background:var(--panel2); font-size:12px; }
-  .brawler-winrate-name { display:flex; align-items:center; gap:8px; min-width:0; font-weight:600; }
-  .brawler-winrate-name img { flex:none; width:24px; height:24px; object-fit:contain; }
-  .brawler-winrate-name span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .role-radar svg { display:block; width:100%; height:auto; margin-top:6px; }
+  .role-radar .ring { fill:none; stroke:var(--line); }
+  .role-radar .axis { stroke:var(--line); }
+  .role-radar .axis-label { fill:var(--text); font-size:12px; font-weight:600; }
+  .role-radar .area { fill:var(--c); fill-opacity:.16; stroke:var(--c); stroke-width:2; stroke-linejoin:round; }
+  .role-radar .dot { fill:var(--c); stroke:var(--c); stroke-width:1.5; }
+  .role-radar .dot.empty { fill:var(--panel); }
 
   .quick-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .quick-row button { display:flex; align-items:center; gap:6px; }
@@ -346,7 +348,7 @@
   <div class="season-info" id="seasonInfo"></div>
   <div class="rank-progress hidden" id="rankProgress" aria-label="Rank progress"></div>
   <div class="header-player" id="headerPlayer">
-    <button type="button" id="voiceButton" class="hidden" aria-pressed="false" aria-label="Voice draft input (Alt+V)" title="Voice draft input (Alt+V)">
+    <button type="button" id="voiceButton" class="hidden" aria-pressed="false" aria-label="Voice draft input (or hold Alt+V)" title="Voice draft input (or hold Alt+V to talk)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
     <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
@@ -411,10 +413,9 @@
       <div class="muted">Saved history · all brawlers</div>
       <div class="winrate-list" id="winrates"></div>
     </section>
-    <section class="winrates hidden" id="brawlerWinRatesPanel" aria-labelledby="brawlerWinRatesTitle">
-      <h2 id="brawlerWinRatesTitle">Brawler Win Rates</h2>
-      <div class="muted" id="brawlerWinRatesMap"></div>
-      <div class="winrate-list" id="brawlerWinRates" aria-live="polite"></div>
+    <section class="winrates" id="roleRadarPanel" aria-labelledby="roleRadarTitle">
+      <h2 id="roleRadarTitle">Class Mastery</h2>
+      <div id="roleRadar" class="role-radar"></div>
     </section>
   </aside>
 </main>
@@ -568,6 +569,7 @@ function renderStack() {
         $(lastDraftInput).focus();
       }}, playerInitials(name, a.tag));
   }));
+  renderRoleRadar();
 }
 const RANK_BRACKETS = [
   {name:'Bronze', min:0}, {name:'Silver', min:1000}, {name:'Gold', min:2000},
@@ -898,7 +900,6 @@ function syncWinRateFocus() {
     }
   }
   winRateMap = state.map;
-  if (changed) renderBrawlerWinRates();
 }
 
 function winRateCells(record, showGames = false) {
@@ -913,22 +914,53 @@ function winRateCells(record, showGames = false) {
   ];
 }
 
-function renderBrawlerWinRates() {
-  $('brawlerWinRatesPanel').classList.toggle('hidden', !state.map);
-  if (!state.map) return;
-  $('brawlerWinRatesMap').textContent = state.map;
-  const map = (META.personal_records || []).flatMap(mode => mode.maps).find(row => row.name === state.map);
-  const rows = (map?.brawlers || []).map(record => {
-    const brawler = BRAWLERS[record.brawler];
-    const name = brawler?.label || record.brawler;
-    return el('li', {class:'brawler-winrate-row'},
-      el('span', {class:'brawler-winrate-name'}, img(brawler?.icon), el('span', {title:name}, name)),
-      ...winRateCells(record, true));
+// Radar of how each stack member's saved Ranked wins spread across the comfort roles, overlaid in stack colours.
+// Every player is scaled to their own best role (the outer ring), so fewer games doesn't mean a smaller shape.
+const svgEl = (tag, attrs = {}, ...kids) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  for (const k of kids) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(k));
+  return e;
+};
+function renderRoleRadar() {
+  const box = $('roleRadar');
+  const jobs = META?.comfort_jobs || [];
+  const players = stackTags().map(tag => META.accounts.find(a => a.tag === tag)).filter(a => a?.role_mastery);
+  if (!jobs.length || !players.length) return box.replaceChildren(el('div', {class:'muted'}, 'No saved Ranked games yet.'));
+  const recordOf = (player, job) => player.role_mastery.roles.find(r => r.id === job.id) || {games:0, wins:0, losses:0, draws:0};
+  // Two-word labels on the side axes wrap onto two lines so the chart can use more of the panel width.
+  const W = 300, H = 224, cx = W / 2, cy = 122, R = 100, GAP = 7, LINE = 13;
+  const angle = i => -Math.PI / 2 + i * 2 * Math.PI / jobs.length;
+  const at = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
+  const points = rs => rs.map((r, i) => at(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+  const recordText = r => `${r.wins}\u2013${r.losses}${r.draws ? '\u2013' + r.draws : ''}, ${r.games} ${r.games === 1 ? 'game' : 'games'}`;
+  const nameOf = p => p.name || p.tag;
+  const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img',
+    'aria-label':`Games won by role for ${players.map(nameOf).join(', ')}`});
+  for (let k = 1; k <= 4; k++) svg.append(svgEl('polygon', {class:'ring', points: points(jobs.map(() => R * k / 4))}));
+  jobs.forEach((job, i) => {
+    const [x, y] = at(i, R), [lx, ly] = at(i, R + GAP), cos = Math.cos(angle(i)), sin = Math.sin(angle(i));
+    const side = Math.abs(sin) < 0.5, lines = side ? job.label.split(' ') : [job.label];
+    const firstY = side ? ly - (lines.length - 1) * LINE / 2 + LINE * 0.35 : sin > 0 ? ly + LINE * 0.8 : ly - 1;
+    svg.append(svgEl('line', {class:'axis', x1:cx, y1:cy, x2:x.toFixed(1), y2:y.toFixed(1)}),
+      svgEl('text', {class:'axis-label', 'text-anchor': cos > 0.3 ? 'start' : cos < -0.3 ? 'end' : 'middle'},
+        svgEl('title', {}, job.detail),
+        ...lines.map((line, n) => svgEl('tspan', {x:lx.toFixed(1), y:(firstY + n * LINE).toFixed(1)}, line))));
   });
-  const list = $('brawlerWinRates');
-  list.replaceChildren(rows.length ? el('ol', {class:'brawler-winrate-list', role:'list'}, ...rows)
-    : el('div', {class:'muted'}, 'No saved Ranked games on this map.'));
-  list.scrollTop = 0;
+  for (const p of players) {
+    const records = jobs.map(job => recordOf(p, job));
+    const best = Math.max(1, ...records.map(r => r.wins));
+    const rs = records.map(r => R * r.wins / best);
+    const g = svgEl('g', {style:`--c:${playerColor(p.tag)}`});
+    g.append(svgEl('polygon', {class:'area', points: points(rs)}));
+    records.forEach((r, i) => {
+      const [x, y] = at(i, rs[i]);
+      g.append(svgEl('circle', {class: r.wins ? 'dot' : 'dot empty', cx:x.toFixed(1), cy:y.toFixed(1), r:3.5},
+        svgEl('title', {}, `${nameOf(p)} \u00b7 ${jobs[i].label}: ${r.games ? r.wins + ' won (' + recordText(r) + ')' : 'no games'}`)));
+    });
+    svg.append(g);
+  }
+  box.replaceChildren(svg);
 }
 
 function renderWinRates() {
@@ -1500,10 +1532,10 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
 }, true);
-// Voice draft input (assets/voice.js): the mic button or Alt+V toggles listening; each sentence is applied
+// Voice draft input (assets/voice.js): the mic button toggles listening and holding Alt+V is push-to-talk; each sentence is applied
 // as it's heard. Names with no "ban" / "we" / "they" go to bans until the first pick (or 6 bans), then to
 // whoever picks next. "Undo" reverts the last spoken entry.
-const voice = { engine: null, on: false, starting: false, undo: [], idle: null };
+const voice = { engine: null, on: false, starting: false, undo: [], idle: null, ptt: null };
 const VOICE_IDLE_MS = 90000;
 const VOICE_SIDE_TEXT = { bans: 'Ban', ours: 'Our', enemies: 'Enemy' };
 function showVoice(heard, results = [], live = false) {
@@ -1588,9 +1620,8 @@ const voiceHandlers = {
 };
 const voicePhrases = () => [...META.brawlers.map(b => b.label), ...MAPS.map(m => m.name),
   'ban', 'banned', 'we pick', 'they pick', 'first pick', 'undo', 'remove', 'Eight Bit'];
-async function toggleVoice() {
-  if (voice.starting) return;
-  if (voice.on) return voice.engine.stop();
+async function startVoice() {
+  if (voice.starting || voice.on) return;
   voice.starting = true;
   try {
     if (!META) await firstLoad;
@@ -1609,11 +1640,29 @@ async function toggleVoice() {
   } finally {
     voice.starting = false;
   }
+  // Alt+V was let go while the mic was still starting.
+  if (voice.ptt === false) { voice.ptt = null; stopVoice(); }
 }
+function stopVoice() { if (voice.on) voice.engine.stop(); }
+function toggleVoice() { return voice.on ? stopVoice() : startVoice(); }
 $('voiceButton').addEventListener('click', toggleVoice);
+// Alt+V is push-to-talk: listen while it's held, stop when either key is let go.
 document.addEventListener('keydown', e => {
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyV') { e.preventDefault(); toggleVoice(); }
+  if (!(e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyV')) return;
+  e.preventDefault();
+  if (e.repeat || voice.ptt) return;
+  voice.ptt = true;
+  startVoice();
 });
+const releaseVoice = () => {
+  if (!voice.ptt) return;
+  voice.ptt = voice.starting ? false : null;
+  if (!voice.starting) stopVoice();
+};
+document.addEventListener('keyup', e => {
+  if (voice.ptt && (e.code === 'KeyV' || e.key === 'Alt')) { e.preventDefault(); releaseVoice(); }
+});
+addEventListener('blur', releaseVoice);
 if (TrueVoice.browserSupported()) $('voiceButton').classList.remove('hidden');
 else fetch('/api/speech').then(r => r.json()).then(r => { if (r.enabled) $('voiceButton').classList.remove('hidden'); }).catch(() => {});
 const helpDraftKey = 'draft-before-help';

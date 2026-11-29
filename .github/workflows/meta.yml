@@ -57,15 +57,18 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           python -m backend.meta_archive pack
+          python -m backend.meta_archive pack-serving
           mv meta-archive "$RUNNER_TEMP/new-meta-archive"
+          mv meta-serving "$RUNNER_TEMP/new-meta-serving"
           if git fetch -q origin "$DATA_BRANCH"; then
             git checkout -q -B season-publish FETCH_HEAD
           else
             git checkout -q --orphan season-publish
             git rm -rq --cached .
           fi
-          git rm -rf --ignore-unmatch meta.db meta-archive
+          git rm -rf --ignore-unmatch meta.db meta-archive meta-serving
           mv "$RUNNER_TEMP/new-meta-archive" meta-archive
-          git add -f meta-archive
+          mv "$RUNNER_TEMP/new-meta-serving" meta-serving
+          git add -f meta-archive meta-serving
           git diff --cached --quiet || git commit -qm "Append verified season matches $(date -u +%FT%TZ)"
           git push origin "HEAD:$DATA_BRANCH"

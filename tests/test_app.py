@@ -41,6 +41,26 @@ class DataRefreshTest(unittest.TestCase):
                 self.assertEqual(battles, [("github-battle",), ("local-battle",)])
 
 
+class HealthCheckTest(unittest.TestCase):
+    def test_healthz_fails_until_data_is_loaded(self):
+        import threading, urllib.error, urllib.request
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_address[1]}/healthz"
+        was_ready = app.READY.is_set()
+        try:
+            app.READY.clear()
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(url, timeout=5)
+            self.assertEqual(err.exception.code, 503)
+            app.READY.set()
+            with urllib.request.urlopen(url, timeout=5) as r:
+                self.assertEqual(r.status, 200)
+        finally:
+            server.shutdown(); server.server_close()
+            app.READY.set() if was_ready else app.READY.clear()
+
+
 class SyncSkipTest(unittest.TestCase):
     """The hourly sync leaves battles.db untouched (so nothing is committed) while ranked elo is unchanged."""
 

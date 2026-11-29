@@ -6,6 +6,7 @@ DB_DIR = os.path.join(ROOT, "db")
 BATTLES_DB = os.path.join(DB_DIR, "battles.db")
 META_DB = os.path.join(DB_DIR, "meta.db")
 META_ARCHIVE = os.path.join(ROOT, "meta-archive")
+META_SERVING = os.path.join(ROOT, "meta-serving")
 
 
 def existing_meta_db():

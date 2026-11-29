@@ -3,7 +3,7 @@ const assert = require('assert');
 const voice = require('../web/assets/voice.js');
 
 const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Chuck', 'Colt', 'Edgar', 'El Primo', 'Gus',
-  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mico', 'Mortis', 'Mr. P', 'Nori', 'Pierce', 'Piper', 'R-T', 'Sandy', 'Starr Nova', 'Vince']
+  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mico', 'Mortis', 'Mr. P', 'Najia', 'Nori', 'Pierce', 'Piper', 'R-T', 'Sandy', 'Starr Nova', 'Vince']
   .map(label => ({ label, name: label.toUpperCase() }));
 const maps = ['Hard Rock Mine', "Belle's Rock", 'Out in the Open', 'Hideout', 'Gem Fort'].map(name => ({ name }));
 
@@ -31,6 +31,13 @@ const cases = {
   // "we banned 8-Bit" heard as "we've been a bit"; "been" always means ban.
   "I\u201c we've been a bit": ['add bans 8-Bit'],
   'we have been Mortis and Edgar': ['add bans Mortis', 'add bans Edgar'],
+  // "We banned Najia" heard as "banded Naja"; Najia's common mishearings; "B" is Bea.
+  '\u201c We banded Naja\u201d': ['add bans Najia'],
+  'they pick Naija': ['add enemies Najia'],
+  'we pick ninja': ['add ours Najia'],
+  'we pick Nadia': ['add ours Najia'],
+  'they have B': ['add enemies Bea'],
+  'ban B.': ['add bans Bea'],
   'we pick a bit': ['add ours 8-Bit'],
   'eight bet': ['add  8-Bit'],
   'more this': ['add  Mortis'],

@@ -201,7 +201,7 @@ def meta_payload(tag=None):
                              "lane_cap": 100 * MAX_LANE_DELTA, "record_cap": 100 * EXP_CAP,
                              "record_weight": EXP_GAME_WEIGHT},
             "pick_order": PICK_ORDER, "personal_records": personal, "spotlight": spotlight, "playable": playable, "min_power": m.min_power,
-            "roster_synced": bool(m.roster), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name, "initials": getattr(a, "initials", ""), "roster_synced": bool(a.roster), "recommendation_name": getattr(a, "recommendation_name", "")} for t, a in METAS.items()]}
+            "roster_synced": bool(m.roster), "season": m.season, "season_active": not m.season or m.season["start"] <= time.strftime("%Y%m%dT%H%M%S.000Z", time.gmtime()) < m.season["end"], "account": m.my_tag, "accounts": [{"tag": t, "name": a.player_name, "initials": getattr(a, "initials", ""), "roster_synced": bool(a.roster), "recommendation_name": getattr(a, "recommendation_name", ""), "role_mastery": a.role_mastery()} for t, a in METAS.items()]}
 
 
 def draft_payload(req):
@@ -266,6 +266,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urllib.parse.urlsplit(self.path)
+        # Render's health check: failing until the data is loaded keeps a deploy "in progress" (the old
+        # version keeps serving) instead of sending users to a server that's still starting.
+        if url.path == "/healthz":
+            return self.send(200, {"ready": True}) if READY.is_set() else self.send(503, STARTING)
         page = WEB_PAGES.get(url.path)
         if page:
             with open(os.path.join(ROOT, "web", page), "rb") as f:
@@ -382,14 +386,20 @@ def download_data():
         for i, branch in enumerate(branches):
             try:
                 if name == "db/meta.db":
-                    try:
-                        manifest = json.loads(read_file("meta-archive/manifest.json", branch))
-                    except urllib.error.HTTPError as e:
-                        if e.code != 404:
-                            raise
-                    else:
-                        install_meta_archive(manifest, lambda part: read_file("meta-archive/" + part, branch),
+                    # The slim gzipped snapshot first (a fraction of the download), then the full archive.
+                    installed = False
+                    for archive in ("meta-serving", "meta-archive"):
+                        try:
+                            manifest = json.loads(read_file(archive + "/manifest.json", branch))
+                        except urllib.error.HTTPError as e:
+                            if e.code != 404:
+                                raise
+                            continue
+                        install_meta_archive(manifest, lambda part, a=archive: read_file(a + "/" + part, branch),
                                              os.path.join(ROOT, name))
+                        installed = True
+                        break
+                    if installed:
                         break
                 try:
                     data = read_file(name, branch)

@@ -42,7 +42,13 @@ MAX_META_BONUS = 0.04
 RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
 # High-rank battle stats that don't depend on the account; Meta(stats_from=...) shares them.
 BATTLE_STATS = ("g", "w", "g_mode", "w_mode", "g_map", "w_map", "current_g_map", "bans_map", "g_vs", "w_vs",
-                "g_vs_map", "w_vs_map", "g_with", "w_with", "map_games", "mode_games", "t_n", "t_w", "battles")
+                "g_vs_map", "w_vs_map", "g_with", "w_with", "map_games", "mode_games", "t_n", "t_w", "battles",
+                "g_rank", "w_rank")
+# Role mastery: a role needs this many of the player's own Ranked games before it's compared with their elo.
+ROLE_MASTERY_MIN_GAMES = 8
+# The player's elo = average lobby rank tier of their latest saved Ranked games; peers = battles within one tier.
+ROLE_MASTERY_RECENT_GAMES = 25
+RANK_LEAGUES = ("Bronze", "Silver", "Gold", "Diamond", "Mythic", "Legendary", "Masters")
 
 # Ranked pick order: the first-pick team takes picks 1, 4, 5; the other team takes 2, 3, 6.
 PICK_ORDER = ["first", "second", "second", "first", "first", "second"]
@@ -283,6 +289,7 @@ class Meta:
         self.g_with = Counter(); self.w_with = Counter()
         self.map_games = Counter(); self.mode_games = Counter()
         self.t_n = Counter(); self.t_w = Counter()  # teams fielding a threat / their wins, keyed (scope, threat)
+        self.g_rank = Counter(); self.w_rank = Counter()  # appearances / wins keyed (lobby rank tier, brawler)
         self.map_mode = {}
         self.brawler_ids = {}
         self.battles = 0
@@ -295,7 +302,7 @@ class Meta:
                 # Carry-over seasons keep counting; rows are still limited to the current map pool below.
                 windows = [self.season] + self.season.get("carry_over", [])
                 rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season "
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season, avg_rank "
                     "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
                     "WHERE e.min_rank>=? AND e.max_rank<=? AND ("
                     + " OR ".join(["(e.season=? AND battle_time>=? AND battle_time<?)"] * len(windows)) + ")",
@@ -305,7 +312,7 @@ class Meta:
                 rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
             else:
                 rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, NULL FROM battles WHERE avg_rank >= ?",
+                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, NULL, avg_rank FROM battles WHERE avg_rank >= ?",
                     (self.min_rank,),
                 ).fetchall()
             db.close()
@@ -340,9 +347,9 @@ class Meta:
                 b, score = brawler.upper(), RESULT_SCORE[result]
                 self.my[b][0] += 1
                 self.my[b][1] += score
-                enemies = self._enemies(raw)
+                enemies, lobby_rank, played_at = self._battle_info(raw)
                 game = {"brawler": b, "mode": mode, "map": map_, "score": score,
-                        "enemies": enemies}
+                        "enemies": enemies, "rank": lobby_rank, "time": played_at}
                 self.my_games.append(game)
                 if b == "FANG":
                     self.my_fang_map[(mode, map_)] += 1
@@ -358,13 +365,21 @@ class Meta:
             played = Counter(g["brawler"] for g in self.my_games).most_common(1)
             self.spotlight_name = played[0][0] if played else ""
 
-    def _enemies(self, raw):
+    def _battle_info(self, raw):
+        """Enemy brawlers, the lobby's average rank tier (Ranked logs brawler 'trophies' as the tier) and battle time."""
         try:
-            teams = json.loads(raw)["battle"].get("teams") or []
+            item = json.loads(raw)
+            teams = item["battle"].get("teams") or []
         except (ValueError, KeyError, TypeError, AttributeError):
-            return []
-        return [p["brawler"]["name"].upper() for team in teams
-                if not any(p.get("tag") == self.my_tag for p in team) for p in team]
+            return [], None, ""
+        try:
+            enemies = [p["brawler"]["name"].upper() for team in teams
+                       if not any(p.get("tag") == self.my_tag for p in team) for p in team]
+        except (KeyError, TypeError, AttributeError):
+            enemies = []
+        ranks = [p.get("brawler", {}).get("trophies") for team in teams for p in team if isinstance(p, dict)]
+        ranks = [r for r in ranks if isinstance(r, (int, float)) and r > 0]
+        return enemies, (sum(ranks) / len(ranks) if ranks else None), item.get("battleTime") or ""
 
     def _count_battles(self, rows, chunk=20000):
         """Tally games and results per brawler, mode, map, matchup, teammate pair and threat.
@@ -378,15 +393,16 @@ class Meta:
         current = self.season["id"] if self.season else object()
         tag_of = {}
         threat_names = [threat for threat, _answer, _label in THREATS]
-        names = ("vs", "with", "threat")
+        names = ("vs", "with", "threat", "rank")
         counted = {kind: {name: Counter() for name in names} for kind in ("wins", "losses", "draws")}
         self.current_g_map = Counter(); self.bans_map = Counter()
 
         for start in range(0, len(rows), chunk):
             pending = {kind: {name: [] for name in names} for kind in counted}
             current_keys, ban_keys = [], []
-            for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id in rows[start:start + chunk]:
+            for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id, avg_rank in rows[start:start + chunk]:
                 self.map_mode[map_] = mode
+                tier = int(avg_rank + 0.5) if avg_rank else None
                 for side, team, enemy in (("a", (a1, a2, a3), (b1, b2, b3)), ("b", (b1, b2, b3), (a1, a2, a3))):
                     team_tags = set()
                     for x in team:
@@ -395,7 +411,8 @@ class Meta:
                         team_tags |= tag_of[x]
                     keys = (("vs", [(mode, map_, x, y) for x in team for y in enemy]),
                             ("with", [(x, y) for x in team for y in team if y != x]),
-                            ("threat", [(mode, map_, t) for t in threat_names if t in team_tags]))
+                            ("threat", [(mode, map_, t) for t in threat_names if t in team_tags]),
+                            ("rank", [(tier, x) for x in team] if tier else ()))
                     result = pending["draws" if winner == "draw" else "wins" if winner == side else "losses"]
                     for name, k in keys:
                         result[name].extend(k)
@@ -422,7 +439,7 @@ class Meta:
                 for scope in (None, ("mode", mode), ("map", map_)):
                     t_n[(scope, threat)] += n
             derived[kind] = {"g": g, "g_mode": g_mode, "g_map": g_map, "g_vs": g_vs, "g_vs_map": g_vs_map,
-                             "g_with": tables["with"], "t_n": t_n}
+                             "g_with": tables["with"], "t_n": t_n, "g_rank": tables["rank"]}
 
         self.battles = len(rows)
         self.map_games = Counter(row[1] for row in rows)
@@ -901,6 +918,48 @@ class Meta:
         return [{"id": job, "label": data["label"], "detail": data["detail"],
                  "brawlers": data["brawlers"]}
                 for job, data in self.comfort_catalog.items()]
+
+    @staticmethod
+    def rank_name(tier):
+        """API rank tier index -> name: Bronze I = 1 ... Legendary I = 16, Masters I = 19, Pro = 22."""
+        if not tier or tier < 1:
+            return None
+        tier = int(tier)
+        return "Pro" if tier >= 22 else f"{RANK_LEAGUES[(tier - 1) // 3]} {('I', 'II', 'III')[(tier - 1) % 3]}"
+
+    def elo_tier(self):
+        """The player's current elo as a rank tier: average lobby tier of their latest saved Ranked games."""
+        recent = sorted((g for g in self.my_games if g.get("rank")), key=lambda g: g.get("time") or "")
+        recent = recent[-ROLE_MASTERY_RECENT_GAMES:]
+        return round(sum(g["rank"] for g in recent) / len(recent)) if recent else None
+
+    def role_mastery(self):
+        """Win rate on each comfort role's brawlers vs high-rank battles in lobbies within one tier of this player.
+
+        Both rates count draws as half a win. A brawler in several roles counts for each of them. Roles with fewer
+        than ROLE_MASTERY_MIN_GAMES of the player's games aren't compared (the UI shows them as not enough games).
+        """
+        tier = self.elo_tier()
+        tiers = sorted({t for t, _ in self.g_rank})
+        band = tiers if tier is None else [t for t in tiers if abs(t - tier) <= 1]
+        if not band and tiers:
+            band = [min(tiers, key=lambda t: abs(t - tier))]
+        peers = None
+        if band:
+            low, high = self.rank_name(band[0]), self.rank_name(band[-1])
+            same_league = low.split()[0] == high.split()[0] and " " in high
+            peers = low if low == high else f"{low}\u2013{high.split()[-1] if same_league else high}"
+        roles = []
+        for job, data in self.comfort_catalog.items():
+            brawlers = set(data["brawlers"])
+            games = [g for g in self.my_games if g["brawler"] in brawlers]
+            peer_games = sum(self.g_rank[(t, b)] for t in band for b in brawlers)
+            peer_wins = sum(self.w_rank[(t, b)] for t in band for b in brawlers)
+            roles.append({"id": job, "label": data["label"], **self.record(games),
+                          "rate": sum(g["score"] for g in games) / len(games) if games else None,
+                          "peer_rate": peer_wins / peer_games if peer_games else None,
+                          "peer_games": peer_games})
+        return {"tier": self.rank_name(tier), "peers": peers, "min_games": ROLE_MASTERY_MIN_GAMES, "roles": roles}
 
     def clean_comfort(self, selections):
         """Keep real jobs and brawlers from each job's list (saved even before they're Ranked-ready)."""

@@ -6,6 +6,7 @@ db/*.db-wal
 meta.db
 meta.db.tmp
 meta-archive/
+meta-serving/
 player_data.db
 db/comfort_picks.json
 db/comfort_picks.json.tmp
