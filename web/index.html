@@ -1087,6 +1087,7 @@ async function openPlan() {
   const key = planKey(), shown = planOpenKey && PLANS[planOpenKey];
   planOpenKey = key;
   if (!shown) {
+    stopVoice();   // the draft is done, so stop listening
     $('planMap').prepend(mapPreview);
     $('planOverlay').classList.remove('hidden');
     $('planModal').focus();
