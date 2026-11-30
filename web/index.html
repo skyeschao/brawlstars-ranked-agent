@@ -349,7 +349,7 @@
   <div class="season-info" id="seasonInfo"></div>
   <div class="rank-progress hidden" id="rankProgress" aria-label="Rank progress"></div>
   <div class="header-player" id="headerPlayer">
-    <button type="button" id="voiceButton" class="hidden" aria-pressed="false" aria-label="Voice draft input (or hold Alt+V)" title="Voice draft input (or hold Alt+V to talk)">
+    <button type="button" id="voiceButton" class="hidden" aria-pressed="false" aria-label="Voice draft input (or Alt+V)" title="Voice draft input (or press Alt+V to start and stop)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
     <div class="stack-bar hidden" id="stackBar" role="group" aria-label="Stack: players queued together"></div>
@@ -1537,10 +1537,10 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('userMenu').classList.contains('hidden')) { closeUserMenu(); $('userButton').focus(); }
 }, true);
-// Voice draft input (assets/voice.js): the mic button toggles listening and holding Alt+V is push-to-talk; each sentence is applied
+// Voice draft input (assets/voice.js): the mic button and Alt+V toggle listening; each sentence is applied
 // as it's heard. Names with no "ban" / "we" / "they" go to bans until the first pick (or 6 bans), then to
 // whoever picks next. "Undo" reverts the last spoken entry.
-const voice = { engine: null, on: false, starting: false, undo: [], idle: null, ptt: null };
+const voice = { engine: null, on: false, starting: false, undo: [], idle: null };
 const VOICE_IDLE_MS = 90000;
 const VOICE_SIDE_TEXT = { bans: 'Ban', ours: 'Our', enemies: 'Enemy' };
 function showVoice(heard, results = [], live = false) {
@@ -1645,29 +1645,15 @@ async function startVoice() {
   } finally {
     voice.starting = false;
   }
-  // Alt+V was let go while the mic was still starting.
-  if (voice.ptt === false) { voice.ptt = null; stopVoice(); }
 }
 function stopVoice() { if (voice.on) voice.engine.stop(); }
 function toggleVoice() { return voice.on ? stopVoice() : startVoice(); }
 $('voiceButton').addEventListener('click', toggleVoice);
-// Alt+V is push-to-talk: listen while it's held, stop when either key is let go.
 document.addEventListener('keydown', e => {
   if (!(e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyV')) return;
   e.preventDefault();
-  if (e.repeat || voice.ptt) return;
-  voice.ptt = true;
-  startVoice();
+  if (!e.repeat) toggleVoice();
 });
-const releaseVoice = () => {
-  if (!voice.ptt) return;
-  voice.ptt = voice.starting ? false : null;
-  if (!voice.starting) stopVoice();
-};
-document.addEventListener('keyup', e => {
-  if (voice.ptt && (e.code === 'KeyV' || e.key === 'Alt')) { e.preventDefault(); releaseVoice(); }
-});
-addEventListener('blur', releaseVoice);
 if (TrueVoice.browserSupported()) $('voiceButton').classList.remove('hidden');
 else fetch('/api/speech').then(r => r.json()).then(r => { if (r.enabled) $('voiceButton').classList.remove('hidden'); }).catch(() => {});
 const helpDraftKey = 'draft-before-help';

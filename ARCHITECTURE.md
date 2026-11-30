@@ -318,7 +318,7 @@ sequenceDiagram
 
 ### Voice input (`web/assets/voice.js`, `backend/speech.py`, `/api/speech`)
 
-The mic button toggles continuous recognition; holding Alt+V is push-to-talk (start on `keydown`, stop on the `keyup` of V or Alt, or on window blur). Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
+The mic button and Alt+V toggle continuous recognition. Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
 - **Tokens.** It lowercases the text and splits it into words.
 - **Side words.** These set the target for the names that follow. `ban`, `banned` and `band` mean bans; `we`, `our` and `us` mean ours; `they`, `their` and `enemy` mean enemies. A side word at the end ("Gus for us") applies to the names just before it.
 - **Name matching.** At each word it tries the longest phrase first, up to five words.
