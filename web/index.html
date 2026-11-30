@@ -212,7 +212,7 @@
   .winrate-record { color:var(--muted); font-size:11px; }
   .role-radar svg { display:block; width:100%; height:auto; margin-top:6px; }
   .role-radar .ring { fill:none; stroke:var(--line); }
-  .role-radar .ring.par { stroke:var(--muted); stroke-dasharray:3 3; }
+  .role-radar .ring.par { stroke:var(--muted); stroke-width:1.5; }
   .role-radar .axis { stroke:var(--line); }
   .role-radar .axis-label { fill:var(--text); font-size:12px; font-weight:600; }
   .role-radar .area { fill:var(--c); fill-opacity:.16; stroke:var(--c); stroke-width:2; stroke-linejoin:round; }
@@ -415,7 +415,7 @@
       <div class="winrate-list" id="winrates"></div>
     </section>
     <section class="winrates" id="roleRadarPanel" aria-labelledby="roleRadarTitle">
-      <h2 id="roleRadarTitle" title="How much more often you win on each role's brawlers than the meta expects for those picks on those maps at your lobby rank. Dashed ring = as expected; further out = better. Roles with few games are pulled toward the dashed ring; hollow dots have under 8 games.">Class Mastery</h2>
+      <h2 id="roleRadarTitle" title="How much more often you win on each role's brawlers than the meta expects for those picks on those maps at your lobby rank. The brighter innermost ring is as expected; each ring further out is +5 points (the edge is +15), and roles below expectation dip inside it (the centre is −10). Roles with few games are pulled toward that ring; hollow dots have under 8 games.">Class Mastery</h2>
       <div id="roleRadar" class="role-radar"></div>
     </section>
   </aside>
@@ -916,7 +916,8 @@ function winRateCells(record, showGames = false) {
 }
 
 // Radar of how far each stack member wins above the meta's expectation on each comfort role, overlaid in stack colours.
-// Everyone shares one symmetric scale: the dashed middle ring is "as expected", further out is better.
+// Fixed scale for every view: the innermost ring is "as expected", each ring further out is +5 pts and the edge is
+// +15 pts; inside the ring the centre is -10 pts. Edges beyond either end are clamped.
 const svgEl = (tag, attrs = {}, ...kids) => {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -938,12 +939,10 @@ function renderRoleRadar() {
   const nameOf = p => p.name || p.tag;
   const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img',
     'aria-label':`Role mastery for ${players.map(nameOf).join(', ')}`});
-  // Scale reaches ±span percentage points: the largest edge shown, rounded up to 5, at least 5.
-  const edges = players.flatMap(p => p.role_mastery.roles.map(r => Math.abs(r.edge || 0) * 100));
-  const span = Math.max(5, Math.ceil(Math.max(0, ...edges) / 5) * 5);
-  const radiusOf = edge => R * Math.min(1, Math.max(0, (edge * 100 + span) / (2 * span)));
+  const PAR = R / 4, TOP = 0.15, BOTTOM = 0.10;
+  const radiusOf = edge => edge >= 0 ? PAR + (R - PAR) * Math.min(edge, TOP) / TOP : PAR * (1 - Math.min(-edge, BOTTOM) / BOTTOM);
   const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1);
-  for (let k = 1; k <= 4; k++) svg.append(svgEl('polygon', {class: k === 2 ? 'ring par' : 'ring', points: points(jobs.map(() => R * k / 4))}));
+  for (let k = 1; k <= 4; k++) svg.append(svgEl('polygon', {class: k === 1 ? 'ring par' : 'ring', points: points(jobs.map(() => R * k / 4))}));
   jobs.forEach((job, i) => {
     const [x, y] = at(i, R), [lx, ly] = at(i, R + GAP), cos = Math.cos(angle(i)), sin = Math.sin(angle(i));
     const side = Math.abs(sin) < 0.5, lines = side ? job.label.split(' ') : [job.label];

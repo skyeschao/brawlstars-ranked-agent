@@ -97,13 +97,15 @@ class DraftTest(unittest.TestCase):
         mate.roster = {"BROCK": 11, "GUS": 11}
         m.stack = [mate]
         galleries = {job["id"]: job["brawlers"] for job in m.comfort_jobs()}
-        self.assertTrue({"ANGELO", "BROCK", "GUS", "PIPER"}.issubset(galleries["range"]))
+        self.assertTrue({"ANGELO", "BROCK", "PIPER"}.issubset(galleries["range"]))
+        self.assertNotIn("GUS", galleries["range"])
         self.assertNotIn("CROW", galleries["range"])
         self.assertTrue({"BROCK", "CROW"}.issubset(galleries["heist"]))
         self.assertIn("GUS", galleries["mid"])
-        self.assertIn("CROW", galleries["defend"])
+        self.assertIn("CROW", galleries["mid"])
+        self.assertNotIn("CROW", galleries["defend"])
         mine = {"range": ["Brock", "GUS", "BROCK", "PIPER", "CROW", None], "heist": "BROCK", "mid": "BROCK", "nope": ["BROCK"]}
-        self.assertEqual(m.clean_comfort(mine), {"range": ["BROCK", "GUS", "PIPER"], "heist": ["BROCK"]})
+        self.assertEqual(m.clean_comfort(mine), {"range": ["BROCK", "PIPER"], "heist": ["BROCK"]})
         m.comfort_selections, mate.comfort_selections = m.clean_comfort(mine), {"mid": ["GUS"]}
         # Picks come from each player's saved selections; a request can't supply them.
         req = {"map": "Safe Zone", "lookup": "BROCK", "comfort_picks": {m.my_tag: {}, mate.my_tag: {"mid": ["BROCK"]}}}
