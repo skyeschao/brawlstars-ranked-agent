@@ -1,0 +1,5943 @@
+[
+{
+"id": "b0-0",
+"text": "ban 8-Bit",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans 8-Bit"
+],
+"alts": [
+"Band-Aid bit",
+"Band-Aid bitt",
+"Band-Aid bitte",
+"Band-Aid bitey"
+]
+},
+{
+"id": "b0-1",
+"text": "we pick 8-Bit",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours 8-Bit"
+],
+"alts": [
+"we pick 8-bit",
+"we pick 8 bit"
+]
+},
+{
+"id": "b0-2",
+"text": "they pick 8-Bit",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies 8-Bit"
+],
+"alts": [
+"play Pick 8-bit",
+"play piqu 8-bit",
+"play poqu 8-bit",
+"play Pick 8:00",
+"play Pick 8:00 bit"
+]
+},
+{
+"id": "b1-0",
+"text": "ban Alli",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Alli"
+],
+"alts": [
+"Benelli",
+"Ben Ali",
+"Ben alley",
+"Ben Ally",
+"been Ali"
+]
+},
+{
+"id": "b1-1",
+"text": "we pick Alli",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Alli"
+],
+"alts": [
+"we pick Ali",
+"we pick early",
+"Rebecca Lee",
+"we pick Ollie",
+"we pick Olly"
+]
+},
+{
+"id": "b1-2",
+"text": "they pick Alli",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Alli"
+],
+"alts": [
+"they pick Ally",
+"they pick Ali",
+"they pick Allie",
+"they pick alley",
+"they pick Aly"
+]
+},
+{
+"id": "b10-0",
+"text": "ban Bo",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Bo"
+],
+"alts": [
+"rainbow",
+"Lambo",
+"bamboo",
+"Lambeau",
+"danbo"
+]
+},
+{
+"id": "b10-1",
+"text": "we pick Bo",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Bo"
+],
+"alts": [
+"we picked bow",
+"we picked Bo",
+"Wikipedia",
+"we pick bow",
+"we picked Beau"
+]
+},
+{
+"id": "b10-2",
+"text": "they pick Bo",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Bo"
+],
+"alts": [
+"play Pitbull",
+"play pittbull"
+]
+},
+{
+"id": "b100-0",
+"text": "ban Starr Nova",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Starr Nova"
+],
+"alts": [
+"band star Nova",
+"bandstar Nova",
+"banned star Nova",
+"band Starr Nova",
+"Bandstand Nova"
+]
+},
+{
+"id": "b100-1",
+"text": "we pick Starr Nova",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Starr Nova"
+],
+"alts": [
+"we pick star Nova",
+"we pick Starr Nova",
+"we picked star Nova",
+"we pick starnova",
+"we pick star novah"
+]
+},
+{
+"id": "b100-2",
+"text": "they pick Starr Nova",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Starr Nova"
+],
+"alts": [
+"they pick star Nova",
+"they picked star Nova",
+"they pick Starr Nova",
+"they pick star novah"
+]
+},
+{
+"id": "b101-0",
+"text": "ban Stu",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Stu"
+],
+"alts": [
+"dance to",
+"Vince do",
+"danced to",
+"Danse to",
+"Vince to"
+]
+},
+{
+"id": "b101-1",
+"text": "we pick Stu",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Stu"
+],
+"alts": []
+},
+{
+"id": "b101-2",
+"text": "they pick Stu",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Stu"
+],
+"alts": [
+"play pics 2"
+]
+},
+{
+"id": "b102-0",
+"text": "ban Surge",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Surge"
+],
+"alts": [
+"band search",
+"banned search",
+"Ben search",
+"band searched",
+"been search"
+]
+},
+{
+"id": "b102-1",
+"text": "we pick Surge",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Surge"
+],
+"alts": [
+"we pick surge",
+"we pick Serge",
+"we pick serg",
+"we pick surged",
+"we pick surg"
+]
+},
+{
+"id": "b102-2",
+"text": "they pick Surge",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Surge"
+],
+"alts": [
+"they pick search",
+"they pick surge",
+"they pick Serge",
+"they pick serg"
+]
+},
+{
+"id": "b103-0",
+"text": "ban Tara",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Tara"
+],
+"alts": [
+"Pantera",
+"panthera",
+"Banterra",
+"panterra",
+"Bandera"
+]
+},
+{
+"id": "b103-1",
+"text": "we pick Tara",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Tara"
+],
+"alts": [
+"we picked Tara",
+"we pick Tara",
+"we picked tarah",
+"we picked thara",
+"we picked taara"
+]
+},
+{
+"id": "b103-2",
+"text": "they pick Tara",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Tara"
+],
+"alts": []
+},
+{
+"id": "b104-0",
+"text": "ban Thunder Frogs",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Thunder Frogs"
+],
+"alts": [
+"play Thunder frogs",
+"play Thunder froggs",
+"play thunderer frogs",
+"play Thunder phrogs",
+"play Thunder froggz"
+]
+},
+{
+"id": "b104-1",
+"text": "we pick Thunder Frogs",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Thunder Frogs"
+],
+"alts": [
+"we pick Thunder frogs",
+"we pick thunderer frogs",
+"we pick Thunder froggs",
+"we pick Thunder phrogs",
+"we pick Thunder froggz"
+]
+},
+{
+"id": "b104-2",
+"text": "they pick Thunder Frogs",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Thunder Frogs"
+],
+"alts": [
+"they pick Thunder frogs",
+"they pick thunderer frogs",
+"they pick Thunder froggs",
+"they pick Thunder phrogs",
+"they pick Thunder froggz"
+]
+},
+{
+"id": "b105-0",
+"text": "ban Tick",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Tick"
+],
+"alts": [
+"bantik",
+"Ben tick",
+"van tick",
+"been tick",
+"Ben Tik"
+]
+},
+{
+"id": "b105-1",
+"text": "we pick Tick",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Tick"
+],
+"alts": [
+"Wikipedia",
+"we pick tick",
+"we pick tic",
+"we pick Tik",
+"we pick take"
+]
+},
+{
+"id": "b105-2",
+"text": "they pick Tick",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Tick"
+],
+"alts": [
+"play pick tick",
+"play Pick Tik",
+"play Pick tic",
+"big tick",
+"they pick tick"
+]
+},
+{
+"id": "b106-0",
+"text": "ban Trunk",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Trunk"
+],
+"alts": [
+"band trunk",
+"Bain Trump",
+"ban Trump",
+"ban trunk",
+"banned trunk"
+]
+},
+{
+"id": "b106-1",
+"text": "we pick Trunk",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Trunk"
+],
+"alts": [
+"we pick drunk",
+"repeat drunk",
+"weeping drunk",
+"we pick trunk",
+"we picked drunk"
+]
+},
+{
+"id": "b106-2",
+"text": "they pick Trunk",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Trunk"
+],
+"alts": [
+"they pick trunk",
+"they picked trunk",
+"they pick trunc",
+"they pick drunk"
+]
+},
+{
+"id": "b107-0",
+"text": "ban Vince",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Vince"
+],
+"alts": [
+"Ben Vince",
+"Don Vince",
+"van Vince",
+"Dan Vince",
+"been Vince"
+]
+},
+{
+"id": "b107-1",
+"text": "we pick Vince",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Vince"
+],
+"alts": [
+"we pick Vince",
+"we pick vincze",
+"we pick vinse",
+"we pick vinsa"
+]
+},
+{
+"id": "b107-2",
+"text": "they pick Vince",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Vince"
+],
+"alts": [
+"they pick fence",
+"they pick fense",
+"they pick Vince",
+"they pick pfence",
+"they pick vents"
+]
+},
+{
+"id": "b108-0",
+"text": "ban Wendy",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Wendy"
+],
+"alts": [
+"Ben Wendy",
+"been Wendy",
+"Ben Wendi",
+"Ben wende",
+"been windy"
+]
+},
+{
+"id": "b108-1",
+"text": "we pick Wendy",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Wendy"
+],
+"alts": [
+"we pick Wendy",
+"we pick Wendi",
+"we pick wende",
+"we pick Wendie",
+"we pick wendee"
+]
+},
+{
+"id": "b108-2",
+"text": "they pick Wendy",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Wendy"
+],
+"alts": [
+"play Pick Wendy",
+"play Pink Wendy",
+"play Pick Wendi",
+"play Big Wendy",
+"play pick wende"
+]
+},
+{
+"id": "b109-0",
+"text": "ban Willow",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Willow"
+],
+"alts": [
+"Bank Willow",
+"banc Willow",
+"Bonk Willow",
+"bang Willow",
+"banque Willow"
+]
+},
+{
+"id": "b109-1",
+"text": "we pick Willow",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Willow"
+],
+"alts": [
+"we pick Willow"
+]
+},
+{
+"id": "b109-2",
+"text": "they pick Willow",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Willow"
+],
+"alts": [
+"they pick Willow",
+"they speak Willow"
+]
+},
+{
+"id": "b11-0",
+"text": "ban Bolt",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Bolt"
+],
+"alts": [
+"Dan Bolt",
+"Ben Bolt",
+"bamboo",
+"bamboat",
+"Dan Boldt"
+]
+},
+{
+"id": "b11-1",
+"text": "we pick Bolt",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Bolt"
+],
+"alts": [
+"we pick Bolt",
+"we pick Boldt",
+"we pick bult",
+"we pick boult",
+"we pick Boalt"
+]
+},
+{
+"id": "b11-2",
+"text": "they pick Bolt",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Bolt"
+],
+"alts": [
+"they pick Bolt",
+"they pick Boldt",
+"they pick boult",
+"they pick both",
+"play pitbulls"
+]
+},
+{
+"id": "b110-0",
+"text": "ban Ziggy",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Ziggy"
+],
+"alts": [
+"Dan Ziggy",
+"Dan zigi",
+"Dan zygi",
+"band Ziggy",
+"Dan zigy"
+]
+},
+{
+"id": "b110-1",
+"text": "we pick Ziggy",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Ziggy"
+],
+"alts": [
+"we pick Ziggy",
+"we pick zigy",
+"we pick zigi",
+"we pick zygi",
+"we pick ziggie"
+]
+},
+{
+"id": "b110-2",
+"text": "they pick Ziggy",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Ziggy"
+],
+"alts": [
+"big big city",
+"depict Ziggy",
+"big big Ziggy",
+"big city"
+]
+},
+{
+"id": "b12-0",
+"text": "ban Bonnie",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Bonnie"
+],
+"alts": [
+"Bad Bunny",
+"band Bonnie",
+"Dan Bonnie",
+"banned Bonnie",
+"bad Bonnie"
+]
+},
+{
+"id": "b12-1",
+"text": "we pick Bonnie",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Bonnie"
+],
+"alts": [
+"we pick Bonnie",
+"we pick Bonny",
+"we pick bani",
+"we pick Boni",
+"we pick Bonney"
+]
+},
+{
+"id": "b12-2",
+"text": "they pick Bonnie",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Bonnie"
+],
+"alts": [
+"David bunny",
+"the big bunny",
+"David Bonnie",
+"big big bunny",
+"big bunny"
+]
+},
+{
+"id": "b13-0",
+"text": "ban Brock",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Brock"
+],
+"alts": [
+"Ben Brock",
+"been Brock",
+"Ben Brach",
+"Ben broch",
+"Ben Broc"
+]
+},
+{
+"id": "b13-1",
+"text": "we pick Brock",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Brock"
+],
+"alts": [
+"we pick Brock",
+"we pick Brooke",
+"we pick Brach",
+"we pick broke",
+"we pick Broc"
+]
+},
+{
+"id": "b13-2",
+"text": "they pick Brock",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Brock"
+],
+"alts": [
+"they pick Brock",
+"they pick Brach",
+"they pick Broc",
+"they pick brok",
+"they pick broch"
+]
+},
+{
+"id": "b14-0",
+"text": "ban Bull",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Bull"
+],
+"alts": [
+"Dan Bull",
+"Benbow",
+"Ben bull",
+"bamboo",
+"been bull"
+]
+},
+{
+"id": "b14-1",
+"text": "we pick Bull",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Bull"
+],
+"alts": [
+"we Pitbull",
+"Wii Pitbull",
+"Wii pittbull",
+"we pittbull",
+"we pit bull"
+]
+},
+{
+"id": "b14-2",
+"text": "they pick Bull",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Bull"
+],
+"alts": [
+"play Pitbull",
+"play pittbull"
+]
+},
+{
+"id": "b15-0",
+"text": "ban Buster",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Buster"
+],
+"alts": [
+"band buster",
+"bam buster",
+"Bamm buster",
+"banned buster",
+"fan buster"
+]
+},
+{
+"id": "b15-1",
+"text": "we pick Buster",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Buster"
+],
+"alts": [
+"we pick busted",
+"we pick buster",
+"we pick bastard",
+"we pick boustead",
+"we pick basterd"
+]
+},
+{
+"id": "b15-2",
+"text": "they pick Buster",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Buster"
+],
+"alts": [
+"they take Buster",
+"they pick buster",
+"they take bustar",
+"they take bustr",
+"they pick bustar"
+]
+},
+{
+"id": "b16-0",
+"text": "ban Buzz",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Buzz"
+],
+"alts": [
+"bombas",
+"bombers",
+"bambas",
+"bombus",
+"Bamba's"
+]
+},
+{
+"id": "b16-1",
+"text": "we pick Buzz",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Buzz"
+],
+"alts": [
+"we pick Buzz",
+"we pick buzzed",
+"we pick buz",
+"we pick buzzz",
+"we picked Buzz"
+]
+},
+{
+"id": "b16-2",
+"text": "they pick Buzz",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Buzz"
+],
+"alts": [
+"Bay Packers"
+]
+},
+{
+"id": "b17-0",
+"text": "ban Byron",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Byron"
+],
+"alts": [
+"then Byron",
+"van Byron",
+"then biron",
+"Ben Byron",
+"then Byran"
+]
+},
+{
+"id": "b17-1",
+"text": "we pick Byron",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Byron"
+],
+"alts": [
+"we pick Byron",
+"we pick biron",
+"we pick Byran",
+"we pick biran",
+"we picked Byron"
+]
+},
+{
+"id": "b17-2",
+"text": "they pick Byron",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Byron"
+],
+"alts": [
+"play pick Byron",
+"play pick biron",
+"play pick biran",
+"play Pick Byran",
+"play pic Byron"
+]
+},
+{
+"id": "b18-0",
+"text": "ban Carl",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Carl"
+],
+"alts": [
+"Bangkok",
+"bang on",
+"Bank on"
+]
+},
+{
+"id": "b18-1",
+"text": "we pick Carl",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Carl"
+],
+"alts": [
+"we pick Carl",
+"we pick Karl",
+"we pick Carle",
+"we pick Caryl",
+"we pick carll"
+]
+},
+{
+"id": "b18-2",
+"text": "they pick Carl",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Carl"
+],
+"alts": [
+"baby cow",
+"they pick call",
+"they pickle",
+"they pick cow",
+"they pick Kyle"
+]
+},
+{
+"id": "b19-0",
+"text": "ban Charlie",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Charlie"
+],
+"alts": [
+"band Charlie",
+"banned Charlie",
+"bandt Charlie",
+"ban Charlie",
+"Charlie"
+]
+},
+{
+"id": "b19-1",
+"text": "we pick Charlie",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Charlie"
+],
+"alts": [
+"we picked Charlie",
+"we pick Charlie",
+"we pict Charlie"
+]
+},
+{
+"id": "b19-2",
+"text": "they pick Charlie",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Charlie"
+],
+"alts": [
+"depict Charlie",
+"David Charlie",
+"big Charlie",
+"the big Charlie"
+]
+},
+{
+"id": "b2-0",
+"text": "ban Amber",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Amber"
+],
+"alts": [
+"phone number",
+"banamba",
+"the number"
+]
+},
+{
+"id": "b2-1",
+"text": "we pick Amber",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Amber"
+],
+"alts": [
+"we pick Amber",
+"we pick ambur",
+"we pick Ambre",
+"we pick ambyr",
+"we pick ambor"
+]
+},
+{
+"id": "b2-2",
+"text": "they pick Amber",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Amber"
+],
+"alts": [
+"they pick Amber",
+"they pick Ambre",
+"they pick ambor",
+"they pick ambyr",
+"they pick ambur"
+]
+},
+{
+"id": "b20-0",
+"text": "ban Chester",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Chester"
+],
+"alts": [
+"Manchester",
+"Ben Chester",
+"been Chester",
+"Benn Chester"
+]
+},
+{
+"id": "b20-1",
+"text": "we pick Chester",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Chester"
+],
+"alts": [
+"we pick Chester",
+"we picked Chester",
+"we pick cester",
+"we pick chiester",
+"we pick chestor"
+]
+},
+{
+"id": "b20-2",
+"text": "they pick Chester",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Chester"
+],
+"alts": [
+"they pick Chester",
+"they pick cester",
+"they picked Chester",
+"they pick chiester",
+"they pick chestor"
+]
+},
+{
+"id": "b21-0",
+"text": "ban Chuck",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Chuck"
+],
+"alts": [
+"benchmark",
+"Ben ishak",
+"Ben shock",
+"been shocked",
+"Ben Schock"
+]
+},
+{
+"id": "b21-1",
+"text": "we pick Chuck",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Chuck"
+],
+"alts": [
+"we pick Chuck",
+"we picked Chuck"
+]
+},
+{
+"id": "b21-2",
+"text": "they pick Chuck",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Chuck"
+],
+"alts": [
+"they pick Chuck",
+"thay pick Chuck",
+"they pick up"
+]
+},
+{
+"id": "b22-0",
+"text": "ban Clancy",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Clancy"
+],
+"alts": [
+"Dan Clancy",
+"Ben Clancy",
+"band Clancy",
+"banned Clancy",
+"been Clancy"
+]
+},
+{
+"id": "b22-1",
+"text": "we pick Clancy",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Clancy"
+],
+"alts": []
+},
+{
+"id": "b22-2",
+"text": "they pick Clancy",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Clancy"
+],
+"alts": [
+"they pick Clancy",
+"they pick clancey",
+"they picked Clancy",
+"they pick clancee",
+"they pick klancy"
+]
+},
+{
+"id": "b23-0",
+"text": "ban Colette",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Colette"
+],
+"alts": [
+"ban Colette",
+"Banh Colette",
+"Bain Colette",
+"banquette",
+"banquet"
+]
+},
+{
+"id": "b23-1",
+"text": "we pick Colette",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Colette"
+],
+"alts": [
+"we pick Colette",
+"we pick Collette",
+"we pick Collett"
+]
+},
+{
+"id": "b23-2",
+"text": "they pick Colette",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Colette"
+],
+"alts": [
+"they pick Colette",
+"they pick Collette",
+"they pick Collett",
+"Bayport",
+"they pick kolette"
+]
+},
+{
+"id": "b24-0",
+"text": "ban Colt",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Colt"
+],
+"alts": [
+"then called",
+"then cult",
+"Ben cult",
+"then Colt",
+"then cold"
+]
+},
+{
+"id": "b24-1",
+"text": "we pick Colt",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Colt"
+],
+"alts": [
+"we pick cold",
+"we picked cold",
+"we pick cult",
+"we pick Colt",
+"we picked cult"
+]
+},
+{
+"id": "b24-2",
+"text": "they pick Colt",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Colt"
+],
+"alts": [
+"play pit cold",
+"play Pitt cold",
+"play Pick cold",
+"play Pitts cold",
+"play pickled"
+]
+},
+{
+"id": "b25-0",
+"text": "ban Cordelius",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Cordelius"
+],
+"alts": [
+"band cordelia's",
+"banned cordelia's",
+"Bangor delirious",
+"band called Elias",
+"band cordelius"
+]
+},
+{
+"id": "b25-1",
+"text": "we pick Cordelius",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Cordelius"
+],
+"alts": [
+"we pick cordelius",
+"we pick cordellious",
+"we pick cordelia's",
+"we picked cordelius",
+"we picked cordellious"
+]
+},
+{
+"id": "b25-2",
+"text": "they pick Cordelius",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Cordelius"
+],
+"alts": [
+"they pick cordelia's",
+"they pick cordelius",
+"they pick cordellious",
+"they pick Cornelius",
+"they pick Cordelia"
+]
+},
+{
+"id": "b26-0",
+"text": "ban Cosmo",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Cosmo"
+],
+"alts": [
+"Ben Cosmo",
+"Ben cozmo",
+"been Cosmo",
+"Ben kosmo",
+"Ben kozmo"
+]
+},
+{
+"id": "b26-1",
+"text": "we pick Cosmo",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Cosmo"
+],
+"alts": [
+"we pick Cosmo",
+"we pick cozmo",
+"we pick kozmo",
+"we pick kosmo",
+"we picked Cosmo"
+]
+},
+{
+"id": "b26-2",
+"text": "they pick Cosmo",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Cosmo"
+],
+"alts": [
+"Deepika Cosmo",
+"Deepak Cosmo",
+"dipika Cosmo",
+"Deepika cozmo",
+"dipika cozmo"
+]
+},
+{
+"id": "b27-0",
+"text": "ban Crow",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Crow"
+],
+"alts": [
+"bankroll",
+"Bancroft",
+"Ben Crow",
+"Ben Crowe",
+"Banco"
+]
+},
+{
+"id": "b27-1",
+"text": "we pick Crow",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Crow"
+],
+"alts": [
+"we pick Crow",
+"we pick Crowe",
+"we pick cro",
+"we pick chro",
+"we pick crough"
+]
+},
+{
+"id": "b27-2",
+"text": "they pick Crow",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Crow"
+],
+"alts": [
+"they pick Crow",
+"they pick Crowe",
+"they pick cro",
+"they pick crough",
+"they pick chro"
+]
+},
+{
+"id": "b28-0",
+"text": "ban Damian",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Damian"
+],
+"alts": [
+"band Damian",
+"band Damien",
+"banned Damian",
+"banned Damien",
+"band Demian"
+]
+},
+{
+"id": "b28-1",
+"text": "we pick Damian",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Damian"
+],
+"alts": [
+"we picked Damien",
+"we picked Damian",
+"we pick Damian",
+"we picked Demian",
+"we picked Damion"
+]
+},
+{
+"id": "b28-2",
+"text": "they pick Damian",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Damian"
+],
+"alts": [
+"they pick Damian",
+"they pick Damien",
+"they picked Damien",
+"they picked Damian",
+"they pick Demian"
+]
+},
+{
+"id": "b29-0",
+"text": "ban Darryl",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Darryl"
+],
+"alts": [
+"Bandera",
+"bandara",
+"band Arrow",
+"bondera",
+"Bandero"
+]
+},
+{
+"id": "b29-1",
+"text": "we pick Darryl",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Darryl"
+],
+"alts": [
+"repeat that",
+"we pick battle",
+"we pick that up",
+"we pick that",
+"repeat that oh"
+]
+},
+{
+"id": "b29-2",
+"text": "they pick Darryl",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Darryl"
+],
+"alts": [
+"they pick Daryl",
+"they pick Darrell",
+"they pick Darryl",
+"they pick Darrel",
+"they pick Derrell"
+]
+},
+{
+"id": "b3-0",
+"text": "ban Angelo",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Angelo"
+],
+"alts": [
+"Ben Angelo",
+"been Angelo",
+"Ben Angelou",
+"Ben Angello",
+"been Angelou"
+]
+},
+{
+"id": "b3-1",
+"text": "we pick Angelo",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Angelo"
+],
+"alts": [
+"we pick Angelo",
+"we pick Angelou",
+"we pick Angello",
+"we pick ngelo",
+"we pick angelow"
+]
+},
+{
+"id": "b3-2",
+"text": "they pick Angelo",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Angelo"
+],
+"alts": [
+"play Pick Angelo",
+"play Pick Angelou",
+"play Pick Angello",
+"they pick Angelo",
+"they pick Angelou"
+]
+},
+{
+"id": "b30-0",
+"text": "ban Doug",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Doug"
+],
+"alts": [
+"band dog",
+"bad dog",
+"bandog",
+"banned dog",
+"band Dogg"
+]
+},
+{
+"id": "b30-1",
+"text": "we pick Doug",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Doug"
+],
+"alts": [
+"we pick Doug",
+"we picked Doug"
+]
+},
+{
+"id": "b30-2",
+"text": "they pick Doug",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Doug"
+],
+"alts": [
+"they pick Doug",
+"they picked Doug",
+"thay pick Doug",
+"they picked up"
+]
+},
+{
+"id": "b31-0",
+"text": "ban Draco",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Draco"
+],
+"alts": [
+"Ben Draco",
+"Ben Rocco",
+"been Draco",
+"Ben drako",
+"Ben drakeo"
+]
+},
+{
+"id": "b31-1",
+"text": "we pick Draco",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Draco"
+],
+"alts": [
+"we pick Draco",
+"we picked Draco",
+"we picked drako",
+"we picked drakeo",
+"we picked dracko"
+]
+},
+{
+"id": "b31-2",
+"text": "they pick Draco",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Draco"
+],
+"alts": [
+"they pick Draco",
+"play Pink Draco",
+"they pick drako",
+"they pick drakeo",
+"they pick dracko"
+]
+},
+{
+"id": "b32-0",
+"text": "ban Dynamike",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Dynamike"
+],
+"alts": [
+"band Dynamite",
+"banned Dynamite",
+"band dynomite",
+"banned dynomite",
+"Dan Dynamite"
+]
+},
+{
+"id": "b32-1",
+"text": "we pick Dynamike",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Dynamike"
+],
+"alts": [
+"we pick Dynamite",
+"we picked Dynamite",
+"we pick dynomite",
+"we picked dynomite",
+"we pick dinomite"
+]
+},
+{
+"id": "b32-2",
+"text": "they pick Dynamike",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Dynamike"
+],
+"alts": [
+"they pick Dynamite",
+"they pick dynomite",
+"they picked Dynamite",
+"they picked dynomite",
+"they pick dinomite"
+]
+},
+{
+"id": "b33-0",
+"text": "ban Edgar",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Edgar"
+],
+"alts": [
+"Ben Edgar",
+"been Edgar",
+"Dan Edgar",
+"Benn Edgar",
+"danne Edgar"
+]
+},
+{
+"id": "b33-1",
+"text": "we pick Edgar",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Edgar"
+],
+"alts": [
+"we pick Edgar",
+"we picked Edgar"
+]
+},
+{
+"id": "b33-2",
+"text": "they pick Edgar",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Edgar"
+],
+"alts": [
+"depict Edgar",
+"David Edgar",
+"Deepika Edgar",
+"depicted",
+"depicted girl"
+]
+},
+{
+"id": "b34-0",
+"text": "ban El Primo",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans El Primo"
+],
+"alts": [
+"Ben El Primo",
+"been El Primo",
+"Benn El Primo",
+"Ben El Premo",
+"been El Premo"
+]
+},
+{
+"id": "b34-1",
+"text": "we pick El Primo",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours El Primo"
+],
+"alts": [
+"we pick out Primo",
+"we pick our Primo",
+"we pick hell Primo",
+"we pick our Premo",
+"we pick out Premo"
+]
+},
+{
+"id": "b34-2",
+"text": "they pick El Primo",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies El Primo"
+],
+"alts": [
+"they pick out Primo",
+"they pick El Primo",
+"they pick out Premo",
+"they pick out primeau",
+"they pick out primeaux"
+]
+},
+{
+"id": "b35-0",
+"text": "ban Emz",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Emz"
+],
+"alts": [
+"venoms",
+"Venom's",
+"benham's",
+"Van Ness",
+"Van Nuys"
+]
+},
+{
+"id": "b35-1",
+"text": "we pick Emz",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Emz"
+],
+"alts": [
+"we pick AMC",
+"we pick EMC",
+"we pick AMZ",
+"we pick AMG"
+]
+},
+{
+"id": "b35-2",
+"text": "they pick Emz",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Emz"
+],
+"alts": [
+"play Pick M's",
+"play Pick EMS",
+"play Pick MS",
+"play Pick Em",
+"play piqu M's"
+]
+},
+{
+"id": "b36-0",
+"text": "ban Eve",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Eve"
+],
+"alts": [
+"Benny's",
+"Denny's"
+]
+},
+{
+"id": "b36-1",
+"text": "we pick Eve",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Eve"
+],
+"alts": [
+"repeat",
+"Rebecca Eve",
+"we pick Eve",
+"Rebecca",
+"repeat Eve"
+]
+},
+{
+"id": "b36-2",
+"text": "they pick Eve",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Eve"
+],
+"alts": [
+"play Peg Eve",
+"play piggies",
+"play Pick Eve",
+"play Pegg Eve",
+"play Peg Yves"
+]
+},
+{
+"id": "b37-0",
+"text": "ban Fang",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Fang"
+],
+"alts": [
+"I'm fine",
+"barn find",
+"band fine",
+"Ban fine",
+"banned fine"
+]
+},
+{
+"id": "b37-1",
+"text": "we pick Fang",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Fang"
+],
+"alts": [
+"we pick Fong",
+"we pick phone",
+"we pick song",
+"we pick Phong",
+"we pick Fone"
+]
+},
+{
+"id": "b37-2",
+"text": "they pick Fang",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Fang"
+],
+"alts": [
+"they pick Fong",
+"they pick Phong",
+"they pick phone",
+"they pick Fung",
+"they pick foung"
+]
+},
+{
+"id": "b38-0",
+"text": "ban Finx",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Finx"
+],
+"alts": [
+"Ben thinks",
+"Ben Finks",
+"Ben finx",
+"been thinks",
+"been Finks"
+]
+},
+{
+"id": "b38-1",
+"text": "we pick Finx",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Finx"
+],
+"alts": [
+"we pick things",
+"we pick thanks",
+"we pick thingz",
+"we pick thanx"
+]
+},
+{
+"id": "b38-2",
+"text": "they pick Finx",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Finx"
+],
+"alts": [
+"play Pig thinks",
+"play pigs",
+"play picnics",
+"play Pig thinx",
+"play Pigg thinks"
+]
+},
+{
+"id": "b39-0",
+"text": "ban Frank",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Frank"
+],
+"alts": [
+"Ben Frank",
+"Ben Franklin",
+"been Frank",
+"Ben franc",
+"Ben Franke"
+]
+},
+{
+"id": "b39-1",
+"text": "we pick Frank",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Frank"
+],
+"alts": [
+"we pick Frank",
+"we pick Franke",
+"we pick franc",
+"we pick Franck",
+"we pick francke"
+]
+},
+{
+"id": "b39-2",
+"text": "they pick Frank",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Frank"
+],
+"alts": [
+"they pick Frank",
+"they pick Franke",
+"they pick franc",
+"they pick Franck",
+"they pick francke"
+]
+},
+{
+"id": "b4-0",
+"text": "ban Ash",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Ash"
+],
+"alts": [
+"Ben Ash",
+"Ben Ashe",
+"been Ash",
+"Ben asch",
+"Ben Asche"
+]
+},
+{
+"id": "b4-1",
+"text": "we pick Ash",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Ash"
+],
+"alts": [
+"we pick Ash",
+"we pick Ashe",
+"we pick OSH",
+"we pick cash",
+"we pick Asche"
+]
+},
+{
+"id": "b4-2",
+"text": "they pick Ash",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Ash"
+],
+"alts": [
+"they pay cash",
+"they pick Ash",
+"they pick Ashe",
+"they pick OSH",
+"they pick us"
+]
+},
+{
+"id": "b40-0",
+"text": "ban Gale",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Gale"
+],
+"alts": [
+"van Gale",
+"van Gail",
+"van Gael",
+"van Gayle",
+"Bengal"
+]
+},
+{
+"id": "b40-1",
+"text": "we pick Gale",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Gale"
+],
+"alts": [
+"we pick Gail",
+"we pick Gayle",
+"we picked Gail",
+"we picked Gale",
+"we picked Gayle"
+]
+},
+{
+"id": "b40-2",
+"text": "they pick Gale",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Gale"
+],
+"alts": [
+"depicting",
+"Deepika game",
+"David game",
+"dipika game",
+"David gay"
+]
+},
+{
+"id": "b41-0",
+"text": "ban Gene",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Gene"
+],
+"alts": [
+"benzene",
+"Ben Jean",
+"Ben Gene",
+"been Jean",
+"benzine"
+]
+},
+{
+"id": "b41-1",
+"text": "we pick Gene",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Gene"
+],
+"alts": [
+"we pick Gene",
+"we pick Jean",
+"we pick Jhene",
+"we pick Jeanne",
+"we pick Jenay"
+]
+},
+{
+"id": "b41-2",
+"text": "they pick Gene",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Gene"
+],
+"alts": [
+"they pick Gene",
+"they pick Jean",
+"they picked Gene",
+"they pick Jhene",
+"they pick Jeanne"
+]
+},
+{
+"id": "b42-0",
+"text": "ban Gigi",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Gigi"
+],
+"alts": [
+"Ben Gigi",
+"been Gigi",
+"Benn Gigi",
+"Ben guigui",
+"Ben zhizhi"
+]
+},
+{
+"id": "b42-1",
+"text": "we pick Gigi",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Gigi"
+],
+"alts": [
+"we pick Gigi",
+"we picked Gigi",
+"we pick zhizhi",
+"we pick guigui",
+"we pick JiJi"
+]
+},
+{
+"id": "b42-2",
+"text": "they pick Gigi",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Gigi"
+],
+"alts": [
+"play pick Gigi",
+"they pick Gigi",
+"play Pink Gigi",
+"play pick guigui",
+"play Pick GG"
+]
+},
+{
+"id": "b43-0",
+"text": "ban Glowy",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Glowy"
+],
+"alts": [
+"band glowy",
+"band glowing",
+"band glowie",
+"banned glowy",
+"banned glowie"
+]
+},
+{
+"id": "b43-1",
+"text": "we pick Glowy",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Glowy"
+],
+"alts": [
+"weeping Glory",
+"weeping glori",
+"weeping glowy",
+"weeping glorie",
+"repeat Glory"
+]
+},
+{
+"id": "b43-2",
+"text": "they pick Glowy",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Glowy"
+],
+"alts": [
+"they pick Chloe",
+"they take Chloe",
+"thay pick Chloe",
+"they picked Chloe"
+]
+},
+{
+"id": "b44-0",
+"text": "ban Gray",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Gray"
+],
+"alts": [
+"banquet",
+"banquette",
+"Bank Ray",
+"Bank Rey",
+"Bankrate"
+]
+},
+{
+"id": "b44-1",
+"text": "we pick Gray",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Gray"
+],
+"alts": [
+"we pick Gray",
+"we pick Grey",
+"we pick Gra",
+"we pick Gres",
+"we pick grae"
+]
+},
+{
+"id": "b44-2",
+"text": "they pick Gray",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Gray"
+],
+"alts": [
+"they pick Gray",
+"they pick Grey",
+"they pick Gra",
+"they pick grae",
+"they pick Gres"
+]
+},
+{
+"id": "b45-0",
+"text": "ban Griff",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Griff"
+],
+"alts": [
+"Ben Griffith",
+"been Griffith",
+"van Griffith",
+"Ben griffeth",
+"Ben Griffin"
+]
+},
+{
+"id": "b45-1",
+"text": "we pick Griff",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Griff"
+],
+"alts": []
+},
+{
+"id": "b45-2",
+"text": "they pick Griff",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Griff"
+],
+"alts": [
+"play Pink Griff",
+"play Pig Griff",
+"play Pink grif",
+"play pit Griff",
+"play Pink griffe"
+]
+},
+{
+"id": "b46-0",
+"text": "ban Grom",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Grom"
+],
+"alts": [
+"bankroll",
+"background",
+"bankrupt",
+"Bangor",
+"backround"
+]
+},
+{
+"id": "b46-1",
+"text": "we pick Grom",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Grom"
+],
+"alts": []
+},
+{
+"id": "b46-2",
+"text": "they pick Grom",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Grom"
+],
+"alts": [
+"they pick Chrome",
+"they pick Krome",
+"they pick Crome",
+"they pick chrom",
+"they pick Grom"
+]
+},
+{
+"id": "b47-0",
+"text": "ban Gus",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Gus"
+],
+"alts": [
+"bangus",
+"Ben Gus",
+"been Gus",
+"bangas",
+"Ben gas"
+]
+},
+{
+"id": "b47-1",
+"text": "we pick Gus",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Gus"
+],
+"alts": [
+"we picked us",
+"we pick us"
+]
+},
+{
+"id": "b47-2",
+"text": "they pick Gus",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Gus"
+],
+"alts": [
+"David gas",
+"David Gass",
+"David Gus",
+"David gasp",
+"Deepika gas"
+]
+},
+{
+"id": "b48-0",
+"text": "ban Hank",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Hank"
+],
+"alts": [
+"Ben Hank",
+"Ben hanke",
+"been Hank",
+"been hanke",
+"Benn Hank"
+]
+},
+{
+"id": "b48-1",
+"text": "we pick Hank",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Hank"
+],
+"alts": [
+"we pick Hank",
+"we pick hanke",
+"we pick hanck",
+"we pick hahnke",
+"we pick hankh"
+]
+},
+{
+"id": "b48-2",
+"text": "they pick Hank",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Hank"
+],
+"alts": [
+"they pick Hank",
+"they pick hanke",
+"they pick hanck",
+"they pick hahnke",
+"they pick hankh"
+]
+},
+{
+"id": "b49-0",
+"text": "ban Jacky",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Jacky"
+],
+"alts": [
+"Ben Jackie",
+"been Jackie",
+"Benn Jackie",
+"Behn Jackie"
+]
+},
+{
+"id": "b49-1",
+"text": "we pick Jacky",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Jacky"
+],
+"alts": [
+"we pick Jackie",
+"we picked Jackie",
+"Jackie"
+]
+},
+{
+"id": "b49-2",
+"text": "they pick Jacky",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Jacky"
+],
+"alts": [
+"play pick Jackie",
+"play pic Jackie",
+"play Pik Jackie",
+"play PICC Jackie",
+"play piqu Jackie"
+]
+},
+{
+"id": "b5-0",
+"text": "ban Barley",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Barley"
+],
+"alts": [
+"band barley",
+"banned barley",
+"Dan barley",
+"band barly",
+"Ben barley"
+]
+},
+{
+"id": "b5-1",
+"text": "we pick Barley",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Barley"
+],
+"alts": [
+"we pick barley",
+"we pick barly",
+"we pick barlee",
+"we pick barli",
+"we pick bharli"
+]
+},
+{
+"id": "b5-2",
+"text": "they pick Barley",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Barley"
+],
+"alts": [
+"Deepak badly",
+"Deepika badly",
+"depict badly",
+"dipika badly",
+"David badly"
+]
+},
+{
+"id": "b50-0",
+"text": "ban Jae-Yong",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Jae-Yong"
+],
+"alts": [
+"banjo Young",
+"banjo Jung",
+"banjo Ying",
+"banjo Yong",
+"banjo Yuen"
+]
+},
+{
+"id": "b50-1",
+"text": "we pick Jae-Yong",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Jae-Yong"
+],
+"alts": []
+},
+{
+"id": "b50-2",
+"text": "they pick Jae-Yong",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Jae-Yong"
+],
+"alts": [
+"they pick Jay Young",
+"they pick J Young",
+"they take Jay Young",
+"play picture Young",
+"they take J Young"
+]
+},
+{
+"id": "b51-0",
+"text": "ban Janet",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Janet"
+],
+"alts": [
+"find Janet",
+"find janett",
+"find jannat",
+"find jannet",
+"find janit"
+]
+},
+{
+"id": "b51-1",
+"text": "we pick Janet",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Janet"
+],
+"alts": []
+},
+{
+"id": "b51-2",
+"text": "they pick Janet",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Janet"
+],
+"alts": [
+"they pick Janet",
+"they picked Janet",
+"they pick jannat",
+"they pick jannet",
+"they picked jannat"
+]
+},
+{
+"id": "b52-0",
+"text": "ban Jessie",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Jessie"
+],
+"alts": [
+"Ben Jessie",
+"been Jessie",
+"then Jessie",
+"then Jesse",
+"Benn Jessie"
+]
+},
+{
+"id": "b52-1",
+"text": "we pick Jessie",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Jessie"
+],
+"alts": [
+"we picked Jesse",
+"we pick Jesse",
+"we picked Jessie",
+"we pick Jessie"
+]
+},
+{
+"id": "b52-2",
+"text": "they pick Jessie",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Jessie"
+],
+"alts": [
+"they pick Jesse",
+"they pick Jessie",
+"play Pick Jesse",
+"thay pick Jesse",
+"they pick jessae"
+]
+},
+{
+"id": "b53-0",
+"text": "ban Juju",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Juju"
+],
+"alts": [
+"bang Juju",
+"bangg Juju",
+"Bang joujou",
+"Bang joojoo",
+"bang Jojo"
+]
+},
+{
+"id": "b53-1",
+"text": "we pick Juju",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Juju"
+],
+"alts": [
+"we picked Juju",
+"we pick Juju",
+"we picked joujou",
+"we picked joojoo",
+"we pick joujou"
+]
+},
+{
+"id": "b53-2",
+"text": "they pick Juju",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Juju"
+],
+"alts": [
+"they pick Juju",
+"they pick Jojo",
+"they picked Juju",
+"they pick joojoo",
+"they pick joujou"
+]
+},
+{
+"id": "b54-0",
+"text": "ban Kaze",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Kaze"
+],
+"alts": [
+"Benghazi",
+"Ben Carson",
+"Ben cousin",
+"Ben Casey",
+"been cousin"
+]
+},
+{
+"id": "b54-1",
+"text": "we pick Kaze",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Kaze"
+],
+"alts": [
+"we pick Kaza",
+"Wikipedia",
+"we pick cause a",
+"we pick Kazaa",
+"we pick caused a"
+]
+},
+{
+"id": "b54-2",
+"text": "they pick Kaze",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Kaze"
+],
+"alts": [
+"baby case",
+"Deepika case",
+"babycakes",
+"baby kids",
+"dipika case"
+]
+},
+{
+"id": "b55-0",
+"text": "ban Kenji",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Kenji"
+],
+"alts": [
+"Ben Kenji",
+"been Kenji",
+"Ben kendji",
+"Ben kenge",
+"been kenge"
+]
+},
+{
+"id": "b55-1",
+"text": "we pick Kenji",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Kenji"
+],
+"alts": [
+"we pick Kenji",
+"we pick kenge",
+"we pick kendji",
+"we pick kengy",
+"we pick kengie"
+]
+},
+{
+"id": "b55-2",
+"text": "they pick Kenji",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Kenji"
+],
+"alts": [
+"they pick Kenji",
+"they pick kenge",
+"they pick kendji",
+"they pick kengy",
+"they pick kengie"
+]
+},
+{
+"id": "b56-0",
+"text": "ban Kit",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Kit"
+],
+"alts": [
+"Bandit",
+"band kit",
+"banned kit",
+"ban kit",
+"Ben kit"
+]
+},
+{
+"id": "b56-1",
+"text": "we pick Kit",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Kit"
+],
+"alts": [
+"we pick kit",
+"we pick it",
+"we pick Kitt",
+"Wikipedia"
+]
+},
+{
+"id": "b56-2",
+"text": "they pick Kit",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Kit"
+],
+"alts": []
+},
+{
+"id": "b57-0",
+"text": "ban Larry & Lawrie",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Larry & Lawrie"
+],
+"alts": [
+"Ben Larry and Lori",
+"Ben Larry and Laurie",
+"Ben Larry and Lorrie",
+"been Larry and Lori",
+"been Larry and Laurie"
+]
+},
+{
+"id": "b57-1",
+"text": "we pick Larry & Lawrie",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Larry & Lawrie"
+],
+"alts": [
+"we pick Larry and Lori",
+"we pick Larry and Laurie",
+"repeat Larry and Lori",
+"repeat Larry and Laurie",
+"we pick Larry and Lorrie"
+]
+},
+{
+"id": "b57-2",
+"text": "they pick Larry & Lawrie",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Larry & Lawrie"
+],
+"alts": [
+"play take Larry and Lori",
+"play take Larry and Laurie",
+"play take Larry and Lorrie",
+"play take Larry and Lorie",
+"play take Larry and Lurie"
+]
+},
+{
+"id": "b58-0",
+"text": "ban Leon",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Leon"
+],
+"alts": [
+"Don Leon",
+"Don Leone",
+"Ben Leon",
+"Ben Leone",
+"Dan Leon"
+]
+},
+{
+"id": "b58-1",
+"text": "we pick Leon",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Leon"
+],
+"alts": [
+"we pick Leon",
+"we pick lien",
+"we pick Leone",
+"we pick Lian",
+"we pick Liane"
+]
+},
+{
+"id": "b58-2",
+"text": "they pick Leon",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Leon"
+],
+"alts": [
+"they pick Leon",
+"they pick Lyon",
+"they pick Leone",
+"they pick Lian",
+"they pick lien"
+]
+},
+{
+"id": "b59-0",
+"text": "ban Lily",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Lily"
+],
+"alts": [
+"Ben Lily",
+"been Lily",
+"Benn Lily",
+"Bentley",
+"Ben lelie"
+]
+},
+{
+"id": "b59-1",
+"text": "we pick Lily",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Lily"
+],
+"alts": [
+"we pick lily",
+"we picked Lily",
+"we pick lelie",
+"we pick lilee"
+]
+},
+{
+"id": "b59-2",
+"text": "they pick Lily",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Lily"
+],
+"alts": [
+"play pick lily",
+"play pic Lily",
+"play Pig Lily",
+"play piccalilli",
+"play Pik Lily"
+]
+},
+{
+"id": "b6-0",
+"text": "ban Bea",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Bea"
+],
+"alts": [
+"Bambi",
+"Bambie",
+"bambee",
+"bamby",
+"bambii"
+]
+},
+{
+"id": "b6-1",
+"text": "we pick Bea",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Bea"
+],
+"alts": [
+"we pick ba",
+"we pick b a",
+"we pick biye",
+"we pick bhah",
+"we pick b e a"
+]
+},
+{
+"id": "b6-2",
+"text": "they pick Bea",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Bea"
+],
+"alts": [
+"they pick me",
+"they pick be",
+"they pick B",
+"they pick bee",
+"they pick Emmy"
+]
+},
+{
+"id": "b60-0",
+"text": "ban Lola",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Lola"
+],
+"alts": [
+"band Lola",
+"banned Lola",
+"band lolla",
+"Dan Lola",
+"Ben Lola"
+]
+},
+{
+"id": "b60-1",
+"text": "we pick Lola",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Lola"
+],
+"alts": [
+"we pick Lola",
+"we pick lolla",
+"we pick loela",
+"we pick lolaa",
+"we pick lolah"
+]
+},
+{
+"id": "b60-2",
+"text": "they pick Lola",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Lola"
+],
+"alts": [
+"they pick Lola",
+"they pick lolla",
+"they picked Lola",
+"they pick loela",
+"they pick lolaa"
+]
+},
+{
+"id": "b61-0",
+"text": "ban Lou",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Lou"
+],
+"alts": [
+"bamboo",
+"Bambu",
+"bamboos"
+]
+},
+{
+"id": "b61-1",
+"text": "we pick Lou",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Lou"
+],
+"alts": [
+"we pick glue",
+"we pick who",
+"we pick Lo",
+"we pick Louie",
+"we pick low"
+]
+},
+{
+"id": "b61-2",
+"text": "they pick Lou",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Lou"
+],
+"alts": [
+"David Lowe",
+"David Lough",
+"David low",
+"David Lo",
+"baby clothes"
+]
+},
+{
+"id": "b62-0",
+"text": "ban Lumi",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Lumi"
+],
+"alts": [
+"Ben leumi",
+"Ben Lumi",
+"Ben lumee",
+"been Lumi",
+"Ben Lummi"
+]
+},
+{
+"id": "b62-1",
+"text": "we pick Lumi",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Lumi"
+],
+"alts": [
+"we pick Lumi",
+"we pick lumee",
+"we pick Loomi",
+"we pick leumi",
+"we pick Lummi"
+]
+},
+{
+"id": "b62-2",
+"text": "they pick Lumi",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Lumi"
+],
+"alts": [
+"they pick Lummi",
+"they pick Lumi",
+"they pick lumee",
+"they pick Loomi",
+"they pick gloomy"
+]
+},
+{
+"id": "b63-0",
+"text": "ban Maisie",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Maisie"
+],
+"alts": [
+"van Maisy",
+"Vann Maisy",
+"van Maisie",
+"Dan Maisy"
+]
+},
+{
+"id": "b63-1",
+"text": "we pick Maisie",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Maisie"
+],
+"alts": [
+"we pick Maisie",
+"we pick Maisy",
+"we pick Mazie",
+"we pick Mazzy"
+]
+},
+{
+"id": "b63-2",
+"text": "they pick Maisie",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Maisie"
+],
+"alts": [
+"play Pink Maisy",
+"play Pick Maisie",
+"play Pick Maisy",
+"play Pink Maisie",
+"play pic Maisie"
+]
+},
+{
+"id": "b64-0",
+"text": "ban Mandy",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Mandy"
+],
+"alts": [
+"Dan Mandy",
+"Dan Mandi",
+"Ben Mandy",
+"Ben Mandi",
+"been Mandy"
+]
+},
+{
+"id": "b64-1",
+"text": "we pick Mandy",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Mandy"
+],
+"alts": [
+"repeat Mandy",
+"repeat Mandi",
+"we pick Mandy",
+"we pick Mandi",
+"we speak Mandy"
+]
+},
+{
+"id": "b64-2",
+"text": "they pick Mandy",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Mandy"
+],
+"alts": [
+"they pick Mandy",
+"they pick Mandi",
+"they picked Mandy",
+"they picked Mandi"
+]
+},
+{
+"id": "b65-0",
+"text": "ban Max",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Max"
+],
+"alts": [
+"Don Max",
+"Dan Max",
+"Don Maxx",
+"Dan Maxx",
+"Dan Macs"
+]
+},
+{
+"id": "b65-1",
+"text": "we pick Max",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Max"
+],
+"alts": [
+"we pick Max",
+"we pick Maxx",
+"we pick Macs",
+"we pick Macks",
+"we pick Maks"
+]
+},
+{
+"id": "b65-2",
+"text": "they pick Max",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Max"
+],
+"alts": [
+"they pick Max",
+"they pick Maxx",
+"they pick Macs",
+"they pick Maks",
+"they take Max"
+]
+},
+{
+"id": "b66-0",
+"text": "ban Meeple",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Meeple"
+],
+"alts": [
+"Ben maple",
+"been maple",
+"Ben mapel",
+"Benn maple",
+"Dan maple"
+]
+},
+{
+"id": "b66-1",
+"text": "we pick Meeple",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Meeple"
+],
+"alts": [
+"we pick meatball",
+"we pick meatballs",
+"we pick maple",
+"we picked meatball"
+]
+},
+{
+"id": "b66-2",
+"text": "they pick Meeple",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Meeple"
+],
+"alts": [
+"they pick meatball",
+"they pick meatballs",
+"they pick meetball"
+]
+},
+{
+"id": "b67-0",
+"text": "ban Meg",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Meg"
+],
+"alts": [
+"band maid",
+"bandmate",
+"band make",
+"band made",
+"banned make"
+]
+},
+{
+"id": "b67-1",
+"text": "we pick Meg",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Meg"
+],
+"alts": [
+"we pick Meg",
+"we picked Meg",
+"we pick megh",
+"we pick megg",
+"we pick mag"
+]
+},
+{
+"id": "b67-2",
+"text": "they pick Meg",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Meg"
+],
+"alts": [
+"they pick Meg",
+"they pick megg",
+"they pick megh",
+"play Pig Meg",
+"they pick meghe"
+]
+},
+{
+"id": "b68-0",
+"text": "ban Melodie",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Melodie"
+],
+"alts": [
+"band Melody",
+"banned Melody",
+"band melodie",
+"band melodi",
+"band melodee"
+]
+},
+{
+"id": "b68-1",
+"text": "we pick Melodie",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Melodie"
+],
+"alts": [
+"we pick Melody",
+"we pick melodie",
+"we pick melodi",
+"we pick melodee",
+"we pick melodye"
+]
+},
+{
+"id": "b68-2",
+"text": "they pick Melodie",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Melodie"
+],
+"alts": [
+"David Melody",
+"depict Melody",
+"depict melodie",
+"David melodie",
+"David melodye"
+]
+},
+{
+"id": "b69-0",
+"text": "ban Mico",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Mico"
+],
+"alts": [
+"Ben Miko",
+"Ben Nico",
+"Ben Neko",
+"Ben Meeko",
+"Ben Mico"
+]
+},
+{
+"id": "b69-1",
+"text": "we pick Mico",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Mico"
+],
+"alts": [
+"we pick my car",
+"we pick Michael",
+"we pick my cow",
+"we pick my coat",
+"we pick my call"
+]
+},
+{
+"id": "b69-2",
+"text": "they pick Mico",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Mico"
+],
+"alts": [
+"they pick Miko",
+"they pick Mico",
+"they pick Micco",
+"they pick Meeko",
+"they pick Mikko"
+]
+},
+{
+"id": "b7-0",
+"text": "ban Belle",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Belle"
+],
+"alts": [
+"Ben Bell",
+"been Bell",
+"Ben Belle",
+"Ben bail",
+"been Belle"
+]
+},
+{
+"id": "b7-1",
+"text": "we pick Belle",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Belle"
+],
+"alts": [
+"we pick Bell",
+"we pick bail",
+"we pick Belle",
+"we pick Bel"
+]
+},
+{
+"id": "b7-2",
+"text": "they pick Belle",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Belle"
+],
+"alts": [
+"play Pitbull",
+"play pittbull"
+]
+},
+{
+"id": "b70-0",
+"text": "ban Mina",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Mina"
+],
+"alts": [
+"van Nina",
+"van Neenah",
+"van Nena",
+"Vann Nina",
+"van neena"
+]
+},
+{
+"id": "b70-1",
+"text": "we pick Mina",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Mina"
+],
+"alts": [
+"we pick Mena",
+"we pick Mina",
+"we pick Meena",
+"we pick Minna",
+"we pick Minah"
+]
+},
+{
+"id": "b70-2",
+"text": "they pick Mina",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Mina"
+],
+"alts": [
+"they pick me up",
+"they pick me now",
+"they pick me up now",
+"play pick me up",
+"thay pick me up"
+]
+},
+{
+"id": "b71-0",
+"text": "ban Moe",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Moe"
+],
+"alts": [
+"Dan Moe",
+"10 Moe",
+"10 mile",
+"10 MI",
+"10 more"
+]
+},
+{
+"id": "b71-1",
+"text": "we pick Moe",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Moe"
+],
+"alts": [
+"repeat mode",
+"we pick more",
+"repeat more",
+"weeping mode",
+"repeat mowed"
+]
+},
+{
+"id": "b71-2",
+"text": "they pick Moe",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Moe"
+],
+"alts": [
+"they take Moe",
+"play Pitbull",
+"they pick Moe",
+"they pick MO",
+"they take MO"
+]
+},
+{
+"id": "b72-0",
+"text": "ban Mortis",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Mortis"
+],
+"alts": [
+"Van Morris",
+"Vann Morris",
+"van mortis",
+"Van Morrison",
+"van Motors"
+]
+},
+{
+"id": "b72-1",
+"text": "we pick Mortis",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Mortis"
+],
+"alts": [
+"we pick mortise",
+"we pick mortis",
+"we pick Morris",
+"we pick mortice",
+"we pick mortuis"
+]
+},
+{
+"id": "b72-2",
+"text": "they pick Mortis",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Mortis"
+],
+"alts": [
+"they pick mortise",
+"they pick mortis",
+"they pick mortice",
+"they pick mortus",
+"they pick Morris"
+]
+},
+{
+"id": "b73-0",
+"text": "ban Mr. P",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Mr. P"
+],
+"alts": [
+"Ben Mr P",
+"been Mr P",
+"Benn Mr P",
+"Ben MRP",
+"Ben mrr p"
+]
+},
+{
+"id": "b73-1",
+"text": "we pick Mr. P",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Mr. P"
+],
+"alts": [
+"we pick Mr P",
+"we picked Mr P",
+"we pick mrr p",
+"we picked mrr p",
+"we pick Mr Pee"
+]
+},
+{
+"id": "b73-2",
+"text": "they pick Mr. P",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Mr. P"
+],
+"alts": [
+"play Pick Mr P",
+"they pick Mr P",
+"play Pick mrr p",
+"play piqu Mr P",
+"play Pick Mr Pee"
+]
+},
+{
+"id": "b74-0",
+"text": "ban Najia",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Najia"
+],
+"alts": []
+},
+{
+"id": "b74-1",
+"text": "we pick Najia",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Najia"
+],
+"alts": [
+"Wikipedia",
+"we pick Nigeria"
+]
+},
+{
+"id": "b74-2",
+"text": "they pick Najia",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Najia"
+],
+"alts": [
+"they pick Nadia",
+"they pick nagia",
+"they pick nadea",
+"they pick najiah",
+"they speak Nadia"
+]
+},
+{
+"id": "b75-0",
+"text": "ban Nani",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Nani"
+],
+"alts": [
+"band nanny",
+"bad nanny",
+"banned nanny",
+"band nannie",
+"Ben nanny"
+]
+},
+{
+"id": "b75-1",
+"text": "we pick Nani",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Nani"
+],
+"alts": [
+"we pick nanny",
+"we pick nannie",
+"we pick nanney",
+"we pick nany",
+"we pick nanni"
+]
+},
+{
+"id": "b75-2",
+"text": "they pick Nani",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Nani"
+],
+"alts": [
+"Deepak Nani",
+"depict nanny",
+"Deepak nanny",
+"Deepak Nonny",
+"David Nani"
+]
+},
+{
+"id": "b76-0",
+"text": "ban Nita",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Nita"
+],
+"alts": [
+"Bonita",
+"Benita",
+"binita",
+"bennita",
+"benitta"
+]
+},
+{
+"id": "b76-1",
+"text": "we pick Nita",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Nita"
+],
+"alts": [
+"we pick Nita",
+"we pick neeta",
+"we pick nitta",
+"we pick neita",
+"we pick neata"
+]
+},
+{
+"id": "b76-2",
+"text": "they pick Nita",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Nita"
+],
+"alts": [
+"they pick Nita",
+"they pick neeta",
+"they pick nitta",
+"they pick naita",
+"they pick neita"
+]
+},
+{
+"id": "b77-0",
+"text": "ban Nori",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Nori"
+],
+"alts": [
+"Pandora",
+"van Noory",
+"Vann Noory",
+"Ben Noory",
+"been Noory"
+]
+},
+{
+"id": "b77-1",
+"text": "we pick Nori",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Nori"
+],
+"alts": [
+"we pick noi",
+"we pick Neu",
+"we pick Noy",
+"repeat noi",
+"we pick noye"
+]
+},
+{
+"id": "b77-2",
+"text": "they pick Nori",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Nori"
+],
+"alts": [
+"play pink noise",
+"play Pink Nori",
+"play Pick Nori"
+]
+},
+{
+"id": "b78-0",
+"text": "ban Ollie",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Ollie"
+],
+"alts": [
+"Ben Ali",
+"Benelli",
+"been Ali",
+"benally",
+"Ben Holly"
+]
+},
+{
+"id": "b78-1",
+"text": "we pick Ollie",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Ollie"
+],
+"alts": [
+"we speak Ali",
+"we pick Ali",
+"we speak Ollie",
+"we speak Olly",
+"we speak Olie"
+]
+},
+{
+"id": "b78-2",
+"text": "they pick Ollie",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Ollie"
+],
+"alts": []
+},
+{
+"id": "b79-0",
+"text": "ban Otis",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Otis"
+],
+"alts": [
+"Don Otis",
+"Ben Otis",
+"been Otis",
+"Dan notice",
+"van notus"
+]
+},
+{
+"id": "b79-1",
+"text": "we pick Otis",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Otis"
+],
+"alts": [
+"we pick Otis",
+"we pick Ottis",
+"we pick otus",
+"we pick oatis",
+"we pick ohtis"
+]
+},
+{
+"id": "b79-2",
+"text": "they pick Otis",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Otis"
+],
+"alts": [
+"they pick Otis",
+"they pick Ottis",
+"they pick otus",
+"they pick oatis",
+"they pick ohtis"
+]
+},
+{
+"id": "b8-0",
+"text": "ban Berry",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Berry"
+],
+"alts": [
+"Banbury",
+"banberry",
+"banburry",
+"Danbury",
+"bannbury"
+]
+},
+{
+"id": "b8-1",
+"text": "we pick Berry",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Berry"
+],
+"alts": [
+"weeping Betty",
+"we big Betty",
+"we pick Betty",
+"we pick Berry",
+"we pick Barry"
+]
+},
+{
+"id": "b8-2",
+"text": "they pick Berry",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Berry"
+],
+"alts": [
+"they pick Berry",
+"they pick Barry",
+"they pick Barrie",
+"they pick Barre",
+"they pick bury"
+]
+},
+{
+"id": "b80-0",
+"text": "ban Pam",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Pam"
+],
+"alts": [
+"Ben 10",
+"been 10"
+]
+},
+{
+"id": "b80-1",
+"text": "we pick Pam",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Pam"
+],
+"alts": [
+"we pick Pam",
+"we picked Pam",
+"we pick pamm",
+"we pick pemc",
+"we picked pamm"
+]
+},
+{
+"id": "b80-2",
+"text": "they pick Pam",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Pam"
+],
+"alts": [
+"play pigpen",
+"play Pig Pam",
+"play Pink Panther",
+"play Big Time",
+"play Pink Pam"
+]
+},
+{
+"id": "b81-0",
+"text": "ban Pearl",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Pearl"
+],
+"alts": [
+"Ben Pearl",
+"Danville",
+"Dan Pearl",
+"been Pearl",
+"Dan Paul"
+]
+},
+{
+"id": "b81-1",
+"text": "we pick Pearl",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Pearl"
+],
+"alts": [
+"we pick Pearl",
+"we pick Perl",
+"we pick Purl",
+"we pick Perle",
+"we pick Pearle"
+]
+},
+{
+"id": "b81-2",
+"text": "they pick Pearl",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Pearl"
+],
+"alts": [
+"they picked Pearl",
+"they pick Pearl",
+"they picked Purl",
+"they picked Perle",
+"they pick Pole"
+]
+},
+{
+"id": "b82-0",
+"text": "ban Penny",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Penny"
+],
+"alts": [
+"Ben penny",
+"been penny",
+"Ben Penney",
+"Ben pennie",
+"been Penney"
+]
+},
+{
+"id": "b82-1",
+"text": "we pick Penny",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Penny"
+],
+"alts": [
+"we pick penny",
+"we pick Penney",
+"we pick penne",
+"we pick pennie",
+"we picked penny"
+]
+},
+{
+"id": "b82-2",
+"text": "they pick Penny",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Penny"
+],
+"alts": [
+"big penny",
+"big big penny",
+"the big penny",
+"big penne",
+"the big penne"
+]
+},
+{
+"id": "b83-0",
+"text": "ban Pierce",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Pierce"
+],
+"alts": [
+"Ben Pearce",
+"Ben Pierce",
+"been Pierce",
+"Ben Peirce",
+"Ben pearse"
+]
+},
+{
+"id": "b83-1",
+"text": "we pick Pierce",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Pierce"
+],
+"alts": [
+"we pick Pierce",
+"we pick Pearce",
+"we pick Peirce",
+"we pick Perce",
+"we pick pearse"
+]
+},
+{
+"id": "b83-2",
+"text": "they pick Pierce",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Pierce"
+],
+"alts": [
+"they pick Pierce",
+"they pick pears",
+"they pick Pearce",
+"they pick Peirce",
+"they pick Perce"
+]
+},
+{
+"id": "b84-0",
+"text": "ban Piper",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Piper"
+],
+"alts": [
+"Ben Piper",
+"Ben Pieper",
+"Ben pyper",
+"been Piper",
+"bagpiper"
+]
+},
+{
+"id": "b84-1",
+"text": "we pick Piper",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Piper"
+],
+"alts": [
+"we pick Piper",
+"we picked Piper",
+"we picked Pieper",
+"we pick Pieper",
+"we pick Papa"
+]
+},
+{
+"id": "b84-2",
+"text": "they pick Piper",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Piper"
+],
+"alts": [
+"they pick Piper",
+"play Pick Piper",
+"they pick Pieper",
+"they picked Piper",
+"they pick pyper"
+]
+},
+{
+"id": "b85-0",
+"text": "ban Poco",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Poco"
+],
+"alts": [
+"band Poco",
+"bam Poco",
+"bam Pocoyo",
+"Bamm Poco",
+"Bamm Pocoyo"
+]
+},
+{
+"id": "b85-1",
+"text": "we pick Poco",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Poco"
+],
+"alts": [
+"Wikipedia"
+]
+},
+{
+"id": "b85-2",
+"text": "they pick Poco",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Poco"
+],
+"alts": [
+"they pick poker",
+"they pick Pocoyo",
+"they pick Poco",
+"they pick poko",
+"they take Poco"
+]
+},
+{
+"id": "b86-0",
+"text": "ban R-T",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans R-T"
+],
+"alts": [
+"vanity"
+]
+},
+{
+"id": "b86-1",
+"text": "we pick R-T",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours R-T"
+],
+"alts": [
+"we pick Artie",
+"we pick RT",
+"we pick aarti",
+"we pick arti",
+"we pick Arty"
+]
+},
+{
+"id": "b86-2",
+"text": "they pick R-T",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies R-T"
+],
+"alts": [
+"they pick RT",
+"they pick Artie",
+"they pick Arty",
+"they pick aarti",
+"they pick arti"
+]
+},
+{
+"id": "b87-0",
+"text": "ban Rey",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Rey"
+],
+"alts": [
+"Henry",
+"Henri",
+"Ben Reed",
+"henery",
+"bendy"
+]
+},
+{
+"id": "b87-1",
+"text": "we pick Rey",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Rey"
+],
+"alts": []
+},
+{
+"id": "b87-2",
+"text": "they pick Rey",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Rey"
+],
+"alts": [
+"play Pick Ray",
+"play Pick REI",
+"play Pick Rey",
+"play Pick Rae",
+"play Pick rea"
+]
+},
+{
+"id": "b88-0",
+"text": "ban Rico",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Rico"
+],
+"alts": [
+"Dan Reichel",
+"Dan reichl",
+"Dan rychel",
+"Dan Rico",
+"Dan richael"
+]
+},
+{
+"id": "b88-1",
+"text": "we pick Rico",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Rico"
+],
+"alts": [
+"we pick Rico",
+"we pick Reco",
+"we pick Ricoh",
+"we pick Ricco",
+"we pick Reiko"
+]
+},
+{
+"id": "b88-2",
+"text": "they pick Rico",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Rico"
+],
+"alts": [
+"they pick Rico",
+"they pick Reco",
+"they pick Ricoh",
+"they pick Ricco",
+"they pick Reiko"
+]
+},
+{
+"id": "b89-0",
+"text": "ban Rosa",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Rosa"
+],
+"alts": [
+"band Rosa",
+"banned Rosa",
+"band Rossa",
+"band roza",
+"banned Rossa"
+]
+},
+{
+"id": "b89-1",
+"text": "we pick Rosa",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Rosa"
+],
+"alts": [
+"we pick Rosa",
+"we pick Rossa",
+"we pick roza",
+"we pick rozsa",
+"we pick rozza"
+]
+},
+{
+"id": "b89-2",
+"text": "they pick Rosa",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Rosa"
+],
+"alts": [
+"Deepak Rosa",
+"David Rosa",
+"Deepak Rossa",
+"Deepak roza",
+"David Rossa"
+]
+},
+{
+"id": "b9-0",
+"text": "ban Bibi",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Bibi"
+],
+"alts": [
+"Bambi",
+"bad baby",
+"Bambie",
+"bambee",
+"bamby"
+]
+},
+{
+"id": "b9-1",
+"text": "we pick Bibi",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Bibi"
+],
+"alts": [
+"we pick baby",
+"we pick Bebe",
+"we pick Bibi",
+"we pick BB",
+"we pick Baybay"
+]
+},
+{
+"id": "b9-2",
+"text": "they pick Bibi",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Bibi"
+],
+"alts": [
+"they pick Bebe",
+"they pick baby",
+"they picked Bebe",
+"they pick Baybay",
+"they pick BB"
+]
+},
+{
+"id": "b90-0",
+"text": "ban Ruby",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Ruby"
+],
+"alts": [
+"Ben Ruby",
+"Ben Rubi",
+"been Ruby",
+"Benn Ruby",
+"been Rubi"
+]
+},
+{
+"id": "b90-1",
+"text": "we pick Ruby",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Ruby"
+],
+"alts": [
+"we pick Ruby",
+"we pick Rubi",
+"we pick rubie",
+"we pick rubey",
+"we pick rubee"
+]
+},
+{
+"id": "b90-2",
+"text": "they pick Ruby",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Ruby"
+],
+"alts": [
+"they pick Ruby",
+"they pick Rubi",
+"they pick rubie",
+"they pick rubee",
+"they pick rubey"
+]
+},
+{
+"id": "b91-0",
+"text": "ban Ruffs",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Ruffs"
+],
+"alts": [
+"Ben Ross",
+"Ben roths",
+"Ben rothes",
+"van Ross",
+"been Ross"
+]
+},
+{
+"id": "b91-1",
+"text": "we pick Ruffs",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Ruffs"
+],
+"alts": []
+},
+{
+"id": "b91-2",
+"text": "they pick Ruffs",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Ruffs"
+],
+"alts": [
+"they pick Ruffs",
+"they pick roughs",
+"they pick ruffes",
+"play pick roughs",
+"play pick ruffes"
+]
+},
+{
+"id": "b92-0",
+"text": "ban Sam",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Sam"
+],
+"alts": [
+"band Sam",
+"ban Sam",
+"Banh Sam",
+"banned Sam",
+"Bain Sam"
+]
+},
+{
+"id": "b92-1",
+"text": "we pick Sam",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Sam"
+],
+"alts": [
+"we fixing",
+"we fixin",
+"we fix them",
+"we pick Sam",
+"repeat song"
+]
+},
+{
+"id": "b92-2",
+"text": "they pick Sam",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Sam"
+],
+"alts": [
+"play pick Sam",
+"play Pig Sam",
+"play Pick Samm",
+"play pick samne",
+"play Pink Sam"
+]
+},
+{
+"id": "b93-0",
+"text": "ban Sandy",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Sandy"
+],
+"alts": [
+"band Sandy",
+"banned Sandy",
+"band Sandi",
+"band sandie",
+"band Sandee"
+]
+},
+{
+"id": "b93-1",
+"text": "we pick Sandy",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add ours Sandy"
+],
+"alts": [
+"we pick Sandy",
+"we pick Sandi",
+"we pick sandie",
+"we pick Sandee",
+"we pick sandhi"
+]
+},
+{
+"id": "b93-2",
+"text": "they pick Sandy",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add enemies Sandy"
+],
+"alts": [
+"they pick Sandy",
+"they pick Sandi",
+"they pick sandie",
+"they pick Sandee",
+"they picked Sandy"
+]
+},
+{
+"id": "b94-0",
+"text": "ban Shade",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add bans Shade"
+],
+"alts": [
+"Ben shade",
+"then shade",
+"been shade",
+"Ben schade",
+"van shade"
+]
+},
+{
+"id": "b94-1",
+"text": "we pick Shade",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add ours Shade"
+],
+"alts": [
+"we pick shade",
+"we picked shade",
+"we pick schade",
+"we pick shaid",
+"we pick schaid"
+]
+},
+{
+"id": "b94-2",
+"text": "they pick Shade",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add enemies Shade"
+],
+"alts": [
+"they pick shade",
+"play Pick shade",
+"play Pink shade",
+"baby shade",
+"they pick schade"
+]
+},
+{
+"id": "b95-0",
+"text": "ban Shelly",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add bans Shelly"
+],
+"alts": [
+"Ben Shelly",
+"Ben Shelley",
+"been Shelley",
+"Ben Shirley",
+"been Shelly"
+]
+},
+{
+"id": "b95-1",
+"text": "we pick Shelly",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Shelly"
+],
+"alts": [
+"we pick Shelly",
+"we picked Shelly",
+"we pick Shelley",
+"we picked Shelley"
+]
+},
+{
+"id": "b95-2",
+"text": "they pick Shelly",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add enemies Shelly"
+],
+"alts": [
+"they pick Shelly",
+"they pick Shelley",
+"they picked Shelly"
+]
+},
+{
+"id": "b96-0",
+"text": "ban Sirius",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add bans Sirius"
+],
+"alts": [
+"band serious",
+"banned serious",
+"bands serious",
+"fan serious",
+"band series"
+]
+},
+{
+"id": "b96-1",
+"text": "we pick Sirius",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Sirius"
+],
+"alts": [
+"we pick serious",
+"we pick Sirius",
+"we pick cereus",
+"we pick Serius",
+"we pick cirius"
+]
+},
+{
+"id": "b96-2",
+"text": "they pick Sirius",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add enemies Sirius"
+],
+"alts": [
+"big big cities",
+"big big serious",
+"big serious",
+"big cities",
+"the big cities"
+]
+},
+{
+"id": "b97-0",
+"text": "ban Spike",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add bans Spike"
+],
+"alts": [
+"bent Spike",
+"band Spike",
+"bent spiked",
+"Ben Spike",
+"band spiked"
+]
+},
+{
+"id": "b97-1",
+"text": "we pick Spike",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Spike"
+],
+"alts": [
+"we pick Spike",
+"we pick spiked",
+"we pick spyke",
+"we pick speich",
+"we picked Spike"
+]
+},
+{
+"id": "b97-2",
+"text": "they pick Spike",
+"voice": "en-US-AriaNeural",
+"expect": [
+"add enemies Spike"
+],
+"alts": [
+"they pick Spike",
+"they pick spiked",
+"they pick spyke",
+"they pick speich",
+"they pick spyk"
+]
+},
+{
+"id": "b98-0",
+"text": "ban Sprout",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Sprout"
+],
+"alts": [
+"Ben sprout",
+"been sprout",
+"Dan sprout",
+"Benn sprout",
+"Ben sproutt"
+]
+},
+{
+"id": "b98-1",
+"text": "we pick Sprout",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"add ours Sprout"
+],
+"alts": []
+},
+{
+"id": "b98-2",
+"text": "they pick Sprout",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"add enemies Sprout"
+],
+"alts": [
+"play Pig sprout",
+"play Big sprout",
+"play Pigg sprout",
+"big sprout",
+"play Bigg sprout"
+]
+},
+{
+"id": "b99-0",
+"text": "ban Squeak",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Squeak"
+],
+"alts": [
+"band squeak",
+"banned squeak",
+"band squeek",
+"banned squeek",
+"band skweek"
+]
+},
+{
+"id": "b99-1",
+"text": "we pick Squeak",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"add ours Squeak"
+],
+"alts": [
+"weeping squeak",
+"weeping squeek",
+"weepy squeak",
+"weippe squeak",
+"weippe squeek"
+]
+},
+{
+"id": "b99-2",
+"text": "they pick Squeak",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add enemies Squeak"
+],
+"alts": [
+"they pick squeak",
+"play Pick squeak",
+"they pick squeek",
+"Apex squeak",
+"Apex squeek"
+]
+},
+{
+"id": "m0-0",
+"text": "map Double Swoosh",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Double Swoosh"
+],
+"alts": [
+"map double Swoosh",
+"Mapp double Swoosh",
+"mmap double Swoosh",
+"map dubbel Swoosh",
+"map Dubble Swoosh"
+]
+},
+{
+"id": "m0-1",
+"text": "map Double Swoosh",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Double Swoosh"
+],
+"alts": [
+"map double Swoosh",
+"Mapp double Swoosh",
+"mmap double Swoosh",
+"map dubbel Swoosh",
+"map Dubble Swoosh"
+]
+},
+{
+"id": "m1-0",
+"text": "map Gem Fort",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Gem Fort"
+],
+"alts": [
+"map gem fort",
+"map Jam fort",
+"map Jen fort",
+"map Jem fort",
+"map gen fort"
+]
+},
+{
+"id": "m1-1",
+"text": "map Gem Fort",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Gem Fort"
+],
+"alts": [
+"map Jim fort",
+"map Jam fort",
+"map Jim foret",
+"Matt gym fort",
+"Matt Jim fort"
+]
+},
+{
+"id": "m10-0",
+"text": "map Layer Cake",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Layer Cake"
+],
+"alts": [
+"map layer cake",
+"Mapp layer cake",
+"mmap layer cake",
+"Maple layer cake",
+"map Lair cake"
+]
+},
+{
+"id": "m10-1",
+"text": "map Layer Cake",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Layer Cake"
+],
+"alts": [
+"map layer cake",
+"Mapp layer cake",
+"mmap layer cake",
+"map Lair cake",
+"Mapp Lair cake"
+]
+},
+{
+"id": "m11-0",
+"text": "map Shooting Star",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Shooting Star"
+],
+"alts": [
+"map shooting star",
+"Mapp shooting star",
+"mmap shooting star",
+"map shooting Starr"
+]
+},
+{
+"id": "m11-1",
+"text": "map Shooting Star",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Shooting Star"
+],
+"alts": [
+"map shooting star",
+"Mapp shooting star",
+"mmap shooting star",
+"map shooting Starr",
+"map Shootin star"
+]
+},
+{
+"id": "m12-0",
+"text": "map Center Stage",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Center Stage"
+],
+"alts": []
+},
+{
+"id": "m12-1",
+"text": "map Center Stage",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Center Stage"
+],
+"alts": [
+"map Center Stage",
+"Mapp Center Stage",
+"mmap Center Stage",
+"map Center staged",
+"Mapp Center staged"
+]
+},
+{
+"id": "m13-0",
+"text": "map Pinball Dreams",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Pinball Dreams"
+],
+"alts": [
+"map Pinball Dreams",
+"Mapp Pinball Dreams",
+"map pinball dreamz",
+"mmap Pinball Dreams",
+"Mapp pinball dreamz"
+]
+},
+{
+"id": "m13-1",
+"text": "map Pinball Dreams",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Pinball Dreams"
+],
+"alts": [
+"map Pinball Dreams",
+"Mapp Pinball Dreams",
+"map pinball dreamz",
+"mmap Pinball Dreams",
+"map pinball dreamzzz"
+]
+},
+{
+"id": "m14-0",
+"text": "map Sneaky Fields",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Sneaky Fields"
+],
+"alts": [
+"map sneaky fields",
+"map sneaki fields",
+"map sniki fields",
+"map sneekee fields",
+"Mapp sneaky fields"
+]
+},
+{
+"id": "m14-1",
+"text": "map Sneaky Fields",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Sneaky Fields"
+],
+"alts": [
+"map sneaky fields",
+"map sneaki fields",
+"map sniki fields",
+"map sneekee fields",
+"Mapp sneaky fields"
+]
+},
+{
+"id": "m15-0",
+"text": "map Triple Dribble",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Triple Dribble"
+],
+"alts": [
+"map triple dribble",
+"map triple dribbble",
+"Mapp triple dribble",
+"map tripple dribble",
+"map triple drible"
+]
+},
+{
+"id": "m15-1",
+"text": "map Triple Dribble",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Triple Dribble"
+],
+"alts": [
+"map triple dribble",
+"map triple dribbble",
+"Mapp triple dribble",
+"map tripple dribble",
+"map trippel dribble"
+]
+},
+{
+"id": "m16-0",
+"text": "map Dueling Beetles",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Dueling Beetles"
+],
+"alts": [
+"not dueling Beatles",
+"map dueling Beatles",
+"not dueling beetles",
+"knot dueling Beatles",
+"Knott dueling Beatles"
+]
+},
+{
+"id": "m16-1",
+"text": "map Dueling Beetles",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Dueling Beetles"
+],
+"alts": [
+"map dueling Beatles",
+"map dueling beetles",
+"Mapp dueling Beatles",
+"mmap dueling Beatles",
+"Mapp dueling beetles"
+]
+},
+{
+"id": "m17-0",
+"text": "map Open Business",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Open Business"
+],
+"alts": [
+"map open business",
+"Mapp open business",
+"mmap open business",
+"map open Bizness",
+"map open buisness"
+]
+},
+{
+"id": "m17-1",
+"text": "map Open Business",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Open Business"
+],
+"alts": [
+"map open business",
+"Mapp open business",
+"mmap open business",
+"map open Bizness",
+"map open buisness"
+]
+},
+{
+"id": "m18-0",
+"text": "map Parallel Plays",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Parallel Plays"
+],
+"alts": [
+"map parallel please",
+"map parallel plays",
+"map parallel place",
+"map parallel playz",
+"Mapp parallel plays"
+]
+},
+{
+"id": "m18-1",
+"text": "map Parallel Plays",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Parallel Plays"
+],
+"alts": [
+"map parallel please",
+"map parallel plays",
+"map parallel PLS",
+"Mapp parallel please",
+"map paralel please"
+]
+},
+{
+"id": "m19-0",
+"text": "map Ring of Fire",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Ring of Fire"
+],
+"alts": [
+"map Ring of Fire",
+"Mapp Ring of Fire",
+"mmap Ring of Fire"
+]
+},
+{
+"id": "m19-1",
+"text": "map Ring of Fire",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Ring of Fire"
+],
+"alts": [
+"map Ring of Fire",
+"nothing of Fire",
+"Mapp Ring of Fire",
+"mmap Ring of Fire",
+"Nothin of Fire"
+]
+},
+{
+"id": "m2-0",
+"text": "map Hard Rock Mine",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Hard Rock Mine"
+],
+"alts": [
+"map Hard Rock Mine",
+"Mapp Hard Rock Mine",
+"mmap Hard Rock Mine",
+"map Hard Rock Meine",
+"map Hard Rock myne"
+]
+},
+{
+"id": "m2-1",
+"text": "map Hard Rock Mine",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Hard Rock Mine"
+],
+"alts": [
+"map Hard Rock Mine",
+"Mapp Hard Rock Mine",
+"mmap Hard Rock Mine",
+"map Hard Rock Meine",
+"map Hard Rock myne"
+]
+},
+{
+"id": "m20-0",
+"text": "map Belle's Rock",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Belle's Rock"
+],
+"alts": [
+"Matt Bells Rock",
+"Matt Bell's Rock",
+"Matt Bell's Roc",
+"Matt Bells Roc",
+"Matt Bell Rock"
+]
+},
+{
+"id": "m20-1",
+"text": "map Belle's Rock",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Belle's Rock"
+],
+"alts": [
+"Matt Bells Rock",
+"map Bells Rock",
+"Matt Bell's Rock",
+"Mapp Bells Rock",
+"mmap Bells Rock"
+]
+},
+{
+"id": "m21-0",
+"text": "map Flaring Phoenix",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Flaring Phoenix"
+],
+"alts": [
+"map flaring Phoenix",
+"mmap flaring Phoenix",
+"map flaring Fenix",
+"Mapp flaring Phoenix",
+"map flaring Pheonix"
+]
+},
+{
+"id": "m21-1",
+"text": "map Flaring Phoenix",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Flaring Phoenix"
+],
+"alts": [
+"map flaring Phoenix",
+"mmap flaring Phoenix",
+"map flaring Fenix",
+"Mapp flaring Phoenix",
+"map flaring Pheonix"
+]
+},
+{
+"id": "m22-0",
+"text": "map Flowing Springs",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Flowing Springs"
+],
+"alts": [
+"Matt Flowing Springs",
+"map Flowing Springs"
+]
+},
+{
+"id": "m22-1",
+"text": "map Flowing Springs",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Flowing Springs"
+],
+"alts": [
+"map Flowing Springs",
+"Maps Flowing Springs",
+"Mapp Flowing Springs",
+"mmap Flowing Springs",
+"mapps Flowing Springs"
+]
+},
+{
+"id": "m23-0",
+"text": "map Goldarm Gulch",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Goldarm Gulch"
+],
+"alts": [
+"map golden Gulch",
+"map golden",
+"map Golden Girls",
+"map Golden Gate"
+]
+},
+{
+"id": "m23-1",
+"text": "map Goldarm Gulch",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Goldarm Gulch"
+],
+"alts": [
+"map gold arm Gulch",
+"map gold armed Gulch",
+"map Gould arm Gulch",
+"map Gould armed Gulch",
+"Mapp gold arm Gulch"
+]
+},
+{
+"id": "m24-0",
+"text": "map New Horizons",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map New Horizons"
+],
+"alts": [
+"map New Horizons",
+"Mapp New Horizons",
+"mmap New Horizons"
+]
+},
+{
+"id": "m24-1",
+"text": "map New Horizons",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map New Horizons"
+],
+"alts": [
+"map New Horizons",
+"Mapp New Horizons",
+"mmap New Horizons"
+]
+},
+{
+"id": "m25-0",
+"text": "map Out in the Open",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Out in the Open"
+],
+"alts": [
+"map out in the open",
+"Mapp out in the open",
+"mmap out in the open"
+]
+},
+{
+"id": "m25-1",
+"text": "map Out in the Open",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Out in the Open"
+],
+"alts": [
+"map out in the open",
+"Mapp out in the open",
+"mmap out in the open"
+]
+},
+{
+"id": "m3-0",
+"text": "map Undermine",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Undermine"
+],
+"alts": [
+"map undermine",
+"Mapp undermine",
+"map under mine",
+"mmap undermine",
+"map undermind"
+]
+},
+{
+"id": "m3-1",
+"text": "map Undermine",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Undermine"
+],
+"alts": [
+"map under mine",
+"map undermine",
+"Mapp undermine",
+"mmap undermine",
+"map undermind"
+]
+},
+{
+"id": "m4-0",
+"text": "map Bridge Too Far",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Bridge Too Far"
+],
+"alts": [
+"map Bridge Too Far",
+"map bridge to far",
+"Mapp Bridge Too Far",
+"mmap Bridge Too Far"
+]
+},
+{
+"id": "m4-1",
+"text": "map Bridge Too Far",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Bridge Too Far"
+],
+"alts": [
+"map Bridge Too Far",
+"Mapp Bridge Too Far",
+"mmap Bridge Too Far"
+]
+},
+{
+"id": "m5-0",
+"text": "map Hot Potato",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Hot Potato"
+],
+"alts": [
+"map hot potato",
+"Mapp hot potato",
+"mmap hot potato"
+]
+},
+{
+"id": "m5-1",
+"text": "map Hot Potato",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Hot Potato"
+],
+"alts": [
+"map hot potato",
+"Mapp hot potato",
+"my hot potato",
+"mmap hot potato",
+"my heart potato"
+]
+},
+{
+"id": "m6-0",
+"text": "map Kaboom Canyon",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Kaboom Canyon"
+],
+"alts": [
+"map Kaboom Canyon",
+"map kuboom Canyon",
+"map Kabooms Canyon",
+"Mapp Kaboom Canyon",
+"map caboom Canyon"
+]
+},
+{
+"id": "m6-1",
+"text": "map Kaboom Canyon",
+"voice": "en-CA-LiamNeural",
+"expect": [
+"map Kaboom Canyon"
+],
+"alts": [
+"map Kaboom Canyon",
+"map kuboom Canyon",
+"map Kabooms Canyon",
+"Mapp Kaboom Canyon",
+"map caboom Canyon"
+]
+},
+{
+"id": "m7-0",
+"text": "map Safe Zone",
+"voice": "en-US-GuyNeural",
+"expect": [
+"map Safe Zone"
+],
+"alts": [
+"map safe Zone",
+"Mapp safe Zone",
+"mmap safe Zone",
+"map Saif Zone",
+"map saf Zone"
+]
+},
+{
+"id": "m7-1",
+"text": "map Safe Zone",
+"voice": "en-US-JennyNeural",
+"expect": [
+"map Safe Zone"
+],
+"alts": [
+"map safe Zone",
+"Mapp safe Zone",
+"mmap safe Zone",
+"map Saif Zone",
+"map saf Zone"
+]
+},
+{
+"id": "m8-0",
+"text": "map Dry Season",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"map Dry Season"
+],
+"alts": [
+"map dry season",
+"Mapp dry season",
+"mmap dry season",
+"map dry seasoned",
+"map dri season"
+]
+},
+{
+"id": "m8-1",
+"text": "map Dry Season",
+"voice": "en-AU-NatashaNeural",
+"expect": [
+"map Dry Season"
+],
+"alts": [
+"map dry season",
+"Mapp dry season",
+"mmap dry season",
+"map dry seasoned",
+"map dri season"
+]
+},
+{
+"id": "m9-0",
+"text": "map Hideout",
+"voice": "en-IN-PrabhatNeural",
+"expect": [
+"map Hideout"
+],
+"alts": [
+"map hideout",
+"Mapp hideout",
+"map hydeout",
+"mmap hideout"
+]
+},
+{
+"id": "m9-1",
+"text": "map Hideout",
+"voice": "en-US-AriaNeural",
+"expect": [
+"map Hideout"
+],
+"alts": [
+"map hideout",
+"Mapp hideout",
+"map hydeout",
+"mmap hideout",
+"map heidout"
+]
+},
+{
+"id": "x0-0",
+"text": "ban Mortis and Edgar",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Mortis",
+"add bans Edgar"
+],
+"alts": [
+"Van Morrison Edgar",
+"van morrisson Edgar",
+"Van Morrison and Edgar",
+"van morisson Edgar"
+]
+},
+{
+"id": "x0-1",
+"text": "ban Mortis and Edgar",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Mortis",
+"add bans Edgar"
+],
+"alts": [
+"Van Morrison Edgar",
+"Van Morrison and Edgar",
+"Van Morrison & Edgar",
+"van morrisson Edgar",
+"van morisson Edgar"
+]
+},
+{
+"id": "x0-2",
+"text": "ban Mortis and Edgar",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Mortis",
+"add bans Edgar"
+],
+"alts": [
+"Van Morrison Edgar",
+"band mortise and Edgar",
+"band mortis and Edgar",
+"Dan mortise and Edgar",
+"Dan mortis and Edgar"
+]
+},
+{
+"id": "x1-0",
+"text": "we pick Gus, they pick Piper and Byron",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add ours Gus",
+"add enemies Piper",
+"add enemies Byron"
+],
+"alts": [
+"we picked us they pick Piper in Byron",
+"we picked us they pick Piper Inn Byron",
+"we picked us they pick Pieper in Byron",
+"we picked us they pick Piper and Byron",
+"we picked us they pick Piper in biron"
+]
+},
+{
+"id": "x1-1",
+"text": "we pick Gus, they pick Piper and Byron",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add ours Gus",
+"add enemies Piper",
+"add enemies Byron"
+],
+"alts": [
+"we picked us they pick Piper and Byron",
+"we picked us they pick Piper and biron",
+"we picked us they pick Piper and biran",
+"we picked us they pick Pieper and Byron",
+"we picked us they pick Piper and Byran"
+]
+},
+{
+"id": "x1-2",
+"text": "we pick Gus, they pick Piper and Byron",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add ours Gus",
+"add enemies Piper",
+"add enemies Byron"
+],
+"alts": [
+"we pick gas they pick Piper and Byron",
+"we pick Gus they pick Piper and Byron",
+"we pick gas they pick Piper and biron",
+"we pick Gass they pick Piper and Byron",
+"we pick gasp they pick Piper and Byron"
+]
+},
+{
+"id": "x2-0",
+"text": "they pick first",
+"voice": "en-US-GuyNeural",
+"expect": [
+"first enemies"
+],
+"alts": [
+"they pick first",
+"they pick Furst",
+"they picked first",
+"they pick fuerst",
+"they take first"
+]
+},
+{
+"id": "x2-1",
+"text": "they pick first",
+"voice": "en-US-JennyNeural",
+"expect": [
+"first enemies"
+],
+"alts": [
+"they pick first",
+"they pick Furst",
+"they pick fuerst",
+"they pick frst",
+"they pick ferst"
+]
+},
+{
+"id": "x2-2",
+"text": "they pick first",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"first enemies"
+],
+"alts": [
+"they pick first",
+"play pick first",
+"they picked first",
+"they pick Furst",
+"they pick fuerst"
+]
+},
+{
+"id": "x3-0",
+"text": "we pick first",
+"voice": "en-US-GuyNeural",
+"expect": [
+"first ours"
+],
+"alts": [
+"we pick first",
+"we pick Furst",
+"we pick fuerst",
+"we picked first",
+"we pick frst"
+]
+},
+{
+"id": "x3-1",
+"text": "we pick first",
+"voice": "en-US-JennyNeural",
+"expect": [
+"first ours"
+],
+"alts": [
+"we pick first",
+"we pick Furst",
+"we pick fuerst",
+"we pick frst",
+"we pick ferst"
+]
+},
+{
+"id": "x3-2",
+"text": "we pick first",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"first ours"
+],
+"alts": [
+"we pick first",
+"we pick Furst",
+"we pick fuerst",
+"we pick frst",
+"we pick ferst"
+]
+},
+{
+"id": "x4-0",
+"text": "undo",
+"voice": "en-US-GuyNeural",
+"expect": [
+"undo"
+],
+"alts": [
+"undo",
+"undue",
+"undu",
+"eundo",
+"undoo"
+]
+},
+{
+"id": "x4-1",
+"text": "undo",
+"voice": "en-US-JennyNeural",
+"expect": [
+"undo"
+],
+"alts": [
+"undo",
+"undue",
+"undu",
+"eundo",
+"undoo"
+]
+},
+{
+"id": "x4-2",
+"text": "undo",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"undo"
+],
+"alts": [
+"undo",
+"undue",
+"undu",
+"eundo",
+"undoo"
+]
+},
+{
+"id": "x5-0",
+"text": "remove Piper",
+"voice": "en-US-GuyNeural",
+"expect": [
+"remove Piper"
+],
+"alts": [
+"remove Piper",
+"remove Pieper",
+"remove pyper",
+"remove peiper",
+"remove paiper"
+]
+},
+{
+"id": "x5-1",
+"text": "remove Piper",
+"voice": "en-US-JennyNeural",
+"expect": [
+"remove Piper"
+],
+"alts": [
+"remove Piper",
+"remove Pieper",
+"remove pyper",
+"remove peiper",
+"remove paiper"
+]
+},
+{
+"id": "x5-2",
+"text": "remove Piper",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"remove Piper"
+],
+"alts": [
+"remove Piper",
+"remove Pieper",
+"remove pyper",
+"remove peiper",
+"remove paiper"
+]
+},
+{
+"id": "x6-0",
+"text": "new draft",
+"voice": "en-US-GuyNeural",
+"expect": [
+"reset"
+],
+"alts": [
+"new draft",
+"Nu draft",
+"knew draft",
+"Neu draft",
+"nou draft"
+]
+},
+{
+"id": "x6-1",
+"text": "new draft",
+"voice": "en-US-JennyNeural",
+"expect": [
+"reset"
+],
+"alts": [
+"new draft",
+"Nu draft",
+"knew draft",
+"Neu draft",
+"nou draft"
+]
+},
+{
+"id": "x6-2",
+"text": "new draft",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"reset"
+],
+"alts": [
+"new draft",
+"Nu draft",
+"knew draft",
+"Neu draft",
+"nou draft"
+]
+},
+{
+"id": "x7-0",
+"text": "ban Lou and Colette",
+"voice": "en-US-GuyNeural",
+"expect": [
+"add bans Lou",
+"add bans Colette"
+],
+"alts": [
+"van leeuwen Colette",
+"van leeuwen Collette",
+"van leeuwen Collett"
+]
+},
+{
+"id": "x7-1",
+"text": "ban Lou and Colette",
+"voice": "en-US-JennyNeural",
+"expect": [
+"add bans Lou",
+"add bans Colette"
+],
+"alts": [
+"bamboo and Colette",
+"bamboo & Colette",
+"bamboo and Collette",
+"bamboo and Collett",
+"bamboo and colet"
+]
+},
+{
+"id": "x7-2",
+"text": "ban Lou and Colette",
+"voice": "en-GB-RyanNeural",
+"expect": [
+"add bans Lou",
+"add bans Colette"
+],
+"alts": [
+"bamboo and Colette",
+"bamboo and Collette",
+"bamboo and Collett",
+"bamboo and colet",
+"bamboo and kolette"
+]
+}
+]

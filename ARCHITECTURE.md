@@ -319,14 +319,18 @@ sequenceDiagram
 ### Voice input (`web/assets/voice.js`, `backend/speech.py`, `/api/speech`)
 
 The mic button and Alt+V toggle continuous recognition; opening the game plan stops it. Each final sentence arrives with up to five alternative transcripts. `TrueVoice.parse()` reads each one:
-- **Tokens.** It lowercases the text and splits it into words.
-- **Side words.** These set the target for the names that follow. `ban`, `banned` and `band` mean bans; `we`, `our` and `us` mean ours; `they`, `their` and `enemy` mean enemies. A side word at the end ("Gus for us") applies to the names just before it.
+- **Tokens.** It lowercases the text and splits it into words. `'s` reads as "is" ("Stu's banned"). Known run-together mishearings are split back into words ("pickle" → "pick Colette", "depict" → "they pick"). A side word run into a name is split too ("Bandlou" → "band Lou"). "picked us" reads as "pick Gus", and an opening "then" reads as "ban".
+- **Side words.** These set the target for the names that follow. `ban`, `banned` and `band` mean bans; `we`, `our` and `us` mean ours; `they`, `their` and `enemy` mean enemies. Each list also holds common mishearings ("van", "Dan" for ban; "play" for they). A side word at the end ("Gus for us") applies to the names just before it.
 - **Name matching.** At each word it tries the longest phrase first, up to five words.
   - Map names count only when they match closely. A one-word map counts only after "map" or when it matches exactly. Map names may contain side words, as in "Hard Rock Mine".
   - Brawler names match by an alias table of common mishearings ("more this" → Mortis, "mister p" → Mr. P), then by edit distance. Names of 5 to 7 letters allow 1 edit and names of 8 or more allow 2; shorter names must match exactly.
+  - Aliases that are everyday words ("make" → Meg, "thanks" → Finx, "sure" → Surge) only count right after a command word ("ban", "pick", "they", "have", or "and" after a name) or before "for us" / "for them" / "banned". That way chatter like "make sure" or "thanks" doesn't change the draft.
   - Last, for longer phrases, it tries a sound-alike key, which must point to exactly one brawler.
-- **Other commands.** It also recognises "undo", "remove X", "new draft" and "they're first pick".
-- **Scoring.** `best()` keeps the alternative with the most commands and the fewest unknown words.
+  - Maps have a small alias table too ("jim fort" → Gem Fort). One-word map aliases count only after "map".
+- **Other commands.** It also recognises "undo", "remove X", "new draft" and "they're first pick". "New draft" and "start over" only reset before any side word or name, so "we have start over" (Starr Nova) doesn't wipe the draft.
+- **Scoring.** `best()` trusts the first alternative when every word in it parses. Otherwise it keeps the alternative with the most commands and the fewest unknown words, so a later guess with an extra stray name doesn't win.
+
+The aliases come from `tools/voice_eval`. `gen.py` speaks every brawler and map in commands like "ban X" and "they pick X", using several neural TTS accents. It sends the audio to Google speech recognition (the backend Chrome uses) and stores the alternatives. `check.js` scores the parser against those stored transcripts offline, and also checks that a list of chatter lines produces no commands. There are three sets: `train` was used to find fixes, `holdout` to check them, and `fresh` was only scored.
 
 The page applies the commands in order through `setMap()` and `addDraftBrawler()`. Names with no side word go to bans while there are no picks and fewer than 6 bans, even when first pick is already set; after that they go to `nextPickSide()`. Before each sentence that changes the draft, the page saves a snapshot to an undo stack.
 
@@ -369,6 +373,7 @@ The free plan spins down after 15 idle minutes and takes a while to wake. Its di
 | `backend/comfort_store.py` | each player's comfort picks, saved on the `player-data` branch so every device and stack shares them |
 | `backend/speech.py` | short-lived Azure Speech tokens for voice input (optional) |
 | `web/assets/voice.js` | voice input: speech-to-draft-command parser and the browser / Azure recognition engines |
+| `tools/voice_eval/` | voice eval: TTS → speech recognition transcripts (`gen.py`) scored offline against the parser (`check.js`) |
 | `backend/build_collect.py` | scrape gadget / star power / gear stats from brawltime.ninja and item descriptions from Brawlify into `knowledge/builds.json` |
 | `backend/app.py` | HTTP server and JSON API; gets the latest data on start (git pull locally, GitHub download when hosted) |
 | `render.yaml` | Render Blueprint for the free hosted version |

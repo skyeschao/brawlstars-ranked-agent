@@ -1,0 +1,3581 @@
+[
+{
+"id": "h0-0",
+"text": "ban 8-Bit",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans 8-Bit"
+],
+"alts": [
+"Ben 8-bit",
+"been 8-bit",
+"Ben 8 bit",
+"been 8 bit"
+]
+},
+{
+"id": "h0-1",
+"text": "ban 8-Bit",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans 8-Bit"
+],
+"alts": [
+"Ben 8-bit",
+"been 8-bit",
+"Ben 8 bit",
+"been 8 bit",
+"Benn 8 bit"
+]
+},
+{
+"id": "h1-0",
+"text": "Alli for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Alli"
+],
+"alts": [
+"Ali for us",
+"Ollie for us",
+"Olli for us",
+"olly for us",
+"Olie for us"
+]
+},
+{
+"id": "h1-1",
+"text": "Alli for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Alli"
+],
+"alts": [
+"Ali for us",
+"Ollie for us",
+"Olli for us",
+"olly for us",
+"Olie for us"
+]
+},
+{
+"id": "h10-0",
+"text": "we have Bo",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Bo"
+],
+"alts": [
+"we have both",
+"we have bow"
+]
+},
+{
+"id": "h10-1",
+"text": "we have Bo",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Bo"
+],
+"alts": [
+"we have both",
+"we have bow"
+]
+},
+{
+"id": "h100-0",
+"text": "we have Starr Nova",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Starr Nova"
+],
+"alts": [
+"we have star Nova",
+"we have stanova",
+"we have Starr Nova",
+"we have starnova",
+"we have star novah"
+]
+},
+{
+"id": "h100-1",
+"text": "we have Starr Nova",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Starr Nova"
+],
+"alts": [
+"we have start over",
+"we haves start over",
+"we have started over"
+]
+},
+{
+"id": "h101-0",
+"text": "Stu is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Stu"
+],
+"alts": [
+"stew is banned",
+"Stu is banned",
+"stew is band",
+"Stu is band",
+"Stew was banned"
+]
+},
+{
+"id": "h101-1",
+"text": "Stu is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Stu"
+],
+"alts": [
+"Stewie's band",
+"Stewie's banned",
+"Stewie's bandt",
+"Stewart's band",
+"Stewie is band"
+]
+},
+{
+"id": "h102-0",
+"text": "ban Surge",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Surge"
+],
+"alts": [
+"been such",
+"Ben such",
+"then search",
+"then searched",
+"Ben sedge"
+]
+},
+{
+"id": "h102-1",
+"text": "ban Surge",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Surge"
+],
+"alts": [
+"band search",
+"banned search",
+"and search",
+"band searched",
+"banned searched"
+]
+},
+{
+"id": "h103-0",
+"text": "Tara for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Tara"
+],
+"alts": [
+"Tara for us",
+"Terra for us",
+"Tera for us",
+"tarah for us"
+]
+},
+{
+"id": "h103-1",
+"text": "Tara for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Tara"
+],
+"alts": [
+"Tara for us",
+"Terra for us",
+"Tera for us",
+"tarah for us",
+"Terre for us"
+]
+},
+{
+"id": "h104-0",
+"text": "they took Thunder Frogs",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Thunder Frogs"
+],
+"alts": [
+"they took Thunder frogs",
+"they took thunderer frogs",
+"they took Thunder froggs",
+"they took Thunder phrogs",
+"they took Thunder froggz"
+]
+},
+{
+"id": "h104-1",
+"text": "they took Thunder Frogs",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies Thunder Frogs"
+],
+"alts": [
+"they took Thunder frogs",
+"they took thunderer frogs",
+"they took Thunder froggs",
+"they took Thunder phrogs",
+"they took Thunder froggz"
+]
+},
+{
+"id": "h105-0",
+"text": "enemy has Tick",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Tick"
+],
+"alts": [
+"enemy has tick",
+"enemy has tic",
+"enemy has Tik",
+"enemy has tich",
+"enemy has tikk"
+]
+},
+{
+"id": "h105-1",
+"text": "enemy has Tick",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Tick"
+],
+"alts": [
+"enemy has tick",
+"enemy has tic",
+"enemy has Tik",
+"enemy has tich",
+"enemy has tikk"
+]
+},
+{
+"id": "h106-0",
+"text": "we have Trunk",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Trunk"
+],
+"alts": [
+"we have trunk",
+"we have trunc",
+"we have trunck",
+"we haves trunk"
+]
+},
+{
+"id": "h106-1",
+"text": "we have Trunk",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Trunk"
+],
+"alts": [
+"we have trunk",
+"we have Trump",
+"we have drunk",
+"we have truck",
+"we have trunks"
+]
+},
+{
+"id": "h107-0",
+"text": "Vince is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Vince"
+],
+"alts": [
+"Vince's band",
+"Vince's banned",
+"this is band",
+"this is banned",
+"Vince's bandt"
+]
+},
+{
+"id": "h107-1",
+"text": "Vince is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Vince"
+],
+"alts": []
+},
+{
+"id": "h108-0",
+"text": "ban Wendy",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Wendy"
+],
+"alts": [
+"Ben Wendy",
+"been Wendy",
+"Ben Wendi",
+"Benn Wendy",
+"Ben wende"
+]
+},
+{
+"id": "h108-1",
+"text": "ban Wendy",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Wendy"
+],
+"alts": [
+"Ben Wendy",
+"been Wendy",
+"band Wendy",
+"Ben Wendi",
+"banned Wendy"
+]
+},
+{
+"id": "h109-0",
+"text": "Willow for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Willow"
+],
+"alts": [
+"Willow for us"
+]
+},
+{
+"id": "h109-1",
+"text": "Willow for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Willow"
+],
+"alts": [
+"Willow for us",
+"Willows for us"
+]
+},
+{
+"id": "h11-0",
+"text": "Bolt is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Bolt"
+],
+"alts": [
+"bolt is banned",
+"Boldt is banned",
+"boult is banned",
+"bult is banned",
+"Boalt is banned"
+]
+},
+{
+"id": "h11-1",
+"text": "Bolt is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Bolt"
+],
+"alts": [
+"bolt is banned",
+"Boldt is banned",
+"boult is banned",
+"bolt is band",
+"bolt his band"
+]
+},
+{
+"id": "h110-0",
+"text": "they took Ziggy",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Ziggy"
+],
+"alts": [
+"they took Ziggy",
+"they took zygi",
+"they took zigi",
+"they took zigy",
+"they took ziggie"
+]
+},
+{
+"id": "h110-1",
+"text": "they took Ziggy",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Ziggy"
+],
+"alts": [
+"they took Ziggy",
+"they took zygi",
+"they took zigi",
+"they took zigy",
+"they took ziggie"
+]
+},
+{
+"id": "h12-0",
+"text": "ban Bonnie",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Bonnie"
+],
+"alts": [
+"Ben Bonnie",
+"Bad Bunny",
+"Ben bunny",
+"been Bonnie",
+"Ben bani"
+]
+},
+{
+"id": "h12-1",
+"text": "ban Bonnie",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Bonnie"
+],
+"alts": [
+"Ben Bonnie",
+"been Bonnie",
+"Ben Barney",
+"Ben bani",
+"Ben Boni"
+]
+},
+{
+"id": "h13-0",
+"text": "Brock for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Brock"
+],
+"alts": []
+},
+{
+"id": "h13-1",
+"text": "Brock for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Brock"
+],
+"alts": [
+"Brock for us",
+"brok for us",
+"Brach for us",
+"Broc for us",
+"Rock for us"
+]
+},
+{
+"id": "h14-0",
+"text": "they took Bull",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Bull"
+],
+"alts": [
+"they took ball",
+"they took Baal",
+"they took Bal",
+"they took Bowl",
+"they took both"
+]
+},
+{
+"id": "h14-1",
+"text": "they took Bull",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies Bull"
+],
+"alts": [
+"they took pool",
+"they took ball",
+"they took Poole",
+"they took bull",
+"they took full"
+]
+},
+{
+"id": "h15-0",
+"text": "enemy has Buster",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Buster"
+],
+"alts": [
+"enemy has buster",
+"enemy has bustar",
+"enemy has bustr"
+]
+},
+{
+"id": "h15-1",
+"text": "enemy has Buster",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Buster"
+],
+"alts": [
+"enemy has buster",
+"enemy has bustar",
+"enemy has bustr"
+]
+},
+{
+"id": "h16-0",
+"text": "we have Buzz",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Buzz"
+],
+"alts": [
+"we have bus",
+"we have Buzz",
+"we have busts",
+"we have Buss",
+"we have buzzed"
+]
+},
+{
+"id": "h16-1",
+"text": "we have Buzz",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Buzz"
+],
+"alts": [
+"we have passed",
+"we have pass",
+"we have bus",
+"we have Paz",
+"we have busts"
+]
+},
+{
+"id": "h17-0",
+"text": "Byron is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Byron"
+],
+"alts": [
+"Byron is banned",
+"biron is banned",
+"Byron has banned",
+"Byran is banned",
+"Byron is band"
+]
+},
+{
+"id": "h17-1",
+"text": "Byron is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Byron"
+],
+"alts": [
+"Byron is banned",
+"biron is banned",
+"Byran is banned",
+"Byron is band"
+]
+},
+{
+"id": "h18-0",
+"text": "ban Carl",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Carl"
+],
+"alts": [
+"Ben Carroll",
+"Ben Carl",
+"Ben Karl",
+"Ben Carle",
+"been Carroll"
+]
+},
+{
+"id": "h18-1",
+"text": "ban Carl",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Carl"
+],
+"alts": [
+"Ben Carl",
+"Ben Karl",
+"Ben Carroll",
+"Ben Carle",
+"been Carl"
+]
+},
+{
+"id": "h19-0",
+"text": "Charlie for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Charlie"
+],
+"alts": [
+"Charlie for us",
+"Charley for us",
+"Charli for us",
+"Charly for us",
+"charlee for us"
+]
+},
+{
+"id": "h19-1",
+"text": "Charlie for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Charlie"
+],
+"alts": [
+"Charlie for us",
+"charity for us",
+"Charley for us",
+"Johnny for us",
+"Charli for us"
+]
+},
+{
+"id": "h2-0",
+"text": "they took Amber",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Amber"
+],
+"alts": [
+"they took Amber",
+"they took ambur",
+"they took Ambre",
+"they took ambyr",
+"they took ambor"
+]
+},
+{
+"id": "h2-1",
+"text": "they took Amber",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Amber"
+],
+"alts": [
+"they took Amber",
+"they took Anna",
+"they took ambur",
+"they took Ambre",
+"they took ambyr"
+]
+},
+{
+"id": "h20-0",
+"text": "they took Chester",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Chester"
+],
+"alts": [
+"they took Chester",
+"they took cester",
+"they took chiester",
+"they took chestor",
+"they took chesster"
+]
+},
+{
+"id": "h20-1",
+"text": "they took Chester",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Chester"
+],
+"alts": [
+"they took Chester",
+"they took cester",
+"I took Chester",
+"they took chiester",
+"they took chestor"
+]
+},
+{
+"id": "h21-0",
+"text": "enemy has Chuck",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Chuck"
+],
+"alts": [
+"enemy has Chuck",
+"enemy has chucked"
+]
+},
+{
+"id": "h21-1",
+"text": "enemy has Chuck",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Chuck"
+],
+"alts": [
+"enemy is Chuck",
+"enemies Chuck",
+"enemy's Chuck"
+]
+},
+{
+"id": "h22-0",
+"text": "we have Clancy",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Clancy"
+],
+"alts": [
+"we have Clancy",
+"we have clancey",
+"we have clancee",
+"we have klancy",
+"we have clancie"
+]
+},
+{
+"id": "h22-1",
+"text": "we have Clancy",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Clancy"
+],
+"alts": [
+"we have Clancy",
+"we have clancey",
+"we have clancee",
+"we have klancy",
+"we have clancie"
+]
+},
+{
+"id": "h23-0",
+"text": "Colette is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Colette"
+],
+"alts": [
+"Coletta's band",
+"Coletta's banned",
+"Coletta's bandt",
+"Colette is band"
+]
+},
+{
+"id": "h23-1",
+"text": "Colette is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Colette"
+],
+"alts": [
+"Colette is banned",
+"Coletta's band",
+"Colette's band",
+"Colette is band",
+"Coletta's banned"
+]
+},
+{
+"id": "h24-0",
+"text": "ban Colt",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Colt"
+],
+"alts": [
+"I'm cold",
+"been cold",
+"Ben cold"
+]
+},
+{
+"id": "h24-1",
+"text": "ban Colt",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Colt"
+],
+"alts": [
+"van cult",
+"band called",
+"Band Cult",
+"Ben cult",
+"van Kult"
+]
+},
+{
+"id": "h25-0",
+"text": "Cordelius for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Cordelius"
+],
+"alts": [
+"cordelia's for us"
+]
+},
+{
+"id": "h25-1",
+"text": "Cordelius for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Cordelius"
+],
+"alts": [
+"cordelia's for us",
+"Cordelia for us"
+]
+},
+{
+"id": "h26-0",
+"text": "they took Cosmo",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Cosmo"
+],
+"alts": [
+"they took Cosmo",
+"they took cozmo",
+"they took kosmo",
+"they took kozmo",
+"they took qozmo"
+]
+},
+{
+"id": "h26-1",
+"text": "they took Cosmo",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Cosmo"
+],
+"alts": [
+"they took Cosmo",
+"they took cozmo",
+"they took kosmo",
+"they took kozmo"
+]
+},
+{
+"id": "h27-0",
+"text": "enemy has Crow",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Crow"
+],
+"alts": [
+"enemy has Crow",
+"enemy has cro",
+"enemy has Crowe",
+"enemy has chro",
+"enemy has krow"
+]
+},
+{
+"id": "h27-1",
+"text": "enemy has Crow",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Crow"
+],
+"alts": [
+"enemy has Crow",
+"enemy has cro",
+"enemy has Crowe",
+"enemy has chro"
+]
+},
+{
+"id": "h28-0",
+"text": "we have Damian",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Damian"
+],
+"alts": [
+"we have Damien",
+"we have Damian",
+"we have Demian",
+"we have Damion",
+"we have Dameon"
+]
+},
+{
+"id": "h28-1",
+"text": "we have Damian",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Damian"
+],
+"alts": [
+"we have Damien",
+"we have Damian",
+"we have Demian",
+"we have Damion",
+"we have Dameon"
+]
+},
+{
+"id": "h29-0",
+"text": "Darryl is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Darryl"
+],
+"alts": [
+"Daryl is banned",
+"Darryl is banned",
+"Daryl is band",
+"Darryl is band"
+]
+},
+{
+"id": "h29-1",
+"text": "Darryl is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Darryl"
+],
+"alts": [
+"Daryl is banned",
+"Darryl is banned",
+"Daryl is band",
+"Darrell is banned",
+"Daryl is bent"
+]
+},
+{
+"id": "h3-0",
+"text": "enemy has Angelo",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Angelo"
+],
+"alts": [
+"enemy has Angelo",
+"enemy has Angelou",
+"enemy has Angello",
+"enemy has ngelo",
+"enemy has angelow"
+]
+},
+{
+"id": "h3-1",
+"text": "enemy has Angelo",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Angelo"
+],
+"alts": []
+},
+{
+"id": "h30-0",
+"text": "ban Doug",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Doug"
+],
+"alts": [
+"Ben 10",
+"Ben doc",
+"PennDOT",
+"Ben dock",
+"Ben Dot"
+]
+},
+{
+"id": "h30-1",
+"text": "ban Doug",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Doug"
+],
+"alts": [
+"Ben duck",
+"been duck",
+"man duck",
+"been duct"
+]
+},
+{
+"id": "h31-0",
+"text": "Draco for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Draco"
+],
+"alts": []
+},
+{
+"id": "h31-1",
+"text": "Draco for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Draco"
+],
+"alts": [
+"Draco for us",
+"drako for us",
+"drakeo for us",
+"dracko for us",
+"drayco for us"
+]
+},
+{
+"id": "h32-0",
+"text": "they took Dynamike",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Dynamike"
+],
+"alts": [
+"they took Dynamite",
+"they took dynomite",
+"they took dinomite",
+"they took dyenomite",
+"they took dynamight"
+]
+},
+{
+"id": "h32-1",
+"text": "they took Dynamike",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies Dynamike"
+],
+"alts": [
+"they took Dynamite",
+"they took dynomite",
+"they took dinomite",
+"they took dyenomite",
+"they took dynamight"
+]
+},
+{
+"id": "h33-0",
+"text": "enemy has Edgar",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Edgar"
+],
+"alts": [
+"enemy has Edgar"
+]
+},
+{
+"id": "h33-1",
+"text": "enemy has Edgar",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Edgar"
+],
+"alts": [
+"enemy has Edgar"
+]
+},
+{
+"id": "h34-0",
+"text": "we have El Primo",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours El Primo"
+],
+"alts": [
+"we have L primer",
+"we have L Prima",
+"we have L Prema",
+"we have L primmer",
+"we have l primor"
+]
+},
+{
+"id": "h34-1",
+"text": "we have El Primo",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours El Primo"
+],
+"alts": [
+"we have El Primo",
+"we have El Premo",
+"we haves El Primo",
+"we haves El Premo"
+]
+},
+{
+"id": "h35-0",
+"text": "Emz is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Emz"
+],
+"alts": []
+},
+{
+"id": "h35-1",
+"text": "Emz is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Emz"
+],
+"alts": []
+},
+{
+"id": "h36-0",
+"text": "ban Eve",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Eve"
+],
+"alts": [
+"Benny's",
+"Denny's",
+"Ben Eve",
+"been Eve"
+]
+},
+{
+"id": "h36-1",
+"text": "ban Eve",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Eve"
+],
+"alts": [
+"Ben Eve",
+"been Eve",
+"Ben Yves",
+"Ben yve",
+"Ben eave"
+]
+},
+{
+"id": "h37-0",
+"text": "Fang for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Fang"
+],
+"alts": [
+"fun for us",
+"thanks for us",
+"thank for us",
+"thanked for us",
+"Thang For Us"
+]
+},
+{
+"id": "h37-1",
+"text": "Fang for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Fang"
+],
+"alts": [
+"find for us",
+"fun for us",
+"fined for us"
+]
+},
+{
+"id": "h38-0",
+"text": "they took Finx",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Finx"
+],
+"alts": [
+"they took Finks",
+"they took things",
+"they took phinks",
+"they took phinx",
+"they took Sphinx"
+]
+},
+{
+"id": "h38-1",
+"text": "they took Finx",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Finx"
+],
+"alts": [
+"they took thanks",
+"they took things",
+"they took Finks",
+"they took phinx",
+"they took finx"
+]
+},
+{
+"id": "h39-0",
+"text": "enemy has Frank",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Frank"
+],
+"alts": [
+"enemy is Frank",
+"enemy is franc",
+"enemy is Franke",
+"enemy is Franck",
+"enemy as Frank"
+]
+},
+{
+"id": "h39-1",
+"text": "enemy has Frank",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Frank"
+],
+"alts": [
+"enemy is Frank",
+"enemy is franc",
+"enemy is Franke",
+"enemy is Franck",
+"enemy is frankk"
+]
+},
+{
+"id": "h4-0",
+"text": "we have Ash",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Ash"
+],
+"alts": [
+"we have Ash",
+"we have Ashe",
+"we have OSH",
+"we have Asche",
+"we have asch"
+]
+},
+{
+"id": "h4-1",
+"text": "we have Ash",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Ash"
+],
+"alts": [
+"we have Ash",
+"we have Ashe",
+"we have OSH",
+"we have Asche",
+"we have asch"
+]
+},
+{
+"id": "h40-0",
+"text": "we have Gale",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Gale"
+],
+"alts": [
+"we have Gail",
+"we have Gale",
+"we have Gayle",
+"we have Dale",
+"we have Gael"
+]
+},
+{
+"id": "h40-1",
+"text": "we have Gale",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Gale"
+],
+"alts": [
+"we have Gale",
+"we have Gail",
+"we have Gayle",
+"we have Gael",
+"we have Gehl"
+]
+},
+{
+"id": "h41-0",
+"text": "Gene is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Gene"
+],
+"alts": []
+},
+{
+"id": "h41-1",
+"text": "Gene is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Gene"
+],
+"alts": [
+"Gene is banned",
+"genius band",
+"Jean is banned",
+"Jhene is banned",
+"Gina's band"
+]
+},
+{
+"id": "h42-0",
+"text": "ban Gigi",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Gigi"
+],
+"alts": []
+},
+{
+"id": "h42-1",
+"text": "ban Gigi",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Gigi"
+],
+"alts": [
+"Ben Gigi",
+"been Gigi",
+"band Gigi",
+"ban Gigi",
+"Benn Gigi"
+]
+},
+{
+"id": "h43-0",
+"text": "Glowy for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Glowy"
+],
+"alts": [
+"Chloe for us"
+]
+},
+{
+"id": "h43-1",
+"text": "Glowy for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Glowy"
+],
+"alts": [
+"Chloe for us",
+"play for us",
+"Chloe Force",
+"play Force"
+]
+},
+{
+"id": "h44-0",
+"text": "they took Gray",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Gray"
+],
+"alts": []
+},
+{
+"id": "h44-1",
+"text": "they took Gray",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Gray"
+],
+"alts": []
+},
+{
+"id": "h45-0",
+"text": "enemy has Griff",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Griff"
+],
+"alts": [
+"enemy has grief",
+"enemy has Griff",
+"enemy has greif",
+"enemy has grif",
+"enemy has gryph"
+]
+},
+{
+"id": "h45-1",
+"text": "enemy has Griff",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Griff"
+],
+"alts": []
+},
+{
+"id": "h46-0",
+"text": "we have Grom",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Grom"
+],
+"alts": [
+"we have grown",
+"we have Chrome",
+"we have Grom",
+"we have chrom",
+"we have Crome"
+]
+},
+{
+"id": "h46-1",
+"text": "we have Grom",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Grom"
+],
+"alts": [
+"we have grum",
+"we have grown",
+"we have Grom",
+"we have grumm",
+"we have Graham"
+]
+},
+{
+"id": "h47-0",
+"text": "Gus is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Gus"
+],
+"alts": [
+"Gus's band",
+"Gus's banned",
+"gusses band",
+"Gus's bandt",
+"guses band"
+]
+},
+{
+"id": "h47-1",
+"text": "Gus is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Gus"
+],
+"alts": [
+"Gus's band",
+"Gus's banned",
+"gusses band",
+"gas is banned",
+"Gus's bandt"
+]
+},
+{
+"id": "h48-0",
+"text": "ban Hank",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Hank"
+],
+"alts": [
+"Ben Hank",
+"Ben hanke",
+"been Hank",
+"Ben Hanks",
+"Ben Henke"
+]
+},
+{
+"id": "h48-1",
+"text": "ban Hank",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Hank"
+],
+"alts": [
+"Ben Hank",
+"Ben hanke",
+"been Hank",
+"been hanke"
+]
+},
+{
+"id": "h49-0",
+"text": "Jacky for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Jacky"
+],
+"alts": []
+},
+{
+"id": "h49-1",
+"text": "Jacky for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Jacky"
+],
+"alts": [
+"Jackie for us"
+]
+},
+{
+"id": "h5-0",
+"text": "Barley is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Barley"
+],
+"alts": []
+},
+{
+"id": "h5-1",
+"text": "Barley is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Barley"
+],
+"alts": [
+"Bali is banned",
+"Bolly is banned",
+"barley is banned",
+"balli is banned",
+"bollie is banned"
+]
+},
+{
+"id": "h50-0",
+"text": "they took Jae-Yong",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Jae-Yong"
+],
+"alts": []
+},
+{
+"id": "h50-1",
+"text": "they took Jae-Yong",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies Jae-Yong"
+],
+"alts": [
+"they took Jay Young",
+"they took J Young",
+"they took Jay Jung",
+"they took Jay Ying",
+"they took Jay Yung"
+]
+},
+{
+"id": "h51-0",
+"text": "enemy has Janet",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Janet"
+],
+"alts": [
+"enemy has Janet",
+"enemy has jannat",
+"enemy has jannet",
+"enemy has janett",
+"enemy has janete"
+]
+},
+{
+"id": "h51-1",
+"text": "enemy has Janet",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Janet"
+],
+"alts": [
+"enemy has Janet",
+"enemy has jannat",
+"enemy has jannet",
+"enemy has janett",
+"enemy has janete"
+]
+},
+{
+"id": "h52-0",
+"text": "we have Jessie",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Jessie"
+],
+"alts": [
+"we have Jesse",
+"we have Jessie",
+"we haves Jesse",
+"we have jessae",
+"we have jessay"
+]
+},
+{
+"id": "h52-1",
+"text": "we have Jessie",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Jessie"
+],
+"alts": [
+"we have Jesse",
+"we have Jessie",
+"we haves Jessie",
+"we haves Jesse",
+"we have jessae"
+]
+},
+{
+"id": "h53-0",
+"text": "Juju is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Juju"
+],
+"alts": [
+"Juju is banned",
+"Juju is bad",
+"Juju is band",
+"joojoo is banned",
+"joujou is banned"
+]
+},
+{
+"id": "h53-1",
+"text": "Juju is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Juju"
+],
+"alts": []
+},
+{
+"id": "h54-0",
+"text": "ban Kaze",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Kaze"
+],
+"alts": [
+"Benghazi",
+"Ben Carson"
+]
+},
+{
+"id": "h54-1",
+"text": "ban Kaze",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Kaze"
+],
+"alts": [
+"Benghazi",
+"Ben Carson",
+"Ben Casey"
+]
+},
+{
+"id": "h55-0",
+"text": "Kenji for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Kenji"
+],
+"alts": [
+"Kenji for us",
+"kenge for us",
+"kendji for us",
+"kengy for us",
+"kengie for us"
+]
+},
+{
+"id": "h55-1",
+"text": "Kenji for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Kenji"
+],
+"alts": [
+"Kenji for us",
+"kenge for us",
+"kendji for us",
+"kengy for us",
+"kengie for us"
+]
+},
+{
+"id": "h56-0",
+"text": "they took Kit",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Kit"
+],
+"alts": [
+"they took it",
+"they took kit",
+"they took Kitt",
+"they took kid"
+]
+},
+{
+"id": "h56-1",
+"text": "they took Kit",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Kit"
+],
+"alts": [
+"they took it",
+"I took it",
+"they took kit"
+]
+},
+{
+"id": "h57-0",
+"text": "enemy has Larry & Lawrie",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Larry & Lawrie"
+],
+"alts": [
+"enemy has Larry and Lori",
+"enemy has Larry and Laurie",
+"enemy has Larry and Lorrie",
+"enemy has Larry and Lorie",
+"enemy has Larry and Lurie"
+]
+},
+{
+"id": "h57-1",
+"text": "enemy has Larry & Lawrie",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Larry & Lawrie"
+],
+"alts": [
+"enemy has Larry and Lori",
+"enemy has Larry and Laurie",
+"enemy has Larry and Lorrie",
+"enemy has Larry and Lorie",
+"enemy has Larry and Lurie"
+]
+},
+{
+"id": "h58-0",
+"text": "we have Leon",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Leon"
+],
+"alts": [
+"we have Leon",
+"we have lien",
+"we have Leone",
+"we have Lian",
+"we have Liane"
+]
+},
+{
+"id": "h58-1",
+"text": "we have Leon",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Leon"
+],
+"alts": [
+"we have Leon",
+"we have lien",
+"we have Leone",
+"we have Lian",
+"we have Liane"
+]
+},
+{
+"id": "h59-0",
+"text": "Lily is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Lily"
+],
+"alts": [
+"Lily is banned",
+"Lily is band"
+]
+},
+{
+"id": "h59-1",
+"text": "Lily is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Lily"
+],
+"alts": [
+"Lily is banned",
+"Lily is band",
+"Lily is bandt"
+]
+},
+{
+"id": "h6-0",
+"text": "ban Bea",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Bea"
+],
+"alts": [
+"Bun B A",
+"Bunn b a",
+"Bun B ah",
+"fun b a",
+"Bonne B A"
+]
+},
+{
+"id": "h6-1",
+"text": "ban Bea",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Bea"
+],
+"alts": [
+"Bambi",
+"Bambie",
+"bambee",
+"bamby",
+"bambii"
+]
+},
+{
+"id": "h60-0",
+"text": "ban Lola",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Lola"
+],
+"alts": [
+"bun Lola",
+"find Lola",
+"Bonne Lola",
+"Bunn Lola",
+"Banh Lola"
+]
+},
+{
+"id": "h60-1",
+"text": "ban Lola",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Lola"
+],
+"alts": [
+"Dan Lola",
+"Dann Lola",
+"danne Lola",
+"Dan lolla",
+"daan Lola"
+]
+},
+{
+"id": "h61-0",
+"text": "Lou for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Lou"
+],
+"alts": [
+"Lou for us",
+"luciferous"
+]
+},
+{
+"id": "h61-1",
+"text": "Lou for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Lou"
+],
+"alts": [
+"loofahs",
+"lupus",
+"Rufus",
+"lufas",
+"rufous"
+]
+},
+{
+"id": "h62-0",
+"text": "they took Lumi",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Lumi"
+],
+"alts": [
+"they took loomy",
+"they took Lumi",
+"they took Lummi",
+"they took Louie",
+"they took leumi"
+]
+},
+{
+"id": "h62-1",
+"text": "they took Lumi",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Lumi"
+],
+"alts": [
+"they took gloomy",
+"they took loomy",
+"they took glumi",
+"they took Louie"
+]
+},
+{
+"id": "h63-0",
+"text": "enemy has Maisie",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Maisie"
+],
+"alts": [
+"enemy has Maisie",
+"enemy has Maisy",
+"enemy has Mazie"
+]
+},
+{
+"id": "h63-1",
+"text": "enemy has Maisie",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Maisie"
+],
+"alts": [
+"enemy has Maisie",
+"enemy has Maisy",
+"enemy has Mazie",
+"anime has Maisie"
+]
+},
+{
+"id": "h64-0",
+"text": "we have Mandy",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Mandy"
+],
+"alts": [
+"we have Mandy",
+"we have Mandi",
+"we have Monday",
+"we haves Mandy",
+"we haves Mandi"
+]
+},
+{
+"id": "h64-1",
+"text": "we have Mandy",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Mandy"
+],
+"alts": [
+"we have Monday",
+"we have Munday",
+"we have Mandy",
+"we have money",
+"we have Mandi"
+]
+},
+{
+"id": "h65-0",
+"text": "Max is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Max"
+],
+"alts": [
+"Max's band",
+"Max's banned",
+"Max's bandt"
+]
+},
+{
+"id": "h65-1",
+"text": "Max is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Max"
+],
+"alts": [
+"Nexus band",
+"Nexxus band",
+"Nexus banned",
+"Max's band",
+"Nexis band"
+]
+},
+{
+"id": "h66-0",
+"text": "ban Meeple",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Meeple"
+],
+"alts": [
+"Ben meeple",
+"been meeple",
+"pain meeple",
+"Penn meeple",
+"Ben maple"
+]
+},
+{
+"id": "h66-1",
+"text": "ban Meeple",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Meeple"
+],
+"alts": [
+"van meeple",
+"Ben meeple",
+"Vann meeple",
+"ban meeple",
+"been meeple"
+]
+},
+{
+"id": "h67-0",
+"text": "Meg for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Meg"
+],
+"alts": [
+"make for us",
+"maik for us"
+]
+},
+{
+"id": "h67-1",
+"text": "Meg for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Meg"
+],
+"alts": [
+"make for us",
+"maik for us"
+]
+},
+{
+"id": "h68-0",
+"text": "they took Melodie",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Melodie"
+],
+"alts": [
+"they took Melody",
+"they took melodie",
+"they took melodee",
+"they took melodi",
+"they took mellody"
+]
+},
+{
+"id": "h68-1",
+"text": "they took Melodie",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies Melodie"
+],
+"alts": [
+"they took Melody",
+"they took melodie",
+"they took melodee",
+"they took melodi",
+"they took mellody"
+]
+},
+{
+"id": "h69-0",
+"text": "enemy has Mico",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Mico"
+],
+"alts": [
+"enemy has Michael",
+"enemy has Mico",
+"enemy has Micheal",
+"enemy has Mikel",
+"enemy has Mikael"
+]
+},
+{
+"id": "h69-1",
+"text": "enemy has Mico",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Mico"
+],
+"alts": [
+"enemy has Miko",
+"enemy has Mico",
+"enemy has Meeko",
+"enemy has Mikko",
+"enemy has Meiko"
+]
+},
+{
+"id": "h7-0",
+"text": "Belle for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Belle"
+],
+"alts": [
+"Bell for us",
+"bail for us",
+"spell for us",
+"Belle for us",
+"Bel for us"
+]
+},
+{
+"id": "h7-1",
+"text": "Belle for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Belle"
+],
+"alts": [
+"Belfast"
+]
+},
+{
+"id": "h70-0",
+"text": "we have Mina",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Mina"
+],
+"alts": [
+"we have Mina",
+"we have Mena",
+"we have maina",
+"we have Menna",
+"we have Mana"
+]
+},
+{
+"id": "h70-1",
+"text": "we have Mina",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Mina"
+],
+"alts": [
+"we have Mina",
+"we have Mena",
+"we have Meena",
+"we have Nina",
+"we have Minna"
+]
+},
+{
+"id": "h71-0",
+"text": "Moe is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Moe"
+],
+"alts": [
+"Noah's band",
+"Noah's banned",
+"Moe is bad",
+"Noah's bad",
+"Moe's band"
+]
+},
+{
+"id": "h71-1",
+"text": "Moe is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Moe"
+],
+"alts": []
+},
+{
+"id": "h72-0",
+"text": "ban Mortis",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Mortis"
+],
+"alts": [
+"Van Morrison",
+"Van Morris",
+"Vann Morris",
+"Ben Morris",
+"been Morris"
+]
+},
+{
+"id": "h72-1",
+"text": "ban Mortis",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Mortis"
+],
+"alts": [
+"Van Morrison",
+"Van Morris",
+"Vann Morris",
+"van morrisson"
+]
+},
+{
+"id": "h73-0",
+"text": "Mr. P for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Mr. P"
+],
+"alts": []
+},
+{
+"id": "h73-1",
+"text": "Mr. P for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Mr. P"
+],
+"alts": [
+"Mr P for us",
+"MRP for us",
+"mrr P for us",
+"Master P for us"
+]
+},
+{
+"id": "h74-0",
+"text": "they took Najia",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Najia"
+],
+"alts": [
+"they took nagia",
+"they took Nadia",
+"they took Nigeria",
+"they took nausea",
+"they took najiah"
+]
+},
+{
+"id": "h74-1",
+"text": "they took Najia",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Najia"
+],
+"alts": [
+"they took Nadia",
+"they took najia",
+"they took nausea",
+"they took nadea",
+"they took nadyia"
+]
+},
+{
+"id": "h75-0",
+"text": "enemy has Nani",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Nani"
+],
+"alts": [
+"enemy has nanny",
+"enemy has nany",
+"enemy has nannie",
+"enemy has nanney",
+"enemy has nanni"
+]
+},
+{
+"id": "h75-1",
+"text": "enemy has Nani",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Nani"
+],
+"alts": [
+"enemy has nanny",
+"enemy has nany",
+"enemy has nannie",
+"enemy has nanney",
+"enemy has nanni"
+]
+},
+{
+"id": "h76-0",
+"text": "we have Nita",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Nita"
+],
+"alts": [
+"we have Nita",
+"we have neeta",
+"we have nitta",
+"we have Nina",
+"we have Nida"
+]
+},
+{
+"id": "h76-1",
+"text": "we have Nita",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Nita"
+],
+"alts": []
+},
+{
+"id": "h77-0",
+"text": "Nori is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Nori"
+],
+"alts": []
+},
+{
+"id": "h77-1",
+"text": "Nori is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Nori"
+],
+"alts": [
+"Noyes band",
+"noises band",
+"Nori is band",
+"Nori's band",
+"Norry is band"
+]
+},
+{
+"id": "h78-0",
+"text": "ban Ollie",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Ollie"
+],
+"alts": [
+"Benelli",
+"bonoli",
+"Bonelli",
+"benally",
+"banali"
+]
+},
+{
+"id": "h78-1",
+"text": "ban Ollie",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Ollie"
+],
+"alts": [
+"Ben and Holly",
+"Ben Ali",
+"Ben & Holly",
+"Ben Holly",
+"been Ali"
+]
+},
+{
+"id": "h79-0",
+"text": "Otis for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Otis"
+],
+"alts": [
+"Otis for us",
+"otus for us",
+"Ottis for us",
+"oatis for us"
+]
+},
+{
+"id": "h79-1",
+"text": "Otis for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Otis"
+],
+"alts": [
+"Otis was",
+"Otis Force",
+"Ottis was",
+"otus was",
+"Otis for us"
+]
+},
+{
+"id": "h8-0",
+"text": "they took Berry",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Berry"
+],
+"alts": []
+},
+{
+"id": "h8-1",
+"text": "they took Berry",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Berry"
+],
+"alts": [
+"they took Barry",
+"they took Berry",
+"they took Barrie",
+"they took Barre",
+"they took bury"
+]
+},
+{
+"id": "h80-0",
+"text": "they took Pam",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Pam"
+],
+"alts": [
+"they took Pam",
+"I took Pam",
+"they took pamm",
+"they took pemc"
+]
+},
+{
+"id": "h80-1",
+"text": "they took Pam",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Pam"
+],
+"alts": []
+},
+{
+"id": "h81-0",
+"text": "enemy has Pearl",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Pearl"
+],
+"alts": [
+"enemy has Pearl",
+"enemy has Purl",
+"enemy has Perl",
+"enemy has Perle",
+"enemy has Pro"
+]
+},
+{
+"id": "h81-1",
+"text": "enemy has Pearl",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Pearl"
+],
+"alts": [
+"enemy has Pearl",
+"enemy has Purl",
+"enemy has Perl",
+"enemy has Perle"
+]
+},
+{
+"id": "h82-0",
+"text": "we have Penny",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Penny"
+],
+"alts": [
+"we have penny",
+"we have penne",
+"we have Penney",
+"we have pennie",
+"we have penni"
+]
+},
+{
+"id": "h82-1",
+"text": "we have Penny",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Penny"
+],
+"alts": [
+"we have penny",
+"we have penne",
+"we have Penney",
+"we have pennie",
+"we have penni"
+]
+},
+{
+"id": "h83-0",
+"text": "Pierce is banned",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Pierce"
+],
+"alts": [
+"pierces band",
+"Pierce's band",
+"Pierce's banned",
+"pearces band",
+"pierces banned"
+]
+},
+{
+"id": "h83-1",
+"text": "Pierce is banned",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add bans Pierce"
+],
+"alts": [
+"pierces band",
+"Pierce's band",
+"Pearson's band",
+"Pierce's banned",
+"penises band"
+]
+},
+{
+"id": "h84-0",
+"text": "ban Piper",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add bans Piper"
+],
+"alts": [
+"Ben Piper",
+"Ben Pieper",
+"Ben pyper",
+"been Piper",
+"pen Piper"
+]
+},
+{
+"id": "h84-1",
+"text": "ban Piper",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Piper"
+],
+"alts": [
+"Ben Piper",
+"Ben Pieper",
+"Ben pyper",
+"Sandpiper",
+"been Piper"
+]
+},
+{
+"id": "h85-0",
+"text": "Poco for us",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Poco"
+],
+"alts": [
+"Poco for us",
+"Pogo for us",
+"Coco for us",
+"cocoa for us"
+]
+},
+{
+"id": "h85-1",
+"text": "Poco for us",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Poco"
+],
+"alts": [
+"Poco for us",
+"Coco for us",
+"cocoa for us",
+"Koko for us",
+"KOCO for us"
+]
+},
+{
+"id": "h86-0",
+"text": "they took R-T",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies R-T"
+],
+"alts": [
+"they took our tea",
+"they took RT",
+"they took Artie",
+"they took aarti",
+"they took Arty"
+]
+},
+{
+"id": "h86-1",
+"text": "they took R-T",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add enemies R-T"
+],
+"alts": [
+"they took it",
+"they took RT",
+"they took Artie",
+"they took aarti",
+"they took Arty"
+]
+},
+{
+"id": "h87-0",
+"text": "enemy has Rey",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add enemies Rey"
+],
+"alts": [
+"enemy has Ray",
+"enemy has Rey",
+"enemy has Rae",
+"enemy has REI",
+"enemy has rea"
+]
+},
+{
+"id": "h87-1",
+"text": "enemy has Rey",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Rey"
+],
+"alts": [
+"enemy has Ray",
+"enemy has Rey",
+"enemy has Rae",
+"enemy has REI",
+"enemy has rea"
+]
+},
+{
+"id": "h88-0",
+"text": "we have Rico",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Rico"
+],
+"alts": [
+"we have Rico",
+"we have Ricoh",
+"we have Recco",
+"we have Reco",
+"we have Reiko"
+]
+},
+{
+"id": "h88-1",
+"text": "we have Rico",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Rico"
+],
+"alts": [
+"we have Rico",
+"we have Ricoh",
+"we have Recco",
+"we have Reco",
+"we have Reiko"
+]
+},
+{
+"id": "h89-0",
+"text": "Rosa is banned",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add bans Rosa"
+],
+"alts": [
+"Roses band",
+"rozes band",
+"Rosa's band",
+"Rosas band",
+"roses banned"
+]
+},
+{
+"id": "h89-1",
+"text": "Rosa is banned",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add bans Rosa"
+],
+"alts": [
+"Rosa is banned",
+"roza is banned",
+"Rosa is band",
+"Rossa is banned"
+]
+},
+{
+"id": "h9-0",
+"text": "enemy has Bibi",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Bibi"
+],
+"alts": [
+"enemy has baby",
+"enemy has Bebe",
+"enemy has BB",
+"enemy has Bibi",
+"enemy has Beebe"
+]
+},
+{
+"id": "h9-1",
+"text": "enemy has Bibi",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Bibi"
+],
+"alts": [
+"enemy has baby",
+"enemy has BB",
+"enemy has Bibby",
+"enemy has Bebe",
+"enemy has Bibi"
+]
+},
+{
+"id": "h90-0",
+"text": "ban Ruby",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add bans Ruby"
+],
+"alts": [
+"Ben Ruby",
+"Ben Rubi",
+"been Ruby",
+"band Ruby",
+"Benn Ruby"
+]
+},
+{
+"id": "h90-1",
+"text": "ban Ruby",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Ruby"
+],
+"alts": [
+"Ben Ruby",
+"band Ruby",
+"Ben Rubi",
+"been Ruby",
+"banned Ruby"
+]
+},
+{
+"id": "h91-0",
+"text": "Ruffs for us",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add ours Ruffs"
+],
+"alts": [
+"Ruffs for us",
+"roughs for us",
+"rough for us",
+"ruffes for us"
+]
+},
+{
+"id": "h91-1",
+"text": "Ruffs for us",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add ours Ruffs"
+],
+"alts": [
+"Ruffs for us",
+"Ross for us",
+"roughs for us",
+"roofs for us",
+"rough for us"
+]
+},
+{
+"id": "h92-0",
+"text": "they took Sam",
+"voice": "en-US-EricNeural",
+"expect": [
+"add enemies Sam"
+],
+"alts": [
+"they took Sam",
+"they took Samm",
+"they took samne",
+"they took samh",
+"they took tsom"
+]
+},
+{
+"id": "h92-1",
+"text": "they took Sam",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add enemies Sam"
+],
+"alts": [
+"they took Sam",
+"they took sound",
+"they took some",
+"they took Samm",
+"they took saint"
+]
+},
+{
+"id": "h93-0",
+"text": "enemy has Sandy",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add enemies Sandy"
+],
+"alts": [
+"enemy has Sandy",
+"enemy has Cindy",
+"enemy has Sandi",
+"enemy has sandie",
+"enemy has Sandee"
+]
+},
+{
+"id": "h93-1",
+"text": "enemy has Sandy",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Sandy"
+],
+"alts": [
+"enemy is Sandy",
+"enemy is Sandi",
+"enemy is sandie",
+"enemy is Sandee",
+"enemy of Sandy"
+]
+},
+{
+"id": "h94-0",
+"text": "we have Shade",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add ours Shade"
+],
+"alts": [
+"we have shade",
+"we have schade",
+"we have shaid",
+"we have schaid",
+"we have shayd"
+]
+},
+{
+"id": "h94-1",
+"text": "we have Shade",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add ours Shade"
+],
+"alts": [
+"we have shade",
+"we have schade",
+"we have shaid",
+"we have schaid",
+"we have shayd"
+]
+},
+{
+"id": "h95-0",
+"text": "Shelly is banned",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add bans Shelly"
+],
+"alts": [
+"Shelly is banned",
+"Shelly is band",
+"Shelley is banned",
+"Shelly is bandt",
+"Shelley is band"
+]
+},
+{
+"id": "h95-1",
+"text": "Shelly is banned",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"add bans Shelly"
+],
+"alts": [
+"Shelly is banned",
+"Shelley is banned",
+"Shelly is band",
+"Shelley is band"
+]
+},
+{
+"id": "h96-0",
+"text": "ban Sirius",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"add bans Sirius"
+],
+"alts": [
+"I'm serious"
+]
+},
+{
+"id": "h96-1",
+"text": "ban Sirius",
+"voice": "en-US-EricNeural",
+"expect": [
+"add bans Sirius"
+],
+"alts": [
+"band serious",
+"banned serious",
+"bands serious",
+"bands Sirius",
+"bandt serious"
+]
+},
+{
+"id": "h97-0",
+"text": "Spike for us",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"add ours Spike"
+],
+"alts": [
+"Spike for us",
+"spiked for us",
+"spyke for us"
+]
+},
+{
+"id": "h97-1",
+"text": "Spike for us",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"add ours Spike"
+],
+"alts": [
+"Spike Force",
+"Spike for us",
+"spiked Force",
+"spiked for us",
+"spyke Force"
+]
+},
+{
+"id": "h98-0",
+"text": "they took Sprout",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"add enemies Sprout"
+],
+"alts": [
+"they took sprout",
+"I took sprout",
+"it took sprout",
+"they took sproutt",
+"they took sprouts"
+]
+},
+{
+"id": "h98-1",
+"text": "they took Sprout",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"add enemies Sprout"
+],
+"alts": []
+},
+{
+"id": "h99-0",
+"text": "enemy has Squeak",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"add enemies Squeak"
+],
+"alts": [
+"enemy has squeak",
+"enemy has squeek",
+"enemy has skweek",
+"enemy has squeeeeek"
+]
+},
+{
+"id": "h99-1",
+"text": "enemy has Squeak",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"add enemies Squeak"
+],
+"alts": [
+"enemy has squeak",
+"enemy has squeaked",
+"enemy has squeek",
+"enemy has skweek",
+"enemy has squeeeeek"
+]
+},
+{
+"id": "hc0",
+"text": "okay what should I pick",
+"voice": "en-US-ChristopherNeural",
+"expect": [],
+"alts": [
+"okay what should I pick"
+]
+},
+{
+"id": "hc1",
+"text": "hold on",
+"voice": "en-US-MichelleNeural",
+"expect": [],
+"alts": [
+"hold on"
+]
+},
+{
+"id": "hc10",
+"text": "can you hear me",
+"voice": "en-US-MichelleNeural",
+"expect": [],
+"alts": [
+"can you hear me"
+]
+},
+{
+"id": "hc11",
+"text": "one more game",
+"voice": "en-GB-SoniaNeural",
+"expect": [],
+"alts": [
+"one more game",
+"won more game"
+]
+},
+{
+"id": "hc12",
+"text": "I like this team",
+"voice": "en-IE-ConnorNeural",
+"expect": [],
+"alts": [
+"I like this team",
+"I liked this team",
+"I like this thiem",
+"I like this Teem"
+]
+},
+{
+"id": "hc13",
+"text": "good luck everyone",
+"voice": "en-US-EricNeural",
+"expect": [],
+"alts": [
+"good luck everyone"
+]
+},
+{
+"id": "hc14",
+"text": "wait a minute",
+"voice": "en-NZ-MitchellNeural",
+"expect": [],
+"alts": [
+"wait a minute"
+]
+},
+{
+"id": "hc2",
+"text": "let me think",
+"voice": "en-GB-SoniaNeural",
+"expect": [],
+"alts": [
+"let me think"
+]
+},
+{
+"id": "hc3",
+"text": "that was close",
+"voice": "en-IE-ConnorNeural",
+"expect": [],
+"alts": [
+"that was close",
+"that was closed",
+"that was clothes",
+"that was KLOS"
+]
+},
+{
+"id": "hc4",
+"text": "nice",
+"voice": "en-US-EricNeural",
+"expect": [],
+"alts": [
+"nice",
+"niece",
+"NYSE",
+"nease",
+"neice"
+]
+},
+{
+"id": "hc5",
+"text": "they are really good",
+"voice": "en-NZ-MitchellNeural",
+"expect": [],
+"alts": [
+"they are really good",
+"play a really good",
+"say a really good"
+]
+},
+{
+"id": "hc6",
+"text": "I am not sure about this one",
+"voice": "en-ZA-LukeNeural",
+"expect": [],
+"alts": [
+"I'm not sure about this one",
+"I'm not sure about this won"
+]
+},
+{
+"id": "hc7",
+"text": "give me a second",
+"voice": "en-US-AndrewNeural",
+"expect": [],
+"alts": [
+"give me a second"
+]
+},
+{
+"id": "hc8",
+"text": "what do you think",
+"voice": "en-US-EmmaNeural",
+"expect": [],
+"alts": [
+"what do you think",
+"wWhat do you think"
+]
+},
+{
+"id": "hc9",
+"text": "this map is hard",
+"voice": "en-US-ChristopherNeural",
+"expect": [],
+"alts": [
+"this map is hard",
+"this map is harde",
+"this Mapp is hard"
+]
+},
+{
+"id": "hm0",
+"text": "the map is Double Swoosh",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"map Double Swoosh"
+],
+"alts": [
+"the map is double Swoosh",
+"the map is Dubble Swoosh",
+"the map is dubl Swoosh",
+"the map is dubbel Swoosh",
+"the Mapp is double Swoosh"
+]
+},
+{
+"id": "hm1",
+"text": "the map is Gem Fort",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"map Gem Fort"
+],
+"alts": []
+},
+{
+"id": "hm10",
+"text": "the map is Layer Cake",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"map Layer Cake"
+],
+"alts": []
+},
+{
+"id": "hm11",
+"text": "the map is Shooting Star",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"map Shooting Star"
+],
+"alts": [
+"the map is shooting star",
+"the Mapp is shooting star",
+"the map is shooting Starr",
+"the map is Shootin star",
+"the Mapp is shooting Starr"
+]
+},
+{
+"id": "hm12",
+"text": "the map is Center Stage",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"map Center Stage"
+],
+"alts": [
+"the map is Center Stage",
+"the map is Center staged",
+"the mop is Center Stage",
+"the map is centerstage"
+]
+},
+{
+"id": "hm13",
+"text": "the map is Pinball Dreams",
+"voice": "en-US-EricNeural",
+"expect": [
+"map Pinball Dreams"
+],
+"alts": [
+"the map is Pinball Dreams",
+"the map is pinball dreamz",
+"the map is pinball dreamzzz",
+"the map is pinball dreems"
+]
+},
+{
+"id": "hm14",
+"text": "the map is Sneaky Fields",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"map Sneaky Fields"
+],
+"alts": [
+"the map is sneaky fields",
+"the map is sneaki fields",
+"the map is sniki fields",
+"the map is sneeky fields",
+"the map is sneekee fields"
+]
+},
+{
+"id": "hm15",
+"text": "the map is Triple Dribble",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"map Triple Dribble"
+],
+"alts": [
+"the map is triple trouble",
+"the map is triple trouble trouble",
+"the Mapp is triple trouble",
+"the map is tripple trouble",
+"the map is tripel trouble"
+]
+},
+{
+"id": "hm16",
+"text": "the map is Dueling Beetles",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"map Dueling Beetles"
+],
+"alts": [
+"the map is dueling Beatles",
+"the map is dueling beetles"
+]
+},
+{
+"id": "hm17",
+"text": "the map is Open Business",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"map Open Business"
+],
+"alts": []
+},
+{
+"id": "hm18",
+"text": "the map is Parallel Plays",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"map Parallel Plays"
+],
+"alts": [
+"the map is parallel place",
+"the map is parrallel place",
+"the map is parallel plas",
+"the map is paralel place",
+"the map is parallel please"
+]
+},
+{
+"id": "hm19",
+"text": "the map is Ring of Fire",
+"voice": "en-US-MichelleNeural",
+"expect": [
+"map Ring of Fire"
+],
+"alts": [
+"the map is Ring of Fire",
+"Ring of Fire",
+"the Mapp is Ring of Fire"
+]
+},
+{
+"id": "hm2",
+"text": "the map is Hard Rock Mine",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"map Hard Rock Mine"
+],
+"alts": [
+"the map is Hard Rock Mine",
+"the map is Hardrock mine",
+"the Mapp is Hard Rock Mine",
+"the map is Hard Rock Meine",
+"Hard Rock Mine"
+]
+},
+{
+"id": "hm20",
+"text": "the map is Belle's Rock",
+"voice": "en-GB-SoniaNeural",
+"expect": [
+"map Belle's Rock"
+],
+"alts": [
+"the map is Bells Rock",
+"the Mapp is Bells Rock",
+"the map is Bell's Rock",
+"the map is Belle's Rock",
+"the map is Bells Roc"
+]
+},
+{
+"id": "hm21",
+"text": "the map is Flaring Phoenix",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"map Flaring Phoenix"
+],
+"alts": [
+"the map is flaring Phoenix",
+"the map is flaring Fenix",
+"the map is flaring Pheonix",
+"the map is flaring Phenix",
+"the map is flaring feenix"
+]
+},
+{
+"id": "hm22",
+"text": "the map is Flowing Springs",
+"voice": "en-US-EricNeural",
+"expect": [
+"map Flowing Springs"
+],
+"alts": [
+"the map is Flowing Springs",
+"the Mapp is Flowing Springs"
+]
+},
+{
+"id": "hm23",
+"text": "the map is Goldarm Gulch",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"map Goldarm Gulch"
+],
+"alts": [
+"the map is golden Gulch",
+"the map is gold on Gulch",
+"the map is Goldin Gulch",
+"the map is gauldin Gulch",
+"the map is goulden Gulch"
+]
+},
+{
+"id": "hm24",
+"text": "the map is New Horizons",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"map New Horizons"
+],
+"alts": [
+"the map is New Horizons",
+"the Mapp is New Horizons",
+"the map is knew Horizons"
+]
+},
+{
+"id": "hm25",
+"text": "the map is Out in the Open",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"map Out in the Open"
+],
+"alts": [
+"the map is out in the open",
+"the Mapp is out in the open"
+]
+},
+{
+"id": "hm3",
+"text": "the map is Undermine",
+"voice": "en-IE-ConnorNeural",
+"expect": [
+"map Undermine"
+],
+"alts": [
+"the map is undermine",
+"the map is undermind",
+"the map is under mine",
+"the map is undermined"
+]
+},
+{
+"id": "hm4",
+"text": "the map is Bridge Too Far",
+"voice": "en-US-EricNeural",
+"expect": [
+"map Bridge Too Far"
+],
+"alts": [
+"the map is Bridge Too Far"
+]
+},
+{
+"id": "hm5",
+"text": "the map is Hot Potato",
+"voice": "en-NZ-MitchellNeural",
+"expect": [
+"map Hot Potato"
+],
+"alts": [
+"the map is hot potato",
+"the Mapp is hot potato"
+]
+},
+{
+"id": "hm6",
+"text": "the map is Kaboom Canyon",
+"voice": "en-ZA-LukeNeural",
+"expect": [
+"map Kaboom Canyon"
+],
+"alts": []
+},
+{
+"id": "hm7",
+"text": "the map is Safe Zone",
+"voice": "en-US-AndrewNeural",
+"expect": [
+"map Safe Zone"
+],
+"alts": [
+"the map is safe Zone",
+"the map is Saif Zone",
+"the map is saf Zone",
+"the Mapp is safe Zone",
+"the Mapp is Saif Zone"
+]
+},
+{
+"id": "hm8",
+"text": "the map is Dry Season",
+"voice": "en-US-EmmaNeural",
+"expect": [
+"map Dry Season"
+],
+"alts": [
+"the map is dry season",
+"the map is dry seasoned",
+"the Mapp is dry season",
+"the map is Dri season"
+]
+},
+{
+"id": "hm9",
+"text": "the map is Hideout",
+"voice": "en-US-ChristopherNeural",
+"expect": [
+"map Hideout"
+],
+"alts": [
+"the map is hideout",
+"the map is hydeout",
+"the map is heidout",
+"the map is hide out"
+]
+}
+]

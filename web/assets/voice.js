@@ -7,9 +7,9 @@
 
   const SIDE_WORDS = {
     bans: ['ban', 'bans', 'banned', 'banning', 'band', 'bands', 'ben', 'bens', 'bin', 'bann', 'bahn', 'bend', 'banz',
-      'been', 'bent', 'bane', 'bang', 'banged', 'banded', 'banding'],
+      'been', 'bent', 'bane', 'bang', 'banged', 'banded', 'banding', 'van', 'vann', 'dan', 'don', 'bank', 'bun', 'bunn', 'banh'],
     ours: ['we', 'our', 'ours', 'us', 'i', 'my', 'me', 'mine', 'blue'],
-    enemies: ['they', 'their', 'theirs', 'them', 'enemy', 'enemies', 'enemys', 'opponent', 'opponents', 'opposing', 'other', 'red'],
+    enemies: ['they', 'their', 'theirs', 'them', 'enemy', 'enemies', 'enemys', 'opponent', 'opponents', 'opposing', 'other', 'red', 'play', 'thay'],
   };
   const SIDE_OF = {};
   for (const [side, words] of Object.entries(SIDE_WORDS)) for (const w of words) SIDE_OF[w] = side;
@@ -23,7 +23,7 @@
     + 'pick picks picked picking took take takes taking chose choose chosen choosing going gonna go lock locked '
     + 'locking select selected selecting plus too as team side now next last second third player players brawler '
     + 'brawlers please yeah yes just like will would probably think put add added enter entered he she '
-    + 'first one two three lets let').split(' '));
+    + 'first one two three lets let speak speaks pic pik sure not many').split(' '));
 
   // Spoken forms speech recognition commonly returns, keyed by normalised text → brawler label.
   const ALIASES = {
@@ -43,6 +43,7 @@
     'jojo': 'Juju', 'causey': 'Kaze', 'kazay': 'Kaze', 'kaz': 'Kaze', 'kitt': 'Kit', 'larry': 'Larry & Lawrie',
     'lawrie': 'Larry & Lawrie', 'laurie': 'Larry & Lawrie', 'larryandlaurie': 'Larry & Lawrie',
     'larryandlawrie': 'Larry & Lawrie', 'lilly': 'Lily', 'lula': 'Lola', 'lulla': 'Lola', 'lili': 'Lily', 'lu': 'Lou', 'loo': 'Lou', 'lew': 'Lou',
+    'luu': 'Lou', 'louie': 'Lou', 'louis': 'Lou', 'lewis': 'Lou', 'glue': 'Lou',
     'loomy': 'Lumi', 'lumie': 'Lumi', 'lumey': 'Lumi', 'maisy': 'Maisie', 'macy': 'Maisie', 'maisey': 'Maisie',
     'mazy': 'Maisie', 'mandie': 'Mandy', 'melody': 'Melodie', 'miko': 'Mico', 'meeko': 'Mico', 'mikko': 'Mico',
     'meena': 'Mina', 'mena': 'Mina', 'mo': 'Moe', 'mow': 'Moe', 'morethis': 'Mortis', 'mortise': 'Mortis',
@@ -55,6 +56,35 @@
     'cirrus': 'Sirius', 'squeek': 'Squeak', 'starnova': 'Starr Nova', 'stew': 'Stu', 'stoo': 'Stu',
     'serge': 'Surge', 'terra': 'Tara', 'thunderfrog': 'Thunder Frogs', 'tic': 'Tick', 'vins': 'Vince',
     'ziggie': 'Ziggy',
+    // Found by the voice eval (tools/voice_eval): what speech recognition returned for these names.
+    'aidbit': '8-Bit', 'amba': 'Amber', 'badly': 'Barley', 'bunny': 'Bonnie', 'call': 'Carl', 'kyle': 'Carl',
+    'shock': 'Chuck', 'schock': 'Chuck', 'shuck': 'Chuck', 'dog': 'Doug', 'dogg': 'Doug', 'amz': 'Emz', 'emc': 'Emz',
+    'amc': 'Emz', 'thinx': 'Finx', 'things': 'Finx', 'thinks': 'Finx', 'gael': 'Gale', 'gayle': 'Gale', 'glory': 'Glowy',
+    'glori': 'Glowy', 'glorie': 'Glowy', 'chloe': 'Glowy', 'griffith': 'Griff', 'griffin': 'Griff', 'kaza': 'Kaze',
+    'kazaa': 'Kaze', 'casey': 'Kaze', 'case': 'Kaze', 'cousin': 'Kaze', 'lowe': 'Lou', 'lo': 'Lou', 'low': 'Lou', 'meatball': 'Meeple',
+    'meatballs': 'Meeple', 'meetball': 'Meeple', 'maid': 'Meg', 'michael': 'Mico', 'nina': 'Mina', 'neena': 'Mina',
+    'morrison': 'Mortis', 'nigeria': 'Najia', 'noory': 'Nori', 'noi': 'Nori', 'noy': 'Nori', 'arty': 'R-T',
+    'artie': 'R-T', 'ross': 'Ruffs', 'roths': 'Ruffs', 'search': 'Surge', 'searched': 'Surge',
+    'ba': 'Bea', 'ball': 'Bull', 'bus': 'Buzz', 'duck': 'Doug', 'dock': 'Doug', 'doc': 'Doug', 'primer': 'El Primo',
+    'prima': 'El Primo', 'lprimer': 'El Primo', 'lprima': 'El Primo', 'make': 'Meg', 'holly': 'Ollie', 'roses': 'Rosa',
+    'stewie': 'Stu', 'startover': 'Starr Nova', 'bolton': 'Bolt', 'morty': 'Mortis', 'maltese': 'Mortis', 'jane': 'Gene',
+    'jayne': 'Gene', 'bali': 'Barley', 'bolly': 'Barley', 'thanks': 'Finx', 'thanx': 'Finx', 'nicole': 'Mico', 'jae': 'Jae-Yong',
+    'nija': 'Najia', 'sum': 'Sam', 'many': 'Mandy', 'sure': 'Surge',
+  };
+
+  // Aliases that are everyday words ("make" → Meg, "thanks" → Finx): only used right after a command word ("ban",
+  // "pick", "they", "have") or before a side ("for us"), so chatter like "make sure" or "thanks" adds nothing.
+  const WEAK_ALIASES = new Set(('make call thanks thanx things thinks low lo case search searched dog dogg duck dock doc bus '
+    + 'ball sum holly jane kyle cousin maid michael glory badly bunny shock roses many sure').split(' '));
+  const CUE_WORDS = new Set(['pick', 'picks', 'picked', 'took', 'take', 'takes', 'have', 'has', 'got', 'chose', 'choose',
+    'select', 'selected', 'lock', 'locked']);
+  const WEAK_SIDE_WORDS = new Set(['i', 'my', 'me', 'mine']);
+
+  // Spoken forms of map names, keyed by normalised text → map name.
+  const MAP_ALIASES = {
+    'gymfort': 'Gem Fort', 'jimfort': 'Gem Fort', 'jimford': 'Gem Fort', 'gymford': 'Gem Fort', 'gemford': 'Gem Fort',
+    'jemfort': 'Gem Fort', 'goldengulch': 'Goldarm Gulch', 'goldgulch': 'Goldarm Gulch',
+    'tripletrouble': 'Triple Dribble', 'ida': 'Hideout', 'hyder': 'Hideout',
   };
 
   function lev(a, b) {
@@ -90,13 +120,16 @@
     for (const b of bs) soundCount[b.sound] = (soundCount[b.sound] || 0) + 1;
     const alias = {};
     for (const [spoken, label] of Object.entries(ALIASES)) if (byLabel.has(label)) alias[spoken] = byLabel.get(label);
-    return { bs, soundCount, alias, ms: maps.map(m => ({ item: m, key: norm(m.name) })) };
+    const byName = new Map(maps.map(m => [m.name, m]));
+    const mapAlias = {};
+    for (const [spoken, name] of Object.entries(MAP_ALIASES)) if (byName.has(name)) mapAlias[spoken] = byName.get(name);
+    return { bs, soundCount, alias, mapAlias, keys: new Set(bs.map(b => b.key)), ms: maps.map(m => ({ item: m, key: norm(m.name) })) };
   }
 
   const isKeyword = t => t in SIDE_OF || REMOVE_WORDS.has(t) || MAP_WORDS.has(t);
 
   // The best brawler or map starting at tokens[i], longest phrase first.
-  function matchAt(tokens, i, idx, wantMap) {
+  function matchAt(tokens, i, idx, wantMap, cued) {
     if (STOP.has(tokens[i]) && !(tokens[i] in idx.alias)) {
       // A filler word can still start a known mishearing ("a bit" → 8-Bit).
       for (let n = Math.min(3, tokens.length - i); n >= 2; n--) {
@@ -115,6 +148,8 @@
       const consider = (kind, item, d) => {
         if (!best || d < best.d) { best = { kind, item, d, n }; tie = false; } else if (d === best.d && best.item !== item) tie = true;
       };
+      // One-word map aliases only count after "map".
+      if ((n > 1 || wantMap) && joined in idx.mapAlias) consider('map', idx.mapAlias[joined], 0);
       for (const m of idx.ms) {
         // A one-word map only counts when it's said after "map" or matches exactly.
         const limit = n === 1 && !wantMap ? 0 : fuzzLimit(m.key.length);
@@ -123,7 +158,7 @@
           if (d <= limit) consider('map', m.item, d);
         }
       }
-      if (!wantMap && !spansKeyword) {
+      if (!wantMap && !spansKeyword && (cued || !WEAK_ALIASES.has(joined))) {
         if (joined in idx.alias) consider('brawler', idx.alias[joined], 0);
         for (const b of idx.bs) {
           const limit = fuzzLimit(b.key.length);
@@ -143,13 +178,45 @@
   }
 
   // A command and a name heard as one word: "they pick Colette" → "they pickle" or "typical".
-  const RUN_TOGETHER = { pickle: ['pick', 'colette'], pickles: ['pick', 'colette'], typical: ['they', 'pick', 'colette'] };
+  const RUN_TOGETHER = {
+    pickle: ['pick', 'colette'], pickles: ['pick', 'colette'], typical: ['they', 'pick', 'colette'],
+    depict: ['they', 'pick'], repeat: ['we', 'pick'], weeping: ['we', 'pick'], pitbull: ['pick', 'bull'],
+    pittbull: ['pick', 'bull'], rainbow: ['ban', 'bo'], lambo: ['ban', 'bo'], benbow: ['ban', 'bo'], bambo: ['ban', 'bo'],
+    danbo: ['ban', 'bo'], bombers: ['ban', 'buzz'], bombas: ['ban', 'buzz'], bambas: ['ban', 'buzz'], bombus: ['ban', 'buzz'],
+    bangkok: ['ban', 'carl'], bandera: ['ban', 'darryl'], bandara: ['ban', 'darryl'], bondera: ['ban', 'darryl'],
+    bengal: ['ban', 'gale'], banjo: ['ban', 'jae'], bambi: ['ban', 'bea'], bambie: ['ban', 'bea'], bambee: ['ban', 'bea'],
+    bamby: ['ban', 'bea'], benghazi: ['ban', 'kaze'], benjamin: ['ban', 'gene'], bandmate: ['ban', 'meg'], pandora: ['ban', 'nori'],
+    benefits: ['ban', 'vince'], benefit: ['ban', 'vince'], benefice: ['ban', 'vince'],
+  };
 
   function tokenize(text) {
     return text.toLowerCase().replace(/&/g, ' and ').replace(/[’‘]/g, "'")
-      .replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'m\b/g, ' am').replace(/'ll\b/g, ' will')
+      .replace(/\b(e?m)\.?'s\b/g, 'ems').replace(/'s\b/g, ' is').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'m\b/g, ' am').replace(/'ll\b/g, ' will')
       .replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
       .flatMap(t => RUN_TOGETHER[t] || [t]);
+  }
+
+  const SIDE_PREFIXES = Object.keys(SIDE_OF).filter(w => w.length >= 3).sort((a, b) => b.length - a.length);
+
+  // Fix mishearings that need the brawler list or position: a side word run into a name ("Bandlou" → "band lou"),
+  // "ban Lou" heard as "ban blue" (blue alone means our side), "pick Gus" heard as "picked us", and an opening
+  // "ban" heard as "then".
+  function respell(tokens, idx) {
+    const isName = t => idx.keys.has(t) || t in idx.alias;
+    const out = [];
+    for (const [i, t] of tokens.entries()) {
+      if (i === 0 && t === 'then') { out.push('ban'); continue; }
+      if (t === 'us' && (out[out.length - 1] === 'pick' || out[out.length - 1] === 'picked') && idx.keys.has('gus')) {
+        out.push('gus');
+        continue;
+      }
+      // Only the longest side word the token starts with, so "bangg" isn't read as "ban gg" (Gigi).
+      const prefix = !(t in SIDE_OF) && !isName(t) && SIDE_PREFIXES.find(p => t.startsWith(p));
+      if (prefix && isName(t.slice(prefix.length))) out.push(prefix, t.slice(prefix.length));
+      else if (t === 'blue' && SIDE_OF[out[out.length - 1]] === 'bans' && idx.keys.has('lou')) out.push('lou');
+      else out.push(t);
+    }
+    return out;
   }
 
   const startsWith = (tokens, i, phrase) => phrase.every((w, k) => tokens[i + k] === w);
@@ -162,14 +229,14 @@
    */
   function parse(text, brawlers, maps, idx) {
     idx = idx || index(brawlers, maps);
-    const tokens = tokenize(text);
+    const tokens = respell(tokenize(text), idx);
     const commands = [], unknown = [];
     let side = null, mode = null, sideAt = -1;
     for (let i = 0; i < tokens.length;) {
       const t = tokens[i];
       const undo = UNDO_PHRASES.find(p => startsWith(tokens, i, p));
       if (undo) { commands.push({ type: 'undo' }); i += undo.length; continue; }
-      const reset = RESET_PHRASES.find(p => startsWith(tokens, i, p));
+      const reset = !commands.length && side === null && RESET_PHRASES.find(p => startsWith(tokens, i, p));
       if (reset) { commands.push({ type: 'reset' }); i += reset.length; continue; }
       if (t in SIDE_OF) { side = SIDE_OF[t]; mode = null; sideAt = commands.length; i++; continue; }
       if (REMOVE_WORDS.has(t)) { mode = 'remove'; i++; continue; }
@@ -177,7 +244,11 @@
       if (t === 'first' && side && side !== 'bans' && sideAt === commands.length) {
         commands.push({ type: 'first', side }); i++; continue;
       }
-      const hit = matchAt(tokens, i, idx, mode === 'map');
+      const prev = tokens[i - 1];
+      const cued = (prev in SIDE_OF && !WEAK_SIDE_WORDS.has(prev)) || CUE_WORDS.has(prev)
+        || (prev === 'and' && commands.length > 0) || (tokens[i + 1] === 'for' && SIDE_OF[tokens[i + 2]] && !WEAK_SIDE_WORDS.has(tokens[i + 2]))
+        || tokens.slice(i + 1, i + 3).some(w => SIDE_OF[w] === 'bans');
+      const hit = matchAt(tokens, i, idx, mode === 'map', cued);
       if (hit) {
         if (hit.kind === 'map') { commands.push({ type: 'map', map: hit.item }); mode = null; }
         else if (mode === 'remove') commands.push({ type: 'remove', brawler: hit.item });
@@ -198,13 +269,15 @@
     return { text, commands, unknown, score };
   }
 
-  // Recognisers return several guesses; keep the one that reads most like a draft command.
+  // Recognisers return several guesses, most likely first. Trust the first when every word in it parses; otherwise
+  // keep the one that reads most like a draft command (a later guess with an extra stray name shouldn't win).
   function best(alternatives, brawlers, maps) {
     const idx = index(brawlers, maps);
     let top = null;
     for (const text of alternatives) {
       if (!text || !text.trim()) continue;
       const p = parse(text, brawlers, maps, idx);
+      if (!top && p.commands.length && !p.unknown.length) return p;
       if (!top || p.score > top.score) top = p;
     }
     return top;
