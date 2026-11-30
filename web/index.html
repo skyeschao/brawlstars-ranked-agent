@@ -58,7 +58,7 @@
   .map-lane-marker.has-portrait { width:min(34px,16%); aspect-ratio:1; border-radius:7px; padding:0; overflow:hidden; box-shadow:0 1px 5px #000b; }
   .map-lane-marker img { display:block; width:100%; height:100%; object-fit:cover; }
   .map-lane-marker.preview { border:2px dashed var(--lane-color); }
-  .map-lane-marker[data-brawler] { pointer-events:auto; cursor:grab; touch-action:none; }
+  .map-lane-marker:is([data-brawler],[data-enemy]) { pointer-events:auto; cursor:grab; touch-action:none; }
   .map-lane-marker[data-pinned] { box-shadow:0 0 0 2px var(--lane-color); }
   .map-lane-marker.dragging { z-index:2; cursor:grabbing; pointer-events:none; }
   .map-lane-marker.drop-target { outline:2px solid var(--lane-color); outline-offset:3px; }
@@ -384,7 +384,7 @@
     <img id="quickMapImage" alt="" referrerpolicy="no-referrer">
     <canvas id="mapLaneOverlay" class="hidden" aria-hidden="true"></canvas>
     <div id="mapLaneMarkers" class="map-lane-markers"></div>
-    <button id="mapLaneAuto" type="button" class="map-lane-auto hidden" title="Reset manual lane assignments">Auto lanes</button>
+    <button id="mapLaneAuto" type="button" class="map-lane-auto hidden" title="Reset manual lane assignments (ours and the enemy's)">Auto lanes</button>
   </div>
  </aside>
  <div class="col middle-col">
@@ -424,7 +424,7 @@
   <div class="gp-modal gp-plan-modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle" tabindex="-1">
     <div id="planHead"></div>
     <div class="gp-layout">
-      <div class="gp-map" id="planMap"><div class="muted gp-map-hint">Drag our brawlers to change lanes.</div></div>
+      <div class="gp-map" id="planMap"><div class="muted gp-map-hint">Drag our brawlers or the enemy's to change lanes.</div></div>
       <div id="planBody"></div>
     </div>
   </div>
@@ -495,7 +495,7 @@ const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 let META = null, BRAWLERS = {}, MAPS = [];
 let lastDraft = null;
 // firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
-const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [], laneAssignments: {} };
+const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [], laneAssignments: {}, enemyLanes: {} };
 const taken = () => new Set([...state.ours, ...state.enemies, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
@@ -705,12 +705,22 @@ function drawMapLanes(paths) {
 function renderMapLaneMarkers(candidate) {
   if (laneDrag) return;
   const lineup = candidate?.lane_fit?.lineup || mapLineup();
-  const editing = mapLaneMarkers.contains(document.activeElement) && document.activeElement.dataset.brawler;
+  const active = mapLaneMarkers.contains(document.activeElement) && document.activeElement.dataset;
+  const editing = active && (active.brawler || active.enemy);
+  // While the plan is open each lane's enemy sits at the mirrored top spot and can be dragged to another lane.
   const enemies = planOpenKey && !candidate ? Object.entries(mapLanePaths()).map(([position, [[x, y]]]) => {
-    const foe = BRAWLERS[lineup.find(slot => slot.position === position)?.opponent];
-    return foe && el('span', {class:'map-lane-marker has-portrait enemy', role:'img',
+    const name = lineup.find(slot => slot.position === position)?.opponent;
+    const foe = state.enemies.includes(name) && BRAWLERS[name];
+    if (!foe) return null;
+    const portrait = img(foe.icon);
+    if (portrait) portrait.draggable = false;
+    const pinned = state.enemyLanes[name] === position;
+    return el('button', {type:'button', class:'map-lane-marker has-portrait enemy',
       style:`left:${x}%;top:${100 - y}%;--lane-color:${laneColors[position]}`,
-      'aria-label':`${laneName[position]} lane · enemy ${foe.label}`}, img(foe.icon) || foe.label);
+      'data-lane':position, 'data-side':'enemy', 'data-enemy':name, ...(pinned ? {'data-pinned':''} : {}),
+      'aria-keyshortcuts':'ArrowLeft ArrowRight',
+      title:`Enemy ${foe.label} · ${laneName[position]} lane. Drag or use the arrow keys to move; our lanes adjust.`,
+      'aria-label':`${laneName[position]} lane · enemy ${foe.label}${pinned ? ' · Manual assignment' : ''}`}, portrait || foe.label);
   }).filter(Boolean) : [];
   mapLaneMarkers.replaceChildren(...enemies, ...Object.entries(mapLanePaths()).map(([position, [[x, y]]]) => {
     const slot = lineup.find(slot => slot.position === position);
@@ -727,15 +737,15 @@ function renderMapLaneMarkers(candidate) {
     return el(editable ? 'button' : 'span', {
       class:'map-lane-marker' + (portrait ? ' has-portrait' : '') + (preview ? ' preview' : ''),
       style:`left:${x}%;top:${y}%;--lane-color:${laneColors[position]}`,
-      'data-lane':position,
+      'data-lane':position, 'data-side':'ours',
       ...(pinned ? {'data-pinned':''} : {}),
       ...(editable ? {type:'button', 'data-brawler':name, 'aria-keyshortcuts':'ArrowLeft ArrowRight',
         title:`${pick.label} · ${lane} lane. Drag or use the arrow keys to move.`} : {role:'img'}),
       'aria-label':pick ? `${lane} lane · ${pick.label}${preview ? ' preview' : ''}${flexibility}` : `${lane} lane`,
     }, portrait || pick?.label || lane);
   }));
-  $('mapLaneAuto').classList.toggle('hidden', !Object.keys(state.laneAssignments).length);
-  if (editing) Array.from(mapLaneMarkers.children).find(marker => marker.dataset.brawler === editing)?.focus();
+  $('mapLaneAuto').classList.toggle('hidden', !Object.keys({...state.laneAssignments, ...state.enemyLanes}).length);
+  if (editing) Array.from(mapLaneMarkers.children).find(marker => (marker.dataset.brawler || marker.dataset.enemy) === editing)?.focus();
 }
 function moveMapBrawler(brawler, position, lineup=state.lineup) {
   const source = lineup.find(slot => slot.brawler === brawler);
@@ -746,6 +756,22 @@ function moveMapBrawler(brawler, position, lineup=state.lineup) {
   if (other) state.laneAssignments[other] = source.position;
   state.lineup = lineup.map(slot => slot === source ? {...slot, brawler:other, positions:[]}
     : slot === target ? {...slot, brawler, positions:[position]} : slot);
+  render();
+  refresh();
+  return true;
+}
+// Moving an enemy pins all three enemy lanes as shown, and the plan re-fits our lanes around them.
+function moveMapEnemy(foe, position, lineup=mapLineup()) {
+  const lanes = Object.fromEntries(lineup.filter(slot => state.enemies.includes(slot.opponent)).map(slot => [slot.opponent, slot.position]));
+  const from = lanes[foe];
+  if (!from || from === position || !(position in laneName)) return false;
+  const other = Object.keys(lanes).find(name => lanes[name] === position);
+  lanes[foe] = position;
+  if (other) lanes[other] = from;
+  const free = Object.keys(laneName).filter(lane => !Object.values(lanes).includes(lane));
+  state.enemies.filter(name => !lanes[name]).forEach((name, i) => { if (free[i]) lanes[name] = free[i]; });
+  state.enemyLanes = lanes;
+  state.lineup = lineup.map(slot => ({...slot, opponent: Object.keys(lanes).find(name => lanes[name] === slot.position) || null}));
   render();
   refresh();
   return true;
@@ -763,7 +789,7 @@ function mapPointerPosition(e) {
   return {x, y, position};
 }
 mapLaneMarkers.addEventListener('pointerdown', e => {
-  const marker = e.target.closest('[data-brawler]');
+  const marker = e.target.closest('[data-brawler],[data-enemy]');
   if (!marker || !e.isPrimary || e.button !== 0 || laneDrag) return;
   laneDrag = {marker, pointer:e.pointerId, x:e.clientX, y:e.clientY, lineup:mapLineup(), map:state.map, moved:false};
   // Chrome drops pointer capture on an element with pointer-events:none.
@@ -778,7 +804,8 @@ window.addEventListener('pointermove', e => {
   marker.classList.add('dragging');
   const point = mapPointerPosition(e);
   if (point) { marker.style.left = `${point.x}%`; marker.style.top = `${point.y}%`; }
-  for (const item of mapLaneMarkers.children) item.classList.toggle('drop-target', item !== marker && item.dataset.lane === point?.position);
+  for (const item of mapLaneMarkers.children) item.classList.toggle('drop-target',
+    item !== marker && item.dataset.side === marker.dataset.side && item.dataset.lane === point?.position);
 });
 function finishLaneDrag(e) {
   if (laneDrag?.pointer !== e.pointerId) return;
@@ -786,19 +813,22 @@ function finishLaneDrag(e) {
   laneDrag = null;
   mapLaneMarkers.classList.remove('capturing');
   const point = e.type === 'pointerup' && moved && map === state.map ? mapPointerPosition(e) : null;
-  if (!point || !moveMapBrawler(marker.dataset.brawler, point.position, lineup)) renderMapLaneMarkers();
+  const placed = point && (marker.dataset.enemy ? moveMapEnemy(marker.dataset.enemy, point.position, lineup)
+    : moveMapBrawler(marker.dataset.brawler, point.position, lineup));
+  if (!placed) renderMapLaneMarkers();
 }
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(type, finishLaneDrag);
 mapLaneMarkers.addEventListener('keydown', e => {
-  const {brawler, lane} = e.target.dataset;
-  if (!brawler || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const {brawler, enemy, lane} = e.target.dataset;
+  if (!(brawler || enemy) || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault();
   const positions = Object.keys(laneName);
   const destination = positions[positions.indexOf(lane) + (e.key === 'ArrowLeft' ? -1 : 1)];
-  if (destination) moveMapBrawler(brawler, destination, mapLineup());
+  if (destination) enemy ? moveMapEnemy(enemy, destination) : moveMapBrawler(brawler, destination, mapLineup());
 });
 $('mapLaneAuto').addEventListener('click', () => {
   state.laneAssignments = {};
+  state.enemyLanes = {};
   render();
   refresh();
 });
@@ -818,7 +848,7 @@ function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
   if (state.map !== m.name) {
-    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], firstPick:null, laneAssignments:{}});
+    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], firstPick:null, laneAssignments:{}, enemyLanes:{}});
   }
   state.map = m.name;
   $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
@@ -1006,7 +1036,7 @@ const PLANS = {};
 let planShownFor = null, planOpenKey = null;
 const draftComplete = () => state.map && state.ours.length === 3 && state.enemies.length === 3;
 const planKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort(),
-  [...state.bans].sort(), Object.entries(state.laneAssignments).sort()]);
+  [...state.bans].sort(), Object.entries(state.laneAssignments).sort(), Object.entries(state.enemyLanes).sort()]);
 // Bans edited after the picks refresh the plan on reopen but don't pop it up again.
 const pickKey = () => JSON.stringify([state.map, [...state.ours].sort(), [...state.enemies].sort()]);
 // The popup borrows the draft's lane map; this marks where it goes back to.
@@ -1097,7 +1127,7 @@ async function openPlan() {
   PLANS[key] = shown?.builds ? { ...shown, note: null, loading: true, pending: true } : { loading: true, pending: true };
   renderPlan(key);
   const body = { account: ACCOUNT, map: state.map, ours: state.ours, theirs: state.enemies,
-    bans: state.bans, lane_assignments: state.laneAssignments };
+    bans: state.bans, lane_assignments: state.laneAssignments, enemy_lanes: state.enemyLanes };
   const post = extra => fetch('/api/gameplan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...body, ...extra }) }).then(async res => [res, await res.json()]);
   // Stats builds and lanes show at once; the AI plan replaces them when it arrives.
@@ -1130,7 +1160,8 @@ async function refresh() {
   const stack = stackTags();
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, stack, quick: true, map: state.map, ours, theirs,
-      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments }) });
+      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments,
+      enemy_lanes: state.enemyLanes }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
@@ -1147,7 +1178,7 @@ const DRAFT_FIELDS = [
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
 function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[], laneAssignments:{}});
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[], laneAssignments:{}, enemyLanes:{}});
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
@@ -1344,6 +1375,7 @@ function renderDraftPicks() {
       title:'Remove '+(BRAWLERS[name]?.label || name), onclick:()=>{
         names.splice(index, 1);
         if (id === 'ourSelected') delete state.laneAssignments[name];
+        if (id === 'enemySelected') state.enemyLanes = {};
         render();
         refresh();
       }},
@@ -1553,7 +1585,7 @@ function showVoice(heard, results = [], live = false) {
   if (!live) showVoice.timer = setTimeout(() => { if (!voice.on) box.classList.add('hidden'); }, 7000);
 }
 const draftSnapshot = () => structuredClone({map: state.map, ours: state.ours, enemies: state.enemies, bans: state.bans,
-  firstPick: state.firstPick, lineup: state.lineup, laneAssignments: state.laneAssignments});
+  firstPick: state.firstPick, lineup: state.lineup, laneAssignments: state.laneAssignments, enemyLanes: state.enemyLanes});
 function restoreDraft(snapshot) {
   Object.assign(state, structuredClone(snapshot));
   if (state.map) return setMap(state.map);   // same map, so the restored picks are kept
@@ -1590,6 +1622,7 @@ function applyVoice(parsed) {
       if (!side) { results.push([false, `${label} isn't in the draft`]); continue; }
       state[side].splice(state[side].indexOf(name), 1);
       delete state.laneAssignments[name];
+      if (side === 'enemies') state.enemyLanes = {};
       render(); refresh();
       results.push([true, `Removed ${label}`]);
       continue;

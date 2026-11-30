@@ -23,7 +23,7 @@
     "pressure": {
       "label": "Aggro",
       "detail": "Take space and confirm kills.",
-      "brawlers": ["ALLI", "BIBI", "BULL", "BUZZ", "CARL", "DARRYL", "EDGAR", "FANG", "GIGI", "KAZE", "KENJI", "LILY", "MELODIE", "MICO", "MINA", "MOE", "MORTIS", "NORI", "OLLIE", "SAM", "SHADE"],
+      "brawlers": ["ALLI", "BIBI", "BULL", "BUZZ", "CARL", "CHUCK", "DARRYL", "EDGAR", "FANG", "GIGI", "KAZE", "KENJI", "LILY", "MELODIE", "MICO", "MINA", "MOE", "MORTIS", "NORI", "OLLIE", "SAM", "SHADE"],
       "evidence": {"bobby_chart": "Space-maker column of the Brawlers Role & Ability Map.", "bobby_draft": "Space-making tools at 11:53–13:15.", "spen_tiers": "Nori's pressure in Heist and ability to create a play at 31:19–32:05.", "arthur_solo": "Fang takes space while his teammates keep range at 51:45–52:05.", "player": "Moe takes space in the player's own role split."}
     },
     "range": {

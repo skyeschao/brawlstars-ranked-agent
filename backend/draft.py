@@ -890,13 +890,13 @@ class Meta:
         return tuple((y, tuple(self.pick_matchup_edge(a, y, map_, use_mine) for a in team),
                       cover_loss if "thrower" in self.tags(y) else 0.0) for y in threats)
 
-    def lane_draft(self, map_, team, enemy, use_mine=True, lane_assignments=None):
+    def lane_draft(self, map_, team, enemy, use_mine=True, lane_assignments=None, enemy_lanes=None):
         lanes = self.lane_maps.get(map_)
         if lanes and len(team) <= 3 and len(enemy) <= 3:
             return LaneDraft(lanes, team, enemy, self.tags,
                              lambda x, y: self.pick_matchup_edge(x, y, map_, use_mine),
                              mode=self.map_mode.get(map_), profiles=self.lane_profiles,
-                             lane_assignments=lane_assignments)
+                             lane_assignments=lane_assignments, enemy_lanes=enemy_lanes)
         return None
 
     def needed_jobs(self, mode, team, use_mine=True):
@@ -1571,7 +1571,7 @@ class Meta:
                 "ours": len(ours), "theirs": len(theirs)}
 
     def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True, lane_assignments=None,
-              comfort_by_player=None):
+              comfort_by_player=None, enemy_lanes=None):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
         bans = [b.upper() for b in bans if b]
@@ -1611,7 +1611,7 @@ class Meta:
                 row["anti_dive_needed"] = needs_anti_dive and "anti_dive" in tags
         for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
-        lanes = self.lane_draft(map_, ours, theirs, use_mine, lane_assignments) if ours else None
+        lanes = self.lane_draft(map_, ours, theirs, use_mine, lane_assignments, enemy_lanes) if ours else None
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),

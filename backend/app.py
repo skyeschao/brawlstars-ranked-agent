@@ -232,7 +232,8 @@ def _draft_payload(m, req):
                   lane_assignments=req.get("lane_assignments"))
     # Comfort picks are saved per player on the server, so every stack member's picks count from any device.
     comfort = {p.my_tag: p.comfort_selections for p in (m, *m.stack)}
-    r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, comfort_by_player=comfort, **params)
+    r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, comfort_by_player=comfort,
+                enemy_lanes=req.get("enemy_lanes"), **params)
     lookup = req.get("lookup")
     if isinstance(lookup, str) and lookup and req.get("map"):
         r["lookup"] = m.rate_brawler(lookup, req["map"], ours, theirs, bans, we_first,

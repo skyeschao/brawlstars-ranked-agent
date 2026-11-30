@@ -113,7 +113,8 @@ def placements(scores, fixed=()):
 class LaneDraft:
     """Project enemy openings and find distinct positions for each of our picks."""
 
-    def __init__(self, geometry, team, enemy, tags, matchup, mode=None, profiles=None, lane_assignments=None):
+    def __init__(self, geometry, team, enemy, tags, matchup, mode=None, profiles=None, lane_assignments=None,
+                 enemy_lanes=None):
         self.geometry = [geometry[position] for position in POSITIONS]
         self.team = tuple(team)
         self.enemy = tuple(enemy)
@@ -123,6 +124,10 @@ class LaneDraft:
         self.profiles = profiles or {}
         pins = normalize_lane_assignments(self.team, lane_assignments)
         self.fixed = tuple((self.team.index(brawler), POSITIONS.index(position)) for brawler, position in pins.items())
+        # Enemy lanes are named from our side: the enemy in "left" faces our left lane.
+        enemy_pins = normalize_lane_assignments(self.enemy, enemy_lanes)
+        self.enemy_fixed = tuple((self.enemy.index(brawler), POSITIONS.index(position))
+                                 for brawler, position in enemy_pins.items())
         self.enemy_by_lane = self._enemy_weights()
         breakers = {brawler for brawler in self.enemy if "wall_break" in tags(brawler)}
         self.wall_break_risk = [
@@ -136,7 +141,7 @@ class LaneDraft:
     def _enemy_weights(self):
         # Lane profiles are described from spawn. Their right faces our left.
         scores = [self._terrain_scores(brawler)[::-1] for brawler in self.enemy]
-        options = placements(scores)
+        options = placements(scores, self.enemy_fixed)
         best = max(points for points, _ in options)
         # Keep plausible alternatives in play, especially with symmetric maps
         # or no obvious role separation among the revealed opponents.

@@ -1369,6 +1369,30 @@ class GameplanTest(unittest.TestCase):
         result = gameplan.merge(base, pinned, conflicting)
         self.assertEqual([row["where"] for row in result["builds"]], ["right", "mid", "left"])
 
+    def test_gameplan_refits_our_lanes_around_manual_enemy_lanes(self):
+        from backend import gameplan
+
+        lane = {"sightline": "mixed", "terrain": [], "description": "Open route."}
+        self.m.lane_maps["Safe Zone"] = dict.fromkeys(("left", "mid", "right"), lane)
+        _, automatic = self.prep()
+        for tanky in ("left", "right"):
+            enemy_lanes = {"TANKY": tanky, "F3": "mid", "F4": "left" if tanky == "right" else "right"}
+            base, prep = self.prep(enemy_lanes=enemy_lanes)
+            self.assertNotEqual(automatic["cache_key"], prep["cache_key"])
+            self.assertEqual(prep["context"]["enemy_opening_lanes"], enemy_lanes)
+            # Everyone faces the enemy pinned in their lane, and PLAIN follows TANKY, which it counters.
+            self.assertEqual({row["where"]: row["lane"] for row in base["builds"]},
+                             {lane: foe for foe, lane in enemy_lanes.items()})
+            self.assertEqual((base["builds"][0]["where"], base["builds"][0]["lane"]), (tanky, "TANKY"))
+
+        # The model's lanes are dropped when they pair someone with an enemy in another lane.
+        conflicting = {"lanes": [{"ours": "PLAIN", "theirs": "F3", "where": "right"},
+                                 {"ours": "F1", "theirs": "TANKY", "where": "mid"},
+                                 {"ours": "F2", "theirs": "F4", "where": "left"}]}
+        result = gameplan.merge(base, prep, conflicting)
+        self.assertEqual([(row["where"], row["lane"]) for row in result["builds"]],
+                         [(row["where"], row["lane"]) for row in base["builds"]])
+
     def test_gameplan_context_includes_playstyles_for_both_teams(self):
         profiles = {
             "PLAIN": {"play": "Hold range.", "draft": "Needs a long lane.", "sources": ["https://example.com/plain"]},

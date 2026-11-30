@@ -42,7 +42,8 @@ SYSTEM = (
     "(left, mid, right from our side): walls, bushes, water and open sightlines. Put each of our brawlers in the "
     "lane that suits its range and kit, against the enemy it beats or can hold there; matchup edges and records "
     "are for this map. "
-    "Honor any manual opening lane assignments from the draft. "
+    "Honor any manual opening lane assignments from the draft: ours in manual_opening_lanes, and the enemies' in "
+    "enemy_opening_lanes (named from our side), where our brawler in that lane faces that enemy. "
     "Use the playstyle notes to decide where each brawler can function. "
     "Pick every build item only from the options listed for that brawler; prefer items with a higher win rate edge "
     "(adv) unless the enemy team or map gives a clear reason. Each of our brawlers lanes a different enemy. "
@@ -161,6 +162,7 @@ def prepare(m, req):
     net = m.net_rating(map_, ours, theirs)
     options = {x: brawler_options(builds, x, map_, mode) for x in ours}
     pinned = normalize_lane_assignments(ours, req.get("lane_assignments")) if map_ in m.lane_maps else {}
+    enemy_pinned = normalize_lane_assignments(theirs, req.get("enemy_lanes")) if map_ in m.lane_maps else {}
 
     def team(xs):
         return [{"brawler": x, "class": m.roles.get(x, {}).get("class", "?"), "tags": sorted(m.tags(x)),
@@ -192,9 +194,13 @@ def prepare(m, req):
                 for kind, rows in options[x].items()} for x in ours},
     }
     positions, opponents = {}, {}
-    if pinned:
-        context["manual_opening_lanes"] = pinned
-        for slot in m.lane_draft(map_, ours, theirs, lane_assignments=pinned).current_lineup():
+    if pinned or enemy_pinned:
+        if pinned:
+            context["manual_opening_lanes"] = pinned
+        if enemy_pinned:
+            context["enemy_opening_lanes"] = enemy_pinned
+        for slot in m.lane_draft(map_, ours, theirs, lane_assignments=pinned,
+                                 enemy_lanes=enemy_pinned).current_lineup():
             positions[slot["brawler"]] = slot["position"]
             if slot["opponent"]:
                 opponents[slot["brawler"]] = slot["opponent"]
@@ -209,9 +215,9 @@ def prepare(m, req):
         "mode_notes": load_mode_notes().get(key(mode), []),
     }
     return base, {"context": context, "options": options, "ours": ours, "theirs": theirs,
-                  "lane_assignments": pinned,
+                  "lane_assignments": pinned, "enemy_lanes": enemy_pinned,
                   "cache_key": (map_, tuple(sorted(ours)), tuple(sorted(theirs)), tuple(sorted(bans)),
-                                tuple(sorted(pinned.items())))}
+                                tuple(sorted(pinned.items())), tuple(sorted(enemy_pinned.items())))}
 
 
 def config():
@@ -290,8 +296,10 @@ def merge(base, prep, reply):
             where.setdefault(x, str(lane.get("where", "")).strip().lower())
     valid_positions = sorted(where.values()) == sorted(LANES)
     pinned = prep.get("lane_assignments", {})
-    matches_pins = valid_positions and all(where.get(brawler) == lane for brawler, lane in pinned.items())
-    if len(lanes) == 3 and len(set(lanes.values())) == 3 and (not pinned or matches_pins):
+    enemy_at = {lane: foe for foe, lane in prep.get("enemy_lanes", {}).items()}
+    matches_pins = valid_positions and all(where.get(brawler) == lane for brawler, lane in pinned.items()) \
+        and all(enemy_at.get(where[x], foe) == foe for x, foe in lanes.items())
+    if len(lanes) == 3 and len(set(lanes.values())) == 3 and (not (pinned or enemy_at) or matches_pins):
         # Positions only if they're three different real lanes.
         for row in out["builds"]:
             row["lane"] = lanes[row["brawler"]]

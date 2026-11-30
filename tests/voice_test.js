@@ -2,8 +2,8 @@
 const assert = require('assert');
 const voice = require('../web/assets/voice.js');
 
-const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Chuck', 'Colt', 'Edgar', 'El Primo', 'Gus',
-  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Mico', 'Mortis', 'Mr. P', 'Najia', 'Nori', 'Pierce', 'Piper', 'R-T', 'Sandy', 'Starr Nova', 'Vince']
+const brawlers = ['8-Bit', 'Bea', 'Belle', 'Bonnie', 'Brock', 'Bull', 'Buzz', 'Byron', 'Chuck', 'Colette', 'Colt', 'Edgar', 'El Primo', 'Gus',
+  'Jae-Yong', 'Kenji', 'Larry & Lawrie', 'Lola', 'Mico', 'Mortis', 'Mr. P', 'Najia', 'Nori', 'Pierce', 'Piper', 'R-T', 'Sandy', 'Starr Nova', 'Vince']
   .map(label => ({ label, name: label.toUpperCase() }));
 const maps = ['Hard Rock Mine', "Belle's Rock", 'Out in the Open', 'Hideout', 'Gem Fort'].map(name => ({ name }));
 
@@ -42,6 +42,16 @@ const cases = {
   'eight bet': ['add  8-Bit'],
   'more this': ['add  Mortis'],
   'gas': ['add  Gus'],
+  // Colt heard as "cult".
+  'they pick cult': ['add enemies Colt'],
+  'ban cult': ['add bans Colt'],
+  // "they pick Colette" heard as "they pickle" or "typical".
+  'they pickle': ['add enemies Colette'],
+  'typical': ['add enemies Colette'],
+  'we pickle': ['add ours Colette'],
+  'ban Collette': ['add bans Colette'],
+  // Lola heard as "Lula".
+  'we pick Lula': ['add ours Lola'],
   'jay young': ['add  Jae-Yong'],
   'larry and lawrie': ['add  Larry & Lawrie'],
   'star nova': ['add  Starr Nova'],

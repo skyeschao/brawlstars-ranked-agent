@@ -32,7 +32,8 @@
     '8bits': '8-Bit', 'atebit': '8-Bit', 'eightbid': '8-Bit', 'eightbitt': '8-Bit', 'apebet': '8-Bit', 'ally': 'Alli', 'allie': 'Alli', 'ali': 'Alli', 'barely': 'Barley',
     'bee': 'Bea', 'b': 'Bea', 'bell': 'Belle', 'bel': 'Belle', 'barry': 'Berry', 'beri': 'Berry',
     'bebe': 'Bibi', 'bb': 'Bibi', 'bibby': 'Bibi', 'bonny': 'Bonnie', 'bonney': 'Bonnie', 'bow': 'Bo', 'beau': 'Bo', 'broke': 'Brock', 'brok': 'Brock',
-    'baron': 'Byron', 'karl': 'Carl', 'chuk': 'Chuck', 'cold': 'Colt', 'cosmos': 'Cosmo', 'crowe': 'Crow',
+    'baron': 'Byron', 'karl': 'Carl', 'chuk': 'Chuck', 'cold': 'Colt', 'cult': 'Colt', 'kolt': 'Colt', 'collette': 'Colette', 'colet': 'Colette', 'collet': 'Colette',
+    'kolette': 'Colette', 'cosmos': 'Cosmo', 'crowe': 'Crow',
     'daryl': 'Darryl', 'darrel': 'Darryl', 'darrell': 'Darryl', 'dug': 'Doug', 'drako': 'Draco',
     'dynamite': 'Dynamike', 'dynamic': 'Dynamike', 'dinamike': 'Dynamike', 'primo': 'El Primo', 'lprimo': 'El Primo',
     'ems': 'Emz', 'emms': 'Emz', 'ms': 'Emz', 'finks': 'Finx', 'phinx': 'Finx', 'phinks': 'Finx',
@@ -41,7 +42,7 @@
     'jayyong': 'Jae-Yong', 'jayyoung': 'Jae-Yong', 'jaeyoung': 'Jae-Yong', 'jesse': 'Jessie', 'jessy': 'Jessie',
     'jojo': 'Juju', 'causey': 'Kaze', 'kazay': 'Kaze', 'kaz': 'Kaze', 'kitt': 'Kit', 'larry': 'Larry & Lawrie',
     'lawrie': 'Larry & Lawrie', 'laurie': 'Larry & Lawrie', 'larryandlaurie': 'Larry & Lawrie',
-    'larryandlawrie': 'Larry & Lawrie', 'lilly': 'Lily', 'lili': 'Lily', 'lu': 'Lou', 'loo': 'Lou', 'lew': 'Lou',
+    'larryandlawrie': 'Larry & Lawrie', 'lilly': 'Lily', 'lula': 'Lola', 'lulla': 'Lola', 'lili': 'Lily', 'lu': 'Lou', 'loo': 'Lou', 'lew': 'Lou',
     'loomy': 'Lumi', 'lumie': 'Lumi', 'lumey': 'Lumi', 'maisy': 'Maisie', 'macy': 'Maisie', 'maisey': 'Maisie',
     'mazy': 'Maisie', 'mandie': 'Mandy', 'melody': 'Melodie', 'miko': 'Mico', 'meeko': 'Mico', 'mikko': 'Mico',
     'meena': 'Mina', 'mena': 'Mina', 'mo': 'Moe', 'mow': 'Moe', 'morethis': 'Mortis', 'mortise': 'Mortis',
@@ -141,10 +142,14 @@
     return null;
   }
 
+  // A command and a name heard as one word: "they pick Colette" → "they pickle" or "typical".
+  const RUN_TOGETHER = { pickle: ['pick', 'colette'], pickles: ['pick', 'colette'], typical: ['they', 'pick', 'colette'] };
+
   function tokenize(text) {
     return text.toLowerCase().replace(/&/g, ' and ').replace(/[’‘]/g, "'")
       .replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'m\b/g, ' am').replace(/'ll\b/g, ' will')
-      .replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+      .replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+      .flatMap(t => RUN_TOGETHER[t] || [t]);
   }
 
   const startsWith = (tokens, i, phrase) => phrase.every((w, k) => tokens[i + k] === w);
