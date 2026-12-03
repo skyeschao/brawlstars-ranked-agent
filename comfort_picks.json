@@ -43,6 +43,9 @@
     "pressure": [
       "BIBI",
       "EDGAR"
+    ],
+    "range": [
+      "ANGELO"
     ]
   }
 }
