@@ -23,6 +23,7 @@ import math
 import os
 import sqlite3
 from collections import Counter, defaultdict
+from itertools import islice
 
 from .lanes import LaneDraft
 from .paths import BATTLES_DB, ROOT, existing_meta_db
@@ -262,8 +263,12 @@ class Meta:
                                  for name in names}
         self.reviewed_modes = {mode: up(ratings) for mode, ratings in review.get("modes", {}).items()}
 
-        if stats_from is not None and (stats_from.meta_db, stats_from.min_rank, stats_from.season) == (
-                self.meta_db, self.min_rank, self.season):
+        # Reused only when counted from the same, unchanged files: a refresh whose download left
+        # meta.db as it was keeps the counted stats instead of rebuilding them next to the ones still serving.
+        if stats_from is not None and (stats_from.meta_db, stats_from.min_rank, stats_from.season,
+                                       getattr(stats_from, "stats_signature", None)) == (
+                self.meta_db, self.min_rank, self.season, self._stats_signature()):
+            self.stats_signature = stats_from.stats_signature
             for field in BATTLE_STATS:
                 setattr(self, field, getattr(stats_from, field))
             # Small dicts tests and callers may edit per account; the big counters stay shared.
@@ -292,30 +297,48 @@ class Meta:
         self.map_mode = {}
         self.brawler_ids = {}
         self.battles = 0
+        self.stats_signature = self._stats_signature()
 
         if os.path.exists(self.meta_db):
             db = sqlite3.connect(self.meta_db)
-            self.brawler_ids = dict(db.execute("SELECT name, id FROM brawlers"))
-            if self.season:
-                has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
-                # Carry-over seasons keep counting; rows are still limited to the current map pool below.
-                windows = [self.season] + self.season.get("carry_over", [])
-                rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season, avg_rank "
-                    "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
-                    "WHERE e.min_rank>=? AND e.max_rank<=? AND ("
-                    + " OR ".join(["(e.season=? AND battle_time>=? AND battle_time<?)"] * len(windows)) + ")",
-                    (max(self.min_rank, self.season["min_rank"]), self.season["max_rank"],
-                     *(v for w in windows for v in (w["id"], w["start"], w["end"]))),
-                ).fetchall() if has_evidence else []
-                rows = [row for row in rows if self.season["maps"].get(row[1]) == row[0]]
-            else:
-                rows = db.execute(
-                    "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, NULL, avg_rank FROM battles WHERE avg_rank >= ?",
-                    (self.min_rank,),
-                ).fetchall()
-            db.close()
-            self._count_battles(rows)
+            try:
+                self.brawler_ids = dict(db.execute("SELECT name, id FROM brawlers"))
+                # Rows stream from the cursor into _count_battles a chunk at a time: the whole season's battles
+                # never sit in memory at once (hundreds of MB as Python tuples, more than the hosted service has).
+                if self.season:
+                    has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
+                    # Carry-over seasons keep counting; rows are still limited to the current map pool below.
+                    windows = [self.season] + self.season.get("carry_over", [])
+                    cursor = db.execute(
+                        "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season, avg_rank "
+                        "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
+                        "WHERE e.min_rank>=? AND e.max_rank<=? AND ("
+                        + " OR ".join(["(e.season=? AND battle_time>=? AND battle_time<?)"] * len(windows)) + ")",
+                        (max(self.min_rank, self.season["min_rank"]), self.season["max_rank"],
+                         *(v for w in windows for v in (w["id"], w["start"], w["end"]))),
+                    ) if has_evidence else ()
+                    season_maps = self.season["maps"]
+                    rows = (row for row in cursor if season_maps.get(row[1]) == row[0])
+                else:
+                    rows = db.execute(
+                        "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, NULL, avg_rank FROM battles WHERE avg_rank >= ?",
+                        (self.min_rank,),
+                    )
+                self._count_battles(rows)
+            finally:
+                db.close()
+
+    def _stats_signature(self):
+        """Identifies the inputs of the battle stats (meta.db, the roles that tag threats and the season that filters
+        battles), so a reload can reuse stats already counted from the same files instead of counting them again."""
+        def stamp(path):
+            try:
+                st = os.stat(path)
+            except OSError:
+                return None
+            return st.st_mtime_ns, st.st_size
+        return (stamp(self.meta_db), stamp(self.roles_path),
+                stamp(os.path.join(self.knowledge_dir, "ranked_season.json")))
 
     def reload_personal(self):
         """Refresh only this account's battles, roster and main from battles.db."""
@@ -380,7 +403,7 @@ class Meta:
         ranks = [r for r in ranks if isinstance(r, (int, float)) and r > 0]
         return enemies, (sum(ranks) / len(ranks) if ranks else None), item.get("battleTime") or ""
 
-    def _count_battles(self, rows, chunk=20000):
+    def _count_battles(self, rows, chunk=5000):
         """Tally games and results per brawler, mode, map, matchup, teammate pair and threat.
 
         Only three tables are counted, keys gathered per chunk of battles and counted with one Counter.update (C
@@ -395,11 +418,17 @@ class Meta:
         names = ("vs", "with", "threat", "rank")
         counted = {kind: {name: Counter() for name in names} for kind in ("wins", "losses", "draws")}
         self.current_g_map = Counter(); self.bans_map = Counter()
+        self.battles = 0
+        self.map_games = Counter(); self.mode_games = Counter()
 
-        for start in range(0, len(rows), chunk):
+        rows = iter(rows)  # any iterable, e.g. a live sqlite cursor: only one chunk is held at a time
+        while batch := list(islice(rows, chunk)):
+            self.battles += len(batch)
+            self.map_games.update(row[1] for row in batch)
+            self.mode_games.update(row[0] for row in batch)
             pending = {kind: {name: [] for name in names} for kind in counted}
             current_keys, ban_keys = [], []
-            for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id, avg_rank in rows[start:start + chunk]:
+            for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id, avg_rank in batch:
                 self.map_mode[map_] = mode
                 tier = int(avg_rank + 0.5) if avg_rank else None
                 for side, team, enemy in (("a", (a1, a2, a3), (b1, b2, b3)), ("b", (b1, b2, b3), (a1, a2, a3))):
@@ -440,9 +469,6 @@ class Meta:
             derived[kind] = {"g": g, "g_mode": g_mode, "g_map": g_map, "g_vs": g_vs, "g_vs_map": g_vs_map,
                              "g_with": tables["with"], "t_n": t_n, "g_rank": tables["rank"]}
 
-        self.battles = len(rows)
-        self.map_games = Counter(row[1] for row in rows)
-        self.mode_games = Counter(row[0] for row in rows)
         for name in derived["wins"]:
             games = derived["wins"][name] + derived["losses"][name] + derived["draws"][name]
             weighted = Counter(dict.fromkeys(games, 0.0))

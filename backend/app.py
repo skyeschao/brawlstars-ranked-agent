@@ -335,7 +335,7 @@ class Handler(BaseHTTPRequestHandler):
                 code, body = start_player_sync(norm_tag(tag))
                 return self.send(code, body)
             if self.path == "/api/reload":
-                shared = None
+                shared = meta_for(None)  # its own stats are kept unless meta.db changed
                 for m in METAS.values():
                     m.reload(stats_from=shared)
                     shared = m
@@ -459,9 +459,11 @@ def pull_latest(source):
     return True
 
 
-def load_metas(args):
+def load_metas(args, previous=None):
+    """previous: a Meta already serving. Its battle stats are reused when meta.db hasn't changed since they were
+    counted, so a refresh doesn't build a second copy of the season's stats next to the one in use."""
     metas = {}
-    shared = None  # high-rank battle stats are the same for every account: count them once
+    shared = previous  # high-rank battle stats are the same for every account: count them once
     # accounts.json is read after the pull so a newly added account shows up right away.
     for a in load_accounts():
         spotlight = args.spotlight if args.spotlight is not None else a.get("spotlight", "")
@@ -509,7 +511,9 @@ def refresh_loop(args):
             with DATA_REFRESH_LOCK:
                 if pull_latest(args.source):
                     comfort_store.refresh()
-                    metas = load_metas(args)
+                    with LOCK:
+                        previous = next(iter(METAS.values()), None)
+                    metas = load_metas(args, previous)
                     with LOCK:
                         METAS.clear(); METAS.update(metas)
                     print(f"Refreshed data: {meta_for(None).battles} meta battles.")

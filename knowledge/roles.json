@@ -107,7 +107,7 @@
   "NORI": {"class": "Assassin", "tags": ["assassin", "aggro", "high_dps", "anti_thrower", "safe_damage"]},
   "WENDY": {"class": "Support", "tags": ["support"]},
   "COSMO": {"class": "Controller", "tags": ["control", "anti_dive", "anti_thrower"]},
-  "VINCE": {"class": "Damage Dealer", "tags": ["high_dps", "control", "anti_tank", "anti_dive", "anti_thrower"]},
+  "VINCE": {"class": "Damage Dealer", "tags": ["high_dps", "control", "anti_tank", "anti_thrower"]},
   "THUNDER FROGS": {"class": "Artillery", "tags": ["thrower"]},
   "REY": {"class": "Marksman", "tags": ["long_range", "burst"]},
   "RUBY": {"class": "Damage Dealer", "tags": ["anti_tank", "aggro"]}
