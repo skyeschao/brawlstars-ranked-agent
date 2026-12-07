@@ -93,7 +93,7 @@ THREAT_ANSWER = {threat: answer for threat, answer, _ in THREATS}
 OPEN_WEIGHT_FLOOR = 0.002
 # Brawlers that count as the team's aggro.
 AGGRO_TAGS = {"aggro", "assassin"}
-COMFORT_BONUS = 0.03
+COMFORT_BONUS = 0.16
 # Modes where each comfort job is a team need (missing = every mode; "pressure" follows the aggro need).
 COMFORT_JOB_MODES = {"mid": {"gemGrab", "brawlBall", "hotZone"}, "range": {"bounty", "knockout"}, "heist": {"heist"}}
 # First aggro bonus by picks left in every mode except Knockout.
@@ -118,14 +118,15 @@ AGGRO_COUNTER = -0.025
 # and the summed edge maps to a win chance through a logistic curve that is ~1:1 near even.
 NET_HOLE = 0.015
 NET_SLOPE = 4
-# Personal data only nudges the objective rating. Personal record: a stack member's own Ranked games on a brawler,
+# Personal data is tuned to about a fifth of the rating points on first-pick recommendations (comfort, record and
+# profile map sway scaled together; measured 80/20 meta/personal on Dec 6 2026). Personal record: a stack member's own Ranked games on a brawler,
 # each counting like EXP_GAME_WEIGHT meta games in the map-strength confidence formula, smoothed with EXP_PRIOR
 # phantom games at 50%, and capped at EXP_CAP. A personal pick profile nudges map strength by up to PERSONAL_MAP_SWAY
 # and each matchup by up to PERSONAL_MATCHUP_SWAY.
-EXP_GAME_WEIGHT = 3
+EXP_GAME_WEIGHT = 16
 EXP_PRIOR = 4
-EXP_CAP = 0.05
-PERSONAL_MAP_SWAY = 0.05
+EXP_CAP = 0.27
+PERSONAL_MAP_SWAY = 0.27
 PERSONAL_MATCHUP_SWAY = 0.03
 # Favorites panel: the account's most-played Ranked brawlers (main excluded; it has its own panel).
 FAVORITE_MIN_GAMES = 5

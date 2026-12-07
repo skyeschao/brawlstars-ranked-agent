@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 import unittest.mock
-from backend.draft import (EXP_CAP, KNOWLEDGE, PERSONAL_MAP_SWAY, PERSONAL_MATCHUP_SWAY, Meta,
+from backend.draft import (COMFORT_BONUS, EXP_CAP, KNOWLEDGE, PERSONAL_MAP_SWAY, PERSONAL_MATCHUP_SWAY, Meta,
                            enemy_answers_last)
 from backend.meta_collect import open_meta
 
@@ -115,8 +115,8 @@ class DraftTest(unittest.TestCase):
             return next((f["pts"] for f in row["factors"] if f["label"] == "Comfort pick"), 0)
 
         result = _draft_payload(m, req)
-        self.assertEqual(bonus(result["ours"], "BROCK"), 0.03)
-        self.assertEqual(bonus([result["lookup"]], "BROCK"), 0.03)
+        self.assertEqual(bonus(result["ours"], "BROCK"), COMFORT_BONUS)
+        self.assertEqual(bonus([result["lookup"]], "BROCK"), COMFORT_BONUS)
         # Comfort only counts for a role the mode needs: long lanes and holding mid aren't Heist jobs.
         self.assertEqual(bonus(result["ours"], "GUS"), 0)
         self.assertEqual(bonus(result["ours"], "CROW"), 0)
@@ -130,11 +130,12 @@ class DraftTest(unittest.TestCase):
         def mid_comfort(team):
             row = mate.rate_brawler("GUS", "Ball Test", team, [], [], True, comfort_selections={"mid": ["GUS"]})
             return bonus([row], "GUS")
-        self.assertEqual(mid_comfort([]), 0.03)
+        self.assertEqual(mid_comfort([]), COMFORT_BONUS)
         # A teammate already holds mid.
         self.assertEqual(mid_comfort(["GENE"]), 0)
         m.personal_pick_profile = {"brawler": "BROCK", "flat_bonus": 0.03}
-        self.assertEqual(bonus(_draft_payload(m, req)["ours"], "BROCK"), 0.03)
+        # A comfort pick that is also the profile brawler gets the larger bonus once, not both.
+        self.assertEqual(bonus(_draft_payload(m, req)["ours"], "BROCK"), max(0.03, COMFORT_BONUS))
         self.assertEqual(bonus(_draft_payload(m, {**req, "use_mine": False})["ours"], "BROCK"), 0)
 
     def test_rating_factors_add_up_to_the_score(self):
@@ -331,7 +332,7 @@ class DraftTest(unittest.TestCase):
     def test_personal_pick_profile_only_nudges_the_objective_rating(self):
         m = self.m
         m.personal_pick_profile = {"brawler": "PLAIN", "flat_bonus": 0.03, "ignore_map_population": True,
-                                   "matchups": {"TANKY": 0.08}, "map_ratings": {"Safe Zone": 0.2}}
+                                   "matchups": {"TANKY": 0.08}, "map_ratings": {"Safe Zone": PERSONAL_MAP_SWAY + 0.2}}
         m.comfort_catalog = {"pressure": {"label": "Take space", "detail": "", "brawlers": ["PLAIN", "TANKY"]}}
         m.reviewed_overall["PLAIN"] = "D"
         row = m.rate_brawler("PLAIN", "Safe Zone", [], ["TANKY"], [], True)
@@ -388,8 +389,8 @@ class DraftTest(unittest.TestCase):
         public_row = m.rate_brawler("FANG", "Safe Zone", [], [], [], True, use_mine=False)
         self.assertFalse(any(f["label"] == "Your Fang on this map" for f in public_row["factors"]))
 
-        m.personal_pick_profile["map_ratings"]["Safe Zone"] = 0.04
-        # A +4 rating plus 2-0 here would be +7.1, but the personal map view is capped at a +5 nudge.
+        m.personal_pick_profile["map_ratings"]["Safe Zone"] = PERSONAL_MAP_SWAY
+        # A rating already at the cap plus 2-0 here would go past it, but the personal map view stays capped.
         self.assertAlmostEqual(m.net_rating("Safe Zone", ["FANG"], [])["parts"]["map"], PERSONAL_MAP_SWAY)
 
     def test_personal_fang_map_matchup_bonus_and_aggro_credit(self):

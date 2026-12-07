@@ -230,7 +230,7 @@ flowchart TD
         S3c["Expect them to exploit our holes:<br/>bonus for covering open threats<br/>(dive / tank / thrower), scaled by<br/>threat_level() on this map × open_roles()"]
         S3d["No hedge: we can answer<br/>after they show it"]
         S4["4. Team weakness<br/>covers or opens a counter<br/>that punishes several allies"]
-        S5["5. Personal record (small nudge)<br/>best Ranked record on that brawler across the stack<br/>each game weighs like 3 meta games, ±5 cap<br/>(skipped for a personal pick profile brawler)"]
+        S5["5. Personal record<br/>best Ranked record on that brawler across the stack<br/>each game weighs like 16 meta games, ±27 cap<br/>(skipped for a personal pick profile brawler)"]
         S6["6. Counters<br/>revealed hard counters cut half the general strength each<br/>expected future counters (picks left × countering share<br/>of their 15 likely picks, ≥50% when they pick last)<br/>cost their edge plus the same cut"]
         S1 --> S2 --> S3 --> S3b
         S3b -- yes --> S3c --> S4
@@ -392,7 +392,7 @@ explicit exception to that gate only. His rating starts from the same objective 
 Brawler (map strength, season tier, contest pressure, matchups); personal data only nudges it.
 `personal_map_sway()` adds the player's map rating, the Center Stage matchup bonus, and the saved
 map record (shrunk toward 50% by `games/(games+30)` on rated maps) as one row capped at
-`PERSONAL_MAP_SWAY` (±5 points). `personal_matchup_edge(objective=...)` moves each objective
+`PERSONAL_MAP_SWAY` (±27 points). `personal_matchup_edge(objective=...)` moves each objective
 matchup (after the anti-tank/anti-dive/aggro caps) toward the account's configured assessment plus
 observed Fang results (shrunk by `games/(games+5)`, ±4 points, same-map at two or more games),
 by at most `PERSONAL_MATCHUP_SWAY` (±3 points). Sneaky Fields gives Fang half the usual aggro
