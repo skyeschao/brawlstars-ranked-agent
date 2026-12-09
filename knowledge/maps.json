@@ -1,5 +1,5 @@
 {
- "_about": "Per-map knowledge. type (open/mixed/closed) shifts brawler priors: open favours long range, closed favours assassins/tanks. picks get a small bonus. break_walls is a rule of thumb (closed maps). Edit freely. expert_picks get a smaller bonus than data-backed picks (no stacking) and only while their season or a season carrying it over is active.",
+ "_about": "Per-map knowledge. Open maps favor long range and closed maps favor assassins and tanks. Expert picks get a smaller bonus than data-backed picks, with a single bonus per brawler. Season IDs record when the map was reviewed.",
  "_updated": "2026-11-26 (Season 50 Ranked pool; expert picks added)",
  "_sources": [
   "type: smartdraftassistant.com (Oct 16 2026); unknown = null",

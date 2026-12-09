@@ -1,14 +1,63 @@
 {
  "_about": "Counter priors are heuristic draft-score points, not duel win rates. Disabled entries remain for audit and are ignored. Automatic mixed-source pairs are not used as mechanical priors; contextual team-result adjustments are capped.",
- "_updated": "2026-11-26",
+ "_updated": "2026-12-09",
  "_sources": [
   "BU = brawl-up.com/brawlers/<target> head-to-head win rates (ranked + high trophy, Nov 16 2026)",
   "Confidence: high = n>=250 & >=58%; med = n>=100 & >=54%; low = otherwise",
   "Reasons are kit-based inference; Lou/Gale/Vince look like counters to almost everyone - they are generically strong (and often banned).",
   "auto pairs (478): fetch_counters.py crawl of brawl-up.com on 2026-11-16. Kept when the counter wins (>= 50%, >= 30 games) by more than overall strength predicts; confidence by that edge: high >= 8 pts & n >= 250, med >= 4 & n >= 100, low otherwise",
-  "Ash Brawl Stars Legendary 1 to Masters walkthrough (Nov 10 2026, before the Nov 11 nerfs): 26 hand-written pairs from his draft commentary. Most are low confidence because they come from one creator in Legendary lobbies. Claims that conflict with existing hand-written pairs or large-sample data were skipped (see ash_legendary_to_masters.md)."
+  "Ash Brawl Stars Legendary 1 to Masters walkthrough (Nov 10 2026, before the Nov 11 nerfs): 26 hand-written pairs from his draft commentary. Most are low confidence because they come from one creator in Legendary lobbies. Claims that conflict with existing hand-written pairs or large-sample data were skipped (see ash_legendary_to_masters.md).",
+  "Bobby's Dec 8 2026 draft review adds low-confidence Season 51 pairs. See NOTES.md."
  ],
  "pairs": [
+  {
+   "counter": "MAX",
+   "target": "BROCK",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Max can close the gap and help her team move out of Brock's rocket splash",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=430s"
+  },
+  {
+   "counter": "NORI",
+   "target": "MR. P",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Nori can close with the hook and pressure Mr. P at close range",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=145s"
+  },
+  {
+   "counter": "STU",
+   "target": "SPROUT",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Stu can charge a dash, break cover with Breakthrough, and close the distance to Sprout",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=172s"
+  },
+  {
+   "counter": "MORTIS",
+   "target": "NITA",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Mortis can dash into Nita's lane and force a close fight when her bear and stun are down",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=226s"
+  },
+  {
+   "counter": "COLETTE",
+   "target": "NORI",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Colette can defend against Nori's safe approach with ranged hits and a Super through his entry",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=235s"
+  },
+  {
+   "counter": "COLETTE",
+   "target": "8-BIT",
+   "confidence": "low",
+   "season": "ranked-51",
+   "why": "Colette's percentage damage punishes 8-Bit's high health and his slow movement makes her Super easier to land",
+   "source": "Bobby's December 8, 2026 meta review, https://www.youtube.com/watch?v=5MsEbqp5lvE&t=235s"
+  },
   {
    "counter": "MELODIE",
    "target": "NORI",

@@ -142,6 +142,10 @@
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .chip { display:flex; align-items:center; gap:4px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:2px 8px 2px 3px; font-size:12px; cursor:pointer; text-decoration:line-through; color:var(--muted); }
   .chip img { width:20px; height:20px; object-fit:contain; }
+  .ban-advice { display:grid; gap:6px; margin-top:8px; font-size:12px; }
+  .ban-advice label { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; }
+  .ban-advice select { color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:3px; max-width:100%; }
+  .ban-advice .chip { text-decoration:none; padding:2px 8px; color:var(--text); }
 
   /* the six draft boxes */
   .board { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
@@ -379,6 +383,13 @@
     <input type="text" id="banSearch" placeholder="Bans" aria-label="Bans" autocomplete="off">
     <div class="quick-row" id="banSelected"></div>
     <div class="err" id="banMsg"></div>
+    <div class="ban-advice hidden" id="banAdvice">
+      <label>First pick <select id="banFirstPick">
+        <option value="">Unknown</option><option value="ours">Us</option><option value="enemies">Them</option>
+      </select></label>
+      <label class="hidden" id="banOpenerField">Planned opener <select id="banOpener"></select></label>
+      <div class="quick-row" id="banSuggestions" aria-label="Suggested bans"></div>
+    </div>
   </section>
   <div id="mapPreview" class="map-preview hidden">
     <img id="quickMapImage" alt="" referrerpolicy="no-referrer">
@@ -494,8 +505,8 @@ const wrClass = w => w >= 0.53 ? "wr-g" : w >= 0.48 ? "wr-y" : "wr-r";
 
 let META = null, BRAWLERS = {}, MAPS = [];
 let lastDraft = null;
-// firstPick: the team whose pick was entered first ('ours' / 'enemies'), which sets the pick order.
-const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, lineup: [], laneAssignments: {}, enemyLanes: {} };
+// firstPick sets the order and is confirmed when the first brawler is entered.
+const state = { map: null, ours: [], enemies: [], bans: [], firstPick: null, plannedOpener: '', lineup: [], laneAssignments: {}, enemyLanes: {} };
 const taken = () => new Set([...state.ours, ...state.enemies, ...state.bans].filter(Boolean));
 
 // Resolve typed text: exact match, else the only option that starts with / contains it.
@@ -848,7 +859,7 @@ function setMap(text) {
   const m = resolve(text, MAPS, x => x.name);
   if (!m || m.ambiguous) { $("quickMapMsg").textContent = m ? `Did you mean: ${m.ambiguous.join(", ")}?` : `Unknown map "${text}"`; return false; }
   if (state.map !== m.name) {
-    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], firstPick:null, laneAssignments:{}, enemyLanes:{}});
+    Object.assign(state, {enemies:[], ours:[], bans:[], lineup:[], firstPick:null, plannedOpener:'', laneAssignments:{}, enemyLanes:{}});
   }
   state.map = m.name;
   $('quickMap').value = m.name; $('quickMapMsg').textContent = '';
@@ -1153,18 +1164,43 @@ function syncPlan() {
 $('planButton').addEventListener('click', openPlan);
 $('planOverlay').addEventListener('click', e => { if (e.target === $('planOverlay')) closePlan(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && planOpenKey) closePlan(); });
+function renderBanAdvice(draft) {
+  const show = state.map && !state.ours.length && !state.enemies.length && state.bans.length < 6;
+  $('banAdvice').classList.toggle('hidden', !show);
+  if (!show) return;
+  $('banFirstPick').value = state.firstPick || '';
+  const openers = draft?.ban_openers || [];
+  $('banOpenerField').classList.toggle('hidden', !openers.length);
+  const opener = $('banOpener');
+  opener.replaceChildren(el('option', {value:''}, 'Choose'), ...openers.map(name => el('option', {value:name}, brawlerName(name))));
+  opener.value = openers.includes(state.plannedOpener) ? state.plannedOpener : '';
+  $('banSuggestions').replaceChildren(...(draft?.bans || []).slice(0, 3).map(row =>
+    el('button', {type:'button', class:'chip', title:row.reasons.join('. '), 'aria-label':`Ban ${row.label}`,
+      onclick:()=>addDraftBrawler(row.label, 'bans')}, row.label)));
+}
+$('banFirstPick').addEventListener('change', e => {
+  state.firstPick = e.target.value || null;
+  state.plannedOpener = '';
+  renderBanAdvice(null);
+  refresh();
+});
+$('banOpener').addEventListener('change', e => {
+  state.plannedOpener = e.target.value;
+  refresh();
+});
 async function refresh() {
   const my = ++seq;
-  if (!state.map) { renderSugs(null); renderNet(null); syncPlan(); return; }
+  if (!state.map) { renderBanAdvice(null); renderSugs(null); renderNet(null); syncPlan(); return; }
   const ours = state.ours, theirs = state.enemies;
   const stack = stackTags();
   const res = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ account: ACCOUNT, stack, quick: true, map: state.map, ours, theirs,
-      bans: state.bans, first_pick: state.firstPick, lane_assignments: state.laneAssignments,
+      bans: state.bans, first_pick: state.firstPick, planned_opener: state.plannedOpener, lane_assignments: state.laneAssignments,
       enemy_lanes: state.enemyLanes }) });
   const r = await res.json();
   if (my !== seq) return;
   lastDraft = r;
+  renderBanAdvice(r);
   state.lineup = r?.lineup || [];
   renderMapLaneMarkers();
   renderSugs(r);
@@ -1178,7 +1214,7 @@ const DRAFT_FIELDS = [
   ['bans', 'banSearch', 'banMsg', 6, 'All six bans entered.'],
 ];
 function resetDraft() {
-  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, lineup:[], laneAssignments:{}, enemyLanes:{}});
+  Object.assign(state, {map:null, ours:[], enemies:[], bans:[], firstPick:null, plannedOpener:'', lineup:[], laneAssignments:{}, enemyLanes:{}});
   $('quickMap').value = '';
   $('quickMapMsg').textContent = '';
   $('quickMapIcon').classList.add('hidden');
@@ -1585,7 +1621,7 @@ function showVoice(heard, results = [], live = false) {
   if (!live) showVoice.timer = setTimeout(() => { if (!voice.on) box.classList.add('hidden'); }, 7000);
 }
 const draftSnapshot = () => structuredClone({map: state.map, ours: state.ours, enemies: state.enemies, bans: state.bans,
-  firstPick: state.firstPick, lineup: state.lineup, laneAssignments: state.laneAssignments, enemyLanes: state.enemyLanes});
+  firstPick: state.firstPick, plannedOpener: state.plannedOpener, lineup: state.lineup, laneAssignments: state.laneAssignments, enemyLanes: state.enemyLanes});
 function restoreDraft(snapshot) {
   Object.assign(state, structuredClone(snapshot));
   if (state.map) return setMap(state.map);   // same map, so the restored picks are kept

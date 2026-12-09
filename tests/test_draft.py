@@ -511,7 +511,7 @@ class DraftTest(unittest.TestCase):
         m.g_map[("Safe Zone", "COUNTER")] = 99
         self.assertFalse(m.pick_evidence("COUNTER", "Safe Zone")["eligible"])
 
-    def test_season_opener_prior_is_conditional_and_cannot_bypass_gates(self):
+    def test_opener_prior_survives_rollover_and_cannot_bypass_gates(self):
         m = self.m
         m.season = {"id": "fixture-season"}
         m.opening_priors = {"season": "fixture-season", "brawlers": {"LUCKY": {"bonus": 0.04}}}
@@ -519,21 +519,24 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(m.opening_bonus("LUCKY", [], ["F1"]), 0)
         self.assertEqual(m.opening_bonus("LUCKY", ["F1"], []), 0)
         before = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
-        m.opening_priors["season"] = "older-season"
+        m.season = {"id": "next-season"}
+        self.assertEqual(m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0], before)
+        m.opening_priors["brawlers"]["LUCKY"]["bonus"] = 0.004
         after = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
-        self.assertAlmostEqual(before - after, 0.01)
-        m.opening_priors["season"] = "fixture-season"
+        self.assertAlmostEqual(before - after, 0.006)
         m.min_pick_games, m.min_pick_rate = 100, 0.01
         self.assertEqual(m.suggest_picks("Safe Zone", [], [], [], True), [])
         m.roster = {"LUCKY": 9}
         self.assertFalse(m.ranked_playable("LUCKY"))
 
-    def test_season_review_scores_by_mode_and_expires_at_rollover(self):
+    def test_tier_review_scores_by_mode_and_survives_rollover(self):
         m = self.m
-        with open(os.path.join(self.tmp.name, "meta_tiers.json"), "w") as f:
-            json.dump({"overall": {"PLAIN": {"tier": "A"}}, "season_review": {
-                "season": "fixture-season", "overall": {"S": ["PLAIN"]}, "modes": {"heist": {"PLAIN": "B"}},
-            }}, f)
+        tiers_file = os.path.join(self.tmp.name, "meta_tiers.json")
+        tiers = {"overall": {"PLAIN": {"tier": "A"}}, "season_review": {
+            "season": "fixture-season", "overall": {"S": ["PLAIN"]}, "modes": {"heist": {"PLAIN": "B"}},
+        }}
+        with open(tiers_file, "w") as f:
+            json.dump(tiers, f)
         season_file = os.path.join(self.tmp.name, "ranked_season.json")
         season = {"id": "fixture-season", "start": "20261119", "end": "20261217", "min_rank": 16,
                   "max_rank": 22, "maps": {"Safe Zone": "heist", "Open Business": "hotZone"},
@@ -562,7 +565,72 @@ class DraftTest(unittest.TestCase):
         with open(season_file, "w") as f:
             json.dump(season, f)
         m.reload()
-        self.assertEqual(m.season_strength("PLAIN", "Open Business"), 0)
+        self.assertEqual(m.season_strength("PLAIN", "Open Business"), 0.055)
+        self.assertEqual(m.season_strength("PLAIN", "Safe Zone"), 0)
+
+        tiers["season_review"]["modes"]["hotZone"] = {"PLAIN": "C"}
+        with open(tiers_file, "w") as f:
+            json.dump(tiers, f)
+        m.reload()
+        self.assertEqual(m.season_strength("PLAIN", "Open Business"), -0.02)
+        self.assertEqual(m.season_strength("PLAIN", "Safe Zone"), 0)
+
+    def test_bobby_review_respects_mode_draft_stage_and_existing_role_coverage(self):
+        m = Meta(meta_db=self.m.meta_db, my_db=self.m.my_db, knowledge_dir=KNOWLEDGE)
+
+        def factors(brawler, map_name, team=(), enemy=()):
+            row = m.rate_brawler(brawler, map_name, team, enemy, [], len(enemy) < 3)
+            return {f["label"]: f["pts"] for f in row["factors"]}
+
+        self.assertIn("Expert draft review", factors("BROCK", "Safe Zone"))
+        self.assertNotIn("Expert draft review", factors("BROCK", "Shooting Star"))
+        self.assertNotIn("Expert draft review", factors("NANI", "Shooting Star"))
+        self.assertIn("Expert draft review", factors("NANI", "Shooting Star", ("GUS", "BELLE"), ("MANDY", "PEARL")))
+        self.assertIn("Expert draft review", factors("NANI", "Shooting Star", ("GUS", "BELLE"), ("MANDY", "PEARL", "PIPER")))
+        self.assertNotIn("Expert draft review", factors("NANI", "Shooting Star", ("GUS", "BELLE"), ("MANDY", "MAX")))
+        self.assertIn("Expert team fit", factors("AMBER", "Ring of Fire", ("LOU",)))
+        self.assertNotIn("Expert team fit", factors("AMBER", "Ring of Fire", ("LOU", "RUFFS")))
+        self.assertNotIn("Expert team fit", factors("AMBER", "Safe Zone", ("LOU",)))
+        self.assertIn("Expert team fit", factors("GRIFF", "Ring of Fire", ("MAX",)))
+        self.assertIn("Expert team fit", factors("R-T", "Shooting Star", ("MANDY",)))
+        self.assertFalse(m.pick_evidence("VINCE", "Shooting Star")["eligible"])
+        self.assertEqual(m.suggest_picks("Shooting Star", [], [], [], True), [])
+
+    def test_bobby_review_and_counters_survive_rollover_and_accept_revisions(self):
+        from pathlib import Path
+
+        for filename in ("meta_tiers.json", "counters.json", "ranked_season.json", "roles.json"):
+            Path(self.tmp.name, filename).write_bytes(Path(KNOWLEDGE, filename).read_bytes())
+        m = self.m
+        m.reload()
+        self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
+        self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.02)
+        m.current_g_map[("Shooting Star", "VINCE")] = 1000
+        self.assertLess(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
+
+        path = Path(self.tmp.name, "ranked_season.json")
+        season = json.loads(path.read_text())
+        season["id"] = "ranked-52"
+        path.write_text(json.dumps(season))
+        m.reload()
+        self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
+        self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.02)
+        self.assertEqual(m.suggest_bans("Shooting Star", set(), enemy_first=True)[0]["brawler"], "VINCE")
+
+        tiers_path = Path(self.tmp.name, "meta_tiers.json")
+        tiers = json.loads(tiers_path.read_text())
+        tiers["draft_review"]["early_picks"]["bounty"]["VINCE"] = 0
+        tiers_path.write_text(json.dumps(tiers))
+        counters_path = Path(self.tmp.name, "counters.json")
+        counters = json.loads(counters_path.read_text())
+        counters["pairs"].append({"counter": "MAX", "target": "BROCK", "season": "ranked-52",
+                                  "confidence": "med", "why": "Updated matchup review"})
+        counters_path.write_text(json.dumps(counters))
+        m.reload()
+        self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0)
+        self.assertEqual(m.review_pick("VINCE", "Safe Zone", [], 3)[0], 0.02)
+        self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.03)
+        self.assertGreater(m.counter("NANI", "MANDY", "Shooting Star"), 0)
 
     def test_favorites_rate_sparse_negative_but_reject_unplayable_candidates(self):
         m = self.m
@@ -703,7 +771,7 @@ class DraftTest(unittest.TestCase):
             self.assertNotIn(("F1", "F2"), self.m.auto_pairs)
             self.assertEqual(self.m.pairs[("F1", "F2")], (0.04, "expert"))
 
-    def test_expert_map_picks_are_season_scoped_and_do_not_stack_with_data_picks(self):
+    def test_expert_map_picks_survive_rollover_and_do_not_stack_with_data_picks(self):
         m = self.m
         m.map_info["Safe Zone"] = {"picks": ["PLAIN"],
                                    "expert_picks": {"season": "old", "brawlers": ["LUCKY", "PLAIN"]}}
@@ -712,7 +780,10 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(m.map_fit("PLAIN", "Safe Zone"), 0.012)
         self.assertEqual(m.map_fit("F1", "Safe Zone"), 0)
         m.season = {"id": "next"}
+        self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0.006)
+        m.map_info["Safe Zone"]["expert_picks"] = {"season": "next", "brawlers": ["F1"]}
         self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0)
+        self.assertEqual(m.map_fit("F1", "Safe Zone"), 0.006)
 
     def test_spawner_gets_credit_only_when_no_revealed_enemy_pierces(self):
         m = self.m

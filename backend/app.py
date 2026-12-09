@@ -225,15 +225,17 @@ def _draft_payload(m, req):
         own_count, enemy_count = sum(bool(b) for b in ours), sum(bool(b) for b in theirs)
         first_count = own_count if first_pick == "ours" else enemy_count
         entered = own_count + enemy_count
-        if 0 < entered <= len(PICK_ORDER) and PICK_ORDER[:entered].count("first") == first_count:
+        if entered <= len(PICK_ORDER) and PICK_ORDER[:entered].count("first") == first_count:
             we_first = first_pick == "ours"
             order_known = True
     params = dict(use_mine=bool(req.get("use_mine", True)), order_known=order_known,
                   lane_assignments=req.get("lane_assignments"))
     # Comfort picks are saved per player on the server, so every stack member's picks count from any device.
     comfort = {p.my_tag: p.comfort_selections for p in (m, *m.stack)}
+    opener = req.get("planned_opener")
     r = m.draft(req.get("map", ""), ours, theirs, bans, we_first, comfort_by_player=comfort,
-                enemy_lanes=req.get("enemy_lanes"), **params)
+                enemy_lanes=req.get("enemy_lanes"), planned_opener=opener.upper() if isinstance(opener, str) else None,
+                **params)
     lookup = req.get("lookup")
     if isinstance(lookup, str) and lookup and req.get("map"):
         r["lookup"] = m.rate_brawler(lookup, req["map"], ours, theirs, bans, we_first,

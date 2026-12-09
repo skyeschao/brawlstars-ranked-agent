@@ -1,5 +1,5 @@
 {
-  "_about": "This season's high-rank meta, used as the PRIOR for brawler strength. Live meta.db data gradually overrides it as games accumulate. tier: S/A/B/C; wr: published win rate (only where a source gave one). Refresh each season / balance patch.",
+  "_about": "Reviewed tiers, high-rank stats and draft advice used as priors. Season IDs record when advice was sourced. Update the relevant entries when new research supersedes them. Live meta.db results gain weight as games accumulate.",
   "_updated": "2026-11-16 (Season 50)",
   "_sources": [
     "Brawlzone Ranked Masters-Pro tier list, 7-day sample ~2.05M battles (Nov 16 2026) - win rates + per-mode tiers",
@@ -11,6 +11,7 @@
   "season_review": {
     "season": "ranked-51",
     "reviewed": "2026-11-24",
+    "author": "SpenLC",
     "source": "https://www.youtube.com/watch?v=DlSPufar1j0",
     "basis": "SpenLC's post-World Finals tier chart and commentary, using competitive play, scrims and Pro Ranked. Mode overrides reflect the commentary. Thunder Frogs were unavailable in Ranked at recording; Gigi's pro tier was explicitly lower than her Ranked strength.",
     "overall": {
@@ -29,6 +30,70 @@
       "hotZone": {"BROCK": "B", "CHUCK": "A"},
       "knockout": {"ANGELO": "S", "BROCK": "A", "MANDY": "S", "NAJIA": "A", "EDGAR": "S", "PEARL": "A", "R-T": "A", "DARRYL": "B", "LEON": "B"}
     }
+  },
+
+  "draft_review": {
+    "season": "ranked-51",
+    "reviewed": "2026-12-08",
+    "author": "Bobby",
+    "source": "https://www.youtube.com/watch?v=5MsEbqp5lvE",
+    "early_picks": {
+      "all": {"VINCE": 0.02, "RICO": 0.01, "SURGE": 0.01, "THUNDER FROGS": 0.01, "RUFFS": 0.01, "GRIFF": 0.005, "CHESTER": 0.005, "MELODIE": 0.005, "STU": 0.005},
+      "brawlBall": {"LOU": 0.02, "AMBER": 0.02},
+      "gemGrab": {"LOU": 0.02, "AMBER": 0.02},
+      "hotZone": {"LOU": 0.02, "AMBER": 0.02},
+      "bounty": {"MANDY": 0.02, "NITA": 0.02, "NAJIA": 0.015},
+      "knockout": {"MANDY": 0.02, "NITA": 0.02, "NAJIA": 0.015, "R-T": 0.01, "PEARL": 0.01},
+      "heist": {"NORI": 0.02, "8-BIT": 0.018, "AMBER": 0.015, "COLT": 0.012, "BARLEY": 0.012, "NITA": 0.012, "MICO": 0.012, "BROCK": 0.012, "COLETTE": 0.012, "EMZ": 0.006, "MAISIE": 0.006, "EDGAR": 0.006, "CARL": 0.006}
+    },
+    "late_picks": {
+      "bounty": {
+        "NANI": {"enemies_seen": 2, "avoid": ["MAX", "MORTIS"], "points": 0.025, "why": "Late sniper pick after checking for Max and Mortis"},
+        "BROCK": {"enemies_seen": 3, "avoid": ["MAX"], "avoid_tags": ["assassin"], "points": 0.015, "why": "Their draft is complete, so Brock can take a long lane if the matchups are safe"}
+      },
+      "knockout": {
+        "NANI": {"enemies_seen": 2, "avoid": ["MAX", "MORTIS"], "points": 0.025, "why": "Late sniper pick after checking for Max and Mortis"},
+        "BROCK": {"enemies_seen": 3, "avoid": ["MAX"], "avoid_tags": ["assassin"], "points": 0.015, "why": "Their draft is complete, so Brock can take a long lane if the matchups are safe"}
+      }
+    },
+    "bans": {
+      "enemy_first": {
+        "all": ["VINCE"],
+        "bounty": ["MANDY", "NITA"],
+        "knockout": ["MANDY", "NITA"],
+        "heist": ["NORI", "8-BIT"],
+        "brawlBall": ["LOU", "AMBER"],
+        "gemGrab": ["LOU", "AMBER"],
+        "hotZone": ["LOU", "AMBER"]
+      },
+      "protect": {
+        "bounty": {"MANDY": ["NANI"], "NITA": ["MORTIS"]},
+        "knockout": {"MANDY": ["NANI"], "NITA": ["MORTIS"]},
+        "heist": {"NORI": ["COLETTE"], "8-BIT": ["COLETTE"]}
+      }
+    },
+    "pairings": [
+      {
+        "modes": ["brawlBall", "gemGrab", "hotZone"],
+        "groups": [["LOU", "SURGE", "CHESTER", "COLETTE", "EMZ", "GRIFF", "R-T", "OTIS", "MAISIE", "GALE"], ["RICO", "MR. P", "STU", "AMBER", "THUNDER FROGS", "RUFFS", "VINCE"]],
+        "why": "Pair lane control with an answer to tanks"
+      },
+      {
+        "modes": ["gemGrab"],
+        "groups": [["LOU"], ["JANET"]],
+        "why": "Janet can hold the gem lane while Lou covers the frontline"
+      },
+      {
+        "modes": ["brawlBall", "gemGrab", "hotZone"],
+        "groups": [["MAX"], ["LOU", "AMBER", "OTIS", "SURGE", "COLETTE", "GRIFF", "CHESTER", "EMZ", "MAISIE"]],
+        "why": "Max helps a damage dealer close the gap and take a better angle"
+      },
+      {
+        "modes": ["knockout", "bounty"],
+        "groups": [["MANDY"], ["R-T", "GALE"]],
+        "why": "Close-range protection lets Mandy hold the long sightline"
+      }
+    ]
   },
 
   "overall": {

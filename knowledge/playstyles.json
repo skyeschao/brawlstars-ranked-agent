@@ -1,14 +1,15 @@
 {
   "_about": "Researched play patterns and qualitative Ranked draft reads. The lane profiles specify effective opening range and strengths that interact with map terrain. Sources cover gameplay mechanics and strategy.",
-  "_reviewed": "2026-11-27",
+  "_reviewed": "2026-12-09",
   "brawlers": {
     "8-BIT": {
-      "play": "Anchor a steady lane and plant the damage booster where allies can use it while protected from simple removal.",
+      "play": "Anchor a steady lane and plant the damage booster where allies can use it while protected from simple removal. In Heist, use Extra Credits when you have a clear angle to put the full burst into the safe.",
       "draft": "A Heist pick when he can plant the booster and get sustained shots on the safe. He can also anchor Gem Grab mid or a Hot Zone lane. A draft that needs quick rotations exposes his slow movement.",
       "sources": [
         "https://brawl-up.com/brawlers/eight_bit",
         "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=2156s",
-        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1540s"
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1540s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=314s"
       ]
     },
     "ALLI": {
@@ -25,7 +26,7 @@
     },
     "AMBER": {
       "play": "Sweep the stream across a route. With Buffied Fire Starters, use the two barrels to place oil on approaches. With Dancing Flames, use the orbiting fire when a shield or close target needs to be cleared. In Heist, drop one barrel on the diver's jump-in spot and one by your safe, fight from single-tile walls, and light the puddle when the diver lands. Keep tracking the backline, not just the diver. In Heist, guard the safe instead of chasing divers; stack your fire with an ally's damage booster or turret on the safe so a diver's landing spot becomes a kill zone.",
-      "draft": "A strong sustained-pressure pick when she can keep firing. Check which gadget and Buffie are equipped before counting on barrel control or a close-range shield break. A top first pick on Kaboom Canyon and Ring of Fire.",
+      "draft": "A strong sustained-pressure pick when she can keep firing. Check which gadget and Buffie are equipped before counting on barrel control or a close-range shield break. A top first pick on Kaboom Canyon and Ring of Fire. Pair her area control with a teammate who can interrupt dives. Her damage can punish an approach, while she has limited escape once a diver reaches her.",
       "sources": [
         "https://brawl-up.com/brawlers/amber",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=1930s",
@@ -33,7 +34,8 @@
         "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-august-2026/",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
         "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=170s",
-        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=225s"
+        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=225s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=75s"
       ]
     },
     "ANGELO": {
@@ -137,14 +139,16 @@
     },
     "BROCK": {
       "play": "Lead targets and use rocket splash to deny routes. Break the wall that shelters the enemy or blocks your team's best shot. First destroy the walls that Rico and Moe use. He is weak up close in the open, so use the Hypercharge to finish fights. Keep the Hypercharge for when a diver commits rather than spending it early.",
-      "draft": "Strong on long Bounty and Knockout lanes. In Heist, consider him later if the enemy lacks enough pressure to run him down while he shoots at the safe. Good into Rico, since breaking walls removes bounce angles, and against short-range teams like Vince.",
+      "draft": "Strong on long Bounty and Knockout lanes, especially once the enemy has revealed its mobile threats. Max and assassins can quickly close the gap. In Heist, his safe damage can justify an earlier pick if the team can protect him. Good into Rico, since breaking walls removes bounce angles, and against short-range teams like Vince.",
       "sources": [
         "https://brawl-up.com/brawlers/brock",
         "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/",
         "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1372s",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=1573s",
         "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=2543s",
-        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=2700s"
+        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=2700s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=104s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=284s"
       ]
     },
     "BULL": {
@@ -422,12 +426,13 @@
     },
     "GRIFF": {
       "play": "Hold a lane where advancing enemies take multiple coins. Aim the Super so the returning notes also cross their path. Break the wall that gives the enemy a protected approach when it opens a better shot.",
-      "draft": "Can protect a close Hot Zone lane or open shots to the Heist safe. Enemies who can trade entirely beyond his spread can keep him back.",
+      "draft": "Can protect a close Hot Zone lane or open shots to the Heist safe. Enemies who can trade entirely beyond his spread can keep him back. His close-range damage makes him a tank answer on lanes where enemies have to enter his spread.",
       "sources": [
         "https://brawl-up.com/brawlers/griff",
         "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=424s",
         "https://www.youtube.com/watch?v=k4Jw221WZlI&t=309s",
-        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1159s"
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1159s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=151s"
       ]
     },
     "GROM": {
@@ -565,12 +570,13 @@
     },
     "LOU": {
       "play": "Build Frost through repeated hits. With Avalanche equipped, use it to complete a freeze once enough Frost is stacked. Use the ice zone to cut off the objective.",
-      "draft": "Strong on objective maps where tanks and divers must enter his freeze zone. On open Knockout lanes, enough enemy range can keep him from stacking Frost or protecting his teammates.",
+      "draft": "Strong on objective maps where tanks and divers must enter his freeze zone. On open Knockout lanes, enough enemy range can keep him from stacking Frost or protecting his teammates. After opening Lou in Brawl Ball, Gem Grab, or Hot Zone, add a complementary lane controller such as Amber or Thunder Frogs if the other team has yet to show a second frontline threat.",
       "sources": [
         "https://brawl-up.com/brawlers/lou",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
         "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1994s",
-        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1978s"
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1978s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=556s"
       ],
       "lane": {
         "strengths": [
@@ -594,21 +600,23 @@
     },
     "MANDY": {
       "play": "Hold Focus behind cover for longer, faster shots. Aim the Super through predictable routes or cover, and move before an enemy can close.",
-      "draft": "A range pick for long Bounty and Knockout lanes where she can stop to aim. Frequent forced movement shortens her reach. In Heist, make sure someone else brings sustained safe damage.",
+      "draft": "A range pick for long Bounty and Knockout lanes where she can stop to aim. Frequent forced movement shortens her reach. In Heist, make sure someone else brings sustained safe damage. In Bounty and Knockout, pair her long lane with close-range protection such as R-T or Gale when the opponents can dive.",
       "sources": [
         "https://brawl-up.com/brawlers/mandy",
         "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=1660s",
-        "https://www.youtube.com/watch?v=cQz2TNese28&t=1249s"
+        "https://www.youtube.com/watch?v=cQz2TNese28&t=1249s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=523s"
       ]
     },
     "MAX": {
       "play": "Use speed to let multiple allies take a better angle, close together, or disengage on demand.",
-      "draft": "Pair her with a tank or another teammate who can take space during a short speed boost. If the team already has low damage, add someone who can win the fight after Max gets them into range.",
+      "draft": "Pair her with a tank or another teammate who can take space during a short speed boost. If the team already has low damage, add someone who can win the fight after Max gets them into range. Use her speed to punish Brock and give a damage dealer a better firing angle. Drafting her with another light-damage pick such as Stu can leave the team exposed to tanks.",
       "sources": [
         "https://brawl-up.com/brawlers/max",
         "https://www.youtube.com/watch?v=Vn13u4Uggqc&t=1665s",
-        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=353s"
+        "https://www.youtube.com/watch?v=k4Jw221WZlI&t=353s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=430s"
       ]
     },
     "MEEPLE": {
@@ -699,28 +707,31 @@
     },
     "NANI": {
       "play": "Choose a sightline with room to land converging shots, and steer Peep from a safe position. Read the enemy's movement before each shot and let teammates screen you from high-health brawlers like R-T.",
-      "draft": "Useful for long-range burst and dislodging somebody from cover. Can be exposed when guiding the Super. Shooting Star is her best map: a safe first pick there that hard-counters Pierce and punishes Mandy and Piper.",
+      "draft": "Useful for long-range burst and dislodging somebody from cover. Can be exposed when guiding the Super. Shooting Star is her best map: a safe first pick there that hard-counters Pierce and punishes Mandy and Piper. Elsewhere in Bounty and Knockout, look for a late pick against snipers after checking for Max or Mortis.",
       "sources": [
         "https://brawl-up.com/brawlers/nani",
-        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=1728s"
+        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=1728s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=330s"
       ]
     },
     "NITA": {
-      "play": "Find two targets on one line to charge your bear. Release it when they must choose between shooting Bruce and contesting you.",
-      "draft": "Best when she can repeatedly reach midrange and the bear can force space, split attention, or reach the safe.",
+      "play": "Find two targets on one line to charge your bear. Release it when they must choose between shooting Bruce and contesting you. In Heist, send Bruce in once the defenders are occupied so Hyper Bear can deal sustained safe damage.",
+      "draft": "Best when she can repeatedly reach midrange and the bear can force space, split attention, or reach the safe. In Bounty or Knockout, look for cover that lets her get into midrange and build the bear. Keep a way to stop Mortis from closing.",
       "sources": [
-        "https://brawl-up.com/brawlers/nita"
+        "https://brawl-up.com/brawlers/nita",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=127s"
       ]
     },
     "NORI": {
       "play": "Use the hook to find an angle and build fish from a safe target before committing. In Heist, look for a window to reach the safe with Hypercharge while defenders are delayed. Loop hook in, hit, back off and heal with the gadget to keep constant pressure. Hook squishy targets like Piper and Alli, never Chester. On Kaboom Canyon, approach through the covered mid while ranged teammates take the open sides.",
-      "draft": "A major safe-damage threat in Heist. Defend his approach before he reaches the safe. Melodie can charge off him and dash out of his impact area. A top-3 Heist brawler. Put your best player on him.",
+      "draft": "A major safe-damage threat in Heist. Defend his approach before he reaches the safe. Melodie can charge off him and dash out of his impact area. A top-3 Heist brawler. Put your best player on him. Consider an early pick in Heist if a teammate is comfortable with his hook and safe pressure. In other modes, prefer a revealed backline target like Mr. P that has limited options up close.",
       "sources": [
         "https://brawl-up.com/brawlers/nori",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=1879s",
         "https://www.youtube.com/watch?v=DlSPufar1j0&t=2064s",
         "https://www.youtube.com/watch?v=cQz2TNese28&t=1352s",
-        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=3402s"
+        "https://www.youtube.com/watch?v=szNuzbvsZ9Y&t=3402s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=132s"
       ]
     },
     "OLLIE": {
@@ -791,9 +802,10 @@
     },
     "R-T": {
       "play": "Use long-range marks to support allied focus fire. Keep the split form available for a close threat when its position is safe.",
-      "draft": "Offers ranged presence and close defense if the lane lets him choose the form. Avoid leaving the split position exposed.",
+      "draft": "Offers ranged presence and close defense if the lane lets him choose the form. Avoid leaving the split position exposed. In Knockout, use his health and close-range burst to hold space as the gas narrows the map, including when a sniper teammate needs protection.",
       "sources": [
-        "https://brawl-up.com/brawlers/r_t"
+        "https://brawl-up.com/brawlers/r_t",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=381s"
       ],
       "lane": {
         "working_range": "long"
@@ -936,12 +948,13 @@
       ]
     },
     "STU": {
-      "play": "Land a shot before engaging, then chain short dashes to change the angle as projectiles come in.",
+      "play": "Land a shot before engaging, then chain short dashes to change the angle as projectiles come in. Use Breakthrough and a charged dash to reach throwers behind breakable cover, or Speed Zone to help the team establish position early in Hot Zone or Brawl Ball.",
       "draft": "A strong duelist where he can keep dashing and recharging. Pair him with sustained damage, especially if the other teammate is a low-damage pick like Gus or Meeple.",
       "sources": [
         "https://brawl-up.com/brawlers/stu",
         "https://www.youtube.com/watch?v=k4Jw221WZlI&t=884s",
-        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1512s"
+        "https://www.youtube.com/watch?v=DlSPufar1j0&t=1512s",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=171s"
       ]
     },
     "SURGE": {
@@ -966,10 +979,11 @@
     },
     "THUNDER FROGS": {
       "play": "Place the frog triangle so its edges cross an escape or approach. Use the jumps to reach useful ground with the final landing.",
-      "draft": "Fits protected artillery angles and objectives with predictable routes. Reserve an escape when a diver can reach your setup.",
+      "draft": "Fits protected artillery angles and objectives with predictable routes. Reserve an escape when a diver can reach your setup. In objective modes, use their control to contest lanes alongside a teammate who can take on tanks.",
       "sources": [
         "https://brawl-up.com/brawlers/thunder_frogs",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=551s"
       ]
     },
     "TICK": {
@@ -992,11 +1006,12 @@
       ]
     },
     "VINCE": {
-      "play": "Collect moths without giving up a safe lane. Use the powered Super in a trade you can sustain, or use Hypercharge to access its full power early.",
-      "draft": "Likes time and cover to build resources. Early deaths and repeated pressure reduce his payoff.",
+      "play": "Collect moths without giving up a safe lane. Use the powered Super in a trade you can sustain, or use Hypercharge to access its full power early. Build toward the third stage. When a sniper or thrower can stay out of reach, use the long-range gadget to pressure from safety and build Super.",
+      "draft": "Likes time and cover to build resources. Early deaths and repeated pressure reduce his payoff. Bobby favors him early for flexible lanes and scaling. Heavy pressure before he builds up can still slow him down.",
       "sources": [
         "https://brawl-up.com/brawlers/vince",
-        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+        "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+        "https://www.youtube.com/watch?v=5MsEbqp5lvE&t=32s"
       ]
     },
     "WENDY": {

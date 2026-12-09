@@ -9,6 +9,27 @@ import subprocess
 
 from backend import app, comfort_store
 from backend.bs_ranked import open_db
+from backend.draft import Meta
+
+
+class BanAdviceTest(unittest.TestCase):
+    def test_pre_pick_advice_uses_confirmed_order_and_available_planned_opener(self):
+        with tempfile.TemporaryDirectory() as directory:
+            m = Meta(meta_db=str(Path(directory, "meta.db")), my_db=str(Path(directory, "battles.db")))
+
+            def draft(first_pick=None, **changes):
+                return app._draft_payload(m, {"map": "Shooting Star", "quick": True, "first_pick": first_pick, **changes})
+
+            self.assertFalse(draft()["ban_openers"])
+            self.assertIn("Bobby", draft("enemies")["bans"][0]["reasons"][-1])
+            self.assertEqual(draft("enemies")["bans"][0]["brawler"], "VINCE")
+            self.assertNotIn("VINCE", [row["brawler"] for row in draft("enemies", bans=["VINCE"])["bans"]])
+            ours = draft("ours", planned_opener="Mandy")
+            self.assertIn("MANDY", ours["ban_openers"])
+            self.assertEqual(ours["bans"][0]["brawler"], "NANI")
+            self.assertNotIn("MANDY", [row["brawler"] for row in ours["bans"]])
+            self.assertNotIn("MANDY", draft("ours", bans=["MANDY"], planned_opener="Mandy")["ban_openers"])
+            self.assertFalse(draft("ours", ours=["MANDY"], planned_opener="Mandy")["ban_openers"])
 
 
 class DataRefreshTest(unittest.TestCase):

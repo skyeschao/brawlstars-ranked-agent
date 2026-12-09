@@ -2,6 +2,8 @@
 
 The researched knowledge behind True IGL's draft engine (`backend/draft.py`). Everything here is plain JSON or Markdown: edit it, then restart the app (`ready up`).
 
+Draft knowledge carries across seasons. A season ID on a research entry records when it was sourced. When a new review revises earlier advice, update the relevant brawler, mode, map, or matchup entry and retain advice the review does not cover. Within a draft review, a mode-specific pick rating takes priority over the general rating, including when it sets the bonus to zero.
+
 **Researched:** Nov 16 2026, Season 50. Season 51 started Nov 19 and keeps using Season 50 match data (`carry_over` in `ranked_season.json`); refresh this after the first balance patch (see below).
 
 | File | What it holds | How the engine uses it |
@@ -170,7 +172,7 @@ separately from observed match statistics: +0.5 internal draft points each,
 only with no known picks on either team. Observed pick/ban pressure supplies
 the larger, map-specific meta adjustment. These are capped heuristic
 weights, not measured Buffie win-rate gains. Map evidence, Power 11 eligibility,
-known counters, and season ID checks still apply. Current official November notes
+and known counters still apply. Official November notes
 confirm their Buffie kits and Nov 11 nerfs, but do not establish universal rankings.
 Buffie ownership/equipment is not recorded locally; the prior assumes that loadout.
 
@@ -197,8 +199,8 @@ now feeds scoring through small, sourced inputs. They inform the score but never
   The loader now applies that rule regardless of file order.
 - `maps.json` `expert_picks`: Ash's map picks get +0.6 points in the map prior.
   That is half the data-backed `picks` bonus, and the two don't stack. The prior
-  washes out as map samples grow. The picks are scoped to `ranked-50` and apply
-  only while that season is current or carried over, so they expire automatically.
+  washes out as map samples grow. The picks were sourced in `ranked-50` and
+  carry forward until a later review revises them.
 - `playstyles.json`: Ash's play and draft tips are appended to the notes for 16
   brawlers. These are display-only.
 - Spawner and late-aggro-ban rules (see Draft heuristics).
@@ -221,3 +223,53 @@ Claims that were not applied because they conflict with existing hand-written
 pairs, role rules, or large opposing-team samples are listed in the digest.
 The video predates the Nov 11 nerfs to Vince, Chester, Lou, Gale, Mr. P, Wendy,
 Amber and Mandy, so tier lists were left to the newer SpenLC season review.
+
+## Bobby's December meta review — Dec 8, 2026
+
+Reviewed the full 10:33 English transcript and checked the spoken advice against
+the on-screen tier lists, ban chart, and team-composition charts. The gameplay
+inserts were World Finals highlights. These recommendations are Bobby's analysis
+of the Season 51 meta. [The ENTIRE Meta Explained in 10 Minutes](https://www.youtube.com/watch?v=5MsEbqp5lvE)
+
+- **Early picks.** Vince's third stage and the gadget's reach make him Bobby's
+  most flexible opening pick. Lou answers tanks, Mandy takes long sightlines,
+  and Amber controls routes and benefits from a teammate who can stop dives.
+  Bobby puts Rico, Brock, Surge, Thunder Frogs, Ruffs, Nita and Nori one row below
+  those four. Griff, Chester, Melodie and Stu fill the third row. Brock is a
+  late ranged pick when the enemy can still answer him with Max or a diver.
+  [Opening tier list and commentary](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=15s)
+- **Bans.** If they pick first, Bobby favors Vince across modes, then Mandy or
+  Nita in Bounty and Knockout, Nori or 8-Bit in Heist, and Lou or Amber in Gem
+  Grab, Brawl Ball and Hot Zone. If we pick first, his examples protect a
+  specific opener. He bans Nani for Mandy, Mortis for Nita, or Colette for Nori
+  or 8-Bit in Heist. [Ban chart and examples](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=189s)
+- **Heist.** Safe damage can make Colt, Barley, Nita, Mico, Brock, 8-Bit and
+  Colette early options. Nori is the strongest Heist option in his view when
+  somebody can play the hook reliably. Emz, Maisie, Edgar and Carl are other
+  damage choices. Bull is a niche option. His examples are tied to how the
+  damage reaches the safe, including Nita's bear and 8-Bit's Extra Credits.
+  [Heist chart and commentary](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=277s)
+- **Bounty and Knockout.** Mandy and Najia can win long sightlines. Bobby likes
+  leaving Mandy open and drafting Nani at pick five or six when Max and Mortis
+  are absent. He sees R-T and Pearl as better suited to holding ground when
+  Knockout closes in. Fang looks for squishy lineups with little stun or burst,
+  and Eve and Angelo benefit from accessible water. His strongest matchup call
+  is Max into Brock, including in Heist.
+  [Ranged matchups](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=328s)
+- **Composition.** In Gem Grab, Brawl Ball and Hot Zone, pair a controller with
+  an anti-tank, for example Amber, Thunder Frogs, Janet or Stu after Lou. Pair
+  Max with damage that can reach the enemy once she speeds it up. Max and Stu
+  can leave the team vulnerable to a tank such as Frank. On Bounty and Knockout,
+  Mandy can hold range while R-T or Gale covers close approaches.
+  [Max pairings](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=438s) · [Control and anti-tank](https://www.youtube.com/watch?v=5MsEbqp5lvE&t=510s)
+
+`draft_review` in `meta_tiers.json` adds up to 2.5 draft points of pick advice,
+with less weight as the current map sample grows, and up to 1.5 points for a
+complementary teammate. The ban panel uses the selected first-pick side and, for
+the four named openers, an optional planned opener. Six Season 51 matchup entries
+reuse the low-confidence counter weighting. The existing Nani–Mandy matchup
+already captures the video's advice. `playstyles.json` records the kit advice
+for rating breakdowns and Game Plan. The scoring advice carries across seasons
+until revised. The shortlist omits brawlers outside Bobby's focus, so their
+scores continue to come from the other inputs. His reported win streak and estimated
+win rates are anecdotes and supply no match counts.

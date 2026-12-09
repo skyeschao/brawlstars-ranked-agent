@@ -101,7 +101,7 @@ Checked against the footage. Numbers in brackets are pick order (1–6) where it
 
 ## 7. How this digest is applied in the draft engine
 
-**Applied (low weight, sourced, season-scoped where relevant):**
+**Applied (low weight, with sources):**
 - Counter pairs in `counters.json`:
   - Chester > Nori, Lou > Melodie, Moe > Gale, Mr. P > Fang (existing pairs, now corroborated).
   - Amber > Mico, Amber > Emz, Edgar > Sirius, Edgar > Shade, Surge > Mortis, Melodie > Mr. P, Melodie > Tick, Nani > Pierce, Nani > Mandy, Nani > Piper, Byron > Mortis, Byron > Edgar, Moe > Chester, Moe > Lou, Moe > Shade, Squeak > Mr. P, Mr. P > Pierce, Mr. P > Gale, Larry & Lawrie > Mr. P, Eve > Piper, Eve > Alli, Nori > Piper, Nori > Alli, Brock > Rico, Piper > Squeak, Kaze > Vince (new).

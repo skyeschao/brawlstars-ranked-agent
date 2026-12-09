@@ -90,7 +90,9 @@ sequenceDiagram
 Supercell's battle-log API is the single source of collected match observations.
 RoyaleAPI transports those API requests; it is not an additional dataset.
 External tier lists and matchup research remain knowledge priors, separate from
-counted match observations.
+counted match observations. The source season on a research entry records its
+context. Draft reviews, tiers, and counter advice carry across seasons until
+newer research revises the relevant entry.
 
 `knowledge/ranked_season.json` defines season dates, allowed map/mode pairs, API
 rank bounds, and the data branch. Only `soloRanked` matches with all six players
@@ -425,17 +427,16 @@ and metadata responses are guarded against arriving out of order.
 The account’s spotlight brawler appears in the spotlight header badge instead;
 limited-data qualification is available in the badge tooltip.
 
-### Season-scoped opener priors
+### Reviewed opener priors
 
-`meta_tiers.json` can carry user-reviewed `opening_priors` keyed by the active
-season ID. `Meta.opening_bonus()` applies a capped heuristic bonus only when
+`meta_tiers.json` stores user-reviewed `opening_priors` by brawler.
+`Meta.opening_bonus()` applies a capped heuristic bonus only when
 neither team has known picks; it does not alter observed win rates or bypass
 roster/map-evidence gates. Lou/Mr. P/Mandy currently carry reviewed priors based
 on expert feedback about their Buffie kits. Official November notes verify kit
 changes, not the numeric ranking weights. Those priors assume competitive Buffie
 loadouts; card tooltips disclose that assumption. The local roster does not
-record Buffie ownership. Priors stop applying after enemy/team picks are known
-or when the configured season ID changes.
+record Buffie ownership. The draft stage controls when the bonus applies.
 
 ### Map contest signal
 

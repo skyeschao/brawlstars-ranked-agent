@@ -7,7 +7,7 @@ Data (refreshed automatically):
 
 Knowledge (researched, in knowledge/ - edit freely, then restart the app):
   roles.json        class + draft tags per brawler (aggro, tank, anti_dive, ...)
-  meta_tiers.json   this season's Masters+ tier lists / win rates, overall and per mode, recent balance changes
+  meta_tiers.json   reviewed tiers, draft advice, Masters+ win rates, and balance changes
   counters.json     known counter matchups ("X beats Y because ...")
   maps.json         map type (open/closed/mixed) and recommended picks per map
 
@@ -104,7 +104,7 @@ AGGRO_BOOST_COUNTERED = 0.5
 # removes: a pick into two of its counters rates on the matchups alone. Expected future counters cut it the same way.
 COUNTERED_STRENGTH_CUT = 0.5
 GENERAL_STRENGTH = {"Map strength", "Season strength", "Lane fit", "Contested on this map", "Season opener priority",
-                    "Comfort pick"}
+                    "Expert draft review", "Comfort pick"}
 # Future counter-picks: the enemy is expected to field (picks left x share of its likely pool that counters x) of
 # them, at most two. Each costs what it would once revealed (its edge plus the general-strength cut). Every brawler in
 # the pool weighs at least COUNTER_POOL_FLOOR so rare but available counters still count.
@@ -226,6 +226,9 @@ class Meta:
         self.comfort_catalog = _load_json(os.path.join(self.knowledge_dir, "comfort_jobs.json"), {}).get("jobs", {})
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
+        self.season = _load_json(os.path.join(self.knowledge_dir, "ranked_season.json"), None)
+        # Season metadata in researched knowledge identifies the source context.
+        self.draft_review = tiers.get("draft_review", {})
         self.opening_priors = tiers.get("opening_priors", {})
         self.tier_overall = up(tiers.get("overall", {}))
         self.tier_mode = {m: up(v) for m, v in tiers.get("modes", {}).items()}
@@ -252,14 +255,11 @@ class Meta:
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
         self.map_info = {k: v for k, v in maps.items() if not k.startswith("_")}
 
-        season_path = os.path.join(self.knowledge_dir, "ranked_season.json")
-        self.season = _load_json(season_path, None)
         if self.season:
             self.map_info = {name: dict(self.map_info.get(name, {}), mode=mode)
                              for name, mode in self.season["maps"].items()}
         review = tiers.get("season_review", {})
-        if not self.season or review.get("season") != self.season["id"]:
-            review = {}
+        self.tier_review_author = review.get("author")
         self.reviewed_overall = {name.upper(): tier for tier, names in review.get("overall", {}).items()
                                  for name in names}
         self.reviewed_modes = {mode: up(ratings) for mode, ratings in review.get("modes", {}).items()}
@@ -508,7 +508,7 @@ class Meta:
         return self.reviewed_modes.get(mode, {}).get(x, self.reviewed_overall.get(x))
 
     def season_strength(self, x, map_):
-        """Current expert draft points, reduced as this season's map sample grows."""
+        """Expert draft points, reduced as the current season's map sample grows."""
         tier = self.reviewed_tier(x, self.map_mode.get(map_))
         games = self.current_g_map[(map_, x)]
         return SEASON_TIER_POINTS.get(tier, 0.0) * (0.6 + 0.4 * K_MAP / (K_MAP + games))
@@ -537,16 +537,9 @@ class Meta:
             adj += EXPERT_PICK_BONUS
         return adj
 
-    def season_active(self, season_id):
-        """Whether knowledge scoped to season_id applies (the current season or one it carries over)."""
-        return bool(self.season) and season_id in (
-            self.season["id"], *(s["id"] for s in self.season.get("carry_over", [])))
-
     def expert_picks(self, map_):
-        """Brawlers an expert creator recommended on this map, while that advice's season still applies."""
+        """Brawlers an expert creator recommended on this map."""
         expert = self.map_info.get(map_, {}).get("expert_picks", {})
-        if not self.season_active(expert.get("season")):
-            return set()
         return {p.upper() for p in expert.get("brawlers", [])}
 
     def wr_map(self, x, map_):
@@ -869,12 +862,20 @@ class Meta:
 
     # ---------- suggestions ----------
 
-    def suggest_bans(self, map_, unavailable, limit=6, enemy_last=False):
+    def suggest_bans(self, map_, unavailable, limit=6, enemy_last=False, enemy_first=False,
+                     protect_opener=None):
         """Ban threats on this map. When the enemy holds the final pick, strong aggro gets extra priority:
         they can take it after seeing our whole team."""
+        review = self.draft_review.get("bans", {})
+        mode = self.map_mode.get(map_)
+        expose = review.get("enemy_first", {})
+        priority = expose.get("all", []) if enemy_first else []
+        mode_threats = expose.get(mode, [])
+        protect = review.get("protect", {}).get(mode, {}).get(protect_opener, [])
+        source = self.draft_review.get("author")
         out = []
         for x in self.all_brawlers():
-            if x in unavailable:
+            if x in unavailable or (protect and x == protect_opener):
                 continue
             wr, pr, br = self.wr_map(x, map_), self.pick_rate(x, map_), self.ban_rate(x, map_)
             season = self.season_strength(x, map_)
@@ -882,18 +883,55 @@ class Meta:
             threat = strength * (pr + br + 0.05) ** 0.5 + 0.01 * br
             reasons = [f"{wr:.0%} est. win rate here", f"picked {pr:.0%}", f"banned {br:.0%}"]
             if season:
-                reasons.append(f"{season * 100:+.1f} draft pts from the season review")
+                reasons.append(f"{season * 100:+.1f} draft pts from the tier review")
             if enemy_last and strength > 0 and AGGRO_TAGS.intersection(self.tags(x)):
                 threat += LATE_AGGRO_BAN
                 reasons.append("they pick last and could counter-pick this aggro")
+            if x in priority:
+                reasons.append(f"{source} prioritizes this ban when they pick first")
+            elif enemy_first and x in mode_threats:
+                threat += 0.018
+                reasons.append(f"{source} flags this as an enemy opener in {MODE_NAMES[mode]}")
+            elif x in protect:
+                reasons.append(f"{source} recommends banning it to protect your {pretty(protect_opener)} opener")
             out.append({"brawler": x, "score": threat,
                         "reasons": reasons})
-        out.sort(key=lambda r: -r["score"])
+        out.sort(key=lambda r: (r["brawler"] not in priority and r["brawler"] not in protect, -r["score"]))
         return out[:limit]
 
+    def review_pick(self, x, map_, enemy, picks_left_team):
+        """Small expert preferences for a mode and the state of the draft."""
+        review = self.draft_review
+        mode = self.map_mode.get(map_)
+        late = review.get("late_picks", {}).get(mode, {}).get(x)
+        if (late and picks_left_team == 1 and len(enemy) >= late["enemies_seen"]
+                and not set(enemy).intersection(late.get("avoid", []))
+                and not any(self.tags(foe).intersection(late.get("avoid_tags", [])) for foe in enemy)):
+            points, detail = late["points"], late["why"]
+        elif len(enemy) < 3:
+            ratings = review.get("early_picks", {})
+            points = ratings.get(mode, {}).get(x, ratings.get("all", {}).get(x, 0))
+            detail = f"Early draft option in {MODE_NAMES.get(mode, 'this mode')}"
+        else:
+            return 0, ""
+        return points * K_MAP / (K_MAP + self.current_g_map[(map_, x)]), detail
+
+    def review_partner(self, x, team, mode):
+        """Reward adding one missing side of a reviewed pairing, once per candidate."""
+        for rule in self.draft_review.get("pairings", []):
+            if mode not in rule["modes"]:
+                continue
+            left, right = rule["groups"]
+            for own_group, partner_group in ((left, right), (right, left)):
+                if x in own_group and not any(a in own_group for a in team):
+                    partner = next((a for a in team if a in partner_group), None)
+                    if partner:
+                        return partner, rule["why"]
+        return None
+
     def opening_bonus(self, x, team, enemy):
-        """Season-scoped expert opener prior, before either team is known."""
-        if team or enemy or not self.season_active(self.opening_priors.get("season")):
+        """Apply the reviewed opener prior before either team is known."""
+        if team or enemy:
             return 0.0
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
         return max(0.0, min(0.01, float(profile.get("bonus", 0))))
@@ -1054,7 +1092,8 @@ class Meta:
                 reasons.append(f"your {pretty(x)}: no games on this map yet")
         tier = self.reviewed_tier(x, mode)
         if tier:
-            detail = f"{tier} tier in SpenLC's season review"
+            review_source = f"{self.tier_review_author}'s tier review" if self.tier_review_author else "the tier review"
+            detail = f"{tier} tier in {review_source}"
             add(self.season_strength(x, map_), "Season strength", detail)
             reasons.append(detail)
         else:
@@ -1085,8 +1124,11 @@ class Meta:
 
         opener = self.opening_bonus(x, team, enemy)
         if opener:
-            add(opener, "Season opener priority", "strong first pick this season")
-            reasons.append(f"+{opener * 100:.1f} draft pts: season-reviewed opener priority (assumes Buffie loadout)")
+            add(opener, "Season opener priority", "reviewed as a strong first pick")
+            reasons.append(f"+{opener * 100:.1f} draft pts: reviewed opener priority (assumes Buffie loadout)")
+        review_points, review_detail = self.review_pick(x, map_, enemy, picks_left_team)
+        if review_points:
+            add(review_points, "Expert draft review", f"{review_detail} ({self.draft_review['author']})")
 
         if use_mine:
             # Comfort only counts for a job the team still needs on this mode.
@@ -1154,6 +1196,10 @@ class Meta:
             add(s, f"Synergy with {pretty(a)}", "from match data")
             if abs(s) >= 0.006:
                 reasons.append(f"{s * 100:+.1f} draft pts synergy with {pretty(a)}")
+        partner = self.review_partner(x, team, mode)
+        if partner and not hard_countered:
+            name, why = partner
+            add(0.015, "Expert team fit", f"With {pretty(name)}. {why} ({self.draft_review['author']})")
 
         # 3. Team needs for the mode and answers to threats (ours vs theirs).
         allied_roles = [self.pick_tags(a, use_mine) for a in team]
@@ -1598,7 +1644,7 @@ class Meta:
                 "ours": len(ours), "theirs": len(theirs)}
 
     def draft(self, map_, ours, theirs, bans, we_first, use_mine=True, order_known=True, lane_assignments=None,
-              comfort_by_player=None, enemy_lanes=None):
+              comfort_by_player=None, enemy_lanes=None, planned_opener=None):
         ours = [b.upper() for b in ours if b]
         theirs = [b.upper() for b in theirs if b]
         bans = [b.upper() for b in bans if b]
@@ -1639,11 +1685,16 @@ class Meta:
         for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
         lanes = self.lane_draft(map_, ours, theirs, use_mine, lane_assignments, enemy_lanes) if ours else None
+        openers = self.draft_review.get("bans", {}).get("protect", {}).get(mode, {})
+        opener_choices = [x for x in openers if x not in unavailable] if order_known and we_first and not n else []
         return {
             "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "lineup": lanes.current_lineup() if lanes else [],
-            "bans": self.suggest_bans(map_, unavailable, enemy_last=order_known and we_first),
+            "bans": self.suggest_bans(map_, unavailable, enemy_last=order_known and we_first,
+                                      enemy_first=order_known and not we_first and not n,
+                                      protect_opener=planned_opener if planned_opener in opener_choices else None),
+            "ban_openers": opener_choices,
             "ours": player_picks.pop(self.my_tag),
             "stack_picks": player_picks,
             "teammates": teammates,
