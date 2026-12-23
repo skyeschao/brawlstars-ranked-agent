@@ -83,7 +83,7 @@ sequenceDiagram
     Cron->>Git: commit db/battles.db + REPORT*.md if anything changed
 ```
 
-`backend/meta_collect.py` (every 2 h) seeds from the global top-200 ladder plus the opponents and teammates in `db/battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and retained across the entire configured season. All six players must be Legendary, Masters or Pro; map/mode and season dates must match the allowlist. Raw rank evidence is stored separately; legacy average-only rows remain archived but are excluded from recommendations.
+`backend/meta_collect.py` (every 2 h) seeds from the global top-200 ladder plus the opponents and teammates in `db/battles.db`. It then snowballs through the players it meets in high-rank Ranked games. Battles are deduplicated across logs (timestamp + all six tags) and retained across the entire configured season. All six players must be Legendary, Masters or Pro; season dates must match, and map/mode the allowlist (any Ranked map in a derived season, whose pool is learned). Raw rank evidence is stored separately; legacy average-only rows remain archived but are excluded from recommendations.
 
 ### Source, eligibility, and retention
 
@@ -91,8 +91,19 @@ Supercell's battle-log API is the single source of collected match observations.
 RoyaleAPI transports those API requests; it is not an additional dataset.
 External tier lists and matchup research remain knowledge priors, separate from
 counted match observations. The source season on a research entry records its
-context. Draft reviews, tiers, and counter advice carry across seasons until
-newer research revises the relevant entry.
+context (entries without one date from the season configured in `ranked_season.json`).
+
+Knowledge splits by whether a new meta changes it. Kits, roles (`roles.json`,
+`playstyles.json`), counters, lanes and map layouts (type, walls, picture id) carry
+across seasons in full, as do each player's own games. Meta research fades:
+reviewed tiers, `draft_review`, `opening_priors`, published win rates and tiers,
+`nerfs`/`buffs`, and each map's `picks` and `expert_picks`. `Meta.meta_weight()`
+scores them at `seasons.carry_weight(age, current-season matches)`: 1 in their own
+season, then `0.5^age × 20000 / (20000 + matches collected this season)`. A
+previous-season review therefore starts a new season at half weight and is under a
+tenth after about a week of new data. Below 0.1 it's no longer cited in reasons,
+ban priorities or pairings. Revising an entry and stamping it with the new season
+restores full weight.
 
 `knowledge/ranked_season.json` defines season dates, allowed map/mode pairs, API
 rank bounds, and the data branch. Only `soloRanked` matches with all six players
@@ -104,12 +115,23 @@ configured UTC date boundaries are provisional and must be confirmed at rollover
 `battle_evidence` stores the season ID, source, observed minimum/maximum ranks,
 and gzip-compressed raw API JSON. Legacy rows without evidence stay archived
 but are excluded from recommendation statistics. No rolling age deletion runs.
-Season changes use a new configuration and data branch, preserving earlier data.
-Seasons listed under `carry_over` keep contributing verified matches on maps still
-in the current pool, and their data branch seeds the new branch until its first
-snapshot is published (collector restore, local Git fetch and hosted download).
-The collector stops outside its configured date window, and the quick UI blocks
-recommendations when its season configuration has expired.
+Seasons roll over without a config change (`backend/seasons.py`). Once the configured
+season ends, `resolve()` derives the next one from the schedule (third Thursday to
+the next), with the next ID and data branch (`ranked-season-52`, …). A derived
+season has no map list: the collector admits every Ranked map and counts them in
+`season_maps` (with the battle log's map id for the picture). The engine's pool is
+each map with at least 1% of the season's verified matches (and 20 matches), and
+last season's pool until then. If Supercell moves a season's dates or you research
+its pool, write it into `ranked_season.json` and the derivation starts after it.
+
+Earlier seasons (the last `CARRY_SEASONS` = 2) keep contributing verified matches on
+maps still in the current pool, weighted like meta research (above). `_count_battles()`
+tallies each season apart and sums them scaled by `season_weights`. A season under
+`MIN_COUNTED_WEIGHT` (0.02) isn't loaded at all. The previous season's data branch
+seeds the new branch until its first snapshot is published (collector restore,
+local Git fetch and hosted download), and the collector prunes matches from seasons
+older than the carry window from the new snapshot, so snapshots don't grow every
+season. They remain in their own branch.
 
 Automated runs request up to 1,000 player logs every two hours; manual runs default
 to 2,500. Four network workers share a collector whose SQLite writes run on one
@@ -120,8 +142,9 @@ recent matches, so collection cannot reconstruct missing earlier season history.
 
 `backend/meta_archive.py` splits SQLite into parts no larger than 32 MiB. The manifest
 records part sizes/checksums and the complete database SHA-256. The workflow
-restores the prior snapshot, inserts distinct matches, uploads a database artifact,
-and appends the new parts/manifest to the season branch without force pushing.
+restores the prior snapshot (a depth-1 fetch: only the latest snapshot), inserts
+distinct matches, uploads a database artifact, and appends the new parts/manifest
+to the season branch without force pushing.
 This avoids GitHub's per-file limit as the season database grows.
 
 Both local Git fetches and hosted GitHub Contents API downloads read the manifest.
@@ -204,7 +227,7 @@ erDiagram
 | `counters.json` | known matchups: "X beats Y because …" (hand-written + `backend/fetch_counters.py`) |
 | `builds.json` | gadget / star power / gear win rates per brawler and top items per map, from brawltime.ninja, plus gadget / star power descriptions (`desc`) from Brawlify's API (`backend/build_collect.py`, daily) |
 | `maps.json` | map id (map picture), type and recommended or most-banned picks per map |
-| `ranked_season.json` | season dates, map/mode allowlist, rank bounds, archive branch and carry-over seasons |
+| `ranked_season.json` | the last researched season: dates, map/mode allowlist, rank bounds, archive branch and carry-over seasons (later seasons are derived) |
 | `COLLECTION_REPORT.md` | audited snapshot counts, source and collection limitations |
 | `NOTES.md` | human-readable summary and how to refresh the knowledge |
 
@@ -370,6 +393,7 @@ The free plan spins down after 15 idle minutes and takes a while to wake. Its di
 | `backend/bs_ranked.py` | sync battle logs and rosters for every account; build the Markdown reports |
 | `backend/meta_collect.py` | collect and verify season/rank/map-filtered Ranked battles into SQLite |
 | `backend/meta_archive.py` | split, checksum, verify and atomically restore database snapshots |
+| `backend/seasons.py` | the season in play (configured or derived), learned map pools, carry-over weights |
 | `backend/draft.py` | the draft engine (`Meta`) |
 | `backend/gameplan.py` | post-draft builds and game plan (Claude on Foundry, validated against build stats) |
 | `backend/comfort_store.py` | each player's comfort picks, saved on the `player-data` branch so every device and stack shares them |

@@ -511,16 +511,23 @@ class DraftTest(unittest.TestCase):
         m.g_map[("Safe Zone", "COUNTER")] = 99
         self.assertFalse(m.pick_evidence("COUNTER", "Safe Zone")["eligible"])
 
-    def test_opener_prior_survives_rollover_and_cannot_bypass_gates(self):
+    def test_opener_prior_fades_after_rollover_and_cannot_bypass_gates(self):
         m = self.m
-        m.season = {"id": "fixture-season"}
-        m.opening_priors = {"season": "fixture-season", "brawlers": {"LUCKY": {"bonus": 0.04}}}
+        m.season = {"id": "ranked-51"}
+        m.opening_priors = {"season": "ranked-51", "brawlers": {"LUCKY": {"bonus": 0.04}}}
         self.assertEqual(m.opening_bonus("LUCKY", [], []), 0.01)
         self.assertEqual(m.opening_bonus("LUCKY", [], ["F1"]), 0)
         self.assertEqual(m.opening_bonus("LUCKY", ["F1"], []), 0)
         before = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
-        m.season = {"id": "next-season"}
-        self.assertEqual(m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0], before)
+        # A new season starts from last season's opener view at half weight, and its own matches take over.
+        m.season = {"id": "ranked-52", "carry_over": [{"id": "ranked-51"}]}
+        self.assertAlmostEqual(m.opening_bonus("LUCKY", [], []), 0.005)
+        self.assertAlmostEqual(before - m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0], 0.005)
+        m.current_battles = 20000
+        self.assertAlmostEqual(m.opening_bonus("LUCKY", [], []), 0.0025)
+        m.season, m.current_battles = {"id": "ranked-54"}, 0
+        self.assertAlmostEqual(m.opening_bonus("LUCKY", [], []), 0.00125)
+        m.season = {"id": "ranked-51"}
         m.opening_priors["brawlers"]["LUCKY"]["bonus"] = 0.004
         after = m.score_pick("LUCKY", "Safe Zone", [], [], [], 3, 3)[0]
         self.assertAlmostEqual(before - after, 0.006)
@@ -529,7 +536,7 @@ class DraftTest(unittest.TestCase):
         m.roster = {"LUCKY": 9}
         self.assertFalse(m.ranked_playable("LUCKY"))
 
-    def test_tier_review_scores_by_mode_and_survives_rollover(self):
+    def test_tier_review_scores_by_mode_and_fades_after_rollover(self):
         m = self.m
         tiers_file = os.path.join(self.tmp.name, "meta_tiers.json")
         tiers = {"overall": {"PLAIN": {"tier": "A"}}, "season_review": {
@@ -550,7 +557,9 @@ class DraftTest(unittest.TestCase):
                            [("f0", "fixture-season"), ("f1", "previous-season")])
         db.close()
         m.reload()
-        self.assertEqual(m.g_map["Safe Zone", "PLAIN"], 2)
+        # Last season's match counts for about half while this season has one match of its own.
+        self.assertEqual(m.season_weights, {"fixture-season": 1.0, "previous-season": 0.5 * 20000 / 20001})
+        self.assertAlmostEqual(m.g_map["Safe Zone", "PLAIN"], 1 + 0.5 * 20000 / 20001)
         self.assertEqual(m.current_g_map["Safe Zone", "PLAIN"], 1)
         self.assertEqual(m.season_strength("PLAIN", "Safe Zone"), 0)
         row = m.rate_brawler("PLAIN", "Open Business", [], [], [], True)
@@ -561,13 +570,22 @@ class DraftTest(unittest.TestCase):
         m.current_g_map[("Open Business", "PLAIN")] = 2000
         self.assertGreater(m.season_strength("PLAIN", "Open Business"), 0.03)
         self.assertLess(m.season_strength("PLAIN", "Open Business"), 0.04)
+        # Next season the review still seeds the draft, at half weight until that season's own matches arrive.
         season["id"] = "next-season"
+        season["carry_over"] = [{"id": "fixture-season", "start": "20261119", "end": "20261217"}]
         with open(season_file, "w") as f:
             json.dump(season, f)
         m.reload()
-        self.assertEqual(m.season_strength("PLAIN", "Open Business"), 0.055)
+        self.assertEqual(m.season_weights, {"fixture-season": 0.5})
+        self.assertAlmostEqual(m.season_strength("PLAIN", "Open Business"), 0.0275)
         self.assertEqual(m.season_strength("PLAIN", "Safe Zone"), 0)
+        m.current_battles = 180000
+        self.assertAlmostEqual(m.season_strength("PLAIN", "Open Business"), 0.00275)
+        row = m.rate_brawler("PLAIN", "Open Business", [], [], [], True)
+        self.assertNotIn("S tier in the tier review", row["reasons"])
 
+        # A review for the new season counts in full again.
+        tiers["season_review"]["season"] = "next-season"
         tiers["season_review"]["modes"]["hotZone"] = {"PLAIN": "C"}
         with open(tiers_file, "w") as f:
             json.dump(tiers, f)
@@ -596,29 +614,46 @@ class DraftTest(unittest.TestCase):
         self.assertFalse(m.pick_evidence("VINCE", "Shooting Star")["eligible"])
         self.assertEqual(m.suggest_picks("Shooting Star", [], [], [], True), [])
 
-    def test_bobby_review_and_counters_survive_rollover_and_accept_revisions(self):
+    def test_bobby_review_fades_after_rollover_but_counters_stay(self):
         from pathlib import Path
 
         for filename in ("meta_tiers.json", "counters.json", "ranked_season.json", "roles.json"):
             Path(self.tmp.name, filename).write_bytes(Path(KNOWLEDGE, filename).read_bytes())
         m = self.m
-        m.reload()
+        path = Path(self.tmp.name, "ranked_season.json")
+        season = json.loads(path.read_text())
+        season.update(id="ranked-51", start="20261119T000000.000Z", end="20261217T000000.000Z",
+                      data_branch="ranked-season-51")
+        path.write_text(json.dumps(season))
+        tiers_path = Path(self.tmp.name, "meta_tiers.json")
+        tiers = json.loads(tiers_path.read_text())
+        tiers["draft_review"]["season"] = "ranked-51"
+        tiers_path.write_text(json.dumps(tiers))
+        with unittest.mock.patch("backend.seasons.now_stamp", return_value="20261201T000000.000Z"):
+            m.reload()
+        self.assertEqual(m.season["id"], "ranked-51")
         self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
         self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.02)
         m.current_g_map[("Shooting Star", "VINCE")] = 1000
         self.assertLess(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
 
-        path = Path(self.tmp.name, "ranked_season.json")
-        season = json.loads(path.read_text())
-        season["id"] = "ranked-52"
-        path.write_text(json.dumps(season))
-        m.reload()
-        self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.02)
+        # Season 52 is derived from the schedule. Bobby's season-51 review counts at half weight before its matches
+        # arrive; counters are about kits, not the meta, so they carry over in full.
+        with unittest.mock.patch("backend.seasons.now_stamp", return_value="20261222T000000.000Z"):
+            m.reload()
+        self.assertEqual((m.season["id"], m.season["end"]), ("ranked-52", "20270121T000000.000Z"))
+        self.assertAlmostEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0.01)
         self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.02)
         self.assertEqual(m.suggest_bans("Shooting Star", set(), enemy_first=True)[0]["brawler"], "VINCE")
+        # A week of new-season matches and the old review is no longer cited.
+        m.current_battles = 120000
+        self.assertLess(m.review_weight(), 0.1)
+        self.assertFalse(any("Bobby" in reason for row in m.suggest_bans("Shooting Star", set(), enemy_first=True)
+                             for reason in row["reasons"]))
+        m.current_battles = 0
 
-        tiers_path = Path(self.tmp.name, "meta_tiers.json")
-        tiers = json.loads(tiers_path.read_text())
+        # A revised review for the new season counts in full.
+        tiers["draft_review"]["season"] = "ranked-52"
         tiers["draft_review"]["early_picks"]["bounty"]["VINCE"] = 0
         tiers_path.write_text(json.dumps(tiers))
         counters_path = Path(self.tmp.name, "counters.json")
@@ -626,7 +661,8 @@ class DraftTest(unittest.TestCase):
         counters["pairs"].append({"counter": "MAX", "target": "BROCK", "season": "ranked-52",
                                   "confidence": "med", "why": "Updated matchup review"})
         counters_path.write_text(json.dumps(counters))
-        m.reload()
+        with unittest.mock.patch("backend.seasons.now_stamp", return_value="20261222T000000.000Z"):
+            m.reload()
         self.assertEqual(m.review_pick("VINCE", "Shooting Star", [], 3)[0], 0)
         self.assertEqual(m.review_pick("VINCE", "Safe Zone", [], 3)[0], 0.02)
         self.assertEqual(m.counter("MAX", "BROCK", "Shooting Star"), 0.03)
@@ -771,17 +807,21 @@ class DraftTest(unittest.TestCase):
             self.assertNotIn(("F1", "F2"), self.m.auto_pairs)
             self.assertEqual(self.m.pairs[("F1", "F2")], (0.04, "expert"))
 
-    def test_expert_map_picks_survive_rollover_and_do_not_stack_with_data_picks(self):
+    def test_expert_map_picks_fade_after_rollover_and_do_not_stack_with_data_picks(self):
         m = self.m
         m.map_info["Safe Zone"] = {"picks": ["PLAIN"],
                                    "expert_picks": {"season": "old", "brawlers": ["LUCKY", "PLAIN"]}}
-        m.season = {"id": "current", "carry_over": [{"id": "old"}]}
+        m.season = {"id": "old"}
         self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0.006)
         self.assertEqual(m.map_fit("PLAIN", "Safe Zone"), 0.012)
         self.assertEqual(m.map_fit("F1", "Safe Zone"), 0)
-        m.season = {"id": "next"}
-        self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0.006)
-        m.map_info["Safe Zone"]["expert_picks"] = {"season": "next", "brawlers": ["F1"]}
+        m.season = {"id": "current", "carry_over": [{"id": "old"}]}
+        self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0.003)
+        self.assertIn("LUCKY", m.cited_map_picks("Safe Zone"))
+        m.current_battles = 200000
+        self.assertNotIn("LUCKY", m.cited_map_picks("Safe Zone"))
+        m.current_battles = 0
+        m.map_info["Safe Zone"]["expert_picks"] = {"season": "current", "brawlers": ["F1"]}
         self.assertEqual(m.map_fit("LUCKY", "Safe Zone"), 0)
         self.assertEqual(m.map_fit("F1", "Safe Zone"), 0.006)
 

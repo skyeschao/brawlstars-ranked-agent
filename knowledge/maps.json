@@ -1,6 +1,7 @@
 {
  "_about": "Per-map knowledge. Open maps favor long range and closed maps favor assassins and tanks. Expert picks get a smaller bonus than data-backed picks, with a single bonus per brawler. Season IDs record when the map was reviewed.",
  "_updated": "2026-11-26 (Season 50 Ranked pool; expert picks added)",
+ "_season": "ranked-50",
  "_sources": [
   "type: smartdraftassistant.com (Oct 16 2026); unknown = null",
   "picks 'ranked': brawltime.ninja/tier-list/ranked top-3 per map (Ranked-only, 7.2M battles, Nov 16)",

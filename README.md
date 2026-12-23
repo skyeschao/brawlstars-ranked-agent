@@ -94,7 +94,7 @@ By default it uses the browser's speech recognition, which works in Chrome and E
 
 The first time a browser opens the app, an intro checklist asks you to choose your account, set comfort picks, and open the Draft logic and User guide pages. Continue unlocks once all three are checked; Skip closes it at any time.
 
-`db/meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the configured current rotation. The season and map pool are defined in [`knowledge/ranked_season.json`](knowledge/ranked_season.json). Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly (skipping accounts whose ranked elo hasn't changed, so there's no commit when nobody played) and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
+`db/meta.db` contains Ranked picks, bans, and results from Legendary, Masters, and Pro players on maps in the current season's rotation. [`knowledge/ranked_season.json`](knowledge/ranked_season.json) defines the last researched season; later seasons are derived automatically (dates from the monthly schedule, map pool from the Ranked matches collected), and last season's data and meta research fade out as the new season's matches come in. Collection uses the Brawl Stars API through RoyaleAPI, with verified matches appended and duplicates ignored. GitHub Actions syncs player battlelogs hourly (skipping accounts whose ranked elo hasn't changed, so there's no commit when nobody played) and collects season meta every 2 hours. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for database and collection details.
 
 ## Deploy on Render
 

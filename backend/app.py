@@ -27,7 +27,7 @@ from .bs_ranked import (ICON_CDN, MODE_ICON_IDS, fetch_battlelog, fetch_player,
 from .draft import AGGRO_BOOST, COMFORT_BONUS, EXP_CAP, EXP_GAME_WEIGHT, MIN_POWER, PICK_ORDER, TAG_LABELS, Meta, pretty
 from . import comfort_store, gameplan, speech
 from .lanes import MAX_LANE_DELTA
-from .meta_collect import data_branches, load_season
+from .meta_collect import current_season, data_branches
 from .meta_archive import install as install_meta_archive
 from .paths import META_DB, ROOT
 
@@ -49,9 +49,15 @@ PLAYER_RANK_CACHE_TTL = 600
 COMFORT_REFRESH_SECONDS = 60  # how often a page load re-reads everyone's comfort picks from GitHub
 COMFORT_FETCHED = 0.0
 DATA_REPO = os.environ.get("DATA_REPO", "skyeschao/brawlstars-ranked-agent")
-# (file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the configured season branch,
-# builds.json on main (daily). Until a new season's first snapshot exists, meta.db comes from the carry-over season's branch.
-DATA_FILES = (("db/battles.db", ["main"]), ("db/meta.db", data_branches(load_season())), ("knowledge/builds.json", ["main"]))
+DATA_FILES = None  # tests set a fixed list; otherwise data_files() is read on each download
+
+
+def data_files():
+    """(file, branches) the GitHub Actions keep fresh: battles.db on main (hourly), meta.db on the current season's
+    branch, builds.json on main (daily). Read on each download, so a long-running server follows a season rollover.
+    Until a new season's first snapshot exists, meta.db comes from the season before it."""
+    return (("db/battles.db", ["main"]), ("db/meta.db", data_branches(current_season())),
+            ("knowledge/builds.json", ["main"]))
 WEB_PAGES = {"/": "index.html", "/index.html": "index.html", "/info": "info.html", "/guide": "guide.html"}
 WEB_ASSETS = {
     "/assets/masters-rank.png": "image/png",
@@ -346,10 +352,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def fetch_meta_db():
-    """Fetch the append-only snapshot from the configured season data branch (or its carry-over fallback)."""
+    """Fetch the append-only snapshot from the current season's data branch (or the season before it)."""
     if not any(subprocess.run(["git", "-C", ROOT, "fetch", "--quiet", "origin", branch],
                               stderr=subprocess.DEVNULL).returncode == 0
-               for branch in data_branches(load_season())):
+               for branch in data_branches(current_season())):
         print("  couldn't fetch season data branch - using local meta.db.")
         return
     manifest = subprocess.run(["git", "-C", ROOT, "show", "FETCH_HEAD:meta-archive/manifest.json"], capture_output=True)
@@ -385,7 +391,7 @@ def download_data():
             return response.read()
 
     ok = True
-    for name, branches in DATA_FILES:
+    for name, branches in DATA_FILES or data_files():
         for i, branch in enumerate(branches):
             try:
                 if name == "db/meta.db":

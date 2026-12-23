@@ -1,6 +1,7 @@
 {
   "_about": "Reviewed tiers, high-rank stats and draft advice used as priors. Season IDs record when advice was sourced. Update the relevant entries when new research supersedes them. Live meta.db results gain weight as games accumulate.",
   "_updated": "2026-11-16 (Season 50)",
+  "_season": "ranked-50",
   "_sources": [
     "Brawlzone Ranked Masters-Pro tier list, 7-day sample ~2.05M battles (Nov 16 2026) - win rates + per-mode tiers",
     "BrawlMetrics Masters tier list, 2.0M picks (Nov 16 2026) - overall tiers",

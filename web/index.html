@@ -540,7 +540,13 @@ function renderSeason() {
   const status = META.season_active === false
     ? el('span', { class: 'expired' }, 'Season ended')
     : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
-  $('seasonInfo').title = 'Ranked seasons last about a month (third Thursday to the day before the next).';
+  const pool = s.pool_source === 'provisional'
+    ? ' Map pool: last season\'s until this season\'s Ranked matches have been collected.'
+    : s.pool_source === 'observed' ? ' Map pool: learned from this season\'s Ranked matches.' : '';
+  const carried = (s.carry_over || []).map(p => p.id.replace(/^ranked-/, '')).join(', ');
+  $('seasonInfo').title = 'Ranked seasons last about a month (third Thursday to the day before the next).'
+    + (s.derived ? ' Dates follow that schedule.' : '') + pool
+    + (carried ? ` Season ${carried} data still counts, less as this season's matches come in.` : '');
   $('seasonInfo').replaceChildren(
     el('div', { class: 'season-name' }, `Ranked Season ${s.id.replace(/^ranked-/, '')}`),
     el('div', { class: 'muted' }, status));
@@ -897,7 +903,7 @@ function reasonClass(r) {
 
 function renderSugs(r) {
   const placeholder = META?.season_active === false
-    ? 'Season configuration has expired. Update the season dates and map pool before drafting.'
+    ? 'The season changed after the app loaded. Restart it, or wait for the next data refresh, to load the new season.'
     : !state.map ? 'Choose a map to see recommendations.'
     : state.ours.length === 3 ? 'All three picks are filled.'
     : !r ? 'Loading recommendations…' : null;

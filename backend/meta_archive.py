@@ -51,7 +51,7 @@ def slim(source, destination):
     try:
         db.execute('ATTACH DATABASE ? AS src', (str(source),))
         for name, sql in db.execute("SELECT name, sql FROM src.sqlite_master WHERE type='table' "
-                                    "AND name IN ('battles', 'brawlers', 'battle_evidence')").fetchall():
+                                    "AND name IN ('battles', 'brawlers', 'battle_evidence', 'season_maps')").fetchall():
             db.execute(sql)
             if name == 'battle_evidence':
                 db.execute("INSERT INTO battle_evidence (battle_id, season, min_rank, max_rank, source, raw) "

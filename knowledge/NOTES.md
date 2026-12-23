@@ -2,7 +2,7 @@
 
 The researched knowledge behind True IGL's draft engine (`backend/draft.py`). Everything here is plain JSON or Markdown: edit it, then restart the app (`ready up`).
 
-Draft knowledge carries across seasons. A season ID on a research entry records when it was sourced. When a new review revises earlier advice, update the relevant brawler, mode, map, or matchup entry and retain advice the review does not cover. Within a draft review, a mode-specific pick rating takes priority over the general rating, including when it sets the bonus to zero.
+Knowledge about how the game works (roles, kits, counters, lanes, map layouts) carries across seasons in full. Meta research (tier reviews, `draft_review`, `opening_priors`, published tiers and win rates, nerfs/buffs, map `picks`/`expert_picks`) fades once a new season starts: half weight before the new season has data, then less as its matches come in (see "Source, eligibility, and retention" in `ARCHITECTURE.md`). A season ID on a research entry records when it was sourced; entries without one (`_season` at the top of `meta_tiers.json` and `maps.json` covers their tiers and picks) date from the season in `ranked_season.json`. When a new review revises earlier advice, update the relevant brawler, mode, map, or matchup entry, stamp it with the new season, and retain advice the review does not cover. Within a draft review, a mode-specific pick rating takes priority over the general rating, including when it sets the bonus to zero.
 
 **Researched:** Nov 16 2026, Season 50. Season 51 started Nov 19 and keeps using Season 50 match data (`carry_over` in `ranked_season.json`); refresh this after the first balance patch (see below).
 
@@ -135,6 +135,9 @@ Where sources disagree:
 
 ## Refreshing for a new season
 
+Nothing has to change for collection and drafting to continue: the next season's dates, data branch and map pool are derived automatically. Fresh research restores full weight to the meta inputs:
+
+0. **Season (optional):** if a season runs on other dates than third Thursday to third Thursday, or you want to fix its map pool, set it in `ranked_season.json` (move the previous season into `carry_over`).
 1. **Tiers:** update `meta_tiers.json` from a current Masters+ tier list (Brawlzone or BrawlMetrics). Clear `nerfs`/`buffs` once the tier data already reflects the patch.
 2. **Maps:** when the Ranked map pool rotates, add the new maps to `maps.json` (id, mode, type, picks). The id is the battle log's `event.id` (15000xxx) and drives the map picture next to the Map box. Maps missing here still work from `db/meta.db` data alone, just without a picture.
 3. **New brawlers:** add them to `roles.json`. Untagged brawlers can't fill needs or answer threats, and the UI lists them as unknown roles.
@@ -269,7 +272,7 @@ complementary teammate. The ban panel uses the selected first-pick side and, for
 the four named openers, an optional planned opener. Six Season 51 matchup entries
 reuse the low-confidence counter weighting. The existing Nani–Mandy matchup
 already captures the video's advice. `playstyles.json` records the kit advice
-for rating breakdowns and Game Plan. The scoring advice carries across seasons
-until revised. The shortlist omits brawlers outside Bobby's focus, so their
+for rating breakdowns and Game Plan. The scoring advice fades after Season 51
+unless revised for the new season. The shortlist omits brawlers outside Bobby's focus, so their
 scores continue to come from the other inputs. His reported win streak and estimated
 win rates are anecdotes and supply no match counts.

@@ -2,7 +2,7 @@
   "id": "ranked-51",
   "start": "20261119T000000.000Z",
   "end": "20261217T000000.000Z",
-  "date_status": "Season 51 start (Nov 19, 2026) is published on the Brawl Stars Wiki trial-brawler table. End is derived from the wiki rule (seasons end the day before the 3rd Thursday); confirm in-game before rollover. Fail closed at end.",
+  "date_status": "Season 51 start (Nov 19, 2026) is published on the Brawl Stars Wiki trial-brawler table. End is derived from the wiki rule (seasons end the day before the 3rd Thursday); confirm in-game before rollover. After it ends, later seasons are derived (backend/seasons.py) until one is configured here.",
   "min_rank": 16,
   "max_rank": 22,
   "rank_mapping": "API tier indices: Legendary I\u2013III 16\u201318, Masters I\u2013III 19\u201321, Pro 22.",

@@ -27,6 +27,7 @@ from itertools import islice
 
 from .lanes import LaneDraft
 from .paths import BATTLES_DB, ROOT, existing_meta_db
+from .seasons import age, carry_weight, observed_pool, resolve
 
 KNOWLEDGE = os.path.join(ROOT, "knowledge")
 
@@ -44,7 +45,7 @@ RESULT_SCORE = {"victory": 1.0, "draw": 0.5, "defeat": 0.0}
 # High-rank battle stats that don't depend on the account; Meta(stats_from=...) shares them.
 BATTLE_STATS = ("g", "w", "g_mode", "w_mode", "g_map", "w_map", "current_g_map", "bans_map", "g_vs", "w_vs",
                 "g_vs_map", "w_vs_map", "g_with", "w_with", "map_games", "mode_games", "t_n", "t_w", "battles",
-                "g_rank", "w_rank")
+                "g_rank", "w_rank", "weighted_battles", "current_battles", "season_weights")
 # Role mastery: roles under this many of the player's Ranked games are shown as low-sample.
 ROLE_MASTERY_MIN_GAMES = 8
 # Role mastery edge is shrunk toward 0 as if each role had this many extra games played exactly at expectation.
@@ -161,6 +162,11 @@ SEASON_TIER_POINTS = {"S": 0.055, "A": 0.0275, "B": 0.0, "C": -0.02, "D": -0.045
 PAIR_DELTA = {"high": 0.04, "med": 0.03, "low": 0.02}
 BALANCE_ADJ = {"nerf": -0.01, "buff": 0.006}
 MAP_PICK_BONUS = 0.012
+# Meta research from an earlier season is still cited (reasons, ban priorities, pairings) while its weight is at least
+# this; its point bonuses scale with the weight either way (see backend/seasons.py).
+MIN_CITED_WEIGHT = 0.1
+# An earlier season's matches aren't loaded at all below this weight (mid-season, once the new meta has taken over).
+MIN_COUNTED_WEIGHT = 0.02
 # A pick an expert creator recommended on the map (smaller than data-backed picks; doesn't stack with them).
 EXPERT_PICK_BONUS = 0.006
 # Persistent spawns against a revealed enemy team with no piercing attacks to clear them.
@@ -226,9 +232,14 @@ class Meta:
         self.comfort_catalog = _load_json(os.path.join(self.knowledge_dir, "comfort_jobs.json"), {}).get("jobs", {})
 
         tiers = _load_json(os.path.join(self.knowledge_dir, "meta_tiers.json"), {})
-        self.season = _load_json(os.path.join(self.knowledge_dir, "ranked_season.json"), None)
-        # Season metadata in researched knowledge identifies the source context.
+        config = _load_json(os.path.join(self.knowledge_dir, "ranked_season.json"), None)
+        # Research without its own season stamp dates from the last season someone configured.
+        self.research_season = (config or {}).get("id")
+        self.season = self._current_season(config)
+        # Each meta research entry's season says how much it still counts (meta_weight); kit, role, counter and
+        # map-layout knowledge doesn't depend on the meta and never fades.
         self.draft_review = tiers.get("draft_review", {})
+        self.tiers_season = tiers.get("_season")
         self.opening_priors = tiers.get("opening_priors", {})
         self.tier_overall = up(tiers.get("overall", {}))
         self.tier_mode = {m: up(v) for m, v in tiers.get("modes", {}).items()}
@@ -254,12 +265,16 @@ class Meta:
 
         maps = _load_json(os.path.join(self.knowledge_dir, "maps.json"), {})
         self.map_info = {k: v for k, v in maps.items() if not k.startswith("_")}
+        self.map_picks_season = maps.get("_season")
 
         if self.season:
-            self.map_info = {name: dict(self.map_info.get(name, {}), mode=mode)
+            # A map new this season has no research yet; its picture id comes from the battle logs.
+            self.map_info = {name: {**({"id": self.observed_map_ids[name]} if name in self.observed_map_ids else {}),
+                                    **self.map_info.get(name, {}), "mode": mode}
                              for name, mode in self.season["maps"].items()}
         review = tiers.get("season_review", {})
         self.tier_review_author = review.get("author")
+        self.tier_review_season = review.get("season")
         self.reviewed_overall = {name.upper(): tier for tier, names in review.get("overall", {}).items()
                                  for name in names}
         self.reviewed_modes = {mode: up(ratings) for mode, ratings in review.get("modes", {}).items()}
@@ -283,6 +298,26 @@ class Meta:
         self.reload_personal()
         self._cache = {}
 
+    def _current_season(self, config):
+        """The configured season, or after it ends the one the monthly schedule derives, with its map pool as seen in
+        meta.db (the last known pool until the collector has seen enough of the new one)."""
+        self.observed_map_ids = {}
+        if not config or "end" not in config or "id" not in config:
+            return config
+        season = resolve(config)
+        if season.get("derived"):
+            pool, self.observed_map_ids = observed_pool(self.meta_db, season)
+            season = dict(season, maps=pool or season["provisional_maps"],
+                          pool_source="observed" if pool else "provisional")
+        return season
+
+    def meta_weight(self, stamp=None):
+        """How much meta research (tiers, draft reviews, map picks, balance notes) from season `stamp` still counts:
+        all of it in its own season, then less each season and as the new season's own matches come in."""
+        if not self.season or not self.season.get("id"):
+            return 1.0
+        return carry_weight(age(self.season, stamp or self.research_season), getattr(self, "current_battles", 0))
+
     def _load_battle_stats(self):
         self.g = Counter(); self.w = Counter()
         self.g_mode = Counter(); self.w_mode = Counter()
@@ -298,6 +333,9 @@ class Meta:
         self.map_mode = {}
         self.brawler_ids = {}
         self.battles = 0
+        self.weighted_battles = 0
+        self.current_battles = 0
+        self.season_weights = {}
         self.stats_signature = self._stats_signature()
 
         if os.path.exists(self.meta_db):
@@ -308,8 +346,13 @@ class Meta:
                 # never sit in memory at once (hundreds of MB as Python tuples, more than the hosted service has).
                 if self.season:
                     has_evidence = db.execute("SELECT 1 FROM sqlite_master WHERE name='battle_evidence'").fetchone()
-                    # Carry-over seasons keep counting; rows are still limited to the current map pool below.
-                    windows = [self.season] + self.season.get("carry_over", [])
+                    # Carry-over seasons keep counting (scaled by carry_weight) until the current season's own matches
+                    # leave them negligible; rows are still limited to the current map pool below.
+                    fresh = db.execute("SELECT COUNT(*) FROM battle_evidence WHERE season=?",
+                                       (self.season["id"],)).fetchone()[0] if has_evidence else 0
+                    windows = [self.season] + [
+                        prior for prior in self.season.get("carry_over", [])
+                        if carry_weight(age(self.season, prior["id"]), fresh) >= MIN_COUNTED_WEIGHT]
                     cursor = db.execute(
                         "SELECT mode, map, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, e.season, avg_rank "
                         "FROM battles b JOIN battle_evidence e ON b.id=e.battle_id "
@@ -412,25 +455,30 @@ class Meta:
         per-brawler, per-mode and per-map total is derived from those: each appearance of x meets exactly three
         enemy slots. Wins, losses and draws are counted separately and combined at the end; every result is a
         multiple of 0.5, so the totals are exactly what per-battle float sums give.
+
+        Each season is tallied apart. The current season counts in full; an earlier (carry-over) season's tallies are
+        scaled by seasons.carry_weight, which shrinks as the current season collects matches, so last season's meta
+        seeds a new season and then gives way to it.
         """
         current = self.season["id"] if self.season else object()
         tag_of = {}
         threat_names = [threat for threat, _answer, _label in THREATS]
         names = ("vs", "with", "threat", "rank")
-        counted = {kind: {name: Counter() for name in names} for kind in ("wins", "losses", "draws")}
-        self.current_g_map = Counter(); self.bans_map = Counter()
+        kinds = ("wins", "losses", "draws")
+        buckets = {}  # season id -> {"counted": tables, "maps", "modes", "bans": Counters, "battles": n}
+        self.current_g_map = Counter()
         self.battles = 0
-        self.map_games = Counter(); self.mode_games = Counter()
 
         rows = iter(rows)  # any iterable, e.g. a live sqlite cursor: only one chunk is held at a time
         while batch := list(islice(rows, chunk)):
             self.battles += len(batch)
-            self.map_games.update(row[1] for row in batch)
-            self.mode_games.update(row[0] for row in batch)
-            pending = {kind: {name: [] for name in names} for kind in counted}
-            current_keys, ban_keys = [], []
+            pending, current_keys = {}, []
             for mode, map_, a1, a2, a3, b1, b2, b3, a_bans, b_bans, winner, season_id, avg_rank in batch:
                 self.map_mode[map_] = mode
+                if season_id not in pending:
+                    pending[season_id] = ({kind: {name: [] for name in names} for kind in kinds}, [], [], [])
+                tables, map_keys, mode_keys, ban_keys = pending[season_id]
+                map_keys.append(map_); mode_keys.append(mode)
                 tier = int(avg_rank + 0.5) if avg_rank else None
                 for side, team, enemy in (("a", (a1, a2, a3), (b1, b2, b3)), ("b", (b1, b2, b3), (a1, a2, a3))):
                     team_tags = set()
@@ -442,17 +490,58 @@ class Meta:
                             ("with", [(x, y) for x in team for y in team if y != x]),
                             ("threat", [(mode, map_, t) for t in threat_names if t in team_tags]),
                             ("rank", [(tier, x) for x in team] if tier else ()))
-                    result = pending["draws" if winner == "draw" else "wins" if winner == side else "losses"]
+                    result = tables["draws" if winner == "draw" else "wins" if winner == side else "losses"]
                     for name, k in keys:
                         result[name].extend(k)
                 if season_id == current:
                     current_keys.extend((map_, x) for x in (a1, a2, a3, b1, b2, b3))
                 ban_keys.extend((map_, x) for x in set(filter(None, (a_bans or "").split(",") + (b_bans or "").split(","))))
-            for kind, tables in pending.items():
-                for name, keys in tables.items():
-                    counted[kind][name].update(keys)
+            for season_id, (tables, map_keys, mode_keys, ban_keys) in pending.items():
+                bucket = buckets.get(season_id)
+                if bucket is None:
+                    bucket = buckets[season_id] = {
+                        "counted": {kind: {name: Counter() for name in names} for kind in kinds},
+                        "maps": Counter(), "modes": Counter(), "bans": Counter(), "battles": 0}
+                for kind, by_name in tables.items():
+                    for name, keys in by_name.items():
+                        bucket["counted"][kind][name].update(keys)
+                bucket["maps"].update(map_keys); bucket["modes"].update(mode_keys); bucket["bans"].update(ban_keys)
+                bucket["battles"] += len(map_keys)
             self.current_g_map.update(current_keys)
-            self.bans_map.update(ban_keys)
+
+        # Rows without a season (no season configured) count in full, like the current season's.
+        self.current_battles = buckets[current]["battles"] if current in buckets else 0
+        self.season_weights = {
+            season_id: 1.0 if season_id == current or season_id is None
+            else carry_weight(age(self.season, season_id), self.current_battles)
+            for season_id in buckets}
+
+        self.weighted_battles = sum(b["battles"] * self.season_weights[s] for s, b in buckets.items())
+        # Full-weight seasons first, so their table becomes the total and earlier seasons are added into it.
+        order = sorted(buckets, key=lambda s: self.season_weights[s] != 1.0)
+
+        def combine(take):
+            """One Counter summing every season's table (each taken out of its bucket), scaled by season weight."""
+            total = None
+            for season_id in order:
+                table, weight = take(buckets[season_id]), self.season_weights[season_id]
+                if total is None and weight == 1.0:
+                    total = table
+                    continue
+                total = Counter() if total is None else total
+                if weight == 1.0:
+                    total.update(table)
+                elif weight > 0:
+                    for key, n in table.items():
+                        total[key] += n * weight
+            return Counter() if total is None else total
+
+        self.map_games = combine(lambda b: b.pop("maps"))
+        self.mode_games = combine(lambda b: b.pop("modes"))
+        self.bans_map = combine(lambda b: b.pop("bans"))
+        counted = {kind: {name: combine(lambda b, kind=kind, name=name: b["counted"][kind].pop(name)) for name in names}
+                   for kind in kinds}
+        del buckets
 
         derived = {}
         for kind, tables in counted.items():
@@ -462,7 +551,8 @@ class Meta:
                 g[x] += n; g_mode[(mode, x)] += n; g_map[(map_, x)] += n
             for appearances in (g, g_mode, g_map):  # three enemy slots per appearance
                 for key in appearances:
-                    appearances[key] //= 3
+                    n = appearances[key]
+                    appearances[key] = n // 3 if isinstance(n, int) else n / 3
             t_n = Counter()
             for (mode, map_, threat), n in tables["threat"].items():
                 for scope in (None, ("mode", mode), ("map", map_)):
@@ -491,9 +581,10 @@ class Meta:
         return BALANCE_ADJ[b[0]] if b else 0.0
 
     def prior_global(self, x):
+        """Published win rate or tier, pulled toward 50% as that research's season fades."""
         t = self.tier_overall.get(x, {})
         p = t["wr"] if "wr" in t else 0.5 + TIER_BONUS.get(t.get("tier"), 0.0)
-        return _clamp(p + self._balance_adj(x))
+        return _clamp(0.5 + self.meta_weight(self.tiers_season) * (p + self._balance_adj(x) - 0.5))
 
     def wr_global(self, x):
         key = ("g", x)
@@ -511,14 +602,16 @@ class Meta:
         """Expert draft points, reduced as the current season's map sample grows."""
         tier = self.reviewed_tier(x, self.map_mode.get(map_))
         games = self.current_g_map[(map_, x)]
-        return SEASON_TIER_POINTS.get(tier, 0.0) * (0.6 + 0.4 * K_MAP / (K_MAP + games))
+        return (SEASON_TIER_POINTS.get(tier, 0.0) * (0.6 + 0.4 * K_MAP / (K_MAP + games))
+                * self.meta_weight(self.tier_review_season))
 
     def prior_mode(self, x, mode):
         base = self.wr_global(x)
         t = self.mode_tier(x, mode)
+        weight = self.meta_weight(self.tiers_season)
         if "wr" in t:
-            return _clamp(0.5 * base + 0.5 * (t["wr"] + self._balance_adj(x)))
-        return _clamp(base + 0.8 * TIER_BONUS.get(t.get("tier"), 0.0))
+            return _clamp(0.5 * base + 0.5 * (0.5 + weight * (t["wr"] + self._balance_adj(x) - 0.5)))
+        return _clamp(base + 0.8 * weight * TIER_BONUS.get(t.get("tier"), 0.0))
 
     def wr_mode(self, x, mode):
         key = ("m", x, mode)
@@ -531,16 +624,30 @@ class Meta:
         info = self.map_info.get(map_, {})
         tags = self.tags(x)
         adj = sum(v for t, v in MAP_TYPE_ADJ.get(info.get("type"), {}).items() if t in tags)
-        if x in {p.upper() for p in info.get("picks", [])}:
-            adj += MAP_PICK_BONUS
+        if x in self.map_picks(map_):
+            adj += MAP_PICK_BONUS * self.meta_weight(self.map_picks_season)
         elif x in self.expert_picks(map_):
-            adj += EXPERT_PICK_BONUS
+            adj += EXPERT_PICK_BONUS * self.meta_weight(self.map_info[map_]["expert_picks"].get("season"))
         return adj
+
+    def map_picks(self, map_):
+        """The most-picked brawlers researched for this map."""
+        return {p.upper() for p in self.map_info.get(map_, {}).get("picks", [])}
 
     def expert_picks(self, map_):
         """Brawlers an expert creator recommended on this map."""
         expert = self.map_info.get(map_, {}).get("expert_picks", {})
         return {p.upper() for p in expert.get("brawlers", [])}
+
+    def cited_map_picks(self, map_):
+        """Researched picks on this map whose season is recent enough to cite."""
+        expert = self.map_info.get(map_, {}).get("expert_picks", {})
+        return ((self.map_picks(map_) if self.meta_weight(self.map_picks_season) >= MIN_CITED_WEIGHT else set())
+                | (self.expert_picks(map_) if self.meta_weight(expert.get("season")) >= MIN_CITED_WEIGHT else set()))
+
+    def review_weight(self):
+        """How much the expert draft review (early/late picks, bans, pairings) still counts."""
+        return self.meta_weight(self.draft_review.get("season"))
 
     def wr_map(self, x, map_):
         key = ("p", x, map_)
@@ -774,7 +881,7 @@ class Meta:
     def maps(self):
         names = set(self.map_games) | {m for m in self.map_info if self.map_mode.get(m)}
         return sorted(
-            ({"name": m, "mode": self.map_mode[m], "games": self.map_games.get(m, 0),
+            ({"name": m, "mode": self.map_mode[m], "games": round(self.map_games.get(m, 0)),
               "id": self.map_info.get(m, {}).get("id")} for m in names),
             key=lambda d: (d["mode"], d["name"]),
         )
@@ -815,7 +922,7 @@ class Meta:
             return self._cache[key]
         mode = self.map_mode.get(map_)
         share, wr = THREAT_PRIOR, 0.5
-        for scope, teams in ((None, 2 * self.battles), (("mode", mode), 2 * self.mode_games[mode]),
+        for scope, teams in ((None, 2 * self.weighted_battles), (("mode", mode), 2 * self.mode_games[mode]),
                              (("map", map_), 2 * self.map_games[map_])):
             n, w = self.t_n[(scope, threat)], self.t_w[(scope, threat)]
             share = self._smooth(n, teams, share, K_THREAT)
@@ -866,7 +973,8 @@ class Meta:
                      protect_opener=None):
         """Ban threats on this map. When the enemy holds the final pick, strong aggro gets extra priority:
         they can take it after seeing our whole team."""
-        review = self.draft_review.get("bans", {})
+        cited = self.review_weight() >= MIN_CITED_WEIGHT
+        review = self.draft_review.get("bans", {}) if cited else {}
         mode = self.map_mode.get(map_)
         expose = review.get("enemy_first", {})
         priority = expose.get("all", []) if enemy_first else []
@@ -890,7 +998,7 @@ class Meta:
             if x in priority:
                 reasons.append(f"{source} prioritizes this ban when they pick first")
             elif enemy_first and x in mode_threats:
-                threat += 0.018
+                threat += 0.018 * self.review_weight()
                 reasons.append(f"{source} flags this as an enemy opener in {MODE_NAMES[mode]}")
             elif x in protect:
                 reasons.append(f"{source} recommends banning it to protect your {pretty(protect_opener)} opener")
@@ -914,10 +1022,12 @@ class Meta:
             detail = f"Early draft option in {MODE_NAMES.get(mode, 'this mode')}"
         else:
             return 0, ""
-        return points * K_MAP / (K_MAP + self.current_g_map[(map_, x)]), detail
+        return points * K_MAP / (K_MAP + self.current_g_map[(map_, x)]) * self.review_weight(), detail
 
     def review_partner(self, x, team, mode):
         """Reward adding one missing side of a reviewed pairing, once per candidate."""
+        if self.review_weight() < MIN_CITED_WEIGHT:
+            return None
         for rule in self.draft_review.get("pairings", []):
             if mode not in rule["modes"]:
                 continue
@@ -934,7 +1044,8 @@ class Meta:
         if team or enemy:
             return 0.0
         profile = self.opening_priors.get("brawlers", {}).get(x, {})
-        return max(0.0, min(0.01, float(profile.get("bonus", 0))))
+        return (max(0.0, min(0.01, float(profile.get("bonus", 0))))
+                * self.meta_weight(self.opening_priors.get("season")))
 
     def aggro_need(self, mode, team):
         """Whether the team still needs its first aggro in this mode."""
@@ -1091,14 +1202,14 @@ class Meta:
             else:
                 reasons.append(f"your {pretty(x)}: no games on this map yet")
         tier = self.reviewed_tier(x, mode)
-        if tier:
+        if tier and self.meta_weight(self.tier_review_season) >= MIN_CITED_WEIGHT:
             review_source = f"{self.tier_review_author}'s tier review" if self.tier_review_author else "the tier review"
             detail = f"{tier} tier in {review_source}"
             add(self.season_strength(x, map_), "Season strength", detail)
             reasons.append(detail)
         else:
             previous = self.mode_tier(x, mode).get("tier")
-            if previous in ("S", "A"):
+            if previous in ("S", "A") and self.meta_weight(self.tiers_season) >= MIN_CITED_WEIGHT:
                 reasons.append(f"{previous} tier in {MODE_NAMES.get(mode, mode)} (Masters+)")
         if lane_fit:
             lane = next(slot for slot in lane_fit["lineup"] if slot["brawler"] == x)
@@ -1107,9 +1218,9 @@ class Meta:
             if abs(lane_fit["delta"]) >= 0.005:
                 positions = " or ".join(lane_fit["positions"])
                 reasons.append(f"{lane_fit['delta'] * 100:+.1f} draft pts for {positions} lane fit")
-        if x in {p.upper() for p in self.map_info.get(map_, {}).get("picks", [])} | self.expert_picks(map_):
+        if x in self.cited_map_picks(map_):
             reasons.append("recommended on this map")
-        if x in self.balance:
+        if x in self.balance and self.meta_weight(self.tiers_season) >= MIN_CITED_WEIGHT:
             kind, note = self.balance[x]
             reasons.append(f"{'nerfed' if kind == 'nerf' else 'buffed'} {note}")
 
@@ -1199,7 +1310,7 @@ class Meta:
         partner = self.review_partner(x, team, mode)
         if partner and not hard_countered:
             name, why = partner
-            add(0.015, "Expert team fit", f"With {pretty(name)}. {why} ({self.draft_review['author']})")
+            add(0.015 * self.review_weight(), "Expert team fit", f"With {pretty(name)}. {why} ({self.draft_review['author']})")
 
         # 3. Team needs for the mode and answers to threats (ours vs theirs).
         allied_roles = [self.pick_tags(a, use_mine) for a in team]
@@ -1685,10 +1796,11 @@ class Meta:
         for row in teammates:
             row["ownership"] = self.ownership(row["brawler"])
         lanes = self.lane_draft(map_, ours, theirs, use_mine, lane_assignments, enemy_lanes) if ours else None
-        openers = self.draft_review.get("bans", {}).get("protect", {}).get(mode, {})
+        openers = (self.draft_review.get("bans", {}).get("protect", {}).get(mode, {})
+                   if self.review_weight() >= MIN_CITED_WEIGHT else {})
         opener_choices = [x for x in openers if x not in unavailable] if order_known and we_first and not n else []
         return {
-            "map": map_, "mode": mode, "map_games": self.map_games.get(map_, 0), "next": nxt, "picks_now": now,
+            "map": map_, "mode": mode, "map_games": round(self.map_games.get(map_, 0)), "next": nxt, "picks_now": now,
             "map_info": self.map_info.get(map_, {}),
             "lineup": lanes.current_lineup() if lanes else [],
             "bans": self.suggest_bans(map_, unavailable, enemy_last=order_known and we_first,

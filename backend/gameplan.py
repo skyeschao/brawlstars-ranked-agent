@@ -168,7 +168,7 @@ def prepare(m, req):
         return [{"brawler": x, "class": m.roles.get(x, {}).get("class", "?"), "tags": sorted(m.tags(x)),
                  "breaks_walls": "wall_break" in m.tags(x),
                  "playstyle": m.playstyles.get(x, {}),
-                 "map_wr": round(m.wr_map(x, map_), 3), "map_games": m.g_map[(map_, x)]} for x in xs]
+                 "map_wr": round(m.wr_map(x, map_), 3), "map_games": round(m.g_map[(map_, x)])} for x in xs]
 
     matchups, edges = [], {}
     for x in ours:

@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 from .paths import BATTLES_DB, ROOT, existing_meta_db
+from .seasons import resolve
 
 API = os.environ.get("BRAWLSTARS_API_BASE") or "https://api.brawlstars.com/v1"
 
@@ -49,6 +50,11 @@ def open_meta(path=None):
             max_rank INTEGER NOT NULL, source TEXT NOT NULL, raw TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS brawlers (name TEXT PRIMARY KEY, id INTEGER);
+        -- Maps seen in each season's verified matches: a derived season's map pool and map pictures.
+        CREATE TABLE IF NOT EXISTS season_maps (
+            season TEXT NOT NULL, map TEXT NOT NULL, mode TEXT NOT NULL, map_id INTEGER, matches INTEGER NOT NULL,
+            PRIMARY KEY (season, map, mode)
+        );
         """
     )
     # SQLite accepts BLOBs in this column even in an older TEXT-declared schema.
@@ -112,6 +118,7 @@ def battle_row(item, owner_tag):
         "battle_time": item["battleTime"],
         "mode": ev.get("mode") or b.get("mode"),
         "map": ev.get("map"),
+        "map_id": ev.get("id"),
         "a": sorted(p["brawler"]["name"] for p in a),
         "b": sorted(p["brawler"]["name"] for p in bb),
         "a_bans": bans(a),
@@ -137,6 +144,11 @@ def load_season(path=None):
     return config
 
 
+def current_season(path=None):
+    """The season in play now: the configured one, or one derived from the monthly schedule after it ends."""
+    return resolve(load_season(path))
+
+
 def data_branches(season):
     """Configured data branch, then carry-over branches that seed it before its first snapshot exists."""
     return list(dict.fromkeys([season["data_branch"]] + [
@@ -144,8 +156,9 @@ def data_branches(season):
 
 
 def eligible(row, season):
+    # A derived season has no map list yet: every Ranked map counts, and the pool is learned from what's seen.
     return (season["start"] <= row["battle_time"] < season["end"]
-            and season["maps"].get(row["map"]) == row["mode"]
+            and (season["maps"].get(row["map"]) == row["mode"] if season["maps"] else bool(row["map"] and row["mode"]))
             and len(row["players"]) == 6
             and all(season["min_rank"] <= rank <= season["max_rank"] for _, rank in row["players"]))
 
@@ -160,7 +173,26 @@ def store(db, row, season=None):
         ranks = [rank for _, rank in row["players"]]
         db.execute("INSERT OR IGNORE INTO battle_evidence VALUES (?,?,?,?,?,?)",
                    (row["id"], season["id"], min(ranks), max(ranks), "supercell-battlelog", gzip.compress(row["raw"].encode(), mtime=0)))
+        if cur.rowcount:
+            db.execute("INSERT INTO season_maps VALUES (?,?,?,?,1) ON CONFLICT(season, map, mode) DO UPDATE SET "
+                       "matches=matches+1, map_id=COALESCE(excluded.map_id, map_id)",
+                       (season["id"], row["map"], row["mode"], row.get("map_id")))
     return cur.rowcount
+
+
+def prune(db, season):
+    """Drop verified matches from seasons too old to count (CARRY_SEASONS). They stay in their own season's data
+    branch, so each season's snapshot holds only what the engine reads and doesn't grow season after season."""
+    keep = [season["id"]] + [prior["id"] for prior in season.get("carry_over", [])]
+    marks = ",".join("?" * len(keep))
+    old = f"SELECT battle_id FROM battle_evidence WHERE season NOT IN ({marks})"
+    dropped = db.execute(f"DELETE FROM battles WHERE id IN ({old})", keep).rowcount
+    db.execute(f"DELETE FROM battle_evidence WHERE season NOT IN ({marks})", keep)
+    db.execute(f"DELETE FROM season_maps WHERE season NOT IN ({marks})", keep)
+    db.commit()
+    if dropped:
+        db.execute("VACUUM")
+    return dropped
 
 
 def remember_players(db, players, min_rank):
@@ -244,16 +276,22 @@ def main():
     ap.add_argument("--players", type=int, default=2500, help="battle logs to fetch this run")
     ap.add_argument("--season", help="season dates, rank bounds and map allowlist JSON")
     args = ap.parse_args()
-    season = load_season(args.season)
+    season = current_season(args.season)
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.000Z")
     if not season["start"] <= now < season["end"]:
-        sys.exit("Season configuration has expired or not started; update it before collecting.")
+        sys.exit("The configured season hasn't started yet; check its start date.")
+    if season.get("derived"):
+        print(f"{season['id']} derived from the monthly schedule ({season['start']} to {season['end']}); "
+              "collecting every Ranked map to learn its pool.")
 
     key = os.environ.get("BRAWLSTARS_API_KEY")
     if not key:
         sys.exit("Set BRAWLSTARS_API_KEY first.")
     api = Api(key)
     db = open_meta()
+    dropped = prune(db, season)
+    if dropped:
+        print(f"Dropped {dropped} matches from seasons older than {', '.join(p['id'] for p in season['carry_over'])}.")
     refresh_brawlers(db, api)
     seed(db, api, season["min_rank"])
     db.commit()
